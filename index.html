@@ -18,6 +18,23 @@
   </head>
   <body>
     <div id="root"></div>
+    <script>
+      // When opened directly as a file without a web server, automatically redirect to the compiled single-file bundle in dist/
+      (function() {
+        if (window.location.protocol === 'file:') {
+          var p = window.location.pathname.replace(/\\/g, '/');
+          if (!p.endsWith('/dist/index.html')) {
+            window.location.replace('./dist/index.html' + window.location.hash);
+          }
+        }
+      })();
+    </script>
     <script type="module" src="/src/main.tsx"></script>
+    <noscript>
+      <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; padding: 32px 20px; max-width: 520px; margin: 60px auto; border: 1px solid #e4e4e7; border-radius: 8px; background: #ffffff; text-align: center;">
+        <h2 style="margin: 0 0 8px; color: #18181b; font-size: 18px;">JavaScript Required</h2>
+        <p style="margin: 0; color: #71717a; font-size: 14px; line-height: 1.5;">Please enable JavaScript to view MPC Questions, or open <code>dist/index.html</code> directly in your browser.</p>
+      </div>
+    </noscript>
   </body>
 </html>
