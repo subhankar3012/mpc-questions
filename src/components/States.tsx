@@ -1,97 +1,172 @@
 import { motion } from "framer-motion";
-import { AlertTriangle, FileQuestion, RefreshCw, Upload, WifiOff } from "lucide-react";
+import { AlertCircle, FileQuestion, RefreshCw, RotateCcw, Upload, WifiOff } from "lucide-react";
 import type { ReactNode } from "react";
+import { Link } from "react-router-dom";
 import { ApiError } from "@/services/api";
 import { cn } from "@/utils/cn";
-import { Button, ButtonLink } from "./Button";
 
+/**
+ * Section 22: Useful Empty State
+ * "No question papers found"
+ * "Try changing your filters or upload a missing paper."
+ * [Clear Filters] [Upload a Paper]
+ */
 export function EmptyState({
-  title = "No question papers found.",
-  message = "We don't have a matching paper yet.",
-  uploadHref = "/upload",
-  showUpload = true,
-  actionLabel = "Upload It",
-  icon,
-  children,
+  title = "No question papers found",
+  message = "Try changing your filters or upload a missing paper to help fellow students.",
+  actionTo = "/upload",
+  actionLabel = "Upload a Paper",
+  onSecondaryAction,
+  secondaryActionLabel = "Clear Filters",
 }: {
   title?: string;
   message?: string;
-  uploadHref?: string;
-  showUpload?: boolean;
+  actionTo?: string;
   actionLabel?: string;
-  icon?: ReactNode;
-  children?: ReactNode;
+  onSecondaryAction?: () => void;
+  secondaryActionLabel?: string;
 }) {
   return (
     <motion.div
-      initial={{ opacity: 0, y: 4 }}
+      initial={{ opacity: 0, y: 6 }}
       animate={{ opacity: 1, y: 0 }}
-      className="rounded-md border border-line bg-white px-5 py-10 text-center"
+      className="rounded-2xl border border-line bg-surface p-8 sm:p-10 text-center shadow-xs"
     >
-      <div className="mx-auto mb-3 grid h-10 w-10 place-items-center rounded bg-black/5 text-muted">
-        {icon ?? <FileQuestion className="h-5 w-5" aria-hidden />}
+      <div className="mx-auto mb-3.5 grid h-12 w-12 place-items-center rounded-xl bg-blue-50 text-academic-blue">
+        <FileQuestion className="h-6 w-6" aria-hidden="true" />
       </div>
-      <h3 className="text-base font-semibold text-ink">{title}</h3>
-      <p className="mt-1 text-xs text-ink-soft">{message}</p>
-      {showUpload && (
-        <div className="mx-auto mt-5 max-w-xs border-t border-line pt-4">
-          <p className="text-xs font-medium text-muted">Have the paper?</p>
-          <ButtonLink to={uploadHref} size="sm" className="mt-2.5 font-semibold" icon={<Upload className="h-3.5 w-3.5" />}>
-            {actionLabel}
-          </ButtonLink>
-        </div>
-      )}
-      {children}
+
+      <h3 className="text-base font-bold text-navy">{title}</h3>
+      <p className="mt-1.5 text-xs text-ink-muted max-w-sm mx-auto leading-relaxed">
+        {message}
+      </p>
+
+      <div className="mt-6 flex flex-wrap items-center justify-center gap-2.5">
+        {onSecondaryAction && (
+          <button
+            type="button"
+            onClick={onSecondaryAction}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface px-3.5 py-2 text-xs font-semibold text-navy hover:bg-surface-soft transition-colors shadow-2xs"
+          >
+            <RotateCcw className="h-3.5 w-3.5 text-ink-muted" />
+            <span>{secondaryActionLabel}</span>
+          </button>
+        )}
+
+        <Link
+          to={actionTo}
+          className="inline-flex items-center gap-1.5 rounded-lg bg-academic-blue px-4 py-2 text-xs font-semibold text-white shadow-xs hover:bg-academic-blue-dark transition-colors"
+        >
+          <Upload className="h-3.5 w-3.5" />
+          <span>{actionLabel}</span>
+        </Link>
+      </div>
     </motion.div>
   );
 }
 
-export function ErrorState({ error, onRetry, className }: { error?: Error | null; onRetry?: () => void; className?: string }) {
-  const network = error instanceof ApiError && error.kind === "network";
-  const Icon = network ? WifiOff : AlertTriangle;
+/**
+ * Section 23: Professional Error State
+ * "Something went wrong"
+ * "We couldn't load the question papers right now."
+ * [Try Again]
+ */
+export function ErrorState({
+  error,
+  onRetry,
+  className,
+}: {
+  error?: Error | null;
+  onRetry?: () => void;
+  className?: string;
+}) {
+  const isNetwork = error instanceof ApiError && error.kind === "network";
+
   return (
-    <div role="alert" className={cn("rounded-md border border-line bg-white px-5 py-8 text-center", className)}>
-      <div className="mx-auto mb-3 grid h-10 w-10 place-items-center rounded bg-danger-soft text-danger">
-        <Icon className="h-5 w-5" aria-hidden />
+    <div
+      role="alert"
+      className={cn(
+        "rounded-2xl border border-line bg-surface p-8 text-center shadow-xs",
+        className,
+      )}
+    >
+      <div className="mx-auto mb-3.5 grid h-12 w-12 place-items-center rounded-xl bg-danger-soft text-danger">
+        {isNetwork ? <WifiOff className="h-6 w-6" /> : <AlertCircle className="h-6 w-6" />}
       </div>
-      <h3 className="text-sm font-semibold text-ink">{network ? "You seem to be offline." : "Something went wrong."}</h3>
-      <p className="mt-1 text-xs text-muted">{network ? "Check your internet connection and try again." : "Please try again."}</p>
+
+      <h3 className="text-base font-bold text-navy">
+        {isNetwork ? "Connection issue" : "Something went wrong"}
+      </h3>
+      <p className="mt-1 text-xs text-ink-muted max-w-sm mx-auto leading-relaxed">
+        {isNetwork
+          ? "We couldn't connect to the repository. Please check your network connection."
+          : "We couldn't load the question papers right now."}
+      </p>
+
       {onRetry && (
-        <Button variant="secondary" size="sm" className="mt-4" onClick={onRetry} icon={<RefreshCw className="h-3.5 w-3.5" />}>
-          Try again
-        </Button>
+        <button
+          type="button"
+          onClick={onRetry}
+          className="mt-5 inline-flex items-center gap-1.5 rounded-lg bg-academic-blue px-4 py-2 text-xs font-semibold text-white shadow-xs hover:bg-academic-blue-dark transition-colors"
+        >
+          <RefreshCw className="h-3.5 w-3.5" />
+          <span>Try Again</span>
+        </button>
       )}
     </div>
   );
 }
 
-export function Skeleton({ className }: { className?: string }) {
-  return <div className={cn("skeleton", className)} aria-hidden />;
-}
-
+/**
+ * Section 21: Proper Skeleton Loading States
+ * Subject skeleton, Metadata skeleton, Action skeleton
+ */
 export function PaperRowSkeleton({ count = 4 }: { count?: number }) {
   return (
-    <div className="divide-y divide-line rounded-md border border-line bg-white overflow-hidden" aria-busy="true" aria-label="Loading papers">
+    <div className="space-y-3" aria-busy="true" aria-label="Loading papers">
       {Array.from({ length: count }).map((_, i) => (
-        <div key={i} className="flex items-center gap-3.5 p-3.5 sm:p-4">
-          <Skeleton className="h-8 w-8 shrink-0 rounded" />
-          <div className="flex-1 space-y-1.5">
-            <Skeleton className="h-4 w-2/5" />
-            <Skeleton className="h-3 w-1/4" />
+        <div
+          key={i}
+          className="rounded-xl border border-line bg-surface p-4 sm:p-5 shadow-xs flex items-center justify-between gap-4"
+        >
+          <div className="flex items-start gap-3 w-full max-w-md">
+            <div className="skeleton h-8 w-8 shrink-0 rounded-lg" />
+            <div className="flex-1 space-y-2">
+              <div className="skeleton h-4 w-3/5 rounded" />
+              <div className="skeleton h-3 w-2/5 rounded" />
+            </div>
           </div>
-          <Skeleton className="hidden h-6 w-16 sm:block" />
+          <div className="hidden sm:flex items-center gap-2 shrink-0">
+            <div className="skeleton h-7 w-16 rounded-md" />
+            <div className="skeleton h-7 w-20 rounded-md" />
+          </div>
         </div>
       ))}
     </div>
   );
 }
 
-export function CourseCardSkeleton() {
+export function CourseCardSkeleton({ count = 1 }: { count?: number }) {
   return (
-    <div className="rounded-md border border-line bg-white p-4">
-      <Skeleton className="mb-3 h-5 w-12" />
-      <Skeleton className="mb-2 h-4 w-3/4" />
-      <Skeleton className="h-3 w-1/3" />
-    </div>
+    <>
+      {Array.from({ length: count }).map((_, i) => (
+        <div key={i} className="rounded-xl border border-line bg-surface p-5 shadow-xs space-y-3">
+          <div className="flex justify-between">
+            <div className="skeleton h-5 w-16 rounded" />
+            <div className="skeleton h-4 w-20 rounded" />
+          </div>
+          <div className="skeleton h-4 w-3/4 rounded mt-2" />
+          <div className="skeleton h-3 w-1/2 rounded" />
+          <div className="pt-4 border-t border-line/60 flex justify-between">
+            <div className="skeleton h-3 w-20 rounded" />
+            <div className="skeleton h-3 w-14 rounded" />
+          </div>
+        </div>
+      ))}
+    </>
   );
+}
+
+export function Skeleton({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
+  return <div className={cn("skeleton rounded-md", className)} {...props} />;
 }

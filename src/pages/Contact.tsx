@@ -1,27 +1,26 @@
-import { Check } from "lucide-react";
+import { CheckCircle2, Mail, Send } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { useSearchParams } from "react-router-dom";
-import { Button } from "@/components/Button";
-import { InputField, SelectField, TextareaField } from "@/components/Field";
 import { Container, Page } from "@/components/Layout";
+import { SelectDropdown, type DropdownOption } from "@/components/SelectDropdown";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { submitContact } from "@/services/api";
 
-const REASONS = [
-  { value: "missing", label: "Missing paper" },
-  { value: "incorrect", label: "Incorrect information" },
-  { value: "upload", label: "Upload issue" },
-  { value: "feedback", label: "General feedback" },
+const REASONS: DropdownOption[] = [
+  { value: "missing", label: "Missing Paper Request", sublabel: "Request a specific year/paper" },
+  { value: "incorrect", label: "Report Incorrect Details", sublabel: "Wrong year, subject, or blurry page" },
+  { value: "upload", label: "Upload Issue", sublabel: "Trouble submitting a document" },
+  { value: "feedback", label: "General Feedback / Suggestion", sublabel: "Ideas to improve the platform" },
 ];
 
 export default function Contact() {
-  usePageMeta("Contact", "Get in touch regarding missing papers, incorrect details, or general feedback.");
+  usePageMeta("Contact & Support", "Get in touch with the student maintainers of MPC Questions.");
   const [params] = useSearchParams();
 
   const [form, setForm] = useState({
     name: "",
     email: "",
-    reason: params.get("reason") ?? "",
+    reason: params.get("reason") ?? "missing",
     message: "",
   });
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -52,107 +51,111 @@ export default function Contact() {
     }
   };
 
+  if (status === "sent") {
+    return (
+      <Page>
+        <Container className="max-w-md py-12 sm:py-16 text-center">
+          <div className="rounded-2xl border border-line bg-surface p-8 shadow-subtle">
+            <div className="mx-auto mb-3.5 grid h-12 w-12 place-items-center rounded-2xl bg-emerald-50 text-emerald-600">
+              <CheckCircle2 className="h-6 w-6" />
+            </div>
+            <h1 className="text-xl font-bold text-navy">Message Received</h1>
+            <p className="mt-1.5 text-xs text-ink-muted leading-relaxed">
+              Thank you for reaching out. The student moderation team will review your message shortly.
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                setStatus("idle");
+                setForm({ name: "", email: "", reason: "missing", message: "" });
+              }}
+              className="mt-6 rounded-lg bg-academic-blue px-4 py-2 text-xs font-semibold text-white shadow-xs"
+            >
+              Send Another Note
+            </button>
+          </div>
+        </Container>
+      </Page>
+    );
+  }
+
   return (
     <Page>
-      <Container className="max-w-lg py-8 sm:py-12">
-        <header className="mb-6">
-          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-ink">Contact</h1>
-          <p className="mt-1 text-sm text-muted">
-            Send us a message regarding missing papers, incorrect details, or feedback.
+      <Container className="max-w-xl py-10 sm:py-14">
+        <header className="mb-8">
+          <div className="inline-flex items-center gap-1.5 rounded bg-blue-50 px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider text-academic-blue mb-2">
+            Get In Touch
+          </div>
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-navy">
+            Contact & Feedback
+          </h1>
+          <p className="mt-1 text-sm text-ink-secondary">
+            Notice a blurry paper, missing answer key, or have an idea to improve the archive? Send us a note.
           </p>
         </header>
 
-        {status === "sent" ? (
-          <div className="rounded-md border border-line bg-white p-6 sm:p-8 text-center shadow-xs">
-            <div className="mx-auto mb-3 grid h-10 w-10 place-items-center rounded bg-success-soft text-success">
-              <Check className="h-5 w-5" strokeWidth={3} />
-            </div>
-            <h2 className="text-base font-semibold text-ink">Message sent</h2>
-            <p className="mt-1 text-xs text-muted">
-              Thank you for reaching out. We will review your message shortly.
-            </p>
-            <div className="mt-5">
-              <Button
-                variant="secondary"
-                size="sm"
-                onClick={() => {
-                  setForm({ name: "", email: "", reason: "", message: "" });
-                  setStatus("idle");
-                }}
-              >
-                Send another message
-              </Button>
-            </div>
-          </div>
-        ) : (
-          <form
-            onSubmit={onSubmit}
-            noValidate
-            className="rounded-md border border-line bg-white p-5 sm:p-6 shadow-xs space-y-4"
-          >
-            {/* Name */}
-            <InputField
-              label="Name *"
+        <form onSubmit={onSubmit} className="rounded-2xl border border-line bg-surface p-6 sm:p-8 shadow-xs space-y-4">
+          <div>
+            <label className="text-xs font-bold uppercase tracking-wider text-ink-muted mb-1.5 block">
+              Your Name
+            </label>
+            <input
+              type="text"
               value={form.name}
-              error={errors.name}
-              placeholder="Your full name"
               onChange={(e) => setField("name", e.target.value)}
-              autoComplete="name"
+              placeholder="e.g. Ramesh Kumar"
+              className="h-11 w-full rounded-xl border border-line bg-surface px-3.5 text-sm text-ink placeholder:text-ink-faint shadow-2xs focus:border-academic-blue focus:outline-none focus:ring-2 focus:ring-blue-500/15"
             />
+            {errors.name && <p className="mt-1 text-xs text-danger font-medium">{errors.name}</p>}
+          </div>
 
-            {/* Email */}
-            <InputField
-              label="Email *"
+          <div>
+            <label className="text-xs font-bold uppercase tracking-wider text-ink-muted mb-1.5 block">
+              Email Address
+            </label>
+            <input
               type="email"
               value={form.email}
-              error={errors.email}
-              placeholder="name@example.com"
               onChange={(e) => setField("email", e.target.value)}
-              autoComplete="email"
+              placeholder="e.g. student@gmail.com"
+              className="h-11 w-full rounded-xl border border-line bg-surface px-3.5 text-sm text-ink placeholder:text-ink-faint shadow-2xs focus:border-academic-blue focus:outline-none focus:ring-2 focus:ring-blue-500/15"
             />
+            {errors.email && <p className="mt-1 text-xs text-danger font-medium">{errors.email}</p>}
+          </div>
 
-            {/* Reason matching section 21:
-                Missing paper
-                Incorrect information
-                Upload issue
-                General feedback
-            */}
-            <SelectField
-              label="Reason *"
+          <div>
+            <SelectDropdown
+              label="Topic / Reason"
               value={form.reason}
-              placeholder="Select a reason"
-              error={errors.reason}
               options={REASONS}
-              onChange={(e) => setField("reason", e.target.value)}
+              onChange={(v) => setField("reason", v)}
             />
+            {errors.reason && <p className="mt-1 text-xs text-danger font-medium">{errors.reason}</p>}
+          </div>
 
-            {/* Message */}
-            <TextareaField
-              label="Message *"
+          <div>
+            <label className="text-xs font-bold uppercase tracking-wider text-ink-muted mb-1.5 block">
+              Message Details
+            </label>
+            <textarea
+              rows={4}
               value={form.message}
-              error={errors.message}
-              placeholder="Please provide details..."
               onChange={(e) => setField("message", e.target.value)}
+              placeholder="Provide course, semester, subject details or your feedback..."
+              className="w-full rounded-xl border border-line bg-surface p-3 text-sm text-ink placeholder:text-ink-faint shadow-2xs focus:border-academic-blue focus:outline-none focus:ring-2 focus:ring-blue-500/15"
             />
+            {errors.message && <p className="mt-1 text-xs text-danger font-medium">{errors.message}</p>}
+          </div>
 
-            {status === "error" && (
-              <p role="alert" className="text-xs text-danger">
-                Failed to send message. Please try again.
-              </p>
-            )}
-
-            {/* [ Send Message ] */}
-            <Button
-              type="submit"
-              variant="primary"
-              size="md"
-              className="w-full font-semibold"
-              loading={status === "sending"}
-            >
-              Send Message
-            </Button>
-          </form>
-        )}
+          <button
+            type="submit"
+            disabled={status === "sending"}
+            className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-academic-blue px-5 text-sm font-semibold text-white shadow-xs hover:bg-academic-blue-dark transition-colors disabled:opacity-50"
+          >
+            <Send className="h-4 w-4" />
+            <span>{status === "sending" ? "Sending..." : "Submit Message"}</span>
+          </button>
+        </form>
       </Container>
     </Page>
   );

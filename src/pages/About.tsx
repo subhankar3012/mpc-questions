@@ -1,78 +1,102 @@
-import { ButtonLink } from "@/components/Button";
+import { ArrowRight, BookOpen, FileUp } from "lucide-react";
+import { Link } from "react-router-dom";
 import { Container, Page } from "@/components/Layout";
 import { usePageMeta } from "@/hooks/usePageMeta";
 
 export default function About() {
-  usePageMeta("About MPC Questions", "MPC Questions is a student-focused repository for previous-year question papers.");
+  usePageMeta("About MPC Questions", "A student-focused digital question-paper archive for MPC Autonomous College, Baripada.");
 
   return (
     <Page>
-      <Container className="max-w-2xl py-8 sm:py-12">
-        {/* 20. Heading & Introduction */}
-        <header className="mb-8 border-b border-line pb-6">
-          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-ink">About MPC Questions</h1>
-          <p className="mt-3 text-base text-ink-soft leading-relaxed">
-            MPC Questions is a student-focused repository for previous-year question papers.
-          </p>
-        </header>
-
-        {/* Short, structured explanations */}
-        <div className="space-y-8 text-sm text-ink-soft leading-relaxed">
-          {/* Why it exists */}
-          <section>
-            <h2 className="text-base font-semibold text-ink mb-2">Why it exists</h2>
-            <p>
-              Students often struggle to find previous-year examination papers, relying on scattered WhatsApp messages,
-              Google Drive links, or outdated photocopies during exam week. MPC Questions was created to bring every
-              available paper into a single, clean, searchable repository that any student can access in seconds.
-            </p>
-          </section>
-
-          {/* How students can upload papers */}
-          <section>
-            <h2 className="text-base font-semibold text-ink mb-2">How students can upload papers</h2>
-            <p>
-              If a paper is missing from our collection, any student can upload it using our upload form. You only need
-              to select your college, course, semester, subject, and attach a clear scan or photograph (PDF, JPG, or PNG).
-            </p>
-          </section>
-
-          {/* How papers are organized */}
-          <section>
-            <h2 className="text-base font-semibold text-ink mb-2">How papers are organized</h2>
-            <p>
-              Papers are catalogued hierarchically by College, Course, Semester, Subject, Year, and Exam Type (such as
-              End Semester, Mid Semester, or Back Examination). This structured approach allows students to filter
-              directly to what they need without sifting through unrelated materials.
-            </p>
-          </section>
-
-          {/* How moderation works */}
-          <section>
-            <h2 className="text-base font-semibold text-ink mb-2">How moderation works</h2>
-            <p>
-              Every uploaded document undergoes verification before becoming publicly visible in the Question Bank. Our
-              student reviewers check the image legibility, subject alignment, semester code, and exam year to ensure
-              the repository remains accurate and trustworthy.
-            </p>
-          </section>
-
-          {/* Simple CTA */}
-          <div className="pt-6 border-t border-line flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-            <div>
-              <p className="font-semibold text-ink">Have question papers to share?</p>
-              <p className="text-xs text-muted">Contribute to the student community.</p>
-            </div>
-            <div className="flex gap-2.5">
-              <ButtonLink to="/upload" variant="primary" size="sm">
-                Upload Paper
-              </ButtonLink>
-              <ButtonLink to="/questions" variant="secondary" size="sm">
-                Question Bank
-              </ButtonLink>
-            </div>
+      {/* Editorial Header */}
+      <section className="border-b border-[#D9DEE5] bg-[#F7F7F4] py-10 sm:py-14 bg-archive-grid">
+        <Container className="max-w-4xl">
+          <div className="inline-flex items-center gap-2 rounded-md border border-[#D9DEE5] bg-white px-3 py-1 font-mono text-xs font-bold text-[#081C2C] shadow-2xs mb-4">
+            <span className="text-[#2563EB]">●</span>
+            <span>ARCHIVE MISSION / 18</span>
+            <span className="text-[#CBD5E1]">|</span>
+            <span className="text-[#667085]">ABOUT THE REPOSITORY</span>
           </div>
-        </div>
+
+          <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-[#081C2C]">
+            About MPC Questions
+          </h1>
+          <p className="mt-3 text-base text-[#4B5563] sm:text-lg leading-relaxed">
+            A digital academic repository built specifically for students of MPC Autonomous College, Baripada.
+          </p>
+        </Container>
+      </section>
+
+      {/* Structured Editorial Content */}
+      <Container className="max-w-4xl py-10 sm:py-16">
+        <article className="space-y-12 text-base leading-relaxed text-[#4B5563]">
+          {/* Section 18: The Problem */}
+          <div>
+            <span className="font-mono text-xs font-bold uppercase tracking-wider text-[#2563EB] block mb-1">
+              01 / CONTEXT
+            </span>
+            <h2 className="text-2xl font-bold tracking-tight text-[#081C2C] mb-3">
+              The Problem
+            </h2>
+            <p className="mb-4">
+              Every semester before mid-term and end-term examinations, thousands of students scramble to find previous-year question papers. In most cases, preparation materials are scattered across chaotic WhatsApp groups, inactive Telegram channels, broken Google Drive links, and photocopy binders passed around college corridors.
+            </p>
+            <p>
+              Papers are frequently mislabeled, corrupted, missing pages, or lost completely once a senior batch graduates. Students end up wasting valuable study time hunting for papers instead of analyzing them.
+            </p>
+          </div>
+
+          {/* Section 18: The Goal */}
+          <div className="rounded-2xl border border-[#D9DEE5] bg-white p-6 sm:p-8 shadow-paper">
+            <span className="font-mono text-xs font-bold uppercase tracking-wider text-[#2563EB] block mb-1">
+              02 / PRINCIPLE
+            </span>
+            <h2 className="text-2xl font-bold tracking-tight text-[#081C2C] mb-3">
+              The Goal: One Organized Place
+            </h2>
+            <p className="text-[#081C2C] font-semibold text-lg mb-3">
+              MPC Questions was established with a singular, information-first mission: help any student find the exact question paper they need within seconds.
+            </p>
+            <p className="text-[#4B5563]">
+              No advertisements, no mandatory account logins, no paywalls, and no corporate clutter. Just a clean, accessible catalog organized systematically by Course, Semester, Subject, and Academic Year.
+            </p>
+          </div>
+
+          {/* How It Works */}
+          <div>
+            <span className="font-mono text-xs font-bold uppercase tracking-wider text-[#2563EB] block mb-1">
+              03 / COMMUNITY
+            </span>
+            <h2 className="text-2xl font-bold tracking-tight text-[#081C2C] mb-3">
+              Community Moderation & Standards
+            </h2>
+            <p className="mb-4">
+              The repository grows through student submissions. Whenever a student has access to an examination paper that isn't yet catalogued, they can scan or photograph it and upload it directly.
+            </p>
+            <p>
+              To maintain academic integrity and visual quality, every submission undergoes verification before appearing in the public Question Bank. Papers are checked for legibility, accurate semester codes, and official university formatting.
+            </p>
+          </div>
+
+          {/* Action CTAs */}
+          <div className="flex flex-wrap items-center gap-3.5 border-t border-[#D9DEE5] pt-8">
+            <Link
+              to="/questions"
+              className="group inline-flex items-center gap-2 rounded-xl bg-[#081C2C] px-5 py-3 font-mono text-xs font-bold text-white shadow-paper hover:bg-[#2563EB] transition-all"
+            >
+              <span>EXPLORE QUESTION BANK</span>
+              <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+            </Link>
+
+            <Link
+              to="/upload"
+              className="inline-flex items-center gap-2 rounded-xl border border-[#D9DEE5] bg-white px-5 py-3 font-mono text-xs font-semibold text-[#081C2C] hover:border-[#081C2C] transition-colors shadow-2xs"
+            >
+              <FileUp className="h-4 w-4 text-[#667085]" />
+              <span>CONTRIBUTE A PAPER</span>
+            </Link>
+          </div>
+        </article>
       </Container>
     </Page>
   );

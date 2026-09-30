@@ -1,21 +1,20 @@
-import { Check } from "lucide-react";
+import { ArrowRight, CheckCircle2, FileUp, Info, RotateCcw, ShieldCheck } from "lucide-react";
 import { useState, type FormEvent } from "react";
-import { useSearchParams } from "react-router-dom";
-import { Button, ButtonLink } from "@/components/Button";
-import { SelectField } from "@/components/Field";
+import { Link, useSearchParams } from "react-router-dom";
 import { Container, Page } from "@/components/Layout";
+import { SelectDropdown, type DropdownOption } from "@/components/SelectDropdown";
 import { UploadDropzone } from "@/components/UploadDropzone";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { useQuery } from "@/hooks/useQuery";
 import { ApiError, getColleges, getCourses, getExamTypes, getSubjects, submitUpload } from "@/services/api";
 import type { ExamType } from "@/types";
 
-const YEARS = Array.from({ length: 12 }, (_, i) => 2026 - i);
+const YEARS = Array.from({ length: 8 }, (_, i) => 2026 - i);
 
 type Errors = Partial<Record<"college" | "course" | "semester" | "subject" | "year" | "examType" | "file", string>>;
 
 export default function Upload() {
-  usePageMeta("Upload a Question Paper", "Can't find a paper? Upload yours and help build the collection.");
+  usePageMeta("Upload a Question Paper", "Can't find a paper? Add it to the student repository.");
   const [params] = useSearchParams();
 
   const [college, setCollege] = useState(params.get("college") ?? "mpc");
@@ -34,7 +33,10 @@ export default function Upload() {
   const coursesQuery = useQuery(() => getCourses(college || undefined), [college]);
   const examTypesQuery = useQuery(getExamTypes);
   const subjectsQuery = useQuery(
-    () => (course && semester ? getSubjects(course, Number(semester), college || undefined) : Promise.resolve([])),
+    () =>
+      course && semester
+        ? getSubjects(course, Number(semester), college || undefined)
+        : Promise.resolve([]),
     [course, semester, college],
   );
 
@@ -76,43 +78,98 @@ export default function Upload() {
         e.kind === "invalid"
           ? e.message
           : e.kind === "network"
-          ? "Network error. Please check your connection."
-          : "Something went wrong. Please try again.",
+            ? "Network error. Please check your connection."
+            : "Something went wrong. Please try again.",
       );
       setStatus("error");
     }
   };
 
-  const handleReset = () => {
-    setFile(null);
-    setSubject("");
-    setYear("");
-    setStatus("idle");
-  };
+  // Build SelectDropdown options
+  const collegeOptions: DropdownOption[] = (collegesQuery.data ?? []).map((c) => ({
+    value: c.id,
+    label: c.name,
+    sublabel: c.location,
+    badge: c.code,
+  }));
 
-  // 18. UPLOAD SUCCESS STATE matching prompt exactly:
-  // ✓ Paper submitted
-  // Thanks for contributing to MPC Questions.
-  // Your paper will appear after review.
-  // [ Back to Question Bank ]
+  const courseOptions: DropdownOption[] = [
+    { value: "", label: "Select course..." },
+    ...(coursesQuery.data ?? []).map((c) => ({
+      value: c.id,
+      label: `${c.code} — ${c.name}`,
+      badge: `${c.semesters} Sem`,
+    })),
+  ];
+
+  const semesterOptions: DropdownOption[] = [
+    { value: "", label: "Select semester..." },
+    ...Array.from({ length: maxSemesters }, (_, i) => ({
+      value: String(i + 1),
+      label: `Semester ${i + 1}`,
+      badge: `Sem ${i + 1}`,
+    })),
+  ];
+
+  const subjectOptions: DropdownOption[] = [
+    { value: "", label: course && semester ? "Select subject..." : "Choose course & semester first" },
+    ...(subjectsQuery.data ?? []).map((s) => ({
+      value: s.id,
+      label: `${s.shortName} — ${s.name}`,
+    })),
+  ];
+
+  const yearOptions: DropdownOption[] = [
+    { value: "", label: "Select year..." },
+    ...YEARS.map((y) => ({
+      value: String(y),
+      label: `${y} Examination`,
+      badge: String(y),
+    })),
+  ];
+
+  const examTypeOptions: DropdownOption[] = (examTypesQuery.data ?? []).map((et) => ({
+    value: et,
+    label: et,
+  }));
+
   if (status === "success") {
     return (
       <Page>
-        <Container className="max-w-lg py-16 text-center">
-          <div className="mx-auto mb-4 grid h-12 w-12 place-items-center rounded bg-brand text-white">
-            <Check className="h-6 w-6" strokeWidth={3} aria-hidden />
-          </div>
-          <h1 className="text-xl font-bold tracking-tight text-ink">✓ Paper submitted</h1>
-          <p className="mt-2 text-sm text-ink-soft">Thanks for contributing to MPC Questions.</p>
-          <p className="mt-1 text-xs text-muted">Your paper will appear after review.</p>
+        <Container className="max-w-xl py-12 sm:py-16 text-center">
+          <div className="rounded-2xl border border-line bg-surface p-8 shadow-subtle">
+            <div className="mx-auto mb-4 grid h-14 w-14 place-items-center rounded-2xl bg-emerald-50 text-emerald-600">
+              <CheckCircle2 className="h-8 w-8" />
+            </div>
 
-          <div className="mt-8 flex flex-col sm:flex-row justify-center gap-3">
-            <ButtonLink to="/questions" variant="primary" size="md">
-              Back to Question Bank
-            </ButtonLink>
-            <Button variant="secondary" size="md" onClick={handleReset}>
-              Upload another
-            </Button>
+            <h1 className="text-2xl font-bold tracking-tight text-navy">
+              Question Paper Submitted
+            </h1>
+            <p className="mt-2 text-sm text-ink-muted leading-relaxed max-w-md mx-auto">
+              Thank you for contributing! Your paper has been submitted to the queue and will be reviewed by student moderators before appearing in the public archive.
+            </p>
+
+            <div className="mt-7 flex flex-wrap justify-center gap-3">
+              <Link
+                to="/questions"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-academic-blue px-4 py-2.5 text-xs font-semibold text-white shadow-xs hover:bg-academic-blue-dark transition-colors"
+              >
+                <span>Browse Question Bank</span>
+                <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+              <button
+                type="button"
+                onClick={() => {
+                  setStatus("idle");
+                  setFile(null);
+                  setSubject("");
+                }}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface px-4 py-2.5 text-xs font-semibold text-navy hover:bg-surface-soft transition-colors"
+              >
+                <RotateCcw className="h-3.5 w-3.5" />
+                <span>Upload Another Paper</span>
+              </button>
+            </div>
           </div>
         </Container>
       </Page>
@@ -121,147 +178,176 @@ export default function Upload() {
 
   return (
     <Page>
-      <Container className="max-w-xl py-8 sm:py-12">
-        {/* 16. Header */}
-        <header className="mb-6">
-          <h1 className="text-2xl font-bold tracking-tight text-ink sm:text-3xl">Upload a Question Paper</h1>
-          <p className="mt-1 text-sm text-muted">
-            Can't find a paper? Upload yours and help build the collection.
-          </p>
-        </header>
+      {/* Editorial Header */}
+      <section className="border-b border-[#D9DEE5] bg-[#F7F7F4] py-8 sm:py-12 bg-archive-grid">
+        <Container className="max-w-3xl">
+          <div className="inline-flex items-center gap-2 rounded-md border border-[#D9DEE5] bg-white px-3 py-1 font-mono text-xs font-bold text-[#081C2C] shadow-2xs mb-3">
+            <span className="text-[#2563EB]">●</span>
+            <span>MPC ARCHIVE / 13</span>
+            <span className="text-[#CBD5E1]">|</span>
+            <span className="text-[#667085]">COMMUNITY INGESTION</span>
+          </div>
 
-        {/* Upload Form */}
-        <form onSubmit={onSubmit} noValidate className="space-y-5 rounded-md border border-line bg-white p-5 sm:p-6 shadow-xs">
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            {/* College * (Requirement: College must be part of the upload form for future multi-college support) */}
-            <div className="sm:col-span-2">
-              <SelectField
+          <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-[#081C2C]">
+            Upload a Question Paper
+          </h1>
+          <p className="mt-2 text-base text-[#4B5563] sm:text-lg leading-relaxed">
+            Missing an exam paper from your department? Upload clear photos or scanned PDFs to contribute to the student archive.
+          </p>
+
+          {/* Workflow Steps Indicator: 01 UPLOAD -> 02 VERIFY -> 03 ARCHIVE */}
+          <div className="mt-6 grid grid-cols-3 gap-3 border-t border-[#D9DEE5] pt-5">
+            <div className="flex items-center gap-2">
+              <span className="font-mono text-xs font-bold text-[#2563EB]">01</span>
+              <div>
+                <p className="font-mono text-xs font-bold text-[#081C2C]">UPLOAD</p>
+                <p className="text-[11px] text-[#667085] hidden sm:block">Submit PDF/Image</p>
+              </div>
+            </div>
+            <div className="flex items-center gap-2">
+              <span className="font-mono text-xs font-bold text-[#2563EB]">02</span>
+              <div>
+                <p className="font-mono text-xs font-bold text-[#081C2C]">VERIFY</p>
+                <p className="text-[11px] text-[#667085] hidden sm:block">Curated for Quality</p>
+              </div>
+            </div>
+            <div className="flex items-center gap-2">
+              <span className="font-mono text-xs font-bold text-[#2563EB]">03</span>
+              <div>
+                <p className="font-mono text-xs font-bold text-[#081C2C]">ARCHIVE</p>
+                <p className="text-[11px] text-[#667085] hidden sm:block">Open for Everyone</p>
+              </div>
+            </div>
+          </div>
+        </Container>
+      </section>
+
+      <Container className="max-w-3xl py-8 sm:py-12">
+        <form onSubmit={onSubmit} className="space-y-8">
+          {/* Section 1: Paper Details */}
+          <div className="rounded-2xl border border-[#D9DEE5] bg-white p-5 sm:p-7 shadow-paper">
+            <h2 className="text-base font-bold text-[#081C2C] border-b border-[#D9DEE5] pb-3 mb-4">
+              Paper Details
+            </h2>
+
+            <div className="space-y-4">
+              <SelectDropdown
                 label="College *"
                 value={college}
-                placeholder="Select College"
-                error={errors.college}
-                options={(collegesQuery.data ?? []).map((col) => ({
-                  value: col.id,
-                  label: `${col.name} (${col.code})`,
-                }))}
-                onChange={(e) => {
-                  setCollege(e.target.value);
+                options={collegeOptions}
+                onChange={(c) => {
+                  setCollege(c);
                   setCourse("");
                   setSubject("");
                 }}
               />
-            </div>
+              {errors.college && <p className="text-xs text-danger font-medium">{errors.college}</p>}
 
-            {/* Course * */}
-            <div>
-              <SelectField
-                label="Course *"
-                value={course}
-                placeholder="Select Course"
-                error={errors.course}
-                disabled={!college}
-                options={(coursesQuery.data ?? []).map((c) => ({
-                  value: c.id,
-                  label: `${c.code} — ${c.name}`,
-                }))}
-                onChange={(e) => {
-                  setCourse(e.target.value);
-                  setSubject("");
-                }}
-              />
-            </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <SelectDropdown
+                    label="Course *"
+                    value={course}
+                    options={courseOptions}
+                    onChange={(c) => {
+                      setCourse(c);
+                      setSubject("");
+                    }}
+                    searchable
+                  />
+                  {errors.course && <p className="mt-1 text-xs text-danger font-medium">{errors.course}</p>}
+                </div>
 
-            {/* Semester * */}
-            <div>
-              <SelectField
-                label="Semester *"
-                value={semester}
-                placeholder="Select Semester"
-                error={errors.semester}
-                disabled={!course}
-                options={Array.from({ length: maxSemesters }, (_, i) => ({
-                  value: String(i + 1),
-                  label: `Semester ${i + 1}`,
-                }))}
-                onChange={(e) => {
-                  setSemester(e.target.value);
-                  setSubject("");
-                }}
-              />
-            </div>
+                <div>
+                  <SelectDropdown
+                    label="Semester *"
+                    value={semester}
+                    options={semesterOptions}
+                    onChange={(s) => {
+                      setSemester(s);
+                      setSubject("");
+                    }}
+                    disabled={!course}
+                  />
+                  {errors.semester && <p className="mt-1 text-xs text-danger font-medium">{errors.semester}</p>}
+                </div>
+              </div>
 
-            {/* Subject * */}
-            <div className="sm:col-span-2">
-              <SelectField
-                label="Subject *"
-                value={subject}
-                placeholder="Select Subject"
-                error={errors.subject}
-                disabled={!course || !semester}
-                options={(subjectsQuery.data ?? []).map((s) => ({
-                  value: s.id,
-                  label: `${s.name} (${s.shortName})`,
-                }))}
-                onChange={(e) => setSubject(e.target.value)}
-              />
-            </div>
+              <div>
+                <SelectDropdown
+                  label="Subject *"
+                  value={subject}
+                  options={subjectOptions}
+                  onChange={setSubject}
+                  disabled={!course || !semester}
+                  searchable
+                />
+                {errors.subject && <p className="mt-1 text-xs text-danger font-medium">{errors.subject}</p>}
+              </div>
 
-            {/* Year * */}
-            <div>
-              <SelectField
-                label="Year *"
-                value={year}
-                placeholder="Select Year"
-                error={errors.year}
-                options={YEARS.map((y) => ({
-                  value: String(y),
-                  label: String(y),
-                }))}
-                onChange={(e) => setYear(e.target.value)}
-              />
-            </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <SelectDropdown
+                    label="Academic Year *"
+                    value={year}
+                    options={yearOptions}
+                    onChange={setYear}
+                  />
+                  {errors.year && <p className="mt-1 text-xs text-danger font-medium">{errors.year}</p>}
+                </div>
 
-            {/* Exam Type * */}
-            <div>
-              <SelectField
-                label="Exam Type *"
-                value={examType}
-                placeholder="Select Exam Type"
-                error={errors.examType}
-                options={(examTypesQuery.data ?? ["End Semester", "Mid Semester", "Back Examination", "Internal", "Practical"]).map((t) => ({
-                  value: t,
-                  label: t,
-                }))}
-                onChange={(e) => setExamType(e.target.value)}
-              />
+                <div>
+                  <SelectDropdown
+                    label="Exam Type *"
+                    value={examType}
+                    options={examTypeOptions}
+                    onChange={setExamType}
+                  />
+                  {errors.examType && <p className="mt-1 text-xs text-danger font-medium">{errors.examType}</p>}
+                </div>
+              </div>
             </div>
           </div>
 
-          {/* 17. Question Paper File Dropzone */}
-          <div className="pt-2">
-            <span className="block text-xs font-semibold uppercase tracking-wider text-ink-soft mb-1.5">
-              Question Paper *
-            </span>
-            <UploadDropzone file={file} onChange={setFile} error={errors.file} />
+          {/* Section 2: File Dropzone */}
+          <div className="rounded-2xl border border-[#D9DEE5] bg-white p-5 sm:p-7 shadow-paper">
+            <h2 className="text-base font-bold text-[#081C2C] border-b border-[#D9DEE5] pb-3 mb-4">
+              File Upload
+            </h2>
+
+            <UploadDropzone
+              file={file}
+              onChange={setFile}
+              error={errors.file}
+            />
+          </div>
+
+          {/* Review Explanation */}
+          <div className="flex items-start gap-3 rounded-xl border border-[#D9DEE5] bg-[#F7F7F4] p-4 text-xs text-[#4B5563]">
+            <ShieldCheck className="h-4 w-4 text-[#2563EB] shrink-0 mt-0.5" />
+            <p className="leading-relaxed">
+              <span className="font-bold text-[#081C2C]">Quality Assurance: </span>
+              Your upload will be reviewed by student moderators before being added to the public archive.
+              Please ensure photos and scans are clear and readable.
+            </p>
           </div>
 
           {status === "error" && (
-            <p role="alert" className="text-xs text-danger">
+            <div className="rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-600 font-mono">
               {failMsg}
-            </p>
+            </div>
           )}
 
-          {/* Submit Paper Button */}
-          <div className="pt-2">
-            <Button
+          {/* Submit Action */}
+          <div>
+            <button
               type="submit"
-              variant="primary"
-              size="md"
-              className="w-full font-semibold"
-              loading={status === "submitting"}
+              disabled={status === "submitting"}
+              className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#081C2C] px-6 font-mono text-xs font-bold uppercase tracking-wider text-white shadow-paper hover:bg-[#2563EB] transition-all duration-150 disabled:opacity-50"
             >
-              Submit Paper
-            </Button>
+              <FileUp className="h-4 w-4" />
+              <span>{status === "submitting" ? "Uploading Paper..." : "Submit Question Paper for Review"}</span>
+            </button>
           </div>
         </form>
       </Container>

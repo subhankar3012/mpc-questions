@@ -80,12 +80,20 @@ export function SearchBar({
       <form role="search" onSubmit={submit}>
         <div
           className={cn(
-            "flex items-center rounded-md border bg-white transition-colors",
-            focused ? "border-brand ring-1 ring-brand" : "border-line-strong",
-            size === "hero" ? "h-11 px-3 text-sm" : "h-9 px-2.5 text-xs",
+            "flex items-center rounded-xl border bg-surface transition-all duration-150 shadow-2xs",
+            focused
+              ? "border-academic-blue ring-2 ring-blue-500/15"
+              : "border-line hover:border-line-strong",
+            size === "hero" ? "h-11 px-3.5 text-sm" : "h-9 px-3 text-xs",
           )}
         >
-          <Search className={cn("shrink-0 text-muted mr-2", size === "hero" ? "h-4 w-4" : "h-3.5 w-3.5")} aria-hidden />
+          <Search
+            className={cn(
+              "shrink-0 text-ink-muted mr-2",
+              size === "hero" ? "h-4 w-4" : "h-3.5 w-3.5",
+            )}
+            aria-hidden="true"
+          />
           <label htmlFor={listId + "-input"} className="sr-only">
             Search question papers
           </label>
@@ -115,13 +123,13 @@ export function SearchBar({
             aria-expanded={open}
             aria-controls={listId}
             aria-activedescendant={active >= 0 ? `${listId}-${active}` : undefined}
-            className="min-w-0 flex-1 bg-transparent text-ink placeholder:text-muted focus:outline-none [&::-webkit-search-cancel-button]:hidden"
+            className="min-w-0 flex-1 bg-transparent text-navy placeholder:text-ink-faint focus:outline-none [&::-webkit-search-cancel-button]:hidden text-xs"
           />
           {q && (
             <button
               type="button"
               onClick={() => setQ("")}
-              className="grid h-5 w-5 shrink-0 place-items-center rounded text-muted hover:text-ink"
+              className="grid h-5 w-5 shrink-0 place-items-center rounded text-ink-muted hover:text-navy"
               aria-label="Clear search"
             >
               <X className="h-3.5 w-3.5" />
@@ -135,41 +143,52 @@ export function SearchBar({
         <div
           id={listId}
           role="listbox"
-          className="absolute left-0 right-0 top-full z-50 mt-1.5 overflow-hidden rounded-md border border-line bg-white shadow-md"
+          className="absolute left-0 right-0 top-full z-50 mt-1.5 overflow-hidden rounded-xl border border-line bg-surface shadow-popover"
         >
           <ul className="divide-y divide-line py-1 text-xs">
-            {results.map((r, i) => (
+            {results.map((paper, i) => (
               <li
-                key={r.id}
+                key={paper.id}
                 id={`${listId}-${i}`}
                 role="option"
-                aria-selected={active === i}
-                onMouseDown={() => go(paperUrl(r))}
+                aria-selected={i === active}
+                onMouseDown={(e) => {
+                  e.preventDefault();
+                  go(paperUrl(paper));
+                }}
+                onMouseEnter={() => setActive(i)}
                 className={cn(
-                  "flex cursor-pointer items-center justify-between gap-3 px-3 py-2 transition-colors",
-                  active === i ? "bg-brand-soft text-brand" : "hover:bg-black/5 text-ink",
+                  "flex cursor-pointer items-center justify-between gap-3 px-3.5 py-2.5 transition-colors",
+                  i === active ? "bg-blue-50 text-academic-blue" : "hover:bg-surface-soft text-navy",
                 )}
               >
                 <div className="flex items-center gap-2 min-w-0">
-                  <FileText className="h-3.5 w-3.5 text-muted shrink-0" />
-                  <div className="truncate">
-                    <span className="font-semibold">{r.subject}</span>
-                    <span className="text-muted ml-1.5 font-normal">
-                      ({r.college} · {r.course} · Sem {r.semester} · {r.year})
+                  <FileText className="h-4 w-4 shrink-0 text-ink-muted" />
+                  <div className="min-w-0 truncate">
+                    <span className="font-bold">{paper.subjectShort}</span>
+                    <span className="ml-1 text-ink-muted font-normal text-[11px] truncate">
+                      — {paper.subject}
+                    </span>
+                    <span className="ml-2 rounded bg-surface-soft px-1.5 py-0.2 text-[10px] text-ink-secondary">
+                      {paper.course} • Sem {paper.semester}
                     </span>
                   </div>
                 </div>
-                <ArrowRight className="h-3 w-3 text-muted shrink-0" />
+                <span className="text-[11px] font-bold text-navy shrink-0">{paper.year}</span>
               </li>
             ))}
           </ul>
-          <div className="border-t border-line bg-[#fbfaf6] px-3 py-1.5 text-right">
+          <div className="border-t border-line bg-surface-soft px-3 py-1.5 text-right">
             <button
               type="button"
-              onMouseDown={() => go(`/search?q=${encodeURIComponent(q.trim())}`)}
-              className="text-[11px] font-semibold text-brand hover:underline"
+              onMouseDown={(e) => {
+                e.preventDefault();
+                go(`/search?q=${encodeURIComponent(q.trim())}`);
+              }}
+              className="text-[11px] font-semibold text-academic-blue hover:underline inline-flex items-center gap-0.5"
             >
-              See all results for “{q}” →
+              <span>See all matching results</span>
+              <ArrowRight className="h-3 w-3" />
             </button>
           </div>
         </div>

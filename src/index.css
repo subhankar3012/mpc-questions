@@ -1,22 +1,43 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  --font-display: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-sans: "Manrope", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-display: "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "Space Mono", monospace;
 
-  --color-paper: #faf9f6;
-  --color-ink: #18181b;
-  --color-ink-soft: #3f3f46;
-  --color-muted: #71717a;
-  --color-line: #e4e4e7;
-  --color-line-strong: #d4d4d8;
-  --color-brand: #1d4ed8;
-  --color-brand-dark: #1e40af;
-  --color-brand-soft: #eff6ff;
-  --color-success: #15803d;
-  --color-success-soft: #f0fdf4;
-  --color-danger: #b91c1c;
-  --color-danger-soft: #fef2f2;
+  /* Modern University Archive Color System */
+  --color-navy: #081C2C;
+  --color-navy-dark: #05131E;
+  --color-navy-soft: #0E2A42;
+  --color-academic-blue: #2563EB;
+  --color-academic-blue-dark: #1D4ED8;
+  --color-electric-blue: #3B82F6;
+  --color-blue-soft: #EFF6FF;
+
+  /* Off-White & Surfaces */
+  --color-offwhite: #F7F7F4;
+  --color-paper: #FFFFFF;
+  --color-surface-soft: #F1F3F5;
+  --color-border: #D9DEE5;
+  --color-border-dark: #CBD5E1;
+
+  /* Typography */
+  --color-ink: #111827;
+  --color-ink-muted: #667085;
+  --color-ink-light: #98A2B3;
+
+  /* Legacy aliases to prevent breakage in child components */
+  --color-brand: #2563EB;
+  --color-brand-dark: #1D4ED8;
+  --color-brand-soft: #EFF6FF;
+  --color-muted: #667085;
+  --color-ink-soft: #4B5563;
+  --color-line: #D9DEE5;
+  --color-line-strong: #CBD5E1;
+
+  /* Feedback */
+  --color-success: #16A34A;
+  --color-danger: #DC2626;
 }
 
 html {
@@ -25,7 +46,7 @@ html {
 }
 
 body {
-  background: var(--color-paper);
+  background-color: var(--color-offwhite);
   color: var(--color-ink);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
@@ -33,16 +54,37 @@ body {
   overflow-x: hidden;
 }
 
+/* Subtle academic paper grid pattern */
+.bg-archive-grid {
+  background-image: radial-gradient(rgba(8, 28, 44, 0.08) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+.bg-archive-grid-dark {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.12) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+/* Accessible focus ring */
 :focus-visible {
-  outline: 2px solid var(--color-brand);
+  outline: 2px solid var(--color-academic-blue);
   outline-offset: 2px;
-  border-radius: 4px;
 }
 
-.pb-safe {
-  padding-bottom: env(safe-area-inset-bottom);
+/* Refined paper & archive shadows */
+.shadow-paper {
+  box-shadow: 0 4px 20px -2px rgba(8, 28, 44, 0.06), 0 2px 6px -1px rgba(8, 28, 44, 0.04);
 }
 
+.shadow-paper-elevated {
+  box-shadow: 0 16px 36px -6px rgba(8, 28, 44, 0.14), 0 6px 14px -2px rgba(8, 28, 44, 0.08);
+}
+
+.shadow-navy-card {
+  box-shadow: 0 16px 40px -8px rgba(8, 28, 44, 0.25), 0 6px 16px -2px rgba(8, 28, 44, 0.15);
+}
+
+/* Skeleton shimmer */
 @keyframes shimmer {
   100% {
     transform: translateX(100%);
@@ -52,16 +94,17 @@ body {
 .skeleton {
   position: relative;
   overflow: hidden;
-  background: #edece9;
-  border-radius: 4px;
+  background: #E5E9EF;
+  border-radius: 6px;
 }
+
 .skeleton::after {
   content: "";
   position: absolute;
   inset: 0;
   transform: translateX(-100%);
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.6), transparent);
-  animation: shimmer 1.4s infinite;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.7), transparent);
+  animation: shimmer 1.5s infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {

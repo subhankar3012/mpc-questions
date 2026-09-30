@@ -1,4 +1,4 @@
-import { Check, FileText, RefreshCw, UploadCloud } from "lucide-react";
+import { Check, FileText, Trash2, Upload, UploadCloud } from "lucide-react";
 import { useRef, useState, type DragEvent } from "react";
 import { fileSize } from "@/lib/format";
 import { validateFile } from "@/services/api";
@@ -42,50 +42,50 @@ export function UploadDropzone({ file, onChange, error }: Props) {
       />
 
       {file ? (
-        /* Selected State matching section 17:
-           ✓ DBMS_2024.pdf
-           2.4 MB
-           [ Replace ]
-        */
-        <div className="rounded-md border border-line bg-white p-4 shadow-2xs">
+        /* Selected State: filename, file size, icon, remove */
+        <div className="rounded-xl border border-line bg-surface p-4 shadow-xs">
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
-              <span className="grid h-8 w-8 shrink-0 place-items-center rounded bg-brand-soft text-brand font-bold text-xs" aria-hidden>
-                <Check className="h-4 w-4" />
+              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-blue-50 text-academic-blue" aria-hidden="true">
+                <FileText className="h-5 w-5" />
               </span>
               <div className="min-w-0">
-                <p className="truncate text-sm font-semibold text-ink flex items-center gap-1.5">
-                  <span>✓</span>
-                  <span>{file.name}</span>
+                <p className="truncate text-sm font-bold text-navy flex items-center gap-1.5">
+                  <Check className="h-4 w-4 text-emerald-600 shrink-0" />
+                  <span className="truncate">{file.name}</span>
                 </p>
-                <p className="text-xs text-muted">{fileSize(file.size)}</p>
+                <p className="text-xs text-ink-muted mt-0.5">
+                  {fileSize(file.size)} • Ready for submission
+                </p>
               </div>
             </div>
 
-            <button
-              type="button"
-              onClick={() => inputRef.current?.click()}
-              className="inline-flex items-center gap-1 rounded border border-line bg-white px-2.5 py-1 text-xs font-medium text-ink hover:border-line-strong hover:bg-black/5 transition-colors"
-            >
-              <RefreshCw className="h-3 w-3" />
-              Replace
-            </button>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => inputRef.current?.click()}
+                className="rounded-lg border border-line px-2.5 py-1.5 text-xs font-semibold text-navy hover:bg-surface-soft shadow-2xs"
+              >
+                Change
+              </button>
+              <button
+                type="button"
+                onClick={() => onChange(null)}
+                className="grid h-8 w-8 place-items-center rounded-lg text-ink-muted hover:text-danger hover:bg-danger-soft transition-colors"
+                title="Remove file"
+              >
+                <Trash2 className="h-4 w-4" />
+              </button>
+            </div>
           </div>
         </div>
       ) : (
-        /* Empty Dropzone matching section 17:
-           ┌─────────────────────────────────────┐
-           │                                     │
-           │         Upload Question Paper       │
-           │                                     │
-           │       Drag & drop or Choose File    │
-           │                                     │
-           │            PDF · JPG · PNG          │
-           │                                     │
-           └─────────────────────────────────────┘
-        */
-        <label
-          htmlFor="question-paper-file"
+        /* Dropzone Box matching Section 16 */
+        <div
+          role="button"
+          tabIndex={0}
+          onClick={() => inputRef.current?.click()}
+          onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && inputRef.current?.click()}
           onDragOver={(e) => {
             e.preventDefault();
             setIsDragOver(true);
@@ -93,24 +93,34 @@ export function UploadDropzone({ file, onChange, error }: Props) {
           onDragLeave={() => setIsDragOver(false)}
           onDrop={handleDrop}
           className={cn(
-            "flex cursor-pointer flex-col items-center justify-center rounded-md border border-dashed py-8 px-4 text-center transition-colors",
+            "group relative flex flex-col items-center justify-center rounded-2xl border-2 border-dashed p-8 text-center transition-all duration-150 cursor-pointer",
             isDragOver
-              ? "border-brand bg-brand-soft/40"
+              ? "border-academic-blue bg-blue-50/50"
               : displayedError
-              ? "border-danger bg-danger-soft/30"
-              : "border-line-strong bg-white hover:border-ink/40",
+                ? "border-danger bg-danger-soft/20"
+                : "border-line bg-surface hover:border-academic-blue/60 hover:bg-surface-soft/40 shadow-xs",
           )}
         >
-          <UploadCloud className="h-6 w-6 text-muted mb-2" aria-hidden />
-          <p className="text-sm font-semibold text-ink">Upload Question Paper</p>
-          <p className="mt-1 text-xs text-ink-soft">Drag & drop or Choose File</p>
-          <p className="mt-2 text-[11px] uppercase tracking-wider text-muted">PDF · JPG · PNG</p>
-        </label>
+          <div className="mb-3 grid h-12 w-12 place-items-center rounded-xl bg-blue-50 text-academic-blue group-hover:scale-105 transition-transform">
+            <Upload className="h-6 w-6" />
+          </div>
+
+          <p className="text-sm font-bold text-navy">
+            Drop your paper here
+          </p>
+          <p className="mt-1 text-xs text-ink-muted">
+            or <span className="font-semibold text-academic-blue group-hover:underline">browse files</span> from your computer
+          </p>
+
+          <span className="mt-3 rounded-full bg-surface-soft px-2.5 py-0.5 text-[11px] font-medium text-ink-muted">
+            PDF, JPG, PNG (up to 15MB)
+          </span>
+        </div>
       )}
 
       {displayedError && (
-        <p role="alert" className="mt-1.5 text-xs text-danger">
-          {displayedError}
+        <p className="mt-2 text-xs font-semibold text-danger flex items-center gap-1">
+          <span>●</span> {displayedError}
         </p>
       )}
     </div>

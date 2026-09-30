@@ -1,107 +1,378 @@
-import { ArrowRight, FileUp } from "lucide-react";
+import { motion } from "framer-motion";
+import { ArrowRight, BookOpen, ChevronRight, FileUp, Sparkles } from "lucide-react";
 import { Link } from "react-router-dom";
-import { ButtonLink } from "@/components/Button";
 import { Container, Page } from "@/components/Layout";
-import { PaperFinder } from "@/components/PaperFinder";
-import { PaperList } from "@/components/PaperRow";
-import { ErrorState, PaperRowSkeleton } from "@/components/States";
+import { PaperStackVisual } from "@/components/PaperStackVisual";
+import { StepFinder } from "@/components/StepFinder";
+import { UploadWorkflowVisual } from "@/components/UploadWorkflowVisual";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { useQuery } from "@/hooks/useQuery";
-import { getCourses, getRecentQuestions } from "@/services/api";
+import { paperUrl } from "@/lib/format";
+import { getRecentQuestions } from "@/services/api";
+import { store } from "@/services/store";
 
 export default function Home() {
-  usePageMeta("", "Find question papers from your college, course, semester and subject.");
-  const coursesQuery = useQuery(getCourses);
-  const recentQuery = useQuery(() => getRecentQuestions(5));
+  usePageMeta("", "Digital question paper repository for MPC Autonomous College, Baripada.");
+  const recentQuery = useQuery(() => getRecentQuestions(6));
+
+  const db = store.get();
+  const totalPapers = db.papers.length;
+  const totalCourses = db.courses.length;
+
+  const categories = [
+    {
+      num: "01",
+      title: "Undergraduate",
+      list: "BA · B.Sc · B.Com · BCA · BBA",
+      path: "/questions?college=mpc",
+      tag: "Explore UG",
+    },
+    {
+      num: "02",
+      title: "Postgraduate",
+      list: "MA · M.Sc · M.Com · MCA",
+      path: "/questions?course=mca",
+      tag: "Explore PG",
+    },
+    {
+      num: "03",
+      title: "ITEP / B.Ed",
+      list: "Integrated Teacher Education Programmes",
+      path: "/questions?college=mpc",
+      tag: "Explore ITEP",
+    },
+    {
+      num: "04",
+      title: "Professional",
+      list: "MBA · B.Sc ITM · Data Science & Allied",
+      path: "/questions?course=bsc-itm",
+      tag: "Explore Professional",
+    },
+  ];
+
+  const archiveYears = [2025, 2024, 2023, 2022, 2021];
 
   return (
     <Page>
-      <Container className="max-w-4xl py-8 sm:py-12">
-        {/* 6. Top section: Minimalist, information-first */}
-        <section className="mb-8">
-          <h1 className="text-2xl font-bold tracking-tight text-ink sm:text-3xl">
-            Previous Year Questions,<br />
-            <span className="text-ink-soft">All in One Place.</span>
-          </h1>
-          <p className="mt-2 text-sm text-muted sm:text-base max-w-xl">
-            Find question papers from your college, course, semester and subject.
-          </p>
-        </section>
+      {/* 5 & 6. HERO SECTION: Split Editorial Composition */}
+      <section className="relative overflow-hidden border-b border-[#D9DEE5] bg-[#F7F7F4] py-12 sm:py-16 lg:py-20 bg-archive-grid">
+        <Container className="max-w-7xl">
+          <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12">
+            {/* LEFT: Editorial Heading & Context */}
+            <div className="lg:col-span-7">
+              {/* Eyebrow Label */}
+              <div className="inline-flex items-center gap-2 rounded-md border border-[#D9DEE5] bg-white px-3 py-1 font-mono text-xs font-bold text-[#081C2C] shadow-2xs mb-4">
+                <span className="text-[#2563EB]">●</span>
+                <span>MPC QUESTIONS / 01</span>
+                <span className="text-[#CBD5E1]">|</span>
+                <span className="text-[#667085]">BARIPADA ARCHIVE</span>
+              </div>
 
-        {/* 7. Main Paper Finder (Structured progressive selection) */}
-        <section className="mb-10">
-          <PaperFinder />
-        </section>
+              {/* Large Impact Heading */}
+              <h1 className="text-4xl font-extrabold tracking-tight text-[#081C2C] sm:text-5xl lg:text-6xl sm:leading-[1.12]">
+                Previous Year <br />
+                Questions, <br />
+                <span className="text-[#2563EB]">Sorted.</span>
+              </h1>
 
-        {/* 9. Quick Access / Browse by Course */}
-        <section className="mb-10">
-          <div className="mb-3 flex items-center justify-between">
-            <h2 className="text-xs font-semibold uppercase tracking-wider text-muted">Quick Access</h2>
-            <Link to="/courses" className="text-xs font-medium text-brand hover:underline flex items-center gap-1">
-              All Courses <ArrowRight className="h-3 w-3" />
-            </Link>
+              {/* Supporting Editorial Text */}
+              <p className="mt-5 max-w-xl text-base text-[#4B5563] sm:text-lg leading-relaxed">
+                Find and download authentic question papers from MPC Autonomous College
+                by course, semester, subject and academic year. An open archive built for students.
+              </p>
+
+              {/* Hero Action Buttons */}
+              <div className="mt-8 flex flex-wrap items-center gap-3.5">
+                <Link
+                  to="/questions"
+                  className="group inline-flex items-center gap-2.5 rounded-xl bg-[#081C2C] px-6 py-3.5 text-sm font-bold text-white shadow-paper hover:bg-[#2563EB] transition-all duration-200"
+                >
+                  <span>Explore Question Bank</span>
+                  <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                </Link>
+
+                <Link
+                  to="/courses"
+                  className="inline-flex items-center gap-2 rounded-xl border border-[#D9DEE5] bg-white px-5 py-3.5 text-sm font-semibold text-[#081C2C] hover:bg-[#F1F3F5] transition-colors shadow-2xs"
+                >
+                  <BookOpen className="h-4 w-4 text-[#667085]" />
+                  <span>Browse Courses</span>
+                </Link>
+              </div>
+
+              {/* Subtle micro-details */}
+              <div className="mt-10 flex items-center gap-6 border-t border-[#D9DEE5] pt-4 font-mono text-[11px] text-[#667085]">
+                <span>COLLEGE EST. 1948</span>
+                <span>•</span>
+                <span>AUTONOMOUS CURRICULUM</span>
+                <span>•</span>
+                <span>FREE & OPEN ACCESS</span>
+              </div>
+            </div>
+
+            {/* RIGHT: Authentic Paper Stack Visual Representation */}
+            <div className="lg:col-span-5">
+              <PaperStackVisual />
+            </div>
           </div>
-          <div className="flex flex-wrap gap-2">
-            {(coursesQuery.data ?? []).map((c) => (
-              <Link
-                key={c.id}
-                to={`/questions?course=${c.id}`}
-                className="inline-flex items-center gap-1.5 rounded border border-line bg-white px-3.5 py-1.5 text-xs font-semibold text-ink hover:border-line-strong hover:bg-black/[0.02] transition-colors shadow-2xs"
-              >
-                <span>{c.code}</span>
-                <span className="text-muted font-normal">({c.semesters} Sem)</span>
-              </Link>
-            ))}
-            <Link
-              to="/courses"
-              className="inline-flex items-center gap-1 rounded border border-dashed border-line-strong px-3 py-1.5 text-xs font-medium text-muted hover:text-ink hover:border-ink/40 transition-colors"
-            >
-              Other Courses →
-            </Link>
-          </div>
-        </section>
+        </Container>
+      </section>
 
-        {/* 10. Recently Added Papers */}
-        <section className="mb-12">
-          <div className="mb-3 flex items-center justify-between">
-            <h2 className="text-sm font-semibold tracking-tight text-ink">Recently Added</h2>
-            <Link to="/questions" className="text-xs font-medium text-brand hover:underline">
-              View all papers
-            </Link>
-          </div>
+      {/* 7. THE MAIN FINDER: Dark Navy Section */}
+      <section className="relative -mt-6 sm:-mt-8 z-20">
+        <Container className="max-w-7xl">
+          <StepFinder />
+        </Container>
+      </section>
 
-          {recentQuery.error ? (
-            <ErrorState error={recentQuery.error} onRetry={recentQuery.retry} />
-          ) : recentQuery.loading || !recentQuery.data ? (
-            <PaperRowSkeleton count={4} />
-          ) : (
-            <PaperList papers={recentQuery.data} showCollege={false} actionText="View →" />
-          )}
-        </section>
-
-        {/* 11. Missing Paper CTA */}
-        <section className="rounded-md border border-line bg-[#fbfaf6] p-5 sm:p-6 transition-colors">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      {/* 8. CATEGORY: UG / PG / ITEP / PROFESSIONAL (Large Editorial Cards) */}
+      <section className="py-16 sm:py-20">
+        <Container className="max-w-7xl">
+          <div className="mb-10 flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[#D9DEE5] pb-6">
             <div>
-              <h2 className="text-sm font-semibold text-ink">Can't find a question paper?</h2>
-              <p className="mt-1 text-xs text-ink-soft max-w-lg leading-relaxed">
-                If you have the paper, upload it and help other students find it.
+              <div className="font-mono text-xs font-bold uppercase tracking-wider text-[#2563EB] mb-1">
+                Programme Directory
+              </div>
+              <h2 className="text-3xl font-extrabold tracking-tight text-[#081C2C]">
+                Explore the Archive
+              </h2>
+              <p className="mt-1 text-sm text-[#667085]">
+                Browse question papers categorized by university academic streams.
               </p>
             </div>
-            <div className="shrink-0">
-              <ButtonLink
-                to="/upload"
-                variant="secondary"
-                size="md"
-                className="font-semibold text-xs"
-                icon={<FileUp className="h-3.5 w-3.5" />}
+
+            <Link
+              to="/courses"
+              className="group inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#2563EB] hover:text-[#1D4ED8]"
+            >
+              <span>View All 18 Programmes</span>
+              <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+            </Link>
+          </div>
+
+          {/* Four Large Editorial Cards */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+            {categories.map((cat) => (
+              <Link
+                key={cat.num}
+                to={cat.path}
+                className="group relative flex flex-col justify-between rounded-2xl border border-[#D9DEE5] bg-white p-6 sm:p-7 shadow-paper transition-all duration-200 hover:-translate-y-1 hover:border-[#2563EB] hover:shadow-paper-elevated"
               >
-                Upload a Paper
-              </ButtonLink>
+                <div>
+                  {/* Top-left bold numbering & thin blue accent line */}
+                  <div className="flex items-center justify-between mb-4">
+                    <span className="font-mono text-2xl font-black tracking-tighter text-[#081C2C] group-hover:text-[#2563EB] transition-colors">
+                      {cat.num}
+                    </span>
+                    <span className="h-[2px] w-8 bg-[#2563EB] transition-all group-hover:w-12" />
+                  </div>
+
+                  <h3 className="text-xl font-extrabold tracking-tight text-[#081C2C] group-hover:text-[#2563EB] transition-colors">
+                    {cat.title}
+                  </h3>
+
+                  <p className="mt-2 text-xs font-medium text-[#667085] leading-relaxed">
+                    {cat.list}
+                  </p>
+                </div>
+
+                <div className="mt-8 flex items-center justify-between border-t border-[#D9DEE5]/80 pt-4 text-xs font-bold text-[#2563EB]">
+                  <span>{cat.tag}</span>
+                  <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1.5" />
+                </div>
+              </Link>
+            ))}
+          </div>
+        </Container>
+      </section>
+
+      {/* 12. STATISTICS: Full-width Navy Banner */}
+      <section className="bg-[#081C2C] py-12 text-white border-y border-[#0E2A42] bg-archive-grid-dark">
+        <Container className="max-w-7xl">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-6 sm:gap-8 divide-y sm:divide-y-0 sm:divide-x divide-white/10">
+            <div className="pt-4 sm:pt-0 sm:px-6 first:pl-0">
+              <span className="font-mono text-[10px] uppercase tracking-widest text-[#3B82F6] block mb-1">
+                REPOSITORY SIZE
+              </span>
+              <p className="font-mono text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight">
+                {totalPapers}+
+              </p>
+              <p className="mt-1 text-xs text-[#98A2B3]">Question Papers Catalogued</p>
+            </div>
+
+            <div className="pt-4 sm:pt-0 sm:px-6">
+              <span className="font-mono text-[10px] uppercase tracking-widest text-[#3B82F6] block mb-1">
+                ACADEMIC PROGRAMMES
+              </span>
+              <p className="font-mono text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight">
+                {totalCourses}
+              </p>
+              <p className="mt-1 text-xs text-[#98A2B3]">Undergraduate & Master Tracks</p>
+            </div>
+
+            <div className="pt-4 sm:pt-0 sm:px-6">
+              <span className="font-mono text-[10px] uppercase tracking-widest text-[#3B82F6] block mb-1">
+                EXAM SESSIONS
+              </span>
+              <p className="font-mono text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight">
+                05+
+              </p>
+              <p className="mt-1 text-xs text-[#98A2B3]">2021 — 2025 Regular & Back</p>
+            </div>
+
+            <div className="pt-4 sm:pt-0 sm:px-6">
+              <span className="font-mono text-[10px] uppercase tracking-widest text-[#3B82F6] block mb-1">
+                STATUS
+              </span>
+              <p className="font-mono text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-[#3B82F6]">
+                100%
+              </p>
+              <p className="mt-1 text-xs text-[#98A2B3]">Free & Open For MPC Students</p>
             </div>
           </div>
-        </section>
-      </Container>
+        </Container>
+      </section>
+
+      {/* 10. RECENT PAPERS: Editorial Document Archive Section */}
+      <section className="py-16 sm:py-20">
+        <Container className="max-w-7xl">
+          <div className="mb-8 flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[#D9DEE5] pb-5">
+            <div>
+              <div className="font-mono text-xs font-bold uppercase tracking-wider text-[#2563EB] mb-1">
+                Latest Additions
+              </div>
+              <h2 className="text-3xl font-extrabold tracking-tight text-[#081C2C]">
+                Recently Added
+              </h2>
+              <p className="mt-1 text-sm text-[#667085]">
+                Fresh papers catalogued from recent semester examinations.
+              </p>
+            </div>
+
+            <Link
+              to="/questions"
+              className="group inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#2563EB] hover:text-[#1D4ED8]"
+            >
+              <span>View All Archive Papers</span>
+              <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+            </Link>
+          </div>
+
+          {/* Section 10 Editorial Rows */}
+          <div className="rounded-2xl border border-[#D9DEE5] bg-white divide-y divide-[#D9DEE5] shadow-paper overflow-hidden">
+            {(recentQuery.data ?? []).map((paper) => (
+              <Link
+                key={paper.id}
+                to={paperUrl(paper)}
+                className="group relative flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 sm:px-7 sm:py-5 transition-colors hover:bg-[#F7F7F4]"
+              >
+                {/* Expandable blue accent line on hover */}
+                <span className="absolute left-0 top-0 bottom-0 w-1 bg-[#2563EB] scale-y-0 group-hover:scale-y-100 transition-transform duration-150 origin-top" />
+
+                <div className="flex items-start sm:items-center gap-4 sm:gap-6 min-w-0">
+                  {/* Year & Exam Badge */}
+                  <div className="shrink-0 text-left sm:text-center w-16">
+                    <span className="font-mono text-base font-extrabold text-[#081C2C] group-hover:text-[#2563EB] transition-colors block">
+                      {paper.year}
+                    </span>
+                    <span className="font-mono text-[10px] uppercase tracking-wider text-[#667085] block">
+                      {paper.examType.replace(" Examination", "")}
+                    </span>
+                  </div>
+
+                  <div className="min-w-0">
+                    <h3 className="text-base sm:text-lg font-bold tracking-tight text-[#081C2C] group-hover:text-[#2563EB] transition-colors truncate">
+                      {paper.subject}
+                    </h3>
+                    <p className="mt-0.5 text-xs font-mono text-[#667085]">
+                      {paper.course} / SEMESTER {paper.semester} • MPC AUTONOMOUS COLLEGE
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-1 text-xs font-bold text-[#2563EB] shrink-0 sm:pl-4">
+                  <span>VIEW PAPER</span>
+                  <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
+                </div>
+              </Link>
+            ))}
+          </div>
+        </Container>
+      </section>
+
+      {/* 11. YEAR ARCHIVE: Browse by Year (Editorial Archive Lines) */}
+      <section className="py-12 border-t border-[#D9DEE5] bg-[#F7F7F4]">
+        <Container className="max-w-7xl">
+          <div className="mb-6 flex items-center justify-between">
+            <div>
+              <div className="font-mono text-xs font-bold uppercase tracking-wider text-[#2563EB]">
+                Chronological Index
+              </div>
+              <h2 className="text-2xl font-extrabold tracking-tight text-[#081C2C]">
+                Browse by Year
+              </h2>
+            </div>
+          </div>
+
+          <div className="space-y-2">
+            {archiveYears.map((yr) => (
+              <Link
+                key={yr}
+                to={`/questions?year=${yr}`}
+                className="group flex items-center justify-between rounded-xl border border-transparent p-3 sm:px-5 transition-all duration-150 hover:border-[#D9DEE5] hover:bg-white shadow-2xs"
+              >
+                <span className="font-mono text-2xl sm:text-3xl font-black tracking-tight text-[#081C2C] group-hover:text-[#2563EB] transition-colors w-24">
+                  {yr}
+                </span>
+
+                <div className="flex-1 mx-4 sm:mx-8 border-b border-dashed border-[#D9DEE5] group-hover:border-[#2563EB]/40 transition-colors" />
+
+                <div className="flex items-center gap-2 font-mono text-xs font-bold text-[#667085] group-hover:text-[#2563EB]">
+                  <span className="hidden sm:inline">VIEW ARCHIVE</span>
+                  <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                </div>
+              </Link>
+            ))}
+          </div>
+        </Container>
+      </section>
+
+      {/* 13. UPLOAD CTA: Section with visual paper workflow stack */}
+      <section className="py-16 sm:py-20 border-t border-[#D9DEE5] bg-white">
+        <Container className="max-w-7xl">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center rounded-3xl border border-[#D9DEE5] bg-[#F7F7F4] p-8 sm:p-12 shadow-paper">
+            {/* Left Description */}
+            <div className="lg:col-span-7">
+              <div className="inline-flex items-center gap-1.5 rounded bg-blue-50 px-2.5 py-1 text-xs font-mono font-bold text-[#2563EB] uppercase tracking-wider mb-3">
+                Student Contribution Workflow
+              </div>
+              <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-[#081C2C]">
+                Missing a paper?
+              </h2>
+              <p className="mt-3 text-base text-[#4B5563] leading-relaxed max-w-lg">
+                Help another MPC student by adding it to the archive. Upload your paper
+                in under 60 seconds; our student moderators verify each submission before publication.
+              </p>
+
+              <div className="mt-8 flex flex-wrap gap-4">
+                <Link
+                  to="/upload"
+                  className="group inline-flex items-center gap-2.5 rounded-xl bg-[#2563EB] px-6 py-3.5 text-sm font-bold text-white shadow-paper hover:bg-[#1D4ED8] transition-colors"
+                >
+                  <FileUp className="h-4 w-4" />
+                  <span>Upload Question Paper</span>
+                  <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                </Link>
+              </div>
+            </div>
+
+            {/* Right: Section 13 Paper Sheets Visual (Upload -> Verify -> Archive) */}
+            <div className="lg:col-span-5">
+              <UploadWorkflowVisual />
+            </div>
+          </div>
+        </Container>
+      </section>
     </Page>
   );
 }

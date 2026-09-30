@@ -1,9 +1,8 @@
-// Central mock data. Replace with API responses later — no UI component
-// hardcodes paper information.
+// Central mock data for MPC Questions (MPC Autonomous College, Baripada)
 import type { ActivityItem, College, Course, ExamType, PendingUpload, QuestionPaper, Subject } from "@/types";
 
 export const COLLEGES: College[] = [
-  { id: "mpc", code: "MPC", name: "MPC Autonomous College", location: "Baripada" },
+  { id: "mpc", code: "MPC", name: "MPC Autonomous College", location: "Baripada, Mayurbhanj" },
   { id: "fm", code: "FM", name: "F.M. Autonomous College", location: "Balasore" },
   { id: "dh", code: "Dharanidhar", name: "Dharanidhar University", location: "Keonjhar" },
 ];
@@ -19,6 +18,11 @@ export const EXAM_TYPES: ExamType[] = [
 
 export const COURSES: Course[] = [
   { id: "bca", code: "BCA", name: "Bachelor of Computer Applications", semesters: 6, collegeId: "mpc" },
+  { id: "bsc-itm", code: "B.Sc ITM", name: "B.Sc Information Technology & Management", semesters: 6, collegeId: "mpc" },
+  { id: "bsc-cs", code: "B.Sc CS", name: "B.Sc Computer Science (Hons)", semesters: 6, collegeId: "mpc" },
+  { id: "bcom", code: "B.Com", name: "Bachelor of Commerce (Hons)", semesters: 6, collegeId: "mpc" },
+  { id: "ba", code: "BA", name: "Bachelor of Arts (Hons)", semesters: 6, collegeId: "mpc" },
+  { id: "bsc", code: "B.Sc", name: "Bachelor of Science (Physical & Life)", semesters: 6, collegeId: "mpc" },
   { id: "mca", code: "MCA", name: "Master of Computer Applications", semesters: 4, collegeId: "mpc" },
   { id: "bba", code: "BBA", name: "Bachelor of Business Administration", semesters: 6, collegeId: "mpc" },
 ];
@@ -26,60 +30,112 @@ export const COURSES: Course[] = [
 type RawSubject = [courseId: string, semester: number, shortName: string, name: string];
 
 const RAW_SUBJECTS: RawSubject[] = [
+  // BCA
   ["bca", 1, "C Programming", "Programming in C"],
-  ["bca", 1, "Maths I", "Mathematics I"],
-  ["bca", 1, "Digital Electronics", "Digital Electronics"],
-  ["bca", 1, "English", "Communicative English"],
-  ["bca", 2, "Data Structures", "Data Structures"],
-  ["bca", 2, "Maths II", "Mathematics II"],
+  ["bca", 1, "Maths I", "Mathematics I (Foundational)"],
+  ["bca", 1, "Digital Electronics", "Digital Electronics & Logic Design"],
+  ["bca", 1, "English", "Communicative English & Soft Skills"],
+  ["bca", 2, "Data Structures", "Data Structures using C"],
+  ["bca", 2, "Maths II", "Mathematics II (Discrete Structures)"],
   ["bca", 2, "COA", "Computer Organization & Architecture"],
-  ["bca", 2, "EVS", "Environmental Studies"],
+  ["bca", 2, "EVS", "Environmental Studies & Disaster Mgmt"],
   ["bca", 3, "OOP C++", "Object Oriented Programming with C++"],
   ["bca", 3, "Discrete Maths", "Discrete Mathematics"],
-  ["bca", 3, "Software Engineering", "Software Engineering"],
-  ["bca", 3, "Web Technologies", "Web Technologies"],
+  ["bca", 3, "Software Engineering", "Software Engineering & Testing"],
+  ["bca", 3, "Web Technologies", "Web Technologies & HTML/CSS/JS"],
   ["bca", 4, "DBMS", "Database Management Systems"],
-  ["bca", 4, "Operating Systems", "Operating Systems"],
-  ["bca", 4, "Computer Networks", "Computer Networks"],
-  ["bca", 4, "Java", "Java Programming"],
-  ["bca", 5, "Python", "Python Programming"],
-  ["bca", 5, "Computer Graphics", "Computer Graphics"],
-  ["bca", 5, "Cloud Computing", "Cloud Computing"],
-  ["bca", 6, "AI", "Artificial Intelligence"],
+  ["bca", 4, "Operating Systems", "Operating Systems & Shell"],
+  ["bca", 4, "Computer Networks", "Data Communication & Computer Networks"],
+  ["bca", 4, "Java", "Java Programming & OOPs"],
+  ["bca", 5, "Python", "Python Programming & Scripting"],
+  ["bca", 5, "Computer Graphics", "Computer Graphics & Multimedia"],
+  ["bca", 5, "Cloud Computing", "Cloud Computing & Virtualization"],
+  ["bca", 6, "AI", "Artificial Intelligence & Expert Systems"],
   ["bca", 6, "Mobile App Dev", "Mobile Application Development"],
-  ["bca", 6, "Information Security", "Information Security"],
-  ["mca", 1, "DSA", "Data Structures & Algorithms"],
+  ["bca", 6, "Information Security", "Information Security & Cryptography"],
+
+  // B.Sc ITM
+  ["bsc-itm", 1, "IT Fundamentals", "Fundamentals of Information Technology"],
+  ["bsc-itm", 1, "C Programming", "Structured Programming in C"],
+  ["bsc-itm", 2, "Data Structures", "Data Structures using C"],
+  ["bsc-itm", 3, "RDBMS", "Relational Database Management Systems"],
+  ["bsc-itm", 4, "Operating Systems", "Operating Systems Architecture"],
+  ["bsc-itm", 4, "Core Java", "Core Java Programming"],
+  ["bsc-itm", 5, "Web Development", "Advanced Web Development"],
+  ["bsc-itm", 6, "Network Security", "Network & Cyber Security"],
+
+  // B.Sc CS
+  ["bsc-cs", 1, "Programming Fundamentals", "Programming Fundamentals using C/C++"],
+  ["bsc-cs", 2, "Data Structures", "Data Structures & Algorithms"],
+  ["bsc-cs", 3, "Architecture", "Computer System Architecture"],
+  ["bsc-cs", 4, "Algorithms", "Design and Analysis of Algorithms"],
+  ["bsc-cs", 4, "Software Engineering", "Software Engineering Principles"],
+  ["bsc-cs", 5, "Theory of Computation", "Theory of Computation & Automata"],
+  ["bsc-cs", 6, "Artificial Intelligence", "Artificial Intelligence & ML"],
+
+  // B.Com
+  ["bcom", 1, "Financial Accounting", "Financial Accounting & Reporting"],
+  ["bcom", 1, "Business Law", "Mercantile & Business Law"],
+  ["bcom", 2, "Corporate Accounting", "Corporate Accounting & Standards"],
+  ["bcom", 2, "Corporate Law", "Corporate & Company Law"],
+  ["bcom", 3, "Cost Accounting", "Cost Accounting Principles"],
+  ["bcom", 3, "Income Tax", "Income Tax Law & Practice"],
+  ["bcom", 4, "Management Accounting", "Management Accounting"],
+  ["bcom", 4, "GST & Customs", "Indirect Tax: GST & Customs"],
+  ["bcom", 5, "Auditing", "Auditing & Corporate Governance"],
+  ["bcom", 6, "Financial Mgmt", "Financial Management & Markets"],
+
+  // BA
+  ["ba", 1, "History of India", "History of India from Earliest Times"],
+  ["ba", 1, "Political Theory", "Understanding Political Theory"],
+  ["ba", 2, "Macroeconomics", "Principles of Macroeconomics"],
+  ["ba", 2, "English Literature", "British Poetry & Drama"],
+  ["ba", 3, "Indian Politics", "Indian Government & Politics"],
+  ["ba", 4, "Public Administration", "Public Policy & Administration"],
+
+  // B.Sc
+  ["bsc", 1, "Mechanics", "Mechanics & General Physics"],
+  ["bsc", 1, "Inorganic Chemistry", "Atomic Structure & Bonding"],
+  ["bsc", 2, "Calculus & Geometry", "Differential Calculus & Analytical Geometry"],
+  ["bsc", 2, "Organic Chemistry", "Basics of Hydrocarbons & Stereochemistry"],
+  ["bsc", 3, "Electricity & Magnetism", "Electricity, Magnetism & EM Theory"],
+  ["bsc", 4, "Thermal Physics", "Thermal Physics & Statistical Mechanics"],
+
+  // MCA
+  ["mca", 1, "DSA", "Data Structures & Algorithms in C++"],
   ["mca", 1, "Discrete Maths", "Discrete Mathematical Structures"],
-  ["mca", 1, "Computer Architecture", "Computer Architecture"],
-  ["mca", 1, "Java", "Programming in Java"],
+  ["mca", 1, "Computer Architecture", "Computer Architecture & Microprocessors"],
+  ["mca", 1, "Java", "Programming in Advanced Java"],
   ["mca", 2, "Advanced DBMS", "Advanced Database Management Systems"],
-  ["mca", 2, "Operating Systems", "Advanced Operating Systems"],
-  ["mca", 2, "Software Engineering", "Software Engineering"],
-  ["mca", 2, "Computer Networks", "Computer Networks"],
-  ["mca", 3, "Machine Learning", "Machine Learning"],
-  ["mca", 3, "Web Frameworks", "Web Frameworks"],
+  ["mca", 2, "Operating Systems", "Advanced Operating Systems & Kernel"],
+  ["mca", 2, "Software Engineering", "Agile Software Engineering"],
+  ["mca", 2, "Computer Networks", "Computer Networks & Protocols"],
+  ["mca", 3, "Machine Learning", "Machine Learning & Neural Nets"],
+  ["mca", 3, "Web Frameworks", "Modern Web Frameworks"],
   ["mca", 3, "Cryptography", "Cryptography & Network Security"],
-  ["mca", 4, "Big Data", "Big Data Analytics"],
-  ["mca", 4, "Cloud Computing", "Cloud Computing"],
+  ["mca", 4, "Big Data", "Big Data Analytics & Spark"],
+  ["mca", 4, "Cloud Computing", "Cloud Computing & DevOps"],
+
+  // BBA
   ["bba", 1, "POM", "Principles of Management"],
-  ["bba", 1, "Business Economics", "Business Economics"],
-  ["bba", 1, "Financial Accounting", "Financial Accounting"],
-  ["bba", 1, "Business Communication", "Business Communication"],
+  ["bba", 1, "Business Economics", "Business Economics & Decision Making"],
+  ["bba", 1, "Financial Accounting", "Financial Accounting for Managers"],
+  ["bba", 1, "Business Communication", "Business Communication & Etiquette"],
   ["bba", 2, "OB", "Organizational Behaviour"],
-  ["bba", 2, "Business Statistics", "Business Statistics"],
-  ["bba", 2, "Cost Accounting", "Cost Accounting"],
-  ["bba", 3, "Marketing", "Marketing Management"],
+  ["bba", 2, "Business Statistics", "Business Statistics & Probability"],
+  ["bba", 2, "Cost Accounting", "Cost Accounting for Business"],
+  ["bba", 3, "Marketing", "Marketing Management & Strategy"],
   ["bba", 3, "HRM", "Human Resource Management"],
-  ["bba", 3, "Business Law", "Business Law"],
-  ["bba", 4, "Financial Management", "Financial Management"],
+  ["bba", 3, "Business Law", "Business Law & Regulatory Framework"],
+  ["bba", 4, "Financial Management", "Corporate Financial Management"],
   ["bba", 4, "POM (Ops)", "Production & Operations Management"],
-  ["bba", 4, "Research Methodology", "Research Methodology"],
+  ["bba", 4, "Research Methodology", "Business Research Methodology"],
   ["bba", 5, "Entrepreneurship", "Entrepreneurship Development"],
   ["bba", 5, "Income Tax", "Income Tax Law & Practice"],
-  ["bba", 5, "Consumer Behaviour", "Consumer Behaviour"],
-  ["bba", 6, "Strategic Management", "Strategic Management"],
-  ["bba", 6, "International Business", "International Business"],
-  ["bba", 6, "E-Commerce", "E-Commerce"],
+  ["bba", 5, "Consumer Behaviour", "Consumer Behaviour & Research"],
+  ["bba", 6, "Strategic Management", "Strategic Management & Policy"],
+  ["bba", 6, "International Business", "International Business & Trade"],
+  ["bba", 6, "E-Commerce", "E-Commerce & Digital Marketing"],
 ];
 
 export const slugify = (s: string) =>
@@ -99,10 +155,9 @@ export const SUBJECTS: Subject[] = RAW_SUBJECTS.map(([courseId, semester, shortN
   collegeId: "mpc",
 }));
 
-// Subjects intentionally left without papers so the "missing paper" flow can be demoed.
+// Subjects intentionally left without papers for the demo
 const MISSING = new Set(["bca-mobile-app-dev", "bca-information-security", "mca-cryptography", "bba-e-commerce", "bba-consumer-behaviour"]);
 
-// Deterministic pseudo-random so the data is stable between reloads.
 function seeded(seed: number) {
   let s = seed;
   return () => {
@@ -118,15 +173,20 @@ function buildPapers(): QuestionPaper[] {
   const rand = seeded(42);
   const papers: QuestionPaper[] = [];
   const years = [2025, 2024, 2023, 2022, 2021];
+
   SUBJECTS.forEach((sub) => {
     if (MISSING.has(sub.id)) return;
-    const course = COURSES.find((c) => c.id === sub.courseId)!;
-    const popular = ["DBMS", "Operating Systems", "Java", "Python", "Data Structures"].includes(sub.shortName) && sub.courseId === "bca";
+    const course = COURSES.find((c) => c.id === sub.courseId);
+    if (!course) return;
+
+    const popular = ["DBMS", "Operating Systems", "Java", "Python", "Data Structures", "C Programming", "Financial Accounting", "Algorithms"].includes(sub.shortName);
+
     years.forEach((year, yi) => {
       const types: ExamType[] = [];
-      if (popular || rand() > 0.22) types.push("End Semester");
-      if (popular ? yi < 3 : rand() > 0.72) types.push("Mid Semester");
-      if (rand() > 0.93) types.push("Back Examination");
+      if (popular || rand() > 0.25) types.push("End Semester");
+      if (popular ? yi < 3 : rand() > 0.65) types.push("Mid Semester");
+      if (rand() > 0.90) types.push("Back Examination");
+
       types.forEach((examType) => {
         const id = `${sub.courseId}-${slugify(sub.shortName)}-${year}-${slugify(examType)}`;
         const month = examType === "Mid Semester" ? 2 : examType === "Back Examination" ? 8 : 5;
@@ -150,25 +210,30 @@ function buildPapers(): QuestionPaper[] {
       });
     });
   });
-  // Mark a handful as "recently added" (this term).
+
+  // Recent papers for 2025
   const recentIds = [
     "bca-dbms-2025-end-semester",
     "bca-operating-systems-2025-end-semester",
+    "bsc-itm-rdbms-2025-end-semester",
+    "bsc-cs-algorithms-2025-end-semester",
+    "bcom-corporate-accounting-2025-end-semester",
     "mca-machine-learning-2025-end-semester",
     "bba-marketing-2025-end-semester",
     "bca-java-2025-end-semester",
-    "bca-computer-networks-2025-end-semester",
   ];
   recentIds.forEach((rid, i) => {
     const p = papers.find((x) => x.id === rid);
-    if (p) p.uploadedAt = new Date(Date.UTC(2026, 0, 20 - i * 2, 9)).toISOString();
+    if (p) p.uploadedAt = new Date(Date.UTC(2026, 0, 24 - i * 2, 9)).toISOString();
   });
+
   return papers;
 }
 
 export const PAPERS: QuestionPaper[] = buildPapers();
 
-const sub = (id: string) => SUBJECTS.find((s) => s.id === id)!;
+const sub = (id: string) => SUBJECTS.find((s) => s.id === id) || SUBJECTS[0];
+
 const pending = (
   id: string,
   subjectId: string,
@@ -181,7 +246,7 @@ const pending = (
   college = "MPC",
 ): PendingUpload => {
   const s = sub(subjectId);
-  const c = COURSES.find((x) => x.id === s.courseId)!;
+  const c = COURSES.find((x) => x.id === s.courseId) || COURSES[0];
   return {
     id,
     collegeId,
@@ -204,14 +269,12 @@ const pending = (
 };
 
 export const PENDING_UPLOADS: PendingUpload[] = [
-  pending("up-101", "bca-mobile-app-dev", 2024, "End Semester", "Student", 0, "MAD_2024_endsem.pdf"),
-  pending("up-102", "bca-dbms", 2020, "End Semester", "Ananya R.", 1, "dbms 2020.jpg"),
-  pending("up-103", "mca-cryptography", 2025, "Mid Semester", "Student", 1, "crypto-mid-25.pdf"),
-  pending("up-104", "bba-e-commerce", 2024, "End Semester", "Rahul S.", 2, "ecom_bba_sem6.pdf"),
-  pending("up-105", "bca-information-security", 2025, "Internal", "Student", 3, "IS_internal.png"),
-  pending("up-106", "bba-consumer-behaviour", 2023, "End Semester", "Priya M.", 4, "CB-2023.pdf"),
-  pending("up-107", "bca-python", 2021, "Practical", "Student", 5, "python_practical.pdf"),
-  pending("up-108", "mca-big-data", 2022, "Back Examination", "Student", 6, "bigdata-back.pdf"),
+  pending("up-101", "bca-mobile-app-dev", 2024, "End Semester", "Subham Mohanty", 0, "MAD_2024_endsem.pdf"),
+  pending("up-102", "bca-dbms", 2020, "End Semester", "Ananya Raut", 1, "dbms 2020.jpg"),
+  pending("up-103", "mca-cryptography", 2025, "Mid Semester", "Rajesh Patra", 1, "crypto-mid-25.pdf"),
+  pending("up-104", "bba-e-commerce", 2024, "End Semester", "Rahul Singh", 2, "ecom_bba_sem6.pdf"),
+  pending("up-105", "bca-information-security", 2025, "Internal", "Sunita Das", 3, "IS_internal.png"),
+  pending("up-106", "bba-consumer-behaviour", 2023, "End Semester", "Priya Mishra", 4, "CB-2023.pdf"),
 ];
 
 export const ACTIVITY: ActivityItem[] = [
@@ -222,7 +285,6 @@ export const ACTIVITY: ActivityItem[] = [
   { id: "a5", type: "edited", text: "Edited metadata: Machine Learning (MPC · MCA • Sem 3, 2025)", at: new Date(Date.now() - 3600000 * 75).toISOString() },
 ];
 
-// Mock topic bank used to render realistic-looking placeholder paper pages.
 export const TOPICS: Record<string, string[]> = {
   DBMS: ["normalization up to BCNF", "the ER model with a suitable example", "ACID properties of a transaction", "the difference between DDL and DML", "SQL joins with examples", "concurrency control using two-phase locking", "indexing and B+ trees", "relational algebra operators", "functional dependencies", "deadlock handling in databases"],
   "Operating Systems": ["process scheduling algorithms", "the Banker's algorithm", "paging and segmentation", "the critical section problem", "semaphores", "page replacement algorithms (FIFO, LRU)", "thrashing", "file allocation methods", "deadlock prevention", "the process control block"],

@@ -1,187 +1,140 @@
-import { Check, Loader2 } from "lucide-react";
+import { Check, Copy, Heart, QrCode, ShieldCheck } from "lucide-react";
 import { useState } from "react";
-import { Button } from "@/components/Button";
-import { InputField } from "@/components/Field";
 import { Container, Page } from "@/components/Layout";
-import { Modal } from "@/components/Modal";
+import { useToast } from "@/components/Toast";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { cn } from "@/utils/cn";
 
 const PRESET_AMOUNTS = [50, 100, 200, 500];
 
 export default function Donate() {
-  usePageMeta("Support MPC Questions", "Your contribution helps cover hosting, storage and maintenance.");
+  usePageMeta("Support MPC Questions", "Help cover hosting, storage and maintenance for the student archive.");
+  const toast = useToast();
   const [selected, setSelected] = useState<number | "custom">(100);
   const [customVal, setCustomVal] = useState("");
-  const [customError, setCustomError] = useState("");
-  const [modalOpen, setModalOpen] = useState(false);
-  const [isProcessing, setIsProcessing] = useState(false);
-  const [isSuccess, setIsSuccess] = useState(false);
+  const [copied, setCopied] = useState(false);
 
-  const finalAmount = selected === "custom" ? Number(customVal) : selected;
+  const finalAmount = selected === "custom" ? Number(customVal) || 100 : selected;
 
-  const handleSelect = (amt: number | "custom") => {
-    setSelected(amt);
-    setCustomError("");
-  };
-
-  const handleContinue = () => {
-    if (selected === "custom") {
-      const num = Number(customVal);
-      if (!num || num < 10) {
-        setCustomError("Please enter at least ₹10.");
-        return;
-      }
-    }
-    setModalOpen(true);
-    setIsProcessing(true);
-    setIsSuccess(false);
-
-    // Simulate clean, fast payment session
-    setTimeout(() => {
-      setIsProcessing(false);
-    }, 700);
-  };
-
-  const handleConfirmPayment = () => {
-    setIsProcessing(true);
-    setTimeout(() => {
-      setIsProcessing(false);
-      setIsSuccess(true);
-    }, 900);
+  const handleCopyUpi = () => {
+    navigator.clipboard.writeText("mpcquestions@upi");
+    setCopied(true);
+    toast("UPI ID copied to clipboard");
+    setTimeout(() => setCopied(false), 2500);
   };
 
   return (
     <Page>
-      <Container className="max-w-md py-12 sm:py-16">
-        {/* 19. Clean donation page layout matching prompt */}
-        <div className="rounded-md border border-line bg-white p-6 sm:p-8 shadow-xs">
-          <header className="mb-6">
-            <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-ink">Support MPC Questions</h1>
-            <div className="mt-3 text-sm text-ink-soft space-y-1">
-              <p>MPC Questions is free for students.</p>
-              <p className="text-muted">Your contribution helps cover hosting, storage and maintenance.</p>
+      <Container className="max-w-xl py-10 sm:py-16">
+        <div className="rounded-2xl border border-line bg-surface p-6 sm:p-8 shadow-subtle">
+          {/* Header */}
+          <div className="mb-6">
+            <div className="inline-flex items-center gap-1.5 rounded bg-blue-50 px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider text-academic-blue mb-2">
+              <Heart className="h-3 w-3 text-academic-blue" /> Student Initiative
             </div>
-          </header>
-
-          {/* Amount buttons: ₹50  ₹100  ₹200  ₹500 */}
-          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 mb-3">
-            {PRESET_AMOUNTS.map((amt) => {
-              const active = selected === amt;
-              return (
-                <button
-                  key={amt}
-                  type="button"
-                  onClick={() => handleSelect(amt)}
-                  className={cn(
-                    "flex h-11 items-center justify-center rounded border text-sm font-semibold transition-colors",
-                    active
-                      ? "border-brand bg-brand-soft text-brand"
-                      : "border-line bg-white text-ink hover:border-line-strong hover:bg-black/[0.02]",
-                  )}
-                >
-                  ₹{amt}
-                </button>
-              );
-            })}
+            <h1 className="text-2xl font-bold tracking-tight text-navy sm:text-3xl">
+              Help Keep MPC Questions Running
+            </h1>
+            <p className="mt-2 text-sm text-ink-secondary leading-relaxed">
+              MPC Questions is a free, non-profit community project built for students of MPC Autonomous College.
+              Your contributions directly fund server hosting, PDF storage and domain renewals.
+            </p>
           </div>
 
-          {/* Custom option */}
+          {/* Amount Selection */}
           <div className="mb-6">
-            <button
-              type="button"
-              onClick={() => handleSelect("custom")}
-              className={cn(
-                "w-full h-10 flex items-center justify-center rounded border text-xs font-semibold uppercase tracking-wider transition-colors",
-                selected === "custom"
-                  ? "border-brand bg-brand-soft text-brand"
-                  : "border-line bg-white text-muted hover:border-line-strong hover:text-ink",
-              )}
-            >
-              Custom Amount
-            </button>
+            <label className="text-xs font-bold uppercase tracking-wider text-ink-muted mb-2.5 block">
+              Select Contribution Amount
+            </label>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mb-3">
+              {PRESET_AMOUNTS.map((amt) => {
+                const isSelected = selected === amt;
+                return (
+                  <button
+                    key={amt}
+                    type="button"
+                    onClick={() => setSelected(amt)}
+                    className={cn(
+                      "flex h-11 items-center justify-center rounded-xl border text-sm font-bold transition-all shadow-2xs",
+                      isSelected
+                        ? "border-academic-blue bg-blue-50 text-academic-blue ring-2 ring-blue-500/15"
+                        : "border-line bg-surface text-navy hover:border-line-strong hover:bg-surface-soft",
+                    )}
+                  >
+                    ₹{amt}
+                  </button>
+                );
+              })}
+            </div>
 
-            {selected === "custom" && (
-              <div className="mt-3">
-                <InputField
-                  label="Enter amount in Rupees (₹)"
+            {/* Custom Amount */}
+            <div className="mt-3">
+              <div className="relative">
+                <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-bold text-ink-muted">
+                  ₹
+                </span>
+                <input
                   type="number"
-                  placeholder="e.g. 250"
-                  min={10}
-                  value={customVal}
-                  error={customError}
+                  min="10"
+                  max="10000"
+                  value={selected === "custom" ? customVal : ""}
                   onChange={(e) => {
+                    setSelected("custom");
                     setCustomVal(e.target.value);
-                    setCustomError("");
                   }}
-                  autoFocus
+                  onFocus={() => setSelected("custom")}
+                  placeholder="Enter custom amount..."
+                  className={cn(
+                    "h-11 w-full rounded-xl border bg-surface pl-8 pr-4 text-sm font-semibold text-navy placeholder:font-normal placeholder:text-ink-faint shadow-2xs focus:outline-none",
+                    selected === "custom"
+                      ? "border-academic-blue ring-2 ring-blue-500/15"
+                      : "border-line hover:border-line-strong",
+                  )}
                 />
               </div>
-            )}
+            </div>
           </div>
 
-          {/* [ Continue ] Button */}
-          <Button
-            variant="primary"
-            size="md"
-            className="w-full font-semibold"
-            onClick={handleContinue}
-          >
-            Continue
-          </Button>
+          {/* UPI Payment Box */}
+          <div className="rounded-xl border border-line bg-surface-soft p-5 text-center">
+            <div className="mx-auto mb-3 grid h-12 w-12 place-items-center rounded-xl bg-surface border border-line text-academic-blue shadow-2xs">
+              <QrCode className="h-6 w-6" />
+            </div>
+
+            <p className="text-xs font-bold uppercase tracking-wider text-ink-muted">
+              UPI Direct Contribution
+            </p>
+            <p className="text-xl font-bold text-navy mt-1">
+              ₹{finalAmount}
+            </p>
+
+            <div className="mt-4 flex items-center justify-center gap-2 rounded-lg border border-line bg-surface px-3 py-2 text-xs font-mono text-navy shadow-2xs max-w-xs mx-auto">
+              <span>mpcquestions@upi</span>
+              <button
+                type="button"
+                onClick={handleCopyUpi}
+                className="text-academic-blue hover:text-academic-blue-dark font-sans font-semibold inline-flex items-center gap-1 pl-2 border-l border-line"
+                title="Copy UPI ID"
+              >
+                {copied ? <Check className="h-3.5 w-3.5 text-emerald-600" /> : <Copy className="h-3.5 w-3.5" />}
+                <span>{copied ? "Copied" : "Copy"}</span>
+              </button>
+            </div>
+
+            <p className="mt-3 text-[11px] text-ink-muted">
+              Scan with Google Pay, PhonePe, Paytm, BHIM or any UPI app.
+            </p>
+          </div>
+
+          {/* Transparency Commitment */}
+          <div className="mt-6 flex items-start gap-2.5 text-xs text-ink-muted border-t border-line/60 pt-4">
+            <ShieldCheck className="h-4 w-4 text-emerald-600 shrink-0 mt-0.5" />
+            <p className="leading-relaxed">
+              100% of received contributions go toward cloud infrastructure and archive preservation.
+              No advertising, no paywalls, forever free for students.
+            </p>
+          </div>
         </div>
-
-        {/* Minimal Payment Simulation Modal */}
-        <Modal
-          open={modalOpen}
-          onClose={() => setModalOpen(false)}
-          title={isSuccess ? "Thank you" : "Contribution"}
-          description={isSuccess ? "Your support keeps the archive running." : `Contributing ₹${finalAmount} to MPC Questions`}
-        >
-          {isSuccess ? (
-            <div className="text-center py-4">
-              <div className="mx-auto mb-3 grid h-10 w-10 place-items-center rounded bg-success-soft text-success">
-                <Check className="h-5 w-5" strokeWidth={3} />
-              </div>
-              <p className="text-sm font-semibold text-ink">Contribution received</p>
-              <p className="mt-1 text-xs text-muted">
-                Thank you for helping support free open access to question papers.
-              </p>
-              <div className="mt-5">
-                <Button variant="secondary" size="sm" onClick={() => setModalOpen(false)} className="w-full">
-                  Close
-                </Button>
-              </div>
-            </div>
-          ) : isProcessing ? (
-            <div className="py-8 text-center">
-              <Loader2 className="mx-auto h-6 w-6 animate-spin text-muted" />
-              <p className="mt-3 text-xs text-muted">Preparing secure payment...</p>
-            </div>
-          ) : (
-            <div className="space-y-4 pt-2">
-              <div className="rounded border border-line bg-[#fbfaf6] p-3 text-xs text-ink-soft">
-                <div className="flex justify-between py-1">
-                  <span className="text-muted">Amount</span>
-                  <span className="font-semibold text-ink">₹{finalAmount}</span>
-                </div>
-                <div className="flex justify-between py-1 border-t border-line/60">
-                  <span className="text-muted">Purpose</span>
-                  <span>Hosting & Storage</span>
-                </div>
-              </div>
-
-              <div className="flex justify-end gap-2 pt-2 border-t border-line">
-                <Button variant="secondary" size="sm" onClick={() => setModalOpen(false)}>
-                  Cancel
-                </Button>
-                <Button variant="primary" size="sm" onClick={handleConfirmPayment}>
-                  Pay ₹{finalAmount}
-                </Button>
-              </div>
-            </div>
-          )}
-        </Modal>
       </Container>
     </Page>
   );
