@@ -33,7 +33,9 @@ export function SearchBar({
   const listId = useId();
   const wrap = useRef<HTMLDivElement>(null);
 
-  useEffect(() => setQ(initialValue), [initialValue]);
+  useEffect(() => {
+    setQ(initialValue);
+  }, [initialValue]);
 
   useEffect(() => {
     if (!suggestions || q.trim().length < 2) {

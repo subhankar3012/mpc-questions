@@ -1,4 +1,5 @@
 import { HashRouter, Route, Routes } from "react-router-dom";
+import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { SiteLayout } from "@/components/Layout";
 import { ToastProvider } from "@/components/Toast";
 import About from "@/pages/About";
@@ -20,9 +21,10 @@ import Upload from "@/pages/Upload";
 export default function App() {
   return (
     <HashRouter>
-      <ToastProvider>
-        <Routes>
-          <Route element={<SiteLayout />}>
+      <ErrorBoundary>
+        <ToastProvider>
+          <Routes>
+            <Route element={<SiteLayout />}>
             <Route index element={<Home />} />
             <Route path="questions" element={<QuestionBank />} />
             <Route path="questions/:id" element={<PaperViewerPage />} />
@@ -43,6 +45,7 @@ export default function App() {
           </Route>
         </Routes>
       </ToastProvider>
-    </HashRouter>
-  );
+    </ErrorBoundary>
+  </HashRouter>
+);
 }

@@ -20,7 +20,9 @@ export default function AdminLayout() {
   useSyncExternalStore(store.subscribe, store.version);
   const pending = store.get().uploads.filter((u) => u.status === "pending").length;
 
-  useEffect(() => window.scrollTo(0, 0), [pathname]);
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [pathname]);
   useEffect(() => {
     document.title = "Admin — MPC Questions";
   }, [pathname]);
