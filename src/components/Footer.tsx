@@ -43,79 +43,114 @@ export function Footer() {
   const navigate = useNavigate();
 
   // Desktop Shortcut State:
-  // 1. Press Ctrl + Shift + A (arms secret trigger for 20 seconds)
-  // 2. Click "© 2026 MPC Questions" exactly 4 times -> Navigates to Admin
+  // 1. Press Ctrl + Shift + A (arms secret trigger for 35 seconds)
+  // 2. Click "© 2026 MPC Questions" 4 times -> Navigates to Admin
   const desktopArmedRef = useRef(false);
   const desktopClicksRef = useRef(0);
   const armTimeoutRef = useRef<any>(null);
 
+  // Safety Fallback (6 rapid clicks in 3 seconds)
+  const rapidClicksRef = useRef(0);
+  const rapidTimerRef = useRef<any>(null);
+
   // Mobile Shortcut State (No physical keyboard):
-  // 1. Tap "© 2026 MPC Questions" 7 times within 3 seconds (Android Developer Mode style) OR
-  // 2. Long-press (touch & hold) for 3.5 seconds
+  // 1. Tap "© 2026 MPC Questions" 5 times on touch release
+  // 2. Long-press (touch & hold) for 3 seconds
   const mobileTapCountRef = useRef(0);
   const mobileTapTimerRef = useRef<any>(null);
   const longPressTimerRef = useRef<any>(null);
 
+  const openAdmin = () => {
+    try {
+      navigate(routes.admin.dashboard());
+    } catch {
+      window.location.href = routes.admin.dashboard();
+    }
+  };
+
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if ((e.ctrlKey || e.metaKey) && e.shiftKey && (e.key === "a" || e.key === "A")) {
+      const isA = e.key === "a" || e.key === "A" || e.code === "KeyA";
+      if ((e.ctrlKey || e.metaKey) && e.shiftKey && isA) {
+        // Prevent browser native "Search tabs" menu on Windows/Chrome
+        e.preventDefault();
+        e.stopPropagation();
         desktopArmedRef.current = true;
         desktopClicksRef.current = 0;
         if (armTimeoutRef.current) clearTimeout(armTimeoutRef.current);
         armTimeoutRef.current = setTimeout(() => {
           desktopArmedRef.current = false;
           desktopClicksRef.current = 0;
-        }, 20000);
+        }, 35000);
       }
     };
 
-    window.addEventListener("keydown", handleKeyDown);
+    window.addEventListener("keydown", handleKeyDown, { capture: true });
     return () => {
-      window.removeEventListener("keydown", handleKeyDown);
+      window.removeEventListener("keydown", handleKeyDown, { capture: true });
       if (armTimeoutRef.current) clearTimeout(armTimeoutRef.current);
       if (mobileTapTimerRef.current) clearTimeout(mobileTapTimerRef.current);
       if (longPressTimerRef.current) clearTimeout(longPressTimerRef.current);
+      if (rapidTimerRef.current) clearTimeout(rapidTimerRef.current);
     };
   }, []);
 
-  const handleCopyrightClick = () => {
+  const handleCopyrightClick = (e: React.MouseEvent) => {
+    e.preventDefault();
+
     // 1. Desktop Check: if armed by Ctrl + Shift + A
     if (desktopArmedRef.current) {
       desktopClicksRef.current += 1;
       if (desktopClicksRef.current >= 4) {
         desktopArmedRef.current = false;
         desktopClicksRef.current = 0;
-        navigate(routes.admin.dashboard());
+        openAdmin();
         return;
       }
     }
 
-    // 2. Mobile / Touch Check: 7 rapid taps
-    mobileTapCountRef.current += 1;
-    if (mobileTapCountRef.current === 1) {
-      if (mobileTapTimerRef.current) clearTimeout(mobileTapTimerRef.current);
-      mobileTapTimerRef.current = setTimeout(() => {
-        mobileTapCountRef.current = 0;
+    // 2. Safety Fallback: 6 rapid clicks in 3 seconds
+    rapidClicksRef.current += 1;
+    if (rapidClicksRef.current === 1) {
+      if (rapidTimerRef.current) clearTimeout(rapidTimerRef.current);
+      rapidTimerRef.current = setTimeout(() => {
+        rapidClicksRef.current = 0;
       }, 3000);
     }
 
-    if (mobileTapCountRef.current >= 7) {
-      mobileTapCountRef.current = 0;
-      if (mobileTapTimerRef.current) clearTimeout(mobileTapTimerRef.current);
-      navigate(routes.admin.dashboard());
+    if (rapidClicksRef.current >= 6) {
+      rapidClicksRef.current = 0;
+      if (rapidTimerRef.current) clearTimeout(rapidTimerRef.current);
+      openAdmin();
     }
   };
 
   const handleTouchStart = () => {
-    // Mobile long press: hold for 3.5 seconds
+    // Mobile long press: hold for 3 seconds
+    if (longPressTimerRef.current) clearTimeout(longPressTimerRef.current);
     longPressTimerRef.current = setTimeout(() => {
-      navigate(routes.admin.dashboard());
-    }, 3500);
+      openAdmin();
+    }, 3000);
   };
 
   const handleTouchEnd = () => {
     if (longPressTimerRef.current) {
       clearTimeout(longPressTimerRef.current);
+    }
+
+    // Direct touch tap counting on mobile
+    mobileTapCountRef.current += 1;
+    if (mobileTapCountRef.current === 1) {
+      if (mobileTapTimerRef.current) clearTimeout(mobileTapTimerRef.current);
+      mobileTapTimerRef.current = setTimeout(() => {
+        mobileTapCountRef.current = 0;
+      }, 3500);
+    }
+
+    if (mobileTapCountRef.current >= 5) {
+      mobileTapCountRef.current = 0;
+      if (mobileTapTimerRef.current) clearTimeout(mobileTapTimerRef.current);
+      openAdmin();
     }
   };
 
@@ -175,7 +210,9 @@ export function Footer() {
               onTouchStart={handleTouchStart}
               onTouchEnd={handleTouchEnd}
               onTouchCancel={handleTouchEnd}
-              className="select-none cursor-default"
+              tabIndex={-1}
+              style={{ touchAction: "manipulation", WebkitTapHighlightColor: "transparent" }}
+              className="select-none cursor-default outline-none"
             >
               © 2026 MPC Questions
             </span>
