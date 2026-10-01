@@ -24,17 +24,17 @@ export function UploadWorkflowVisual() {
         </p>
       </div>
 
-      {/* Sheet 2: VERIFY (Middle) */}
+      {/* Sheet 2: PROCESS (Middle) */}
       <div
         className="absolute inset-x-3 top-4 rounded-2xl border border-[#D9DEE5] bg-[#FAF9F5] p-4 shadow-paper"
         style={{ transform: "rotate(-2deg) translateY(4px)" }}
       >
         <div className="flex items-center justify-between text-xs font-mono font-bold text-[#667085]">
-          <span>02 / VERIFY</span>
+          <span>02 / PROCESS</span>
           <ShieldCheck className="h-4 w-4 text-[#2563EB]" />
         </div>
         <p className="mt-2 text-xs font-bold text-[#081C2C]">
-          Student Moderator Review
+          Automated Pipeline & Storage
         </p>
       </div>
 

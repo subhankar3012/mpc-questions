@@ -1,57 +1,42 @@
-import { motion } from "framer-motion";
-import { ArrowRight, BookOpen, ChevronRight, FileUp, Sparkles } from "lucide-react";
+import { ArrowRight, BookOpen, FileUp } from "lucide-react";
 import { Link } from "react-router-dom";
 import { BrandLogo } from "@/components/BrandLogo";
 import { Container, Page } from "@/components/Layout";
 import { PaperStackVisual } from "@/components/PaperStackVisual";
 import { StepFinder } from "@/components/StepFinder";
 import { UploadWorkflowVisual } from "@/components/UploadWorkflowVisual";
+import { PaperRowSkeleton } from "@/components/States";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { useQuery } from "@/hooks/useQuery";
 import { paperUrl } from "@/lib/format";
-import { getRecentQuestions } from "@/services/api";
-import { store } from "@/services/store";
+import {
+  getArchiveStats,
+  getProgrammeGroups,
+  getRecentQuestions,
+} from "@/services/api";
 
 export default function Home() {
   usePageMeta("", "Digital question paper repository for MPC Autonomous College, Baripada.");
+
+  // Database-driven archive stats, programme groups, and recent additions
+  const statsQuery = useQuery(getArchiveStats);
+  const groupsQuery = useQuery(getProgrammeGroups);
   const recentQuery = useQuery(() => getRecentQuestions(6));
 
-  const db = store.get();
-  const totalPapers = db.papers.length;
-  const totalCourses = db.courses.length;
+  const stats = statsQuery.data ?? {
+    totalPapers: 0,
+    totalCourses: 0,
+    years: [],
+    earliestYear: null,
+    latestYear: null,
+    yearRange: "",
+    examTypes: [],
+    totalSessions: 0,
+    examSessionsSummary: "Regular & Back Examination",
+  };
 
-  const categories = [
-    {
-      num: "01",
-      title: "Undergraduate",
-      list: "BA · B.Sc · B.Com · BCA · BBA",
-      path: "/courses?category=ug",
-      tag: "Explore UG",
-    },
-    {
-      num: "02",
-      title: "Postgraduate",
-      list: "MA · M.Sc · M.Com · MCA",
-      path: "/courses?category=pg",
-      tag: "Explore PG",
-    },
-    {
-      num: "03",
-      title: "ITEP / B.Ed",
-      list: "Integrated Teacher Education Programmes",
-      path: "/courses",
-      tag: "Explore ITEP",
-    },
-    {
-      num: "04",
-      title: "Professional",
-      list: "MBA · B.Sc ITM · Data Science & Allied",
-      path: "/courses?category=professional",
-      tag: "Explore Professional",
-    },
-  ];
-
-  const archiveYears = [2025, 2024, 2023, 2022, 2021];
+  const categories = groupsQuery.data ?? [];
+  const archiveYears = stats.years;
 
   return (
     <Page>
@@ -111,9 +96,12 @@ export default function Home() {
               </div>
             </div>
 
-            {/* RIGHT: Authentic Paper Stack Visual Representation */}
+            {/* RIGHT: Authentic Paper Stack Visual Representation with live database stats */}
             <div className="lg:col-span-5">
-              <PaperStackVisual />
+              <PaperStackVisual
+                paperCount={stats.totalPapers}
+                yearRange={stats.yearRange}
+              />
             </div>
           </div>
         </Container>
@@ -126,7 +114,7 @@ export default function Home() {
         </Container>
       </section>
 
-      {/* 8. CATEGORY: UG / PG / ITEP / PROFESSIONAL (Large Editorial Cards) */}
+      {/* 8. CATEGORY: UG / PG / SFC / PRE-PHD (Large Editorial Cards - Database Driven) */}
       <section className="py-16 sm:py-20">
         <Container className="max-w-7xl">
           <div className="mb-10 flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[#D9DEE5] pb-6">
@@ -146,7 +134,9 @@ export default function Home() {
               to="/courses"
               className="group inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#2563EB] hover:text-[#1D4ED8]"
             >
-              <span>View All 18 Programmes</span>
+              <span>
+                View All {stats.totalCourses > 0 ? `${stats.totalCourses} ` : ""}Programmes
+              </span>
               <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
             </Link>
           </div>
@@ -187,7 +177,7 @@ export default function Home() {
         </Container>
       </section>
 
-      {/* 12. STATISTICS: Full-width Navy Banner */}
+      {/* 12. STATISTICS: Full-width Navy Banner (100% Database-Driven) */}
       <section className="bg-[#081C2C] py-12 text-white border-y border-[#0E2A42] bg-archive-grid-dark">
         <Container className="max-w-7xl">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-6 sm:gap-8 divide-y sm:divide-y-0 sm:divide-x divide-white/10">
@@ -196,7 +186,11 @@ export default function Home() {
                 REPOSITORY SIZE
               </span>
               <p className="font-mono text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight">
-                {totalPapers}+
+                {statsQuery.loading ? (
+                  <span className="opacity-40 animate-pulse">...</span>
+                ) : (
+                  stats.totalPapers
+                )}
               </p>
               <p className="mt-1 text-xs text-[#98A2B3]">Question Papers Catalogued</p>
             </div>
@@ -206,7 +200,11 @@ export default function Home() {
                 ACADEMIC PROGRAMMES
               </span>
               <p className="font-mono text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight">
-                {totalCourses}
+                {statsQuery.loading ? (
+                  <span className="opacity-40 animate-pulse">...</span>
+                ) : (
+                  stats.totalCourses
+                )}
               </p>
               <p className="mt-1 text-xs text-[#98A2B3]">Undergraduate & Master Tracks</p>
             </div>
@@ -216,9 +214,17 @@ export default function Home() {
                 EXAM SESSIONS
               </span>
               <p className="font-mono text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight">
-                05+
+                {statsQuery.loading ? (
+                  <span className="opacity-40 animate-pulse">...</span>
+                ) : stats.totalSessions > 0 ? (
+                  `${stats.totalSessions < 10 ? `0${stats.totalSessions}` : stats.totalSessions}+`
+                ) : (
+                  "0"
+                )}
               </p>
-              <p className="mt-1 text-xs text-[#98A2B3]">2021 — 2025 Regular & Back</p>
+              <p className="mt-1 text-xs text-[#98A2B3]">
+                {stats.examSessionsSummary}
+              </p>
             </div>
 
             <div className="pt-4 sm:pt-0 sm:px-6">
@@ -234,7 +240,7 @@ export default function Home() {
         </Container>
       </section>
 
-      {/* 10. RECENT PAPERS: Editorial Document Archive Section */}
+      {/* 10. RECENT PAPERS: Editorial Document Archive Section (Live Database) */}
       <section className="py-16 sm:py-20">
         <Container className="max-w-7xl">
           <div className="mb-8 flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[#D9DEE5] pb-5">
@@ -260,83 +266,95 @@ export default function Home() {
           </div>
 
           {/* Section 10 Editorial Rows */}
-          <div className="rounded-2xl border border-[#D9DEE5] bg-white divide-y divide-[#D9DEE5] shadow-paper overflow-hidden">
-            {(recentQuery.data ?? []).map((paper) => (
-              <Link
-                key={paper.id}
-                to={paperUrl(paper)}
-                className="group relative flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 sm:px-7 sm:py-5 transition-colors hover:bg-[#F7F7F4]"
-              >
-                {/* Expandable blue accent line on hover */}
-                <span className="absolute left-0 top-0 bottom-0 w-1 bg-[#2563EB] scale-y-0 group-hover:scale-y-100 transition-transform duration-150 origin-top" />
-
-                <div className="flex items-start sm:items-center gap-4 sm:gap-6 min-w-0">
-                  {/* Year & Exam Badge */}
-                  <div className="shrink-0 text-left sm:text-center w-16">
-                    <span className="font-mono text-base font-extrabold text-[#081C2C] group-hover:text-[#2563EB] transition-colors block">
-                      {paper.year}
-                    </span>
-                    <span className="font-mono text-[10px] uppercase tracking-wider text-[#667085] block">
-                      {paper.examType.replace(" Examination", "")}
-                    </span>
-                  </div>
-
-                  <div className="min-w-0">
-                    <h3 className="text-base sm:text-lg font-bold tracking-tight text-[#081C2C] group-hover:text-[#2563EB] transition-colors truncate">
-                      {paper.subject}
-                    </h3>
-                    <p className="mt-0.5 text-xs font-mono text-[#667085]">
-                      {paper.course} / SEMESTER {paper.semester} • MPC AUTONOMOUS COLLEGE
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-1 text-xs font-bold text-[#2563EB] shrink-0 sm:pl-4">
-                  <span>VIEW PAPER</span>
-                  <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
-                </div>
-              </Link>
-            ))}
-          </div>
-        </Container>
-      </section>
-
-      {/* 11. YEAR ARCHIVE: Browse by Year (Editorial Archive Lines) */}
-      <section className="py-12 border-t border-[#D9DEE5] bg-[#F7F7F4]">
-        <Container className="max-w-7xl">
-          <div className="mb-6 flex items-center justify-between">
-            <div>
-              <div className="font-mono text-xs font-bold uppercase tracking-wider text-[#2563EB]">
-                Chronological Index
-              </div>
-              <h2 className="text-2xl font-extrabold tracking-tight text-[#081C2C]">
-                Browse by Year
-              </h2>
+          {recentQuery.loading ? (
+            <div className="space-y-3">
+              <PaperRowSkeleton count={4} />
             </div>
-          </div>
+          ) : (recentQuery.data ?? []).length === 0 ? (
+            <div className="rounded-2xl border border-[#D9DEE5] bg-white p-8 text-center text-xs text-[#667085]">
+              No question papers catalogued yet. Be the first to upload!
+            </div>
+          ) : (
+            <div className="rounded-2xl border border-[#D9DEE5] bg-white divide-y divide-[#D9DEE5] shadow-paper overflow-hidden">
+              {(recentQuery.data ?? []).map((paper) => (
+                <Link
+                  key={paper.id}
+                  to={paperUrl(paper)}
+                  className="group relative flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 sm:px-7 sm:py-5 transition-colors hover:bg-[#F7F7F4]"
+                >
+                  {/* Expandable blue accent line on hover */}
+                  <span className="absolute left-0 top-0 bottom-0 w-1 bg-[#2563EB] scale-y-0 group-hover:scale-y-100 transition-transform duration-150 origin-top" />
 
-          <div className="space-y-2">
-            {archiveYears.map((yr) => (
-              <Link
-                key={yr}
-                to={`/questions?year=${yr}`}
-                className="group flex items-center justify-between rounded-xl border border-transparent p-3 sm:px-5 transition-all duration-150 hover:border-[#D9DEE5] hover:bg-white shadow-2xs"
-              >
-                <span className="font-mono text-2xl sm:text-3xl font-black tracking-tight text-[#081C2C] group-hover:text-[#2563EB] transition-colors w-24">
-                  {yr}
-                </span>
+                  <div className="flex items-start sm:items-center gap-4 sm:gap-6 min-w-0">
+                    {/* Year & Exam Badge */}
+                    <div className="shrink-0 text-left sm:text-center w-16">
+                      <span className="font-mono text-base font-extrabold text-[#081C2C] group-hover:text-[#2563EB] transition-colors block">
+                        {paper.year}
+                      </span>
+                      <span className="font-mono text-[10px] uppercase tracking-wider text-[#667085] block">
+                        {paper.examType.replace(" Examination", "")}
+                      </span>
+                    </div>
 
-                <div className="flex-1 mx-4 sm:mx-8 border-b border-dashed border-[#D9DEE5] group-hover:border-[#2563EB]/40 transition-colors" />
+                    <div className="min-w-0">
+                      <h3 className="text-base sm:text-lg font-bold tracking-tight text-[#081C2C] group-hover:text-[#2563EB] transition-colors truncate">
+                        {paper.subject}
+                      </h3>
+                      <p className="mt-0.5 text-xs font-mono text-[#667085]">
+                        {paper.course} / SEMESTER {paper.semester} • {paper.college || "MPC AUTONOMOUS COLLEGE"}
+                      </p>
+                    </div>
+                  </div>
 
-                <div className="flex items-center gap-2 font-mono text-xs font-bold text-[#667085] group-hover:text-[#2563EB]">
-                  <span className="hidden sm:inline">VIEW ARCHIVE</span>
-                  <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-                </div>
-              </Link>
-            ))}
-          </div>
+                  <div className="flex items-center gap-1 text-xs font-bold text-[#2563EB] shrink-0 sm:pl-4">
+                    <span>VIEW PAPER</span>
+                    <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
+                  </div>
+                </Link>
+              ))}
+            </div>
+          )}
         </Container>
       </section>
+
+      {/* 11. YEAR ARCHIVE: Browse by Year (Derived from Database) */}
+      {archiveYears.length > 0 && (
+        <section className="py-12 border-t border-[#D9DEE5] bg-[#F7F7F4]">
+          <Container className="max-w-7xl">
+            <div className="mb-6 flex items-center justify-between">
+              <div>
+                <div className="font-mono text-xs font-bold uppercase tracking-wider text-[#2563EB]">
+                  Chronological Index
+                </div>
+                <h2 className="text-2xl font-extrabold tracking-tight text-[#081C2C]">
+                  Browse by Year
+                </h2>
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              {archiveYears.map((yr) => (
+                <Link
+                  key={yr}
+                  to={`/questions?year=${yr}`}
+                  className="group flex items-center justify-between rounded-xl border border-transparent p-3 sm:px-5 transition-all duration-150 hover:border-[#D9DEE5] hover:bg-white shadow-2xs"
+                >
+                  <span className="font-mono text-2xl sm:text-3xl font-black tracking-tight text-[#081C2C] group-hover:text-[#2563EB] transition-colors w-24">
+                    {yr}
+                  </span>
+
+                  <div className="flex-1 mx-4 sm:mx-8 border-b border-dashed border-[#D9DEE5] group-hover:border-[#2563EB]/40 transition-colors" />
+
+                  <div className="flex items-center gap-2 font-mono text-xs font-bold text-[#667085] group-hover:text-[#2563EB]">
+                    <span className="hidden sm:inline">VIEW ARCHIVE</span>
+                    <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                  </div>
+                </Link>
+              ))}
+            </div>
+          </Container>
+        </section>
+      )}
 
       {/* 13. UPLOAD CTA: Section with visual paper workflow stack */}
       <section className="py-16 sm:py-20 border-t border-[#D9DEE5] bg-white">
@@ -352,7 +370,7 @@ export default function Home() {
               </h2>
               <p className="mt-3 text-base text-[#4B5563] leading-relaxed max-w-lg">
                 Help another MPC student by adding it to the archive. Upload your paper
-                in under 60 seconds; our student moderators verify each submission before publication.
+                in under 60 seconds; submissions are automatically processed, optimized, and published to the public repository.
               </p>
 
               <div className="mt-8 flex flex-wrap gap-4">
@@ -367,7 +385,7 @@ export default function Home() {
               </div>
             </div>
 
-            {/* Right: Section 13 Paper Sheets Visual (Upload -> Verify -> Archive) */}
+            {/* Right: Section 13 Paper Sheets Visual (Upload -> Process -> Archive) */}
             <div className="lg:col-span-5">
               <UploadWorkflowVisual />
             </div>

@@ -12,6 +12,7 @@ export * from "./uploadService";
 export * from "./imageUploadPipeline";
 export * from "./adminAcademicService";
 export * from "./smartSearchService";
+export * from "./archiveStatsService";
 
 /** POST /api/contact */
 export const submitContact = async (_p: ContactPayload): Promise<{ ok: true }> => {

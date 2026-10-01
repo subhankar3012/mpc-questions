@@ -91,13 +91,13 @@ export default function About() {
               03 / COMMUNITY
             </span>
             <h2 className="text-2xl font-bold tracking-tight text-[#081C2C] mb-3">
-              Community Moderation & Standards
+              Community Contributions & Standards
             </h2>
             <p className="mb-4">
-              The repository grows through student submissions. Whenever a student has access to an examination paper that isn't yet catalogued, they can scan or photograph it and upload it directly.
+              The repository grows through student contributions. Whenever a student has access to an examination paper that isn't yet catalogued, they can photograph or scan it and upload it directly.
             </p>
             <p>
-              To maintain academic integrity and visual quality, every submission undergoes verification before appearing in the public Question Bank. Papers are checked for legibility, accurate semester codes, and official university formatting.
+              Submissions are automatically processed, converted into optimized web-ready pages, and catalogued in the public Question Bank so fellow students can access them immediately.
             </p>
           </div>
 

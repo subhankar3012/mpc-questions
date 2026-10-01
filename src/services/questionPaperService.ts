@@ -121,9 +121,82 @@ export async function getQuestions(f: PaperFilters = {}): Promise<QuestionPaper[
 }
 
 /**
- * Fetch recent papers for homepage & activity feeds
+ * Fetch recent papers for homepage & activity feeds ordered by upload/creation timestamp
  */
 export async function getRecentQuestions(limit = 6): Promise<QuestionPaper[]> {
+  try {
+    const { data, error } = await supabase
+      .from("question_papers")
+      .select(`
+        id,
+        course_id,
+        paper_id,
+        paper_code,
+        semester,
+        semester_id,
+        year,
+        exam_type,
+        title,
+        note,
+        status,
+        created_at,
+        uploaded_by_name,
+        courses ( id, name, short_name, slug, course_type_id, subject_type_id ),
+        papers ( id, name, code, slug, short_tag, normalized_name ),
+        paper_images ( id, storage_key, page_number, file_size )
+      `)
+      .eq("status", "approved")
+      .order("created_at", { ascending: false })
+      .limit(limit);
+
+    if (!error && data && data.length > 0) {
+      return data.map((row: any) => {
+        const sortedImages = (row.paper_images || []).sort(
+          (a: any, b: any) => a.page_number - b.page_number
+        );
+        const pages = sortedImages.map(
+          (img: any) => `${R2_PUBLIC_BASE}/${img.storage_key}`
+        );
+
+        const courseSlug = row.courses?.slug || "general";
+        const courseShort = row.courses?.short_name || row.courses?.name || "Course";
+        const paperName = row.papers?.name || "Paper";
+        const paperCode = row.paper_code || row.papers?.code || undefined;
+        const shortTag = row.papers?.short_tag || undefined;
+        const autoTitle = row.title || `${courseShort} — ${paperName} — ${row.year} — ${row.exam_type}`;
+
+        return {
+          id: row.id,
+          courseId: courseSlug,
+          course: courseShort,
+          courseName: row.courses?.name,
+          paperId: row.papers?.id || row.paper_id,
+          paperName: paperName,
+          paperCode: paperCode,
+          shortTag: shortTag,
+          title: autoTitle,
+          semester: row.semester || 1,
+          semesterId: row.semester_id,
+          year: row.year,
+          examType: row.exam_type || "Regular",
+          note: row.note,
+          status: row.status,
+          uploadedByName: row.uploaded_by_name || "Student Contributor",
+          pages: pages.length > 0 ? pages : [`${R2_PUBLIC_BASE}/question-papers/${row.id}/page-01.webp`],
+          pageCount: pages.length,
+          uploadedAt: row.created_at,
+          subject: paperName,
+          subjectShort: shortTag || paperName,
+          subjectId: row.papers?.id || row.paper_id,
+          collegeId: "mpc",
+          college: "MPC Autonomous College",
+        };
+      });
+    }
+  } catch (err) {
+    console.warn("[QuestionPaperService] Error fetching recent questions:", err);
+  }
+
   const all = await getQuestions();
   return [...all].sort((a, b) => b.uploadedAt.localeCompare(a.uploadedAt)).slice(0, limit);
 }

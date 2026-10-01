@@ -2,7 +2,13 @@ import { motion } from "framer-motion";
 import { FileText, Sparkles } from "lucide-react";
 import { BrandLogo } from "./BrandLogo";
 
-export function PaperStackVisual() {
+export function PaperStackVisual({
+  paperCount,
+  yearRange,
+}: {
+  paperCount?: number;
+  yearRange?: string;
+}) {
   return (
     <div className="relative mx-auto w-full max-w-[440px] select-none py-6 sm:py-8">
       {/* Decorative vertical blue accent line */}
@@ -15,7 +21,8 @@ export function PaperStackVisual() {
         transition={{ delay: 0.2, duration: 0.4 }}
         className="absolute -top-1 right-2 z-30 rounded-full border border-[#D9DEE5] bg-white px-3.5 py-1 text-[11px] font-mono font-bold tracking-wider text-[#081C2C] shadow-paper flex items-center gap-1.5"
       >
-        <span className="text-[#2563EB]">●</span> 120+ PAPERS ARCHIVED
+        <span className="text-[#2563EB]">●</span>{" "}
+        {paperCount ? `${paperCount} PAPERS ARCHIVED` : "DIGITAL ARCHIVE"}
       </motion.div>
 
       <motion.div
@@ -24,7 +31,7 @@ export function PaperStackVisual() {
         transition={{ delay: 0.3, duration: 0.4 }}
         className="absolute -bottom-2 left-0 z-30 rounded-md border border-[#D9DEE5] bg-[#081C2C] px-3 py-1 text-[10px] font-mono font-bold text-white shadow-paper tracking-widest"
       >
-        2021 — 2025 ARCHIVE
+        {yearRange ? `${yearRange} ARCHIVE` : "AUTHENTIC PYQ ARCHIVE"}
       </motion.div>
 
       {/* STACK OF PAPERS */}
