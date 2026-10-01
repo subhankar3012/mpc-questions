@@ -17,6 +17,7 @@ import { Link } from "react-router-dom";
 import { Modal } from "@/components/Modal";
 import { ErrorState, Skeleton } from "@/components/States";
 import { useToast } from "@/components/Toast";
+import { routes } from "@/config/routes";
 import { useQuery } from "@/hooks/useQuery";
 import { resolvePageSrc } from "@/lib/paperImage";
 import {
@@ -75,56 +76,56 @@ export default function Dashboard() {
       label: "Question Papers",
       value: stats?.totalPapers,
       icon: FileStack,
-      to: "/admin/questions",
+      to: routes.admin.questions(),
       color: "text-blue-600 bg-blue-50 border-blue-200",
     },
     {
       label: "Pending Uploads",
       value: pendingList.length,
       icon: Inbox,
-      to: "/admin/uploads",
+      to: routes.admin.uploads(),
       color: "text-amber-600 bg-amber-50 border-amber-200",
     },
     {
       label: "Courses",
       value: coursesQuery.data?.length ?? stats?.courses,
       icon: BookOpen,
-      to: "/admin/courses",
+      to: routes.admin.courses(),
       color: "text-emerald-600 bg-emerald-50 border-emerald-200",
     },
     {
       label: "Papers / Subjects",
       value: papersQuery.data?.length ?? stats?.subjects,
       icon: FileText,
-      to: "/admin/papers",
+      to: routes.admin.papers(),
       color: "text-purple-600 bg-purple-50 border-purple-200",
     },
     {
       label: "Semesters",
       value: semestersQuery.data?.length,
       icon: Calendar,
-      to: "/admin/semesters",
+      to: routes.admin.semesters(),
       color: "text-indigo-600 bg-indigo-50 border-indigo-200",
     },
     {
       label: "Categories",
       value: categoriesQuery.data?.length,
       icon: Layers,
-      to: "/admin/categories",
+      to: routes.admin.categories(),
       color: "text-cyan-600 bg-cyan-50 border-cyan-200",
     },
     {
       label: "Streams",
       value: streamsQuery.data?.length,
       icon: GitBranch,
-      to: "/admin/streams",
+      to: routes.admin.streams(),
       color: "text-teal-600 bg-teal-50 border-teal-200",
     },
     {
       label: "Colleges",
       value: collegesQuery.data?.length,
       icon: Building2,
-      to: "/admin/colleges",
+      to: routes.admin.colleges(),
       color: "text-rose-600 bg-rose-50 border-rose-200",
     },
   ];
@@ -170,7 +171,7 @@ export default function Dashboard() {
             <h2 className="text-sm font-bold text-[#081C2C]">Pending Moderation Queue</h2>
             <p className="text-xs text-[#667085]">Submissions awaiting review before public publication.</p>
           </div>
-          <Link to="/admin/uploads" className="text-xs font-semibold text-[#2563EB] hover:underline">
+          <Link to={routes.admin.uploads()} className="text-xs font-semibold text-[#2563EB] hover:underline">
             View all ({pendingList.length})
           </Link>
         </div>

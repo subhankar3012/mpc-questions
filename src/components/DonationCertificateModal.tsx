@@ -14,6 +14,8 @@ import {
   submitDonationConfirmation,
   type DonationConfirmation,
 } from "@/services/donationService";
+import { TurnstileWidget } from "@/components/TurnstileWidget";
+import { verifyTurnstileToken } from "@/lib/turnstile";
 
 interface Props {
   isOpen: boolean;
@@ -35,6 +37,7 @@ export function DonationCertificateModal({
   const [busy, setBusy] = useState(false);
   const [downloading, setDownloading] = useState(false);
   const [error, setError] = useState("");
+  const [turnstileToken, setTurnstileToken] = useState("");
 
   // Form State
   const [donorName, setDonorName] = useState("");
@@ -64,7 +67,21 @@ export function DonationCertificateModal({
       return;
     }
 
+    if (!turnstileToken) {
+      setError("Please complete the security check before generating your certificate.");
+      return;
+    }
+
     setBusy(true);
+
+    // Verify Turnstile server-side
+    const verifyRes = await verifyTurnstileToken(turnstileToken, "donation");
+    if (!verifyRes.success) {
+      setError(verifyRes.error || "Security verification failed. Please try again.");
+      setBusy(false);
+      return;
+    }
+
     const certId = generateCertificateId();
 
     try {
@@ -298,10 +315,19 @@ export function DonationCertificateModal({
                 </div>
               </div>
 
+              <TurnstileWidget
+                action="donation"
+                onSuccess={(token) => {
+                  setTurnstileToken(token);
+                  setError("");
+                }}
+                onExpire={() => setTurnstileToken("")}
+              />
+
               <div className="pt-2">
                 <button
                   type="submit"
-                  disabled={busy}
+                  disabled={busy || !turnstileToken}
                   className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#081C2C] px-5 font-mono text-xs font-bold uppercase tracking-wider text-white shadow-paper hover:bg-[#2563EB] transition-all disabled:opacity-50 cursor-pointer"
                 >
                   <Award className="h-4 w-4" />

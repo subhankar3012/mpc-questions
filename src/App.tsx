@@ -30,6 +30,7 @@ import PaperViewerPage from "@/pages/PaperViewerPage";
 import QuestionBank from "@/pages/QuestionBank";
 import Search from "@/pages/Search";
 import Upload from "@/pages/Upload";
+import { ADMIN_PATH_SEGMENT } from "@/config/routes";
 
 export default function App() {
   return (
@@ -52,9 +53,14 @@ export default function App() {
               <Route path="donate" element={<Donate />} />
               <Route path="about" element={<About />} />
               <Route path="contact" element={<Contact />} />
+              {/* Probe traps: block public scanner bots on common admin URLs */}
+              <Route path="admin" element={<NotFound />} />
+              <Route path="admin/*" element={<NotFound />} />
+              <Route path="dashboard" element={<NotFound />} />
+              <Route path="dashboard/*" element={<NotFound />} />
               <Route path="*" element={<NotFound />} />
             </Route>
-            <Route path="admin" element={<AdminLayout />}>
+            <Route path={ADMIN_PATH_SEGMENT} element={<AdminLayout />}>
               <Route index element={<Dashboard />} />
               <Route path="uploads" element={<PendingUploads />} />
               <Route path="questions" element={<ManagePapers />} />

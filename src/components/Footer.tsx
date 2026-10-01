@@ -92,13 +92,6 @@ export function Footer() {
           <p>© 2026 MPC Questions</p>
           <p className="flex items-center gap-2">
             <span>Made for students of MPC Autonomous College, Baripada.</span>
-            <span className="text-ink-faint">•</span>
-            <Link
-              to="/admin"
-              className="text-ink-muted hover:text-navy hover:underline transition-colors"
-            >
-              Admin Portal
-            </Link>
           </p>
         </div>
       </div>

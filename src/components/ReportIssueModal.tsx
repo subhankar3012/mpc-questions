@@ -2,6 +2,8 @@ import { useState } from "react";
 import { AlertCircle, CheckCircle2, Flag, X } from "lucide-react";
 import { submitIssueReport, ISSUE_TYPES } from "@/services/issueReportService";
 import { useToast } from "@/components/Toast";
+import { TurnstileWidget } from "@/components/TurnstileWidget";
+import { verifyTurnstileToken } from "@/lib/turnstile";
 
 interface Props {
   isOpen: boolean;
@@ -27,13 +29,27 @@ export function ReportIssueModal({
   const [busy, setBusy] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState("");
+  const [turnstileToken, setTurnstileToken] = useState("");
 
   if (!isOpen) return null;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
+
+    if (!turnstileToken) {
+      setError("Please complete the security check before submitting a report.");
+      return;
+    }
+
     setBusy(true);
+
+    const verifyRes = await verifyTurnstileToken(turnstileToken, "report");
+    if (!verifyRes.success) {
+      setError(verifyRes.error || "Security verification failed. Please try again.");
+      setBusy(false);
+      return;
+    }
 
     try {
       await submitIssueReport({
@@ -162,6 +178,15 @@ export function ReportIssueModal({
                 />
               </div>
 
+              <TurnstileWidget
+                action="report"
+                onSuccess={(token) => {
+                  setTurnstileToken(token);
+                  setError("");
+                }}
+                onExpire={() => setTurnstileToken("")}
+              />
+
               {/* Actions */}
               <div className="flex items-center justify-end gap-2.5 pt-2 border-t border-[#D9DEE5]">
                 <button
@@ -173,7 +198,7 @@ export function ReportIssueModal({
                 </button>
                 <button
                   type="submit"
-                  disabled={busy}
+                  disabled={busy || !turnstileToken}
                   className="rounded-xl bg-[#081C2C] px-5 py-2 font-mono text-xs font-bold text-white shadow-paper hover:bg-[#2563EB] transition-colors disabled:opacity-50 cursor-pointer"
                 >
                   {busy ? "Submitting..." : "Submit Report"}

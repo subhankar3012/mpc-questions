@@ -34,6 +34,8 @@ import {
   processAndUploadSinglePage,
   type ManagedPageItem,
 } from "@/services/imageUploadPipeline";
+import { TurnstileWidget } from "@/components/TurnstileWidget";
+import { verifyTurnstileToken } from "@/lib/turnstile";
 import type { ExamType, PaperTag } from "@/types";
 
 const YEARS = Array.from({ length: 9 }, (_, i) => 2026 - i);
@@ -65,6 +67,7 @@ export default function Upload() {
   const [paperSessionId, setPaperSessionId] = useState<string>(() => generateUuid());
   const [managedPages, setManagedPages] = useState<ManagedPageItem[]>([]);
   const promisesRef = useRef<Map<string, Promise<ManagedPageItem>>>(new Map());
+  const [turnstileToken, setTurnstileToken] = useState("");
 
   // Eager page processing handler: inspects format, converts if needed, and uploads immediately to R2
   const handleAddFiles = (newFiles: File[]) => {
@@ -319,6 +322,12 @@ export default function Upload() {
     if (!validate()) return;
     if (duplicateWarning.exists) return;
 
+    if (!turnstileToken) {
+      setFailMsg("Please complete the security check before submitting the question paper.");
+      setStatus("error");
+      return;
+    }
+
     // Check every selected page: If any page failed conversion or upload, do NOT publish!
     const errorPage = managedPages.find((p) => p.status === "error");
     if (errorPage) {
@@ -330,12 +339,20 @@ export default function Upload() {
       return;
     }
 
+    setStatus("submitting");
+
+    // Server-side Turnstile verification
+    const verifyRes = await verifyTurnstileToken(turnstileToken, "upload");
+    if (!verifyRes.success) {
+      setFailMsg(verifyRes.error || "Security verification failed. Please try again.");
+      setStatus("error");
+      return;
+    }
+
     // Check if any pages are still being inspected, converted, or uploaded to R2
     const hasPending = managedPages.some(
       (p) => p.status === "inspecting" || p.status === "converting" || p.status === "uploading"
     );
-
-    setStatus("submitting");
 
     if (hasPending) {
       try {
@@ -965,13 +982,22 @@ export default function Upload() {
 
           {/* SECTION 6: SUBMIT */}
           <div className="space-y-4">
-            <div className="flex items-start gap-3 rounded-xl border border-emerald-200 bg-emerald-50/50 p-4 text-xs text-emerald-900">
-              <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0 mt-0.5" />
+            <div className="flex items-start gap-3 rounded-xl border border-blue-200 bg-blue-50/50 p-4 text-xs text-[#081C2C]">
+              <CheckCircle2 className="h-4 w-4 text-[#2563EB] shrink-0 mt-0.5" />
               <p className="leading-relaxed">
-                <span className="font-bold text-[#081C2C]">Direct Archive Publication: </span>
-                Your question paper will be directly published to the MPC Questions public repository upon submission.
+                <span className="font-bold text-[#081C2C]">Archive Submission: </span>
+                Your question paper will be submitted to the MPC Questions repository. Maintainers will review the submission to keep the archive clean and accurate for all students.
               </p>
             </div>
+
+            <TurnstileWidget
+              action="upload"
+              onSuccess={(token) => {
+                setTurnstileToken(token);
+                if (status === "error") setStatus("idle");
+              }}
+              onExpire={() => setTurnstileToken("")}
+            />
 
             {status === "error" && (
               <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-xs text-red-600 font-mono">
@@ -982,7 +1008,7 @@ export default function Upload() {
             <div>
               <button
                 type="submit"
-                disabled={status === "submitting" || duplicateWarning.exists}
+                disabled={status === "submitting" || duplicateWarning.exists || !turnstileToken}
                 className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#081C2C] px-6 font-mono text-xs font-bold uppercase tracking-wider text-white shadow-paper hover:bg-[#2563EB] transition-all duration-150 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
               >
                 <FileUp className="h-4 w-4" />
@@ -990,8 +1016,8 @@ export default function Upload() {
                   {status === "submitting"
                     ? managedPages.some((p) => p.status !== "ready")
                       ? "PROCESSING & UPLOADING TO R2..."
-                      : "PUBLISHING QUESTION PAPER..."
-                    : "PUBLISH QUESTION PAPER"}
+                      : "SUBMITTING QUESTION PAPER..."
+                    : "SUBMIT QUESTION PAPER"}
                 </span>
               </button>
             </div>

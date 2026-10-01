@@ -324,12 +324,15 @@ export async function submitDonationConfirmation(
 export async function getRecentConfirmations(limit = 50): Promise<DonationConfirmation[]> {
   try {
     const { data: { session } } = await supabase.auth.getSession();
+    
+    // Authenticated admin queries full table; public queries the security-hardened public view
+    const targetTable = session ? "donation_confirmations" : "public_donation_supporters";
     const selectCols = session
       ? "*"
       : "id, certificate_id, donor_name, donor_course, amount, status, created_at, verified_at";
 
     const { data, error } = await supabase
-      .from("donation_confirmations")
+      .from(targetTable)
       .select(selectCols)
       .order("created_at", { ascending: false })
       .limit(limit);

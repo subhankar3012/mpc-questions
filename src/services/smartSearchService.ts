@@ -3,6 +3,7 @@ import { formatQuestionPaperTitle } from "@/lib/format";
 import type { ExamType, QuestionPaper } from "@/types";
 import { R2_PUBLIC_BASE, byNewest } from "./questionPaperService";
 import { store } from "./store";
+import { checkClientRateLimit, recordActionAttempt } from "@/lib/rateLimit";
 
 export interface SmartSuggestion {
   type: "paper" | "course";
@@ -45,33 +46,38 @@ export async function getSmartSuggestions(query: string, limit = 8): Promise<{
     return { suggestions: [] };
   }
 
-  try {
-    const { data, error } = await supabase.rpc("rpc_smart_search_suggest", {
-      query_text: clean,
-      suggest_limit: limit,
-    });
+  // Rate limit: max 40 suggestion queries per minute
+  const suggestRate = checkClientRateLimit("search_suggest", 40, 60);
+  if (suggestRate.allowed) {
+    recordActionAttempt("search_suggest");
+    try {
+      const { data, error } = await supabase.rpc("rpc_smart_search_suggest", {
+        query_text: clean,
+        suggest_limit: limit,
+      });
 
-    if (!error && Array.isArray(data)) {
-      const suggestions: SmartSuggestion[] = data.map((d: any) => ({
-        type: d.suggestion_type === "course" ? "course" : "paper",
-        text: d.text,
-        shortTag: d.short_tag || undefined,
-        courseInfo: d.course_info,
-        similarityScore: Number(d.similarity_score) || 0,
-        isTypoCorrection: Boolean(d.is_typo_correction),
-      }));
+      if (!error && Array.isArray(data)) {
+        const suggestions: SmartSuggestion[] = data.map((d: any) => ({
+          type: d.suggestion_type === "course" ? "course" : "paper",
+          text: d.text,
+          shortTag: d.short_tag || undefined,
+          courseInfo: d.course_info,
+          similarityScore: Number(d.similarity_score) || 0,
+          isTypoCorrection: Boolean(d.is_typo_correction),
+        }));
 
-      // If top suggestion is a typo correction and query doesn't exactly match it
-      let didYouMean: string | undefined;
-      const topTypo = suggestions.find((s) => s.isTypoCorrection && s.text.toLowerCase() !== clean.toLowerCase());
-      if (topTypo && topTypo.similarityScore >= 0.45) {
-        didYouMean = topTypo.text;
+        // If top suggestion is a typo correction and query doesn't exactly match it
+        let didYouMean: string | undefined;
+        const topTypo = suggestions.find((s) => s.isTypoCorrection && s.text.toLowerCase() !== clean.toLowerCase());
+        if (topTypo && topTypo.similarityScore >= 0.45) {
+          didYouMean = topTypo.text;
+        }
+
+        return { suggestions, didYouMean };
       }
-
-      return { suggestions, didYouMean };
+    } catch (err) {
+      console.warn("[SmartSearch] Error fetching suggestions from Supabase RPC:", err);
     }
-  } catch (err) {
-    console.warn("[SmartSearch] Error fetching suggestions from Supabase RPC:", err);
   }
 
   // Fallback to store
@@ -102,7 +108,13 @@ export async function executeSmartSearch(params: SmartSearchParams): Promise<Sma
   const page = params.page || 1;
   const offset = (page - 1) * pageSize;
 
-  try {
+  // Rate limit: max 30 search queries per minute to protect DB
+  const searchRate = checkClientRateLimit("search_execute", 30, 60);
+  if (!searchRate.allowed) {
+    console.warn(`[SmartSearch] Client rate limit exceeded (30 req/min). Serving from local store.`);
+  } else {
+    recordActionAttempt("search_execute");
+    try {
     const { data: rows, error } = await supabase.rpc("rpc_smart_search_questions", {
       search_query: q || null,
       filter_course: params.course || null,
@@ -194,6 +206,7 @@ export async function executeSmartSearch(params: SmartSearchParams): Promise<Sma
   } catch (err) {
     console.warn("[SmartSearch] RPC execution failed, falling back to local search:", err);
   }
+}
 
   // Fallback to local store filtering
   const db = store.get();

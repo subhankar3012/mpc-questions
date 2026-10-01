@@ -184,9 +184,10 @@ export async function submitUpload(payload: UploadPayload): Promise<{ id: string
 
   try {
     const validSemesterId = payload.semesterId && isUuid(payload.semesterId) ? payload.semesterId : null;
+    const { data: { session } } = await supabase.auth.getSession();
+    const paperStatus = session ? "approved" : "pending";
 
-    // A. Insert question_papers record with status = 'approved'
-    const qpInsertObj: Record<string, any> = {
+    const qpInsertObj: any = {
       id: qpId,
       course_id: courseUuid,
       paper_id: paperUuid,
@@ -198,7 +199,7 @@ export async function submitUpload(payload: UploadPayload): Promise<{ id: string
       title: finalTitle,
       note: payload.note?.trim() || null,
       uploaded_by_name: uploaderName,
-      status: "approved",
+      status: paperStatus,
     };
 
     const { data: qpRow, error: qpErr } = await supabase
@@ -288,7 +289,7 @@ export async function submitUpload(payload: UploadPayload): Promise<{ id: string
     examType: payload.examType,
     note: payload.note || null,
     uploadedByName: uploaderName,
-    status: "approved",
+    status: paperStatus,
     pages: pages.length > 0 ? pages : [`${R2_PUBLIC_BASE}/question-papers/${qpId}/page-01.webp`],
     pageCount: pages.length,
     uploadedAt: new Date().toISOString(),

@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { IconTelegram, IconWhatsApp, IconX } from "@/components/SocialIcons";
 import { useToast } from "@/components/Toast";
-import { getCanonicalUrl } from "@/config/routes";
+import { getCanonicalUrl, ADMIN_BASE_PATH } from "@/config/routes";
 import { cn } from "@/utils/cn";
 
 export function FloatingShareButton() {
@@ -14,7 +14,7 @@ export function FloatingShareButton() {
   const toast = useToast();
 
   // Hide on admin portal
-  const isAdmin = pathname.startsWith("/admin");
+  const isAdmin = pathname.startsWith(ADMIN_BASE_PATH) || pathname.startsWith("/admin");
 
   // Close on route change
   useEffect(() => {

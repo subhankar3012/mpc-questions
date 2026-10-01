@@ -27,6 +27,12 @@ import { useToast } from "@/components/Toast";
 import { supabase } from "@/lib/supabase";
 import { store } from "@/services/store";
 import { cn } from "@/utils/cn";
+import { routes, ADMIN_BASE_PATH } from "@/config/routes";
+import {
+  getAdminLoginLockout,
+  recordFailedAdminLogin,
+  resetAdminLoginLock,
+} from "@/lib/rateLimit";
 
 interface NavSection {
   title?: string;
@@ -57,16 +63,28 @@ export default function AdminLayout() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   useEffect(() => {
-    supabase.auth.getSession().then(({ data: { session: s } }) => {
+    const verifySession = async (s: any) => {
+      if (s?.user) {
+        if (s.user.email?.toLowerCase() !== "subhankardas1534@gmail.com") {
+          console.warn("[AdminAuth] Unauthorized account session rejected.");
+          await supabase.auth.signOut();
+          setSession(null);
+          setAuthLoading(false);
+          return;
+        }
+      }
       setSession(s);
       setAuthLoading(false);
+    };
+
+    supabase.auth.getSession().then(({ data: { session: s } }) => {
+      verifySession(s);
     });
 
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((_event, s) => {
-      setSession(s);
-      setAuthLoading(false);
+      verifySession(s);
     });
 
     return () => subscription.unsubscribe();
@@ -84,17 +102,42 @@ export default function AdminLayout() {
   const handleLogin = async (e: FormEvent) => {
     e.preventDefault();
     setLoginError("");
+
+    // 1. Check account lockout state
+    const lockout = getAdminLoginLockout();
+    if (lockout.isLocked) {
+      setLoginError(
+        `Security lockout in effect. Too many failed login attempts. Please wait ${lockout.remainingSeconds} seconds before trying again.`
+      );
+      return;
+    }
+
     setLoginBusy(true);
 
     try {
+      const email = loginEmail.trim().toLowerCase();
       const { data, error } = await supabase.auth.signInWithPassword({
-        email: loginEmail.trim(),
+        email,
         password: loginPassword,
       });
 
       if (error) {
-        setLoginError(error.message || "Invalid credentials. Please try again.");
+        const fail = recordFailedAdminLogin();
+        if (fail.isNowLocked) {
+          setLoginError("Account locked for 15 minutes due to 5 consecutive failed login attempts.");
+        } else {
+          setLoginError(`${error.message || "Invalid credentials."} (${fail.remainingAttempts} attempts remaining)`);
+        }
       } else if (data.session) {
+        // Enforce strict maintainer email authorization
+        if (email !== "subhankardas1534@gmail.com") {
+          await supabase.auth.signOut();
+          setSession(null);
+          setLoginError("Access denied. Only authorized MPC administrators may access this portal.");
+          return;
+        }
+
+        resetAdminLoginLock();
         setSession(data.session);
         toast("Welcome to MPC Questions Admin", "success");
       }
@@ -118,40 +161,40 @@ export default function AdminLayout() {
   const navSections: NavSection[] = [
     {
       links: [
-        { to: "/admin", label: "Dashboard", icon: LayoutDashboard, end: true },
+        { to: routes.admin.dashboard(), label: "Dashboard", icon: LayoutDashboard, end: true },
       ],
     },
     {
       title: "Content",
       links: [
-        { to: "/admin/questions", label: "Question Papers", icon: FileStack },
+        { to: routes.admin.questions(), label: "Question Papers", icon: FileStack },
         {
-          to: "/admin/uploads",
+          to: routes.admin.uploads(),
           label: "Pending Uploads",
           icon: Inbox,
           badgeCount: pendingCount,
         },
-        { to: "/admin/notices", label: "Notices & Popups", icon: Megaphone },
-        { to: "/admin/docs", label: "Documentation", icon: BookMarked },
+        { to: routes.admin.notices(), label: "Notices & Popups", icon: Megaphone },
+        { to: routes.admin.docs(), label: "Documentation", icon: BookMarked },
       ],
     },
     {
       title: "Academic Data",
       links: [
-        { to: "/admin/colleges", label: "Colleges", icon: Building2 },
-        { to: "/admin/categories", label: "Categories", icon: Layers },
-        { to: "/admin/streams", label: "Streams", icon: GitBranch },
-        { to: "/admin/courses", label: "Courses", icon: BookOpen },
-        { to: "/admin/semesters", label: "Semesters", icon: Calendar },
-        { to: "/admin/papers", label: "Papers / Subjects", icon: FileText },
-        { to: "/admin/exam-types", label: "Exam Types", icon: Award },
+        { to: routes.admin.colleges(), label: "Colleges", icon: Building2 },
+        { to: routes.admin.categories(), label: "Categories", icon: Layers },
+        { to: routes.admin.streams(), label: "Streams", icon: GitBranch },
+        { to: routes.admin.courses(), label: "Courses", icon: BookOpen },
+        { to: routes.admin.semesters(), label: "Semesters", icon: Calendar },
+        { to: routes.admin.papers(), label: "Papers / Subjects", icon: FileText },
+        { to: routes.admin.examTypes(), label: "Exam Types", icon: Award },
       ],
     },
     {
       title: "Settings & Support",
       links: [
-        { to: "/admin/reports", label: "Paper Reports", icon: Flag },
-        { to: "/admin/donations", label: "Donation & UPI", icon: QrCode },
+        { to: routes.admin.reports(), label: "Paper Reports", icon: Flag },
+        { to: routes.admin.donations(), label: "Donation & UPI", icon: QrCode },
       ],
     },
   ];
@@ -263,7 +306,7 @@ export default function AdminLayout() {
               <Menu className="h-5 w-5" />
             </button>
 
-            <Logo to="/admin" suffix="Admin" />
+            <Logo to={routes.admin.dashboard()} suffix="Admin" />
           </div>
 
           {/* Right Header Actions */}
@@ -352,7 +395,7 @@ export default function AdminLayout() {
             {/* Drawer */}
             <div className="relative flex w-full max-w-xs flex-1 flex-col bg-white pt-5 pb-6 px-4 shadow-2xl">
               <div className="flex items-center justify-between border-b border-[#D9DEE5] pb-4 mb-4">
-                <Logo to="/admin" suffix="Admin" />
+                <Logo to={routes.admin.dashboard()} suffix="Admin" />
                 <button
                   type="button"
                   onClick={() => setMobileMenuOpen(false)}

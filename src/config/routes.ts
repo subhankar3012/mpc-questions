@@ -8,6 +8,14 @@ export const SITE_URL =
     ? window.location.origin
     : "https://mpc-questions.pages.dev";
 
+// Obfuscated non-guessable Admin Route Segment
+export const ADMIN_PATH_SEGMENT = (
+  (typeof import.meta !== "undefined" && (import.meta as any).env?.VITE_ADMIN_PATH) ||
+  "secure-mpc-mgmt-9x7k2"
+).replace(/^\/+|\/+$/g, "");
+
+export const ADMIN_BASE_PATH = `/${ADMIN_PATH_SEGMENT}`;
+
 export const routes = {
   // Public Routes
   home: () => "/",
@@ -30,21 +38,24 @@ export const routes = {
   about: () => "/about",
   contact: () => "/contact",
   search: () => "/search",
+  docs: () => "/docs",
 
   // Admin Portal Routes
   admin: {
-    dashboard: () => "/admin",
-    questions: () => "/admin/questions",
-    uploads: () => "/admin/uploads",
-    colleges: () => "/admin/colleges",
-    categories: () => "/admin/categories",
-    streams: () => "/admin/streams",
-    courses: () => "/admin/courses",
-    semesters: () => "/admin/semesters",
-    papers: () => "/admin/papers",
-    examTypes: () => "/admin/exam-types",
-    donations: () => "/admin/donations",
-    reports: () => "/admin/reports",
+    dashboard: () => ADMIN_BASE_PATH,
+    questions: () => `${ADMIN_BASE_PATH}/questions`,
+    uploads: () => `${ADMIN_BASE_PATH}/uploads`,
+    notices: () => `${ADMIN_BASE_PATH}/notices`,
+    docs: () => `${ADMIN_BASE_PATH}/docs`,
+    colleges: () => `${ADMIN_BASE_PATH}/colleges`,
+    categories: () => `${ADMIN_BASE_PATH}/categories`,
+    streams: () => `${ADMIN_BASE_PATH}/streams`,
+    courses: () => `${ADMIN_BASE_PATH}/courses`,
+    semesters: () => `${ADMIN_BASE_PATH}/semesters`,
+    papers: () => `${ADMIN_BASE_PATH}/papers`,
+    examTypes: () => `${ADMIN_BASE_PATH}/exam-types`,
+    donations: () => `${ADMIN_BASE_PATH}/donations`,
+    reports: () => `${ADMIN_BASE_PATH}/reports`,
   },
 } as const;
 
