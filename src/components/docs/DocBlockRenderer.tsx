@@ -1,5 +1,14 @@
-import { AlertCircle, AlertTriangle, CheckSquare, ChevronRight, Hash, Info, Lightbulb, Square } from "lucide-react";
-import { Link } from "react-router-dom";
+import {
+  AlertCircle,
+  AlertTriangle,
+  CheckSquare,
+  ChevronRight,
+  Hash,
+  Info,
+  Lightbulb,
+  Square,
+} from "lucide-react";
+import { Link, useNavigate } from "react-router-dom";
 import type { CalloutType, DocBlock } from "@/services/docService";
 import { sanitizeHtml } from "@/utils/sanitizeHtml";
 
@@ -8,12 +17,46 @@ interface DocBlockRendererProps {
 }
 
 export function DocBlockRenderer({ blocks }: DocBlockRendererProps) {
+  const navigate = useNavigate();
+
   if (!blocks || blocks.length === 0) {
     return <p className="text-sm text-[#667085] italic">No content in this document yet.</p>;
   }
 
+  // Intercept internal links for seamless React Router SPA navigation
+  const handleContainerClick = (e: React.MouseEvent<HTMLDivElement>) => {
+    const target = (e.target as HTMLElement).closest("a");
+    if (!target) return;
+
+    const href = target.getAttribute("href");
+    if (!href) return;
+
+    // Handle internal hash anchor jump smoothly
+    if (href.startsWith("#")) {
+      e.preventDefault();
+      const element = document.getElementById(href.slice(1));
+      if (element) {
+        element.scrollIntoView({ behavior: "smooth" });
+      }
+      return;
+    }
+
+    // Handle internal path links with React Router navigate without full page reload
+    if (
+      href.startsWith("/") &&
+      !href.startsWith("//") &&
+      !target.getAttribute("target")
+    ) {
+      e.preventDefault();
+      navigate(href);
+    }
+  };
+
   return (
-    <div className="space-y-6 text-[#1F2937] leading-relaxed">
+    <div
+      onClick={handleContainerClick}
+      className="space-y-6 text-[#1F2937] leading-relaxed select-text"
+    >
       {blocks.map((block, index) => (
         <RenderSingleBlock key={index} block={block} index={index} />
       ))}
@@ -21,7 +64,7 @@ export function DocBlockRenderer({ blocks }: DocBlockRendererProps) {
   );
 }
 
-function RenderSingleBlock({ block, index }: { block: DocBlock; index: number }) {
+function RenderSingleBlock({ block }: { block: DocBlock; index: number }) {
   switch (block.type) {
     case "heading": {
       const slugId =
@@ -52,7 +95,7 @@ function RenderSingleBlock({ block, index }: { block: DocBlock; index: number })
       return (
         <h2
           id={slugId}
-          className="group relative scroll-mt-24 pt-6 pb-1 text-xl sm:text-2xl font-extrabold text-[#081C2C] border-b border-[#E5E7EB] flex items-center justify-between"
+          className="group relative scroll-mt-24 pt-6 pb-2 text-xl sm:text-2xl font-extrabold text-[#081C2C] border-b border-[#E5E7EB] flex items-center justify-between"
         >
           <span>{block.text}</span>
           <a
@@ -70,7 +113,7 @@ function RenderSingleBlock({ block, index }: { block: DocBlock; index: number })
       const sanitized = sanitizeHtml(block.text);
       return (
         <div
-          className="text-sm sm:text-[15px] text-[#374151] leading-relaxed space-y-2 prose-notice"
+          className="text-sm sm:text-[15px] text-[#374151] leading-relaxed space-y-3 prose-notice [&_a]:text-[#2563EB] [&_a]:font-semibold [&_a]:underline hover:[&_a]:text-[#1D4ED8] hover:[&_a]:decoration-2 [&_code]:bg-[#F1F3F5] [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:rounded [&_code]:text-xs [&_code]:font-mono [&_code]:text-[#081C2C]"
           dangerouslySetInnerHTML={{ __html: sanitized }}
         />
       );
@@ -80,7 +123,7 @@ function RenderSingleBlock({ block, index }: { block: DocBlock; index: number })
       const Tag = block.listType === "ordered" ? "ol" : "ul";
       return (
         <Tag
-          className={`space-y-2 text-sm sm:text-[15px] text-[#374151] pl-6 ${
+          className={`space-y-2 text-sm sm:text-[15px] text-[#374151] pl-6 [&_a]:text-[#2563EB] [&_a]:font-semibold [&_a]:underline hover:[&_a]:text-[#1D4ED8] [&_code]:bg-[#F1F3F5] [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:rounded [&_code]:text-xs [&_code]:font-mono ${
             block.listType === "ordered" ? "list-decimal" : "list-disc"
           }`}
         >
@@ -97,7 +140,7 @@ function RenderSingleBlock({ block, index }: { block: DocBlock; index: number })
 
     case "checklist": {
       return (
-        <div className="space-y-2 rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] p-4 text-sm sm:text-[15px]">
+        <div className="space-y-2.5 rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] p-4 text-sm sm:text-[15px] [&_a]:text-[#2563EB] [&_a]:font-semibold [&_a]:underline">
           {block.items.map((item, i) => (
             <div key={i} className="flex items-start gap-2.5">
               {item.checked ? (
@@ -117,7 +160,7 @@ function RenderSingleBlock({ block, index }: { block: DocBlock; index: number })
 
     case "quote": {
       return (
-        <blockquote className="my-4 rounded-xl border-l-4 border-[#2563EB] bg-[#F7F7F4] p-4 sm:p-5 italic text-[#1F2937]">
+        <blockquote className="my-5 rounded-xl border-l-4 border-[#2563EB] bg-[#F7F7F4] p-4 sm:p-5 italic text-[#1F2937]">
           <p className="text-sm sm:text-base leading-relaxed">"{block.text}"</p>
           {block.author && (
             <footer className="mt-2 text-xs font-semibold not-italic text-[#6B7280]">
@@ -157,25 +200,25 @@ function RenderSingleBlock({ block, index }: { block: DocBlock; index: number })
     case "related": {
       if (!block.items || block.items.length === 0) return null;
       return (
-        <div className="mt-8 pt-6 border-t border-[#E5E7EB] space-y-3">
-          <h4 className="text-xs font-mono font-bold uppercase tracking-wider text-[#6B7280]">
-            Related Documentation
+        <div className="mt-10 pt-6 border-t border-[#E5E7EB] space-y-3">
+          <h4 className="text-xs font-bold uppercase tracking-wider text-[#6B7280]">
+            Related Articles & Guides
           </h4>
-          <div className="grid gap-3 sm:grid-cols-2">
-            {block.items.map((item, i) => (
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            {block.items.map((rel, i) => (
               <Link
                 key={i}
-                to={item.path}
-                className="group flex flex-col justify-between rounded-xl border border-[#E5E7EB] bg-white p-4 transition-all hover:border-[#2563EB] hover:shadow-sm"
+                to={rel.path}
+                className="group flex flex-col justify-between p-4 rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] hover:border-[#2563EB] hover:bg-white transition-all shadow-xs"
               >
                 <div>
-                  <div className="flex items-center justify-between text-sm font-bold text-[#081C2C] group-hover:text-[#2563EB] transition-colors">
-                    <span>{item.title}</span>
-                    <ChevronRight className="h-4 w-4 text-[#9CA3AF] group-hover:text-[#2563EB] transition-transform group-hover:translate-x-0.5" />
+                  <div className="text-sm font-bold text-[#081C2C] group-hover:text-[#2563EB] transition-colors flex items-center justify-between">
+                    <span>{rel.title}</span>
+                    <ChevronRight className="h-4 w-4 text-[#9CA3AF] group-hover:text-[#2563EB] group-hover:translate-x-0.5 transition-all" />
                   </div>
-                  {item.description && (
-                    <p className="mt-1 text-xs text-[#6B7280] line-clamp-2 leading-relaxed">
-                      {item.description}
+                  {rel.description && (
+                    <p className="mt-1 text-xs text-[#6B7280] line-clamp-2">
+                      {rel.description}
                     </p>
                   )}
                 </div>
@@ -222,10 +265,16 @@ function CalloutBlock({
   const c = configs[block.calloutType] || configs.info;
 
   return (
-    <div className={`my-4 flex items-start gap-3 rounded-xl border p-4 text-xs sm:text-sm ${c.border}`}>
+    <div
+      className={`my-4 flex items-start gap-3 rounded-xl border p-4 text-xs sm:text-sm ${c.border} [&_a]:text-[#2563EB] [&_a]:font-semibold [&_a]:underline hover:[&_a]:text-[#1D4ED8]`}
+    >
       {c.icon}
       <div className="flex-1 space-y-1">
-        {block.title && <div className={`text-xs uppercase tracking-wide ${c.titleColor}`}>{block.title}</div>}
+        {block.title && (
+          <div className={`text-xs uppercase tracking-wide ${c.titleColor}`}>
+            {block.title}
+          </div>
+        )}
         <div
           className="leading-relaxed"
           dangerouslySetInnerHTML={{ __html: sanitizeHtml(block.text) }}
