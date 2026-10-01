@@ -78,13 +78,15 @@ export default {
         let storageKey = "";
 
         if (customStorageKey) {
-          // Validate custom storage key: strictly under question-papers/{paperId}/
-          if (
-            customStorageKey.includes("..") ||
-            !customStorageKey.startsWith(`question-papers/${paperId}/`)
-          ) {
+          // Validate custom storage key: strictly under question-papers/{paperId}/ or notices/{paperId}/
+          const isAllowedPrefix =
+            customStorageKey.startsWith(`question-papers/${paperId}/`) ||
+            customStorageKey.startsWith(`notices/${paperId}/`) ||
+            (paperId === "settings" && customStorageKey.startsWith("question-papers/settings/"));
+
+          if (customStorageKey.includes("..") || !isAllowedPrefix) {
             return new Response(
-              JSON.stringify({ error: `Invalid custom storage key: must start with question-papers/${paperId}/` }),
+              JSON.stringify({ error: `Invalid custom storage key: must start with question-papers/${paperId}/ or notices/${paperId}/` }),
               { status: 400, headers: { ...cors, "Content-Type": "application/json" } }
             );
           }
@@ -181,7 +183,11 @@ export default {
           });
         }
 
-        const prefix = `question-papers/${paperId}/`;
+        const prefix = paperId.startsWith("notices/")
+          ? paperId
+          : paperId.startsWith("notices")
+          ? `notices/${paperId.replace(/^notices-?/, "")}/`
+          : `question-papers/${paperId}/`;
         const listed = await env.BUCKET.list({ prefix });
 
         if (!listed.objects || listed.objects.length === 0) {

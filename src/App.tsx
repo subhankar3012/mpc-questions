@@ -10,6 +10,7 @@ import ManageColleges from "@/pages/admin/ManageColleges";
 import ManageCourses from "@/pages/admin/ManageCourses";
 import ManageDonations from "@/pages/admin/ManageDonations";
 import ManageExamTypes from "@/pages/admin/ManageExamTypes";
+import ManageNotices from "@/pages/admin/ManageNotices";
 import ManagePapers from "@/pages/admin/ManagePapers";
 import ManageReports from "@/pages/admin/ManageReports";
 import ManageSemesters from "@/pages/admin/ManageSemesters";
@@ -51,6 +52,7 @@ export default function App() {
               <Route index element={<Dashboard />} />
               <Route path="uploads" element={<PendingUploads />} />
               <Route path="questions" element={<ManagePapers />} />
+              <Route path="notices" element={<ManageNotices />} />
               <Route path="colleges" element={<ManageColleges />} />
               <Route path="categories" element={<ManageCategories />} />
               <Route path="streams" element={<ManageStreams />} />

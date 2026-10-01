@@ -2,6 +2,7 @@ import { motion } from "framer-motion";
 import { useEffect, type ReactNode } from "react";
 import { Outlet, useLocation } from "react-router-dom";
 import { cn } from "@/utils/cn";
+import { ActiveNoticeModal } from "./ActiveNoticeModal";
 import { FloatingShareButton } from "./FloatingShareButton";
 import { Footer } from "./Footer";
 import { Navbar } from "./Navbar";
@@ -21,6 +22,7 @@ export function SiteLayout() {
       </main>
       {!isViewer && <Footer />}
       <FloatingShareButton />
+      <ActiveNoticeModal />
     </div>
   );
 }

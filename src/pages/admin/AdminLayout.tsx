@@ -13,6 +13,7 @@ import {
   LayoutDashboard,
   Lock,
   LogOut,
+  Megaphone,
   Menu,
   QrCode,
   Shield,
@@ -129,6 +130,7 @@ export default function AdminLayout() {
           icon: Inbox,
           badgeCount: pendingCount,
         },
+        { to: "/admin/notices", label: "Notices & Popups", icon: Megaphone },
       ],
     },
     {
