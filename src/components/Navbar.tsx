@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from "framer-motion";
-import { BookOpen, FileUp, Home, Layers, Menu, Search, X } from "lucide-react";
+import { BookMarked, BookOpen, FileUp, Home, Layers, Menu, Search, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import { cn } from "@/utils/cn";
@@ -49,6 +49,7 @@ export function Navbar() {
     { label: "Home", path: "/", icon: Home },
     { label: "Question Bank", path: "/questions", icon: BookOpen },
     { label: "Courses", path: "/courses", icon: Layers },
+    { label: "Docs", path: "/docs", icon: BookMarked },
     { label: "Upload", path: "/upload", icon: FileUp },
   ];
 
@@ -172,7 +173,9 @@ export function Navbar() {
                 <span className="text-[#667085] text-xs font-mono">→</span>
               </NavLink>
 
-              {navLinks.map((item) => (
+              {navLinks
+                .filter((item) => item.path !== "/")
+                .map((item) => (
                 <NavLink
                   key={item.path}
                   to={item.path}

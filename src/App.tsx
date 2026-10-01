@@ -8,6 +8,7 @@ import Dashboard from "@/pages/admin/Dashboard";
 import ManageCategories from "@/pages/admin/ManageCategories";
 import ManageColleges from "@/pages/admin/ManageColleges";
 import ManageCourses from "@/pages/admin/ManageCourses";
+import ManageDocs from "@/pages/admin/ManageDocs";
 import ManageDonations from "@/pages/admin/ManageDonations";
 import ManageExamTypes from "@/pages/admin/ManageExamTypes";
 import ManageNotices from "@/pages/admin/ManageNotices";
@@ -20,6 +21,8 @@ import PendingUploads from "@/pages/admin/PendingUploads";
 import Contact from "@/pages/Contact";
 import CourseDetailPage from "@/pages/CourseDetailPage";
 import Courses from "@/pages/Courses";
+import DocsHome from "@/pages/docs/DocsHome";
+import DocDetailPage from "@/pages/docs/DocDetailPage";
 import Donate from "@/pages/Donate";
 import Home from "@/pages/Home";
 import NotFound from "@/pages/NotFound";
@@ -42,6 +45,9 @@ export default function App() {
               <Route path="courses" element={<Courses />} />
               <Route path="courses/:courseSlug" element={<CourseDetailPage />} />
               <Route path="search" element={<Search />} />
+              <Route path="docs" element={<DocsHome />} />
+              <Route path="docs/:sectionSlug" element={<DocDetailPage />} />
+              <Route path="docs/:sectionSlug/:docSlug" element={<DocDetailPage />} />
               <Route path="upload" element={<Upload />} />
               <Route path="donate" element={<Donate />} />
               <Route path="about" element={<About />} />
@@ -53,6 +59,7 @@ export default function App() {
               <Route path="uploads" element={<PendingUploads />} />
               <Route path="questions" element={<ManagePapers />} />
               <Route path="notices" element={<ManageNotices />} />
+              <Route path="docs" element={<ManageDocs />} />
               <Route path="colleges" element={<ManageColleges />} />
               <Route path="categories" element={<ManageCategories />} />
               <Route path="streams" element={<ManageStreams />} />

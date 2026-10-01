@@ -13,6 +13,7 @@ const links = [
   { to: "/questions", label: "Question Bank" },
   { to: "/courses", label: "Courses" },
   { to: "/upload", label: "Upload" },
+  { to: "/docs", label: "Documentation" },
   { to: "/about", label: "About" },
   { to: "/contact", label: "Contact" },
   { to: "/donate", label: "Donate" },

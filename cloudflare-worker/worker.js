@@ -77,16 +77,16 @@ export default {
 
         let storageKey = "";
 
-        if (customStorageKey) {
-          // Validate custom storage key: strictly under question-papers/{paperId}/ or notices/{paperId}/
+          // Validate custom storage key: strictly under question-papers/{paperId}/, notices/{paperId}/, or docs/{paperId}/
           const isAllowedPrefix =
             customStorageKey.startsWith(`question-papers/${paperId}/`) ||
             customStorageKey.startsWith(`notices/${paperId}/`) ||
+            customStorageKey.startsWith(`docs/${paperId}/`) ||
             (paperId === "settings" && customStorageKey.startsWith("question-papers/settings/"));
 
           if (customStorageKey.includes("..") || !isAllowedPrefix) {
             return new Response(
-              JSON.stringify({ error: `Invalid custom storage key: must start with question-papers/${paperId}/ or notices/${paperId}/` }),
+              JSON.stringify({ error: `Invalid custom storage key: must start with question-papers/${paperId}/, notices/${paperId}/, or docs/${paperId}/` }),
               { status: 400, headers: { ...cors, "Content-Type": "application/json" } }
             );
           }
@@ -142,7 +142,15 @@ export default {
         }
 
         // Write to Cloudflare R2
-        await env.BUCKET.put(storageKey, bodyBuffer, {
+        const bucket = env.BUCKET || env.MPC_PAPERS;
+        if (!bucket) {
+          return new Response(JSON.stringify({ error: "Storage bucket binding not found." }), {
+            status: 500,
+            headers: { ...cors, "Content-Type": "application/json" },
+          });
+        }
+
+        await bucket.put(storageKey, bodyBuffer, {
           httpMetadata: {
             contentType,
             cacheControl: "public, max-age=31536000, immutable",
@@ -187,8 +195,19 @@ export default {
           ? paperId
           : paperId.startsWith("notices")
           ? `notices/${paperId.replace(/^notices-?/, "")}/`
+          : paperId.startsWith("docs/")
+          ? paperId
+          : paperId.startsWith("docs")
+          ? `docs/${paperId.replace(/^docs-?/, "")}/`
           : `question-papers/${paperId}/`;
-        const listed = await env.BUCKET.list({ prefix });
+        const bucket = env.BUCKET || env.MPC_PAPERS;
+        if (!bucket) {
+          return new Response(JSON.stringify({ error: "Storage bucket binding not found." }), {
+            status: 500,
+            headers: { ...cors, "Content-Type": "application/json" },
+          });
+        }
+        const listed = await bucket.list({ prefix });
 
         if (!listed.objects || listed.objects.length === 0) {
           return new Response(JSON.stringify({ success: true, deletedCount: 0, keys: [] }), {
@@ -198,7 +217,7 @@ export default {
         }
 
         const keysToDelete = listed.objects.map((o) => o.key);
-        await env.BUCKET.delete(keysToDelete);
+        await bucket.delete(keysToDelete);
 
         return new Response(
           JSON.stringify({ success: true, deletedCount: keysToDelete.length, keys: keysToDelete }),

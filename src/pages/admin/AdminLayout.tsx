@@ -1,5 +1,6 @@
 import {
   Award,
+  BookMarked,
   BookOpen,
   Building2,
   Calendar,
@@ -131,6 +132,7 @@ export default function AdminLayout() {
           badgeCount: pendingCount,
         },
         { to: "/admin/notices", label: "Notices & Popups", icon: Megaphone },
+        { to: "/admin/docs", label: "Documentation", icon: BookMarked },
       ],
     },
     {
