@@ -1,4 +1,4 @@
-import { ArrowRight } from "lucide-react";
+import { ArrowLeft, ArrowRight, Home } from "lucide-react";
 import { useMemo } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { Container, Page } from "@/components/Layout";
@@ -87,6 +87,28 @@ export default function Courses() {
       <section className="border-b border-[#D9DEE5] bg-[#F7F7F4] py-10 sm:py-14 bg-archive-grid">
         <Container className="max-w-7xl">
           <div className="max-w-3xl">
+            {/* Breadcrumb Navigation & Back to Home */}
+            <div className="flex flex-wrap items-center justify-between gap-4 mb-4">
+              <nav className="flex items-center gap-2 text-xs font-mono font-semibold text-[#667085]" aria-label="Breadcrumb">
+                <Link to="/" className="inline-flex items-center gap-1.5 hover:text-[#2563EB] transition-colors">
+                  <Home className="h-3.5 w-3.5" />
+                  <span>HOME</span>
+                </Link>
+                <span>/</span>
+                <span className="text-[#081C2C] font-bold">PROGRAMMES & COURSES</span>
+              </nav>
+
+              <button
+                type="button"
+                onClick={() => navigate("/")}
+                className="group inline-flex items-center gap-1.5 rounded-lg border border-[#D9DEE5] bg-white px-3 py-1.5 font-mono text-xs font-bold text-[#081C2C] shadow-2xs hover:bg-[#F1F3F5] hover:text-[#2563EB] transition-all cursor-pointer"
+                title="Go back to Home"
+              >
+                <ArrowLeft className="h-3.5 w-3.5 transition-transform group-hover:-translate-x-0.5" />
+                <span>BACK TO HOME</span>
+              </button>
+            </div>
+
             {/* Top insignia tag */}
             <div className="inline-flex items-center gap-2 rounded-md border border-[#D9DEE5] bg-white px-3 py-1 font-mono text-xs font-bold text-[#081C2C] shadow-2xs mb-4">
               <span className="text-[#2563EB]">●</span>

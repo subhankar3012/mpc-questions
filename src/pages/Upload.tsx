@@ -1,13 +1,15 @@
 import {
   AlertCircle,
+  ArrowLeft,
   ArrowRight,
   CheckCircle2,
   FileUp,
+  Home,
   RotateCcw,
   Sparkles,
 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { BrandLogo } from "@/components/BrandLogo";
 import { Container, Page } from "@/components/Layout";
 import { SelectDropdown, type DropdownOption } from "@/components/SelectDropdown";
@@ -56,6 +58,7 @@ export default function Upload() {
     "Contribute previous-year question papers to the MPC Autonomous College archive."
   );
   const [params] = useSearchParams();
+  const navigate = useNavigate();
 
   // 1. Canonical UUID Pipeline Session & Managed Pages
   const [paperSessionId, setPaperSessionId] = useState<string>(() => generateUuid());
@@ -136,6 +139,7 @@ export default function Upload() {
   // 4. Paper Details
   const [paperName, setPaperName] = useState("");
   const [paperCode, setPaperCode] = useState("");
+  const [paperShortTag, setPaperShortTag] = useState("");
   const [suggestedPaper, setSuggestedPaper] = useState<PaperTag | null>(null);
   const [confirmedPaper, setConfirmedPaper] = useState<PaperTag | null>(null);
 
@@ -387,6 +391,7 @@ export default function Upload() {
         files: managedPages.map((p) => p.file),
         paperSessionId,
         readyPages,
+        newPaperShortTag: !confirmedPaper && paperShortTag.trim() ? paperShortTag.trim().replace(/^#/, "") : undefined,
       });
 
       setCreatedPaperId(res.id);
@@ -514,6 +519,7 @@ export default function Upload() {
                   setSemesterId("");
                   setPaperName("");
                   setPaperCode("");
+                  setPaperShortTag("");
                   setSuggestedPaper(null);
                   setConfirmedPaper(null);
                   setTitle("");
@@ -539,6 +545,28 @@ export default function Upload() {
       {/* Editorial Header */}
       <section className="border-b border-[#D9DEE5] bg-[#F7F7F4] py-8 sm:py-12 bg-archive-grid">
         <Container className="max-w-3xl">
+          {/* Breadcrumb Navigation & Back to Home */}
+          <div className="flex flex-wrap items-center justify-between gap-4 mb-4">
+            <nav className="flex items-center gap-2 text-xs font-mono font-semibold text-[#667085]" aria-label="Breadcrumb">
+              <Link to="/" className="inline-flex items-center gap-1.5 hover:text-[#2563EB] transition-colors">
+                <Home className="h-3.5 w-3.5" />
+                <span>HOME</span>
+              </Link>
+              <span>/</span>
+              <span className="text-[#081C2C] font-bold">UPLOAD QUESTION PAPER</span>
+            </nav>
+
+            <button
+              type="button"
+              onClick={() => navigate("/")}
+              className="group inline-flex items-center gap-1.5 rounded-lg border border-[#D9DEE5] bg-white px-3 py-1.5 font-mono text-xs font-bold text-[#081C2C] shadow-2xs hover:bg-[#F1F3F5] hover:text-[#2563EB] transition-all cursor-pointer"
+              title="Go back to Home"
+            >
+              <ArrowLeft className="h-3.5 w-3.5 transition-transform group-hover:-translate-x-0.5" />
+              <span>BACK TO HOME</span>
+            </button>
+          </div>
+
           <div className="inline-flex items-center gap-2 rounded-xl border border-[#D9DEE5] bg-white px-3 py-1 font-mono text-xs font-bold text-[#081C2C] shadow-2xs mb-3">
             <BrandLogo variant="symbol" className="h-4 w-4 object-contain" />
             <span>MPC ARCHIVE</span>
@@ -748,6 +776,31 @@ export default function Upload() {
                   </div>
                 )}
               </div>
+
+              {/* Conditional Short Form / Tag for New Papers */}
+              {!confirmedPaper && paperName.trim().length >= 2 && (
+                <div className="rounded-xl border border-blue-200/80 bg-blue-50/50 p-3.5 space-y-2">
+                  <div className="flex items-center justify-between">
+                    <label className="block text-xs font-bold text-[#081C2C] uppercase tracking-wider">
+                      Paper Short Form / Tag <span className="text-[#667085] font-normal lowercase">(e.g. OS, AI, DAA)</span>
+                    </label>
+                    <span className="inline-flex items-center rounded-md bg-blue-100 px-2 py-0.5 font-mono text-[11px] font-bold text-[#2563EB]">
+                      {paperShortTag.trim() ? `#${paperShortTag.trim().toUpperCase().replace(/^#/, "")}` : "#TAG"}
+                    </span>
+                  </div>
+                  <input
+                    type="text"
+                    value={paperShortTag}
+                    onChange={(e) => setPaperShortTag(e.target.value.replace(/^#/, "").toUpperCase())}
+                    placeholder="e.g. OS, DAA, TOC, CN, AI"
+                    maxLength={15}
+                    className="w-full rounded-xl border border-[#D9DEE5] bg-white px-4 py-2 text-sm font-mono font-bold text-[#081C2C] placeholder:text-[#94A3B8] placeholder:font-normal focus:border-[#2563EB] focus:outline-none focus:ring-1 focus:ring-[#2563EB] transition-colors"
+                  />
+                  <p className="text-[11px] text-[#667085] leading-relaxed">
+                    Since this is a new paper in the database, adding a short form creates a searchable tag (like <strong>#OS</strong> for Operating Systems) so students can find it easily.
+                  </p>
+                </div>
+              )}
 
               <div>
                 <label className="block text-xs font-bold text-[#081C2C] uppercase tracking-wider mb-1.5">

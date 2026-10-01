@@ -1,6 +1,6 @@
-import { ArrowLeft, BookOpen, Calendar, FileText, Layers, Search, UploadCloud } from "lucide-react";
+import { ArrowLeft, BookOpen, Calendar, FileText, Home, Layers, Search, UploadCloud } from "lucide-react";
 import { useMemo, useState } from "react";
-import { Link, useParams, useSearchParams } from "react-router-dom";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { Container, Page } from "@/components/Layout";
 import { PaperRow } from "@/components/PaperRow";
 import { CourseCardSkeleton } from "@/components/States";
@@ -11,6 +11,7 @@ import { getCourse, getCourses, getQuestions } from "@/services/api";
 import { cn } from "@/utils/cn";
 
 export default function CourseDetailPage() {
+  const navigate = useNavigate();
   const { courseSlug = "" } = useParams<{ courseSlug: string }>();
   const [searchParams, setSearchParams] = useSearchParams();
 
@@ -120,18 +121,37 @@ export default function CourseDetailPage() {
       {/* Editorial Programme Header */}
       <section className="border-b border-[#D9DEE5] bg-[#F7F7F4] py-8 sm:py-12 bg-archive-grid">
         <Container className="max-w-7xl">
-          {/* Breadcrumb Navigation */}
-          <nav aria-label="Breadcrumb" className="mb-4 flex items-center gap-2 font-mono text-xs text-[#667085]">
-            <Link to={routes.home()} className="hover:text-[#081C2C] transition-colors">
-              Home
-            </Link>
-            <span>/</span>
-            <Link to={routes.courses()} className="hover:text-[#081C2C] transition-colors">
-              Programmes
-            </Link>
-            <span>/</span>
-            <span className="font-bold text-[#081C2C]">{course.code}</span>
-          </nav>
+          {/* Breadcrumb Navigation & Back Button */}
+          <div className="flex flex-wrap items-center justify-between gap-4 mb-4">
+            <nav aria-label="Breadcrumb" className="flex items-center gap-2 font-mono text-xs text-[#667085]">
+              <Link to={routes.home()} className="inline-flex items-center gap-1 hover:text-[#081C2C] transition-colors">
+                <Home className="h-3.5 w-3.5" />
+                <span>Home</span>
+              </Link>
+              <span>/</span>
+              <Link to={routes.courses()} className="hover:text-[#081C2C] transition-colors">
+                Programmes
+              </Link>
+              <span>/</span>
+              <span className="font-bold text-[#081C2C]">{course.code}</span>
+            </nav>
+
+            <button
+              type="button"
+              onClick={() => {
+                if (window.history.length > 1) {
+                  navigate(-1);
+                } else {
+                  navigate("/courses");
+                }
+              }}
+              className="group inline-flex items-center gap-1.5 rounded-lg border border-[#D9DEE5] bg-white px-3 py-1.5 font-mono text-xs font-bold text-[#081C2C] shadow-2xs hover:bg-[#F1F3F5] hover:text-[#2563EB] transition-all cursor-pointer"
+              title="Go back"
+            >
+              <ArrowLeft className="h-3.5 w-3.5 transition-transform group-hover:-translate-x-0.5" />
+              <span>BACK</span>
+            </button>
+          </div>
 
           <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6">
             <div>

@@ -12,7 +12,7 @@ export class ApiError extends Error {
 
 export const R2_PUBLIC_BASE = "https://pub-ca460f094fec4b0d9566c50cc2847595.r2.dev";
 
-const byNewest = (a: QuestionPaper, b: QuestionPaper) =>
+export const byNewest = (a: QuestionPaper, b: QuestionPaper) =>
   b.year - a.year || b.uploadedAt.localeCompare(a.uploadedAt);
 
 /**

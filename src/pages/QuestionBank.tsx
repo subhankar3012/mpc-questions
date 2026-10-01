@@ -1,6 +1,6 @@
-import { ArrowRight, ArrowUpDown, Bookmark, BookmarkCheck, Clock, Search, Trash2, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowUpDown, Bookmark, BookmarkCheck, Clock, Home, Search, Trash2, X } from "lucide-react";
 import { useMemo, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { FilterBar, type FilterValues } from "@/components/FilterBar";
 import { Container, Page } from "@/components/Layout";
 import { EmptyState, ErrorState, PaperRowSkeleton } from "@/components/States";
@@ -29,6 +29,7 @@ function formatRelativeTime(ts: number): string {
 }
 
 export default function QuestionBank() {
+  const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
   const [sortBy, setSortBy] = useState<SortOption>("newest");
   const [searchTerm, setSearchTerm] = useState("");
@@ -161,6 +162,28 @@ export default function QuestionBank() {
       <section className="border-b border-[#D9DEE5] bg-[#F7F7F4] py-8 sm:py-12 bg-archive-grid">
         <Container className="max-w-7xl">
           <div className="max-w-3xl">
+            {/* Breadcrumb Navigation & Back to Home */}
+            <div className="flex flex-wrap items-center justify-between gap-4 mb-4">
+              <nav className="flex items-center gap-2 text-xs font-mono font-semibold text-[#667085]" aria-label="Breadcrumb">
+                <Link to="/" className="inline-flex items-center gap-1.5 hover:text-[#2563EB] transition-colors">
+                  <Home className="h-3.5 w-3.5" />
+                  <span>HOME</span>
+                </Link>
+                <span>/</span>
+                <span className="text-[#081C2C] font-bold">QUESTION BANK</span>
+              </nav>
+
+              <button
+                type="button"
+                onClick={() => navigate("/")}
+                className="group inline-flex items-center gap-1.5 rounded-lg border border-[#D9DEE5] bg-white px-3 py-1.5 font-mono text-xs font-bold text-[#081C2C] shadow-2xs hover:bg-[#F1F3F5] hover:text-[#2563EB] transition-all cursor-pointer"
+                title="Go back to Home"
+              >
+                <ArrowLeft className="h-3.5 w-3.5 transition-transform group-hover:-translate-x-0.5" />
+                <span>BACK TO HOME</span>
+              </button>
+            </div>
+
             {/* Top Insignia Tag */}
             <div className="inline-flex items-center gap-2 rounded-md border border-[#D9DEE5] bg-white px-3 py-1 font-mono text-xs font-bold text-[#081C2C] shadow-2xs mb-3">
               <span className="text-[#2563EB]">●</span>

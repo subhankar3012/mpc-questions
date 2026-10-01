@@ -1,4 +1,5 @@
 import {
+  ArrowLeft,
   Check,
   ChevronDown,
   ChevronUp,
@@ -6,12 +7,14 @@ import {
   Copy,
   ExternalLink,
   Flame,
+  Home,
   QrCode,
   ShieldCheck,
   Smartphone,
   Sparkles,
 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import { BrandLogo } from "@/components/BrandLogo";
 import { Container, Page } from "@/components/Layout";
 import { DonationCertificateModal } from "@/components/DonationCertificateModal";
@@ -49,6 +52,7 @@ export default function Donate() {
   );
 
   const toast = useToast();
+  const navigate = useNavigate();
   const [settings, setSettings] = useState<DonationSettings | null>(null);
   const [loading, setLoading] = useState(true);
   const [selectedAmount, setSelectedAmount] = useState<number | "custom">(100);
@@ -97,8 +101,30 @@ export default function Donate() {
   return (
     <Page>
       {/* Compact Responsive Header */}
-      <section className="border-b border-[#D9DEE5] bg-[#F7F7F4] py-4 sm:py-8 bg-archive-grid">
+      <section className="border-b border-[#D9DEE5] bg-[#F7F7F4] py-6 sm:py-10 bg-archive-grid">
         <Container className="max-w-4xl text-center">
+          {/* Breadcrumb Navigation & Back to Home */}
+          <div className="flex flex-wrap items-center justify-between gap-4 mb-4">
+            <nav className="flex items-center gap-2 text-xs font-mono font-semibold text-[#667085]" aria-label="Breadcrumb">
+              <Link to="/" className="inline-flex items-center gap-1.5 hover:text-[#2563EB] transition-colors">
+                <Home className="h-3.5 w-3.5" />
+                <span>HOME</span>
+              </Link>
+              <span>/</span>
+              <span className="text-[#081C2C] font-bold">SUPPORT ARCHIVE</span>
+            </nav>
+
+            <button
+              type="button"
+              onClick={() => navigate("/")}
+              className="group inline-flex items-center gap-1.5 rounded-lg border border-[#D9DEE5] bg-white px-3 py-1.5 font-mono text-xs font-bold text-[#081C2C] shadow-2xs hover:bg-[#F1F3F5] hover:text-[#2563EB] transition-all cursor-pointer"
+              title="Go back to Home"
+            >
+              <ArrowLeft className="h-3.5 w-3.5 transition-transform group-hover:-translate-x-0.5" />
+              <span>BACK TO HOME</span>
+            </button>
+          </div>
+
           <div className="inline-flex items-center gap-2 rounded-full border border-amber-300 bg-amber-50 px-3.5 py-1 font-mono text-[10px] sm:text-xs font-bold text-amber-900 shadow-2xs mb-2 sm:mb-3">
             <BrandLogo variant="symbol" className="h-4 w-4 object-contain" />
             <span>COMMUNITY-POWERED ARCHIVE</span>

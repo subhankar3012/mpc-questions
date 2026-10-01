@@ -1,7 +1,7 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { BookOpen, FileUp, Home, Layers, Menu, Search, X } from "lucide-react";
 import { useEffect, useState } from "react";
-import { NavLink, useLocation } from "react-router-dom";
+import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import { cn } from "@/utils/cn";
 import {
   AnimatedHeartSvg,
@@ -10,13 +10,12 @@ import {
   NavbarSupportButton,
 } from "./GlowingHeart";
 import { Logo } from "./Logo";
-import { SearchBar } from "./SearchBar";
 
 export function Navbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
-  const [searchModalOpen, setSearchModalOpen] = useState(false);
   const { pathname } = useLocation();
+  const navigate = useNavigate();
 
   useEffect(() => {
     const handleScroll = () => {
@@ -30,24 +29,24 @@ export function Navbar() {
 
   useEffect(() => {
     setMobileMenuOpen(false);
-    setSearchModalOpen(false);
   }, [pathname]);
 
-  // Global Ctrl+K / Cmd+K listener
+  // Global Ctrl+K / Cmd+K listener routes straight to dedicated Search page
   useEffect(() => {
     const handleKeyDown = (e: globalThis.KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
-        setSearchModalOpen((prev) => !prev);
+        navigate("/search");
       }
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => {
       window.removeEventListener("keydown", handleKeyDown);
     };
-  }, []);
+  }, [navigate]);
 
   const navLinks = [
+    { label: "Home", path: "/", icon: Home },
     { label: "Question Bank", path: "/questions", icon: BookOpen },
     { label: "Courses", path: "/courses", icon: Layers },
     { label: "Upload", path: "/upload", icon: FileUp },
@@ -111,10 +110,10 @@ export function Navbar() {
             </nav>
 
             <div className="flex items-center gap-2.5">
-              {/* Small search icon button */}
+              {/* Dedicated search page button */}
               <button
                 type="button"
-                onClick={() => setSearchModalOpen(true)}
+                onClick={() => navigate("/search")}
                 className="grid h-8 w-8 place-items-center rounded-lg text-[#111827] hover:bg-[#E5E9EF] hover:text-[#2563EB] transition-colors"
                 aria-label="Search question papers (Ctrl+K)"
                 title="Search archive (Ctrl+K)"
@@ -142,46 +141,6 @@ export function Navbar() {
           </div>
         </div>
       </header>
-
-      {/* Quick Search Modal Overlay */}
-      <AnimatePresence>
-        {searchModalOpen && (
-          <div className="fixed inset-0 z-50 flex items-start justify-center p-4 sm:p-6 sm:pt-20">
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={() => setSearchModalOpen(false)}
-              className="absolute inset-0 bg-[#081C2C]/50 backdrop-blur-xs"
-            />
-            <motion.div
-              initial={{ opacity: 0, scale: 0.97, y: -8 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.97, y: -8 }}
-              transition={{ duration: 0.16 }}
-              className="relative w-full max-w-xl rounded-2xl border border-[#D9DEE5] bg-white p-5 shadow-paper-elevated"
-            >
-              <div className="flex items-center justify-between pb-3 border-b border-[#D9DEE5] mb-3">
-                <span className="text-xs font-mono font-bold uppercase tracking-wider text-[#667085]">
-                  Search University Archive
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setSearchModalOpen(false)}
-                  className="rounded p-1 text-[#667085] hover:text-[#081C2C] hover:bg-[#F1F3F5]"
-                >
-                  <X className="h-4 w-4" />
-                </button>
-              </div>
-              <SearchBar
-                autoFocus
-                placeholder="Search subject, course acronym or year (e.g. DBMS, BCA, 2024)..."
-                onNavigate={() => setSearchModalOpen(false)}
-              />
-            </motion.div>
-          </div>
-        )}
-      </AnimatePresence>
 
       {/* Mobile Drawer Menu */}
       <AnimatePresence>

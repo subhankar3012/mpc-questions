@@ -1,6 +1,6 @@
-import { ArrowLeft, Bookmark, BookmarkCheck, Check, Download, FileText, Flag, Share2 } from "lucide-react";
+import { ArrowLeft, Bookmark, BookmarkCheck, Check, Download, FileText, Flag, Home, Share2 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import { BrandLogo } from "@/components/BrandLogo";
 import { Container, Page } from "@/components/Layout";
 import { DonationDialogue } from "@/components/DonationDialogue";
@@ -19,6 +19,7 @@ import { cn } from "@/utils/cn";
 
 export default function PaperViewerPage() {
   const { id = "" } = useParams();
+  const navigate = useNavigate();
   const toast = useToast();
   const paper = useQuery(() => getQuestion(id), [id]);
   const p = paper.data;
@@ -131,14 +132,56 @@ export default function PaperViewerPage() {
       {/* 14. Document Header: Academic Archive Header */}
       <div className="border-b border-[#D9DEE5] bg-[#F7F7F4] py-8 sm:py-10 bg-archive-grid">
         <Container className="max-w-6xl">
-          {/* Back link */}
-          <Link
-            to={`/questions?course=${p.courseId}`}
-            className="group inline-flex items-center gap-1.5 font-mono text-xs font-semibold text-[#667085] hover:text-[#081C2C] transition-colors mb-4"
-          >
-            <ArrowLeft className="h-3.5 w-3.5 transition-transform group-hover:-translate-x-0.5" />
-            <span>BACK TO QUESTION BANK</span>
-          </Link>
+          {/* Breadcrumb Navigation & Back buttons */}
+          <div className="flex flex-wrap items-center justify-between gap-4 mb-4">
+            <nav className="flex items-center gap-2 text-xs font-mono font-semibold text-[#667085]" aria-label="Breadcrumb">
+              <Link to="/" className="inline-flex items-center gap-1.5 hover:text-[#2563EB] transition-colors">
+                <Home className="h-3.5 w-3.5" />
+                <span>HOME</span>
+              </Link>
+              <span>/</span>
+              <Link to="/questions" className="hover:text-[#2563EB] transition-colors">
+                QUESTION BANK
+              </Link>
+              {p.course && (
+                <>
+                  <span>/</span>
+                  <Link to={`/questions?course=${p.courseId}`} className="hover:text-[#2563EB] transition-colors">
+                    {p.course}
+                  </Link>
+                </>
+              )}
+              <span>/</span>
+              <span className="text-[#081C2C] font-bold truncate max-w-[200px]">{p.subjectShort || p.paperName}</span>
+            </nav>
+
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  if (window.history.length > 1) {
+                    navigate(-1);
+                  } else {
+                    navigate("/questions");
+                  }
+                }}
+                className="group inline-flex items-center gap-1.5 rounded-lg border border-[#D9DEE5] bg-white px-3 py-1.5 font-mono text-xs font-bold text-[#081C2C] shadow-2xs hover:bg-[#F1F3F5] hover:text-[#2563EB] transition-all cursor-pointer"
+                title="Go back"
+              >
+                <ArrowLeft className="h-3.5 w-3.5 transition-transform group-hover:-translate-x-0.5" />
+                <span>BACK</span>
+              </button>
+
+              <Link
+                to="/"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-[#D9DEE5] bg-white px-3 py-1.5 font-mono text-xs font-bold text-[#081C2C] shadow-2xs hover:bg-[#F1F3F5] hover:text-[#2563EB] transition-all"
+                title="Go to Home"
+              >
+                <Home className="h-3.5 w-3.5" />
+                <span>HOME</span>
+              </Link>
+            </div>
+          </div>
 
           <div className="flex flex-col md:flex-row md:items-start justify-between gap-6">
             <div>

@@ -137,6 +137,7 @@ export async function submitUpload(payload: UploadPayload): Promise<{ id: string
     const createdOrFound = await createPaperTag({
       name: finalPaperName,
       code: rawCode,
+      shortTag: payload.newPaperShortTag,
       courseId: courseUuid,
     });
     if (createdOrFound?.id && isUuid(createdOrFound.id)) {

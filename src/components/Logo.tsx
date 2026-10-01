@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { cn } from "@/utils/cn";
 import { BrandLogo } from "./BrandLogo";
 
@@ -29,11 +29,13 @@ export function Logo({
   showSubtext?: boolean;
   onClick?: () => void;
 }) {
-  const handleClick = () => {
+  const navigate = useNavigate();
+
+  const handleClick = (e: React.MouseEvent) => {
+    e.preventDefault();
     onClick?.();
-    if (to === "/" || to === "") {
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }
+    navigate(to || "/");
+    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   return (
