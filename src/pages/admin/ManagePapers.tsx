@@ -7,6 +7,7 @@ import { ErrorState, PaperRowSkeleton } from "@/components/States";
 import { useToast } from "@/components/Toast";
 import { useQuery } from "@/hooks/useQuery";
 import { deletePaper, getCourses, getExamTypes, getQuestions, updatePaper } from "@/services/api";
+import { formatQuestionPaperTitle } from "@/lib/format";
 import type { QuestionPaper } from "@/types";
 import { AdminHeading } from "./AdminLayout";
 
@@ -48,7 +49,7 @@ export default function ManagePapers() {
   const openEdit = (p: QuestionPaper) => {
     setEditing(p);
     setDraft({
-      title: p.title || `${p.course} — ${p.paperName} — ${p.year} — ${p.examType}`,
+      title: p.title || formatQuestionPaperTitle(p.course, p.semester || 1, p.paperName),
       paperCode: p.paperCode || "",
       semester: String(p.semester || 1),
       year: String(p.year),

@@ -319,12 +319,18 @@ export async function submitDonationConfirmation(
 
 /**
  * Fetches recent donation confirmations (for Admin view & supporters list)
+ * Respects column-level security: only authenticated admin retrieves raw utr_number.
  */
 export async function getRecentConfirmations(limit = 50): Promise<DonationConfirmation[]> {
   try {
+    const { data: { session } } = await supabase.auth.getSession();
+    const selectCols = session
+      ? "*"
+      : "id, certificate_id, donor_name, donor_course, amount, status, created_at, verified_at";
+
     const { data, error } = await supabase
       .from("donation_confirmations")
-      .select("*")
+      .select(selectCols)
       .order("created_at", { ascending: false })
       .limit(limit);
 

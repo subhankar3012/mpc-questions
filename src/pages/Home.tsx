@@ -298,10 +298,10 @@ export default function Home() {
 
                     <div className="min-w-0">
                       <h3 className="text-base sm:text-lg font-bold tracking-tight text-[#081C2C] group-hover:text-[#2563EB] transition-colors truncate">
-                        {paper.subject}
+                        {paper.paperName || paper.subject}
                       </h3>
                       <p className="mt-0.5 text-xs font-mono text-[#667085]">
-                        {paper.course} / SEMESTER {paper.semester} • {paper.college || "MPC AUTONOMOUS COLLEGE"}
+                        {paper.course} · Semester {paper.semester || 1} · {paper.year} · {paper.examType}
                       </p>
                     </div>
                   </div>

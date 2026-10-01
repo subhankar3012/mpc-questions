@@ -2,6 +2,7 @@ import { supabase, sanitizeSlugOrCode } from "@/lib/supabase";
 import { isUuid, generateUuid } from "@/lib/uuid";
 import { uploadPageToR2, deleteR2Paper } from "@/lib/r2Upload";
 import { convertToWebp, type ConvertedWebp } from "@/lib/webpConverter";
+import { formatQuestionPaperTitle } from "@/lib/format";
 import type { ActivityItem, PendingUpload, QuestionPaper, UploadPayload } from "@/types";
 import { ApiError, R2_PUBLIC_BASE } from "./questionPaperService";
 import { checkDuplicateQuestionPaper, createPaperTag, linkPaperToCourse } from "./paperTagService";
@@ -168,7 +169,7 @@ export async function submitUpload(payload: UploadPayload): Promise<{ id: string
   // 4. Resolve Title: User-provided Question Paper Title or fallback
   const finalTitle =
     payload.title?.trim() ||
-    `${courseShort} — ${finalPaperName} — ${payload.year} — ${payload.examType}`;
+    formatQuestionPaperTitle(courseShort, payload.semester || 1, finalPaperName);
   const uploaderName = payload.uploadedByName?.trim() || "Student Contributor";
 
   // 5. Finalize Question Paper record and R2 image mappings

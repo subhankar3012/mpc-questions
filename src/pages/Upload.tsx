@@ -17,6 +17,7 @@ import { UploadDropzone } from "@/components/UploadDropzone";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { useQuery } from "@/hooks/useQuery";
 import { generateUuid } from "@/lib/uuid";
+import { formatQuestionPaperTitle } from "@/lib/format";
 import {
   ApiError,
   checkDuplicateQuestionPaper,
@@ -194,6 +195,7 @@ export default function Upload() {
   }, [coursesQuery.data, courseType, subjectType]);
 
   // Auto-generate suggested Question Paper Title if user has not manually customized it
+  // Format: "{Course} {ordinal} Semester {Paper Name}"
   useEffect(() => {
     if (userEditedTitle) return;
 
@@ -204,13 +206,15 @@ export default function Upload() {
       (selectedCourseObj as any)?.short_name ||
       selectedCourseObj?.shortName ||
       selectedCourseObj?.code ||
-      course.toUpperCase();
+      selectedCourseObj?.name ||
+      (course ? course.toUpperCase() : "");
     const cleanPaper = paperName.trim();
-    const semText = semester ? `Sem ${semester}` : "";
 
-    const parts = [courseCode, cleanPaper, semText, `${year} ${examType}`].filter(Boolean);
-    if (parts.length > 0) {
-      setTitle(parts.join(" — "));
+    if (courseCode && cleanPaper) {
+      const generated = formatQuestionPaperTitle(courseCode, semester, cleanPaper);
+      if (generated) {
+        setTitle(generated);
+      }
     }
   }, [course, semester, paperName, year, examType, coursesQuery.data, userEditedTitle]);
 
@@ -852,11 +856,11 @@ export default function Upload() {
                       setErrors((prev) => ({ ...prev, title: undefined }));
                     }
                   }}
-                  placeholder="e.g. MCA — Operating System — Sem 2 — 2025 Regular"
+                  placeholder="e.g. MCA 2nd Semester Database Management Systems"
                   className="w-full rounded-xl border border-[#D9DEE5] bg-[#F7F7F4] px-4 py-2.5 text-sm font-semibold text-[#081C2C] placeholder:text-[#667085] focus:border-[#2563EB] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#2563EB] transition-colors"
                 />
                 <p className="mt-1 text-xs text-[#667085]">
-                  Auto-suggested from course, semester, subject, and session. You can edit it manually.
+                  Auto-suggested default title based on course, semester, and paper name. You can edit it manually.
                 </p>
                 {errors.title && (
                   <p className="mt-1 text-xs text-red-600 font-medium">{errors.title}</p>

@@ -194,34 +194,49 @@ export default function PaperViewerPage() {
                 <span className="text-[#667085]">BARIPADA ARCHIVE</span>
               </div>
 
-              {/* Large Title */}
+              {/* Question Paper Title */}
               <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-[#081C2C]">
                 {p.title || p.paperName}
               </h1>
 
-              {/* Metadata underneath */}
-              <div className="mt-3 flex flex-wrap items-center gap-2 sm:gap-3 font-mono text-xs text-[#667085]">
-                <span className="font-bold text-[#081C2C]">{p.paperName}</span>
+              {/* Separate metadata */}
+              <div className="mt-4 flex flex-wrap items-center gap-2 sm:gap-2.5 text-xs">
+                <div className="inline-flex items-center gap-1.5 rounded-lg border border-[#D9DEE5] bg-white px-2.5 py-1 font-mono text-[#081C2C] shadow-2xs">
+                  <span className="text-[#667085]">Paper:</span>
+                  <span className="font-bold">{p.paperName || p.subject}</span>
+                </div>
+
+                <div className="inline-flex items-center gap-1.5 rounded-lg border border-[#D9DEE5] bg-white px-2.5 py-1 font-mono text-[#081C2C] shadow-2xs">
+                  <span className="text-[#667085]">Course:</span>
+                  <span className="font-bold">{p.course}</span>
+                </div>
+
+                <div className="inline-flex items-center gap-1.5 rounded-lg border border-[#D9DEE5] bg-white px-2.5 py-1 font-mono text-[#081C2C] shadow-2xs">
+                  <span className="text-[#667085]">Semester:</span>
+                  <span className="font-bold">Semester {p.semester || 1}</span>
+                </div>
+
+                <div className="inline-flex items-center gap-1.5 rounded-lg border border-[#D9DEE5] bg-white px-2.5 py-1 font-mono text-[#081C2C] shadow-2xs">
+                  <span className="text-[#667085]">Year:</span>
+                  <span className="font-bold">{p.year}</span>
+                </div>
+
+                <div className="inline-flex items-center gap-1.5 rounded-lg border border-[#D9DEE5] bg-white px-2.5 py-1 font-mono text-[#081C2C] shadow-2xs">
+                  <span className="text-[#667085]">Exam Type:</span>
+                  <span className="font-bold text-[#2563EB]">{p.examType}</span>
+                </div>
+
                 {p.paperCode && (
-                  <>
-                    <span>·</span>
-                    <span className="rounded bg-[#EAEFE9] px-1.5 py-0.5 text-[#081C2C] font-semibold">{p.paperCode}</span>
-                  </>
+                  <div className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-200 bg-[#EAEFE9] px-2.5 py-1 font-mono text-[#081C2C] shadow-2xs">
+                    <span className="text-[#667085]">Paper Code:</span>
+                    <span className="font-bold">{p.paperCode}</span>
+                  </div>
                 )}
-                <span>·</span>
-                <span className="font-bold text-[#081C2C]">{p.course}</span>
-                <span>·</span>
-                <span>Semester {p.semester || 1}</span>
-                <span>·</span>
-                <span>{p.year}</span>
-                <span>·</span>
-                <span className="text-[#2563EB] font-semibold">{p.examType}</span>
-                <span>·</span>
-                <span className="text-[#98A2B3]">MPC Autonomous College</span>
-                <span>·</span>
-                <span className="text-[#4B5563]">
-                  Uploaded by: <span className="font-semibold text-[#081C2C]">{p.uploadedByName || "Student Contributor"}</span>
-                </span>
+
+                <div className="inline-flex items-center gap-1.5 rounded-lg border border-[#D9DEE5] bg-white px-2.5 py-1 font-mono text-[#667085] shadow-2xs">
+                  <span>Uploaded by:</span>
+                  <span className="font-semibold text-[#081C2C]">{p.uploadedByName || "Student Contributor"}</span>
+                </div>
               </div>
             </div>
 

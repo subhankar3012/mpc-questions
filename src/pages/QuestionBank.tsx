@@ -526,7 +526,7 @@ export default function QuestionBank() {
 
                       <div className="min-w-0">
                         <h3 className="truncate font-sans text-base sm:text-lg font-bold text-[#081C2C] group-hover:text-[#2563EB] transition-colors">
-                          {paper.paperName || paper.title || paper.subject}
+                          {paper.paperName || paper.subject || paper.title}
                         </h3>
                         <div className="mt-1 flex flex-wrap items-center gap-2 font-mono text-xs text-[#667085]">
                           <span className="font-bold text-[#081C2C]">{paper.course}</span>
@@ -648,7 +648,7 @@ export default function QuestionBank() {
 
                         <div className="min-w-0">
                           <h3 className="truncate font-sans text-base sm:text-lg font-bold text-[#081C2C] group-hover:text-[#2563EB] transition-colors">
-                            {paper.paperName || paper.title || paper.subject}
+                            {paper.paperName || paper.subject || paper.title}
                           </h3>
                           <div className="mt-1 flex flex-wrap items-center gap-2 font-mono text-xs text-[#667085]">
                             <span className="font-bold text-[#081C2C]">{paper.course}</span>

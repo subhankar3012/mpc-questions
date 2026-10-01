@@ -1,4 +1,5 @@
 import { supabase, sanitizePostgrestFilter } from "@/lib/supabase";
+import { formatQuestionPaperTitle } from "@/lib/format";
 import type { ExamType, QuestionPaper } from "@/types";
 import { R2_PUBLIC_BASE, byNewest } from "./questionPaperService";
 import { store } from "./store";
@@ -151,7 +152,7 @@ export async function executeSmartSearch(params: SmartSearchParams): Promise<Sma
           paperName: row.paper_name || "Paper",
           paperCode: row.paper_code || undefined,
           shortTag: row.short_tag || undefined,
-          title: row.title || `${row.course} — ${row.paper_name} — ${row.year} — ${row.exam_type}`,
+          title: row.title || formatQuestionPaperTitle(row.course || "Course", row.semester || 1, row.paper_name || "Paper"),
           semester: row.semester || 1,
           semesterId: row.semester_id,
           year: row.year,

@@ -1,6 +1,7 @@
 import JSZip from "jszip";
 import { supabase } from "@/lib/supabase";
 import { isUuid } from "@/lib/uuid";
+import { formatQuestionPaperTitle } from "@/lib/format";
 import type { ExamType, PaperFilters, QuestionPaper } from "@/types";
 import { store } from "./store";
 
@@ -62,7 +63,7 @@ export async function getQuestions(f: PaperFilters = {}): Promise<QuestionPaper[
         const paperName = row.papers?.name || "Paper";
         const paperCode = row.paper_code || row.papers?.code || undefined;
         const shortTag = row.papers?.short_tag || undefined;
-        const autoTitle = row.title || `${courseShort} — ${paperName} — ${row.year} — ${row.exam_type}`;
+        const autoTitle = row.title || formatQuestionPaperTitle(courseShort, row.semester || 1, paperName);
 
         return {
           id: row.id,
@@ -163,7 +164,7 @@ export async function getRecentQuestions(limit = 6): Promise<QuestionPaper[]> {
         const paperName = row.papers?.name || "Paper";
         const paperCode = row.paper_code || row.papers?.code || undefined;
         const shortTag = row.papers?.short_tag || undefined;
-        const autoTitle = row.title || `${courseShort} — ${paperName} — ${row.year} — ${row.exam_type}`;
+        const autoTitle = row.title || formatQuestionPaperTitle(courseShort, row.semester || 1, paperName);
 
         return {
           id: row.id,
@@ -244,7 +245,7 @@ export async function getQuestion(id: string): Promise<QuestionPaper> {
       const paperName = row.papers?.name || "Paper";
       const paperCode = row.paper_code || row.papers?.code || undefined;
       const shortTag = row.papers?.short_tag || undefined;
-      const autoTitle = row.title || `${courseShort} — ${paperName} — ${row.year} — ${row.exam_type}`;
+      const autoTitle = row.title || formatQuestionPaperTitle(courseShort, row.semester || 1, paperName);
 
       return {
         id: row.id,

@@ -37,12 +37,14 @@ export function PaperRow({ paper, showCollege = true }: PaperRowProps) {
               {paper.paperName || paper.subject}
             </h3>
 
-            {/* Course, Semester, Exam Type */}
+            {/* Course, Semester, Year, Exam Type */}
             <div className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-ink-secondary">
               <span className="font-semibold text-navy">{paper.course}</span>
-              <span className="text-ink-faint">•</span>
+              <span className="text-ink-faint">·</span>
               <span>Semester {paper.semester || 1}</span>
-              <span className="text-ink-faint">•</span>
+              <span className="text-ink-faint">·</span>
+              <span>{paper.year}</span>
+              <span className="text-ink-faint">·</span>
               <span className="rounded bg-surface-soft px-1.5 py-0.5 text-[11px] font-medium text-ink-muted">
                 {paper.examType}
               </span>
