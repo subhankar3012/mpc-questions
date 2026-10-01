@@ -1,0 +1,371 @@
+import { ArrowLeft, BookOpen, Calendar, FileText, Layers, Search, UploadCloud } from "lucide-react";
+import { useMemo, useState } from "react";
+import { Link, useParams, useSearchParams } from "react-router-dom";
+import { Container, Page } from "@/components/Layout";
+import { PaperRow } from "@/components/PaperRow";
+import { CourseCardSkeleton } from "@/components/States";
+import { routes } from "@/config/routes";
+import { usePageMeta } from "@/hooks/usePageMeta";
+import { useQuery } from "@/hooks/useQuery";
+import { getCourse, getCourses, getQuestions } from "@/services/api";
+import { cn } from "@/utils/cn";
+
+export default function CourseDetailPage() {
+  const { courseSlug = "" } = useParams<{ courseSlug: string }>();
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  const [searchTerm, setSearchTerm] = useState("");
+  const selectedSemester = searchParams.get("semester") ? Number(searchParams.get("semester")) : null;
+
+  // 1. Fetch Course metadata
+  const courseQuery = useQuery(() => getCourse(courseSlug), [courseSlug]);
+  const course = courseQuery.data;
+
+  // 3. Fetch Question Papers belonging to this course
+  const papersQuery = useQuery(
+    () => (courseSlug ? getQuestions({ course: courseSlug }) : Promise.resolve([])),
+    [courseSlug]
+  );
+  const papers = papersQuery.data ?? [];
+
+  // 4. Fetch all courses for related quick navigation
+  const allCoursesQuery = useQuery(getCourses);
+  const siblingCourses = (allCoursesQuery.data ?? []).filter((c) => c.id !== courseSlug && c.slug !== courseSlug);
+
+  // Dynamic Page SEO Metadata
+  usePageMeta(
+    course ? `${course.name} (${course.code}) Question Papers` : "Programme Curriculum",
+    course
+      ? `Previous year examination question papers, syllabus, and semester archives for ${course.name} (${course.code}) at MPC Autonomous College, Baripada.`
+      : "Browse academic course papers and semester archives."
+  );
+
+  // Filter papers by selected semester and search term
+  const filteredPapers = useMemo(() => {
+    return papers.filter((p) => {
+      if (selectedSemester !== null && p.semester !== selectedSemester) {
+        return false;
+      }
+      if (searchTerm.trim()) {
+        const q = searchTerm.toLowerCase();
+        const matchesName = p.paperName?.toLowerCase().includes(q) || p.subject.toLowerCase().includes(q);
+        const matchesCode = p.paperCode?.toLowerCase().includes(q);
+        const matchesYear = String(p.year).includes(q);
+        if (!matchesName && !matchesCode && !matchesYear) return false;
+      }
+      return true;
+    });
+  }, [papers, selectedSemester, searchTerm]);
+
+  const handleSelectSemester = (sem: number | null) => {
+    const next = new URLSearchParams(searchParams);
+    if (sem === null) {
+      next.delete("semester");
+    } else {
+      next.set("semester", String(sem));
+    }
+    setSearchParams(next);
+  };
+
+  if (courseQuery.loading) {
+    return (
+      <Page>
+        <Container className="max-w-7xl py-12">
+          <div className="space-y-6">
+            <div className="h-6 w-36 bg-gray-200 rounded animate-pulse" />
+            <div className="h-10 w-96 bg-gray-200 rounded animate-pulse" />
+            <div className="h-5 w-64 bg-gray-200 rounded animate-pulse" />
+            <div className="grid gap-4 mt-8">
+              {Array.from({ length: 4 }).map((_, i) => (
+                <CourseCardSkeleton key={i} />
+              ))}
+            </div>
+          </div>
+        </Container>
+      </Page>
+    );
+  }
+
+  if (courseQuery.error || !course) {
+    return (
+      <Page>
+        <Container className="max-w-xl py-16 text-center">
+          <div className="rounded-2xl border border-[#D9DEE5] bg-white p-8 shadow-paper">
+            <div className="mx-auto mb-3 grid h-12 w-12 place-items-center rounded-lg bg-[#F7F7F4] text-[#667085]">
+              <Layers className="h-6 w-6" />
+            </div>
+            <h1 className="text-xl font-bold text-[#081C2C]">Programme Not Found</h1>
+            <p className="mt-2 text-xs text-[#667085] leading-relaxed">
+              We couldn&apos;t find an academic programme with code or slug &ldquo;{courseSlug}&rdquo; in the MPC Autonomous College catalog.
+            </p>
+            <div className="mt-6 flex justify-center gap-3">
+              <Link
+                to={routes.courses()}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#081C2C] px-4 py-2 font-mono text-xs font-bold text-white hover:bg-[#2563EB] transition-colors shadow-2xs"
+              >
+                <ArrowLeft className="h-3.5 w-3.5" />
+                Browse All Programmes
+              </Link>
+            </div>
+          </div>
+        </Container>
+      </Page>
+    );
+  }
+
+  const durationSemesters = course.semesters || 6;
+
+  return (
+    <Page>
+      {/* Editorial Programme Header */}
+      <section className="border-b border-[#D9DEE5] bg-[#F7F7F4] py-8 sm:py-12 bg-archive-grid">
+        <Container className="max-w-7xl">
+          {/* Breadcrumb Navigation */}
+          <nav aria-label="Breadcrumb" className="mb-4 flex items-center gap-2 font-mono text-xs text-[#667085]">
+            <Link to={routes.home()} className="hover:text-[#081C2C] transition-colors">
+              Home
+            </Link>
+            <span>/</span>
+            <Link to={routes.courses()} className="hover:text-[#081C2C] transition-colors">
+              Programmes
+            </Link>
+            <span>/</span>
+            <span className="font-bold text-[#081C2C]">{course.code}</span>
+          </nav>
+
+          <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6">
+            <div>
+              {/* Badge */}
+              <div className="inline-flex items-center gap-2 rounded-md border border-[#D9DEE5] bg-white px-3 py-1 font-mono text-xs font-bold text-[#081C2C] shadow-2xs mb-3">
+                <span className="text-[#2563EB]">●</span>
+                <span>MPC ARCHIVE</span>
+                <span className="text-[#CBD5E1]">|</span>
+                <span className="text-[#667085]">OFFICIAL CURRICULUM</span>
+              </div>
+
+              {/* Course Title & Code */}
+              <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-[#081C2C]">
+                {course.name} <span className="text-[#2563EB]">({course.code})</span>
+              </h1>
+
+              {/* Subtitle / Department */}
+              <p className="mt-2 text-sm sm:text-base text-[#4B5563] leading-relaxed max-w-2xl">
+                Official autonomous question paper archive, semester examination sets, and verified syllabus records
+                for {course.name} at Maharaja Purna Chandra (Autonomous) College, Baripada.
+              </p>
+
+              {/* Badges / Metrics */}
+              <div className="mt-4 flex flex-wrap items-center gap-3 font-mono text-xs">
+                <span className="inline-flex items-center gap-1.5 rounded-lg border border-[#D9DEE5] bg-white px-3 py-1 font-bold text-[#081C2C] shadow-2xs">
+                  <Calendar className="h-3.5 w-3.5 text-[#2563EB]" />
+                  {durationSemesters} Semesters
+                </span>
+                <span className="inline-flex items-center gap-1.5 rounded-lg border border-[#D9DEE5] bg-white px-3 py-1 font-bold text-[#081C2C] shadow-2xs">
+                  <FileText className="h-3.5 w-3.5 text-emerald-600" />
+                  {papers.length} {papers.length === 1 ? "Paper" : "Papers"} Catalogued
+                </span>
+                <span className="inline-flex items-center gap-1.5 rounded-lg border border-[#D9DEE5] bg-white px-3 py-1 font-bold text-[#667085] shadow-2xs">
+                  Autonomous Affiliated
+                </span>
+              </div>
+            </div>
+
+            {/* Quick Upload CTA */}
+            <div className="shrink-0 flex items-center gap-2.5">
+              <Link
+                to={`/upload?course=${course.id}`}
+                className="inline-flex items-center gap-2 rounded-xl bg-[#081C2C] px-4 py-2.5 font-mono text-xs font-bold text-white shadow-paper hover:bg-[#2563EB] transition-colors cursor-pointer"
+              >
+                <UploadCloud className="h-4 w-4 text-emerald-400" />
+                <span>Upload {course.code} Paper</span>
+              </Link>
+            </div>
+          </div>
+        </Container>
+      </section>
+
+      {/* Main Content Area */}
+      <Container className="max-w-7xl py-8 sm:py-10">
+        <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
+          {/* Main 3-Column: Semester Filters + Paper List */}
+          <div className="lg:col-span-3 space-y-6">
+            {/* Semester Tabs Navigation */}
+            <div>
+              <p className="font-mono text-xs font-bold uppercase tracking-wider text-[#667085] mb-2.5">
+                Filter by Semester
+              </p>
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => handleSelectSemester(null)}
+                  className={cn(
+                    "rounded-xl px-3.5 py-1.5 font-mono text-xs font-bold transition-colors cursor-pointer",
+                    selectedSemester === null
+                      ? "bg-[#081C2C] text-white shadow-2xs"
+                      : "border border-[#D9DEE5] bg-white text-[#081C2C] hover:border-[#2563EB]"
+                  )}
+                >
+                  All Semesters ({papers.length})
+                </button>
+
+                {Array.from({ length: durationSemesters }, (_, i) => {
+                  const semNum = i + 1;
+                  const isSelected = selectedSemester === semNum;
+                  const countForSem = papers.filter((p) => p.semester === semNum).length;
+
+                  return (
+                    <button
+                      key={semNum}
+                      type="button"
+                      onClick={() => handleSelectSemester(semNum)}
+                      className={cn(
+                        "rounded-xl px-3.5 py-1.5 font-mono text-xs font-bold transition-colors cursor-pointer",
+                        isSelected
+                          ? "bg-[#2563EB] text-white shadow-2xs"
+                          : "border border-[#D9DEE5] bg-white text-[#081C2C] hover:border-[#2563EB] hover:bg-blue-50/50"
+                      )}
+                    >
+                      Sem {semNum} {countForSem > 0 && <span className="opacity-75">({countForSem})</span>}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* In-Course Search Input */}
+            <div className="relative">
+              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#667085]" />
+              <input
+                type="text"
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                placeholder={`Search ${course.code} papers by subject name, code, or year...`}
+                className="w-full rounded-xl border border-[#D9DEE5] bg-white pl-10 pr-4 py-2.5 text-xs text-[#081C2C] placeholder:text-[#98A2B3] focus:border-[#2563EB] focus:outline-none focus:ring-1 focus:ring-[#2563EB]"
+              />
+              {searchTerm && (
+                <button
+                  type="button"
+                  onClick={() => setSearchTerm("")}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 font-mono text-[10px] text-[#667085] hover:text-[#081C2C]"
+                >
+                  Clear
+                </button>
+              )}
+            </div>
+
+            {/* Paper List */}
+            {papersQuery.loading ? (
+              <div className="space-y-3">
+                {Array.from({ length: 4 }).map((_, i) => (
+                  <div key={i} className="h-20 bg-gray-100 rounded-xl animate-pulse" />
+                ))}
+              </div>
+            ) : filteredPapers.length === 0 ? (
+              <div className="rounded-2xl border border-[#D9DEE5] bg-white p-8 text-center shadow-paper space-y-3">
+                <BookOpen className="mx-auto h-8 w-8 text-[#98A2B3]" />
+                <h3 className="text-sm font-bold text-[#081C2C]">
+                  {searchTerm
+                    ? `No ${course.code} papers match "${searchTerm}"`
+                    : selectedSemester
+                    ? `No question papers archived yet for ${course.code} Semester ${selectedSemester}`
+                    : `No question papers archived yet for ${course.code}`}
+                </h3>
+                <p className="text-xs text-[#667085] max-w-md mx-auto">
+                  Have this paper from your previous exams? Help your fellow students by uploading it to the archive!
+                </p>
+                <div className="pt-2">
+                  <Link
+                    to={`/upload?course=${course.id}${selectedSemester ? `&semester=${selectedSemester}` : ""}`}
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-[#081C2C] px-4 py-2 font-mono text-xs font-bold text-white hover:bg-[#2563EB] transition-colors"
+                  >
+                    Upload this Paper
+                  </Link>
+                </div>
+              </div>
+            ) : (
+              <div className="space-y-3">
+                <div className="flex items-center justify-between font-mono text-xs text-[#667085] pb-1">
+                  <span>
+                    Showing {filteredPapers.length} {filteredPapers.length === 1 ? "paper" : "papers"}
+                    {selectedSemester ? ` for Semester ${selectedSemester}` : ""}
+                  </span>
+                  <Link
+                    to={routes.questions({ course: course.id, semester: selectedSemester || undefined })}
+                    className="text-[#2563EB] hover:underline"
+                  >
+                    View in Question Bank →
+                  </Link>
+                </div>
+
+                {filteredPapers.map((paper) => (
+                  <PaperRow key={paper.id} paper={paper} showCollege={false} />
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* Right 1-Column: Sibling Programmes & Helpful Academic Links */}
+          <div className="space-y-6">
+            {/* Quick Information Card */}
+            <div className="rounded-2xl border border-[#D9DEE5] bg-white p-5 shadow-paper space-y-3">
+              <h4 className="font-mono text-xs font-bold uppercase tracking-wider text-[#081C2C] border-b border-[#D9DEE5] pb-2">
+                Programme Details
+              </h4>
+              <div className="space-y-2 text-xs">
+                <div className="flex justify-between text-[#667085]">
+                  <span>Code:</span>
+                  <strong className="font-mono text-[#081C2C]">{course.code}</strong>
+                </div>
+                <div className="flex justify-between text-[#667085]">
+                  <span>Duration:</span>
+                  <span className="font-medium text-[#081C2C]">{durationSemesters} Semesters</span>
+                </div>
+                <div className="flex justify-between text-[#667085]">
+                  <span>College:</span>
+                  <span className="font-medium text-[#081C2C]">MPC (Autonomous)</span>
+                </div>
+                <div className="flex justify-between text-[#667085]">
+                  <span>Status:</span>
+                  <span className="font-semibold text-emerald-600">Active Curriculum</span>
+                </div>
+              </div>
+            </div>
+
+            {/* Other Academic Programmes */}
+            {siblingCourses.length > 0 && (
+              <div className="rounded-2xl border border-[#D9DEE5] bg-white p-5 shadow-paper space-y-3">
+                <h4 className="font-mono text-xs font-bold uppercase tracking-wider text-[#081C2C] border-b border-[#D9DEE5] pb-2">
+                  Other Programmes
+                </h4>
+                <div className="space-y-2">
+                  {siblingCourses.slice(0, 6).map((sc) => (
+                    <Link
+                      key={sc.id}
+                      to={routes.course(sc.slug || sc.id)}
+                      className="group flex items-center justify-between rounded-lg p-1.5 hover:bg-[#F7F7F4] transition-colors"
+                    >
+                      <span className="font-mono text-xs font-bold text-[#081C2C] group-hover:text-[#2563EB] transition-colors">
+                        {sc.code}
+                      </span>
+                      <span className="text-[11px] text-[#667085] truncate max-w-[130px]">
+                        {sc.name}
+                      </span>
+                    </Link>
+                  ))}
+                  <div className="pt-2 border-t border-[#D9DEE5]/60 text-center">
+                    <Link
+                      to={routes.courses()}
+                      className="font-mono text-xs font-bold text-[#2563EB] hover:underline"
+                    >
+                      View all {allCoursesQuery.data?.length || 9} programmes →
+                    </Link>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      </Container>
+    </Page>
+  );
+}

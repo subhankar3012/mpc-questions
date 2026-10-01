@@ -1,40 +1,17 @@
 import { Link } from "react-router-dom";
 import { cn } from "@/utils/cn";
+import { BrandLogo } from "./BrandLogo";
 
 export function LogoMark({ className }: { className?: string }) {
   return (
     <div
       className={cn(
-        "relative grid h-8 w-8 place-items-center rounded-lg bg-[#081C2C] text-white shadow-xs shrink-0",
+        "relative grid h-9 w-9 place-items-center rounded-xl bg-transparent shrink-0 transition-transform duration-200 group-hover:scale-105",
         className,
       )}
       aria-hidden="true"
     >
-      <svg
-        className="h-4.5 w-4.5"
-        viewBox="0 0 24 24"
-        fill="none"
-        xmlns="http://www.w3.org/2000/svg"
-      >
-        <path
-          d="M6 3.5C4.89543 3.5 4 4.39543 4 5.5V18.5C4 19.6046 4.89543 20.5 6 20.5H18C19.1046 20.5 20 19.6046 20 18.5V9.5L14 3.5H6Z"
-          stroke="white"
-          strokeWidth="1.8"
-          strokeLinejoin="round"
-        />
-        <path
-          d="M14 3.5V8.5C14 9.05228 14.4477 9.5 15 9.5H20"
-          stroke="#3B82F6"
-          strokeWidth="1.8"
-          strokeLinejoin="round"
-        />
-        <path
-          d="M8 12.5H16M8 16H13"
-          stroke="#93C5FD"
-          strokeWidth="1.8"
-          strokeLinecap="round"
-        />
-      </svg>
+      <BrandLogo variant="symbol" className="h-full w-full object-contain drop-shadow-xs" />
     </div>
   );
 }
@@ -44,25 +21,38 @@ export function Logo({
   className,
   suffix,
   showSubtext = true,
+  onClick,
 }: {
   to?: string;
   className?: string;
   suffix?: string;
   showSubtext?: boolean;
+  onClick?: () => void;
 }) {
+  const handleClick = () => {
+    onClick?.();
+    if (to === "/" || to === "") {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  };
+
   return (
     <Link
       to={to}
+      onClick={handleClick}
       className={cn(
-        "group flex items-center gap-2.5 transition-opacity hover:opacity-90 select-none",
+        "group flex items-center gap-2.5 rounded-xl p-1.5 -m-1.5 transition-all duration-150 select-none cursor-pointer",
+        "hover:bg-[#081C2C]/[0.04] active:scale-[0.98]",
+        "focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] focus-visible:ring-offset-2",
         className,
       )}
-      aria-label="MPC Questions - University Archive Home"
+      title="MPC Questions — Home"
+      aria-label="MPC Questions — Home"
     >
-      <LogoMark />
-      <div className="flex flex-col">
+      <LogoMark className="h-9 w-9 sm:h-10 sm:w-10" />
+      <div className="flex flex-col justify-center">
         <div className="flex items-center gap-1.5 leading-tight">
-          <span className="text-[17px] font-extrabold tracking-tight text-[#081C2C]">
+          <span className="text-[17px] font-extrabold tracking-tight text-[#081C2C] transition-colors duration-150 group-hover:text-[#2563EB]">
             MPC <span className="text-[#2563EB]">Questions</span>
           </span>
           {suffix && (

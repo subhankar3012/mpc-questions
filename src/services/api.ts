@@ -6,8 +6,11 @@ import { store } from "./store";
 export * from "./collegeService";
 export * from "./courseService";
 export * from "./subjectService";
+export * from "./paperTagService";
 export * from "./questionPaperService";
 export * from "./uploadService";
+export * from "./imageUploadPipeline";
+export * from "./adminAcademicService";
 
 /** POST /api/contact */
 export const submitContact = async (_p: ContactPayload): Promise<{ ok: true }> => {

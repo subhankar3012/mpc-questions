@@ -1,5 +1,5 @@
 {
-  "name": "react-vite-tailwind",
+  "name": "mpc-questions",
   "private": true,
   "version": "0.0.0",
   "type": "module",
@@ -9,17 +9,26 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "^3.1143.0",
+    "@aws-sdk/s3-request-presigner": "^3.1143.0",
+    "@supabase/supabase-js": "^2.117.2",
     "clsx": "2.1.1",
     "framer-motion": "^13.4.6",
+    "html-to-image": "^1.11.13",
+    "jszip": "^3.10.2",
     "lucide-react": "^1.49.0",
+    "qrcode": "^1.5.4",
     "react": "19.2.6",
     "react-dom": "19.2.6",
     "react-router-dom": "^7.18.4",
+    "sharp": "^0.35.5",
     "tailwind-merge": "3.4.0"
   },
   "devDependencies": {
     "@tailwindcss/vite": "4.1.17",
+    "@types/jszip": "^3.4.0",
     "@types/node": "22.19.17",
+    "@types/qrcode": "^1.5.6",
     "@types/react": "19.2.7",
     "@types/react-dom": "19.2.3",
     "@vitejs/plugin-react": "5.1.1",

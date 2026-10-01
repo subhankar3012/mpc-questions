@@ -38,9 +38,9 @@ export function Modal({ open, onClose, title, description, children, size = "md"
   return createPortal(
     <AnimatePresence>
       {open && (
-        <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4">
+        <div className="fixed inset-0 z-90 flex items-center justify-center p-3 sm:p-6">
           <motion.div
-            className="absolute inset-0 bg-ink/30"
+            className="fixed inset-0 bg-[#081C2C]/50"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -52,25 +52,25 @@ export function Modal({ open, onClose, title, description, children, size = "md"
             aria-modal="true"
             aria-labelledby="modal-title"
             tabIndex={-1}
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 16 }}
+            initial={{ opacity: 0, scale: 0.96, y: 12 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.96, y: 12 }}
             transition={{ duration: 0.16 }}
             className={cn(
-              "relative max-h-[90vh] w-full overflow-y-auto rounded-t-lg border border-line bg-white p-5 shadow-lg outline-none sm:rounded-md",
+              "relative z-100 max-h-[90vh] w-full overflow-y-auto rounded-xl border border-[#D9DEE5] bg-white p-6 shadow-2xl outline-none",
               widths[size],
             )}
           >
-            <div className="mb-4 flex items-start justify-between gap-4 border-b border-line pb-3">
+            <div className="mb-4 flex items-start justify-between gap-4 border-b border-[#D9DEE5] pb-3">
               <div>
-                <h2 id="modal-title" className="text-base font-bold text-ink">
+                <h2 id="modal-title" className="text-base font-bold text-[#081C2C]">
                   {title}
                 </h2>
-                {description && <p className="mt-0.5 text-xs text-muted">{description}</p>}
+                {description && <p className="mt-0.5 text-xs text-[#667085]">{description}</p>}
               </div>
               <button
                 onClick={onClose}
-                className="grid h-7 w-7 shrink-0 place-items-center rounded text-muted hover:bg-black/5 hover:text-ink transition-colors"
+                className="grid h-8 w-8 shrink-0 place-items-center rounded-lg text-[#667085] hover:bg-[#F1F3F5] hover:text-[#081C2C] transition-colors cursor-pointer"
                 aria-label="Close modal"
               >
                 <X className="h-4 w-4" />

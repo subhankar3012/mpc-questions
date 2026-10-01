@@ -49,7 +49,7 @@ export function renderMockPage(url: string, meta: PageMeta): string {
   const verbs = ["Explain", "Define", "Discuss", "Describe", "Differentiate between", "Write short notes on", "What do you mean by", "Illustrate"];
   const verb = (n: number) => verbs[(seed + n * 3) % verbs.length];
 
-  const collegeName = meta.college === "FM" ? "FAKIR MOHAN AUTONOMOUS COLLEGE" : meta.college === "Dharanidhar" ? "DHARANIDHAR UNIVERSITY" : "MPC AUTONOMOUS COLLEGE";
+  const collegeName = "MPC AUTONOMOUS COLLEGE";
 
   const W = 820;
   const H = 1160;

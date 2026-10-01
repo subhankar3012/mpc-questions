@@ -1,6 +1,7 @@
 import { motion } from "framer-motion";
 import { ArrowRight, BookOpen, ChevronRight, FileUp, Sparkles } from "lucide-react";
 import { Link } from "react-router-dom";
+import { BrandLogo } from "@/components/BrandLogo";
 import { Container, Page } from "@/components/Layout";
 import { PaperStackVisual } from "@/components/PaperStackVisual";
 import { StepFinder } from "@/components/StepFinder";
@@ -24,28 +25,28 @@ export default function Home() {
       num: "01",
       title: "Undergraduate",
       list: "BA · B.Sc · B.Com · BCA · BBA",
-      path: "/questions?college=mpc",
+      path: "/courses?category=ug",
       tag: "Explore UG",
     },
     {
       num: "02",
       title: "Postgraduate",
       list: "MA · M.Sc · M.Com · MCA",
-      path: "/questions?course=mca",
+      path: "/courses?category=pg",
       tag: "Explore PG",
     },
     {
       num: "03",
       title: "ITEP / B.Ed",
       list: "Integrated Teacher Education Programmes",
-      path: "/questions?college=mpc",
+      path: "/courses",
       tag: "Explore ITEP",
     },
     {
       num: "04",
       title: "Professional",
       list: "MBA · B.Sc ITM · Data Science & Allied",
-      path: "/questions?course=bsc-itm",
+      path: "/courses?category=professional",
       tag: "Explore Professional",
     },
   ];
@@ -60,12 +61,12 @@ export default function Home() {
           <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12">
             {/* LEFT: Editorial Heading & Context */}
             <div className="lg:col-span-7">
-              {/* Eyebrow Label */}
-              <div className="inline-flex items-center gap-2 rounded-md border border-[#D9DEE5] bg-white px-3 py-1 font-mono text-xs font-bold text-[#081C2C] shadow-2xs mb-4">
-                <span className="text-[#2563EB]">●</span>
-                <span>MPC QUESTIONS / 01</span>
+              {/* Official Academic Eyebrow */}
+              <div className="inline-flex items-center gap-2.5 rounded-xl border border-[#D9DEE5] bg-white px-3.5 py-1.5 font-mono text-xs font-bold text-[#081C2C] shadow-2xs mb-5">
+                <BrandLogo variant="symbol" className="h-5 w-5 object-contain" />
+                <span>MPC QUESTIONS</span>
                 <span className="text-[#CBD5E1]">|</span>
-                <span className="text-[#667085]">BARIPADA ARCHIVE</span>
+                <span className="text-[#2563EB]">OFFICIAL ARCHIVE</span>
               </div>
 
               {/* Large Impact Heading */}

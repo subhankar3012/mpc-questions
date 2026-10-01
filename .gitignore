@@ -1,4 +1,60 @@
-node_modules
-dist
-.system_generated
+# ====================================================================
+# MPC Questions — Git Ignore Configuration
+# ====================================================================
+
+# Dependencies
+node_modules/
+
+# Production build outputs
+dist/
+build/
+
+# Local Environment Variables & Secrets (CRITICAL)
+.env
+.env.*
+!.env.example
+*.local
+
+# System & OS Files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# IDE & Editor Configuration
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+.idea/
+
+# Testing & Coverage
+coverage/
+
+# Logs & Temporary Files
 *.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+tmp/
+temp/
+tmp_downloader/
+.cache/
+.system_generated/
+scratch/
+
+# Certificates & Private Keys
+*.pem
+*.key
+*.cert
+
+# Local scratch data, archives & extraction scripts
+*.xlsx
+*.pdf
+syllabus_pdfs/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.zip
+*.sql
+*.txt
+*.py

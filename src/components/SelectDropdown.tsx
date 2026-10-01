@@ -137,12 +137,12 @@ export function SelectDropdown({
         aria-expanded={isOpen}
         aria-labelledby={`${dropdownId}-label ${dropdownId}-value`}
         className={cn(
-          "group relative flex w-full flex-col justify-center rounded-lg border bg-surface px-3.5 py-2 text-left transition-all duration-150",
+          "group relative flex w-full flex-col justify-center rounded-lg border bg-white px-3.5 py-2 text-left transition-all duration-150",
           disabled
-            ? "cursor-not-allowed border-line bg-surface-soft/60 opacity-60 text-ink-muted"
+            ? "cursor-not-allowed border-[#D9DEE5] bg-[#F1F3F5]/60 opacity-60 text-[#667085]"
             : isOpen
-              ? "border-academic-blue ring-2 ring-blue-500/15 bg-white shadow-xs"
-              : "border-line hover:border-line-strong hover:bg-surface-soft/40 shadow-xs active:bg-surface-soft",
+              ? "border-[#2563EB] ring-2 ring-blue-500/15 bg-white shadow-xs"
+              : "border-[#D9DEE5] hover:border-[#CBD5E1] hover:bg-[#F7F7F4] shadow-xs active:bg-[#F1F3F5]",
         )}
       >
         {/* Label */}
@@ -213,7 +213,7 @@ export function SelectDropdown({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -4, scale: 0.98 }}
             transition={{ duration: 0.16, ease: "easeOut" }}
-            className="absolute left-0 top-[calc(100%+5px)] z-50 w-full min-w-[220px] rounded-xl border border-line bg-surface p-1.5 shadow-popover"
+            className="absolute left-0 top-[calc(100%+5px)] z-50 w-full min-w-[220px] rounded-xl border border-[#D9DEE5] bg-white p-1.5 shadow-2xl"
             onKeyDown={handleListboxKeyDown}
           >
             {/* Search filter if enabled */}

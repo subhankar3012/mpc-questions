@@ -6,11 +6,13 @@ import { useQuery } from "@/hooks/useQuery";
 import { getColleges, getCourses, getSubjects, getYears } from "@/services/api";
 
 const EXAM_TYPE_OPTIONS: DropdownOption[] = [
-  { value: "", label: "Any Exam Type", sublabel: "Regular, Back, Mid-Sem" },
-  { value: "End Semester", label: "End Semester", sublabel: "Final Regular Term" },
-  { value: "Mid Semester", label: "Mid Semester", sublabel: "Internal Assessment" },
-  { value: "Back Examination", label: "Back Examination", sublabel: "Special / Improvement" },
+  { value: "", label: "Any Exam Type", sublabel: "Regular, Back, Mid" },
+  { value: "Regular", label: "Regular", sublabel: "Main End-Term Exam" },
+  { value: "Back", label: "Back", sublabel: "Improvement / Arrear" },
+  { value: "Mid", label: "Mid", sublabel: "Mid-Semester Internal" },
   { value: "Practical", label: "Practical", sublabel: "Lab Examination" },
+  { value: "Internal", label: "Internal", sublabel: "Internal Assessment" },
+  { value: "Other", label: "Other", sublabel: "Special Session" },
 ];
 
 export function PaperFinder() {

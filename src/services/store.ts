@@ -13,7 +13,7 @@ export type DB = {
   activity: ActivityItem[];
 };
 
-const KEY = "mpcq-db-v3";
+const KEY = "mpcq-authentic-v4";
 
 function seed(): DB {
   return {

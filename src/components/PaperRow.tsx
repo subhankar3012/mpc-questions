@@ -1,4 +1,4 @@
-import { ArrowRight, Download, FileText } from "lucide-react";
+import { ArrowRight, FileText } from "lucide-react";
 import { Link } from "react-router-dom";
 import { paperUrl } from "@/lib/format";
 import type { QuestionPaper } from "@/types";
@@ -10,14 +10,9 @@ interface PaperRowProps {
 }
 
 /**
- * Premium academic document-library row.
- * Adheres strictly to Section 9:
- * ┌──────────────────────────────────────────────────────────────┐
- * │  DBMS                                      2025              │
- * │  BCA • Semester 4 • Regular                                 │
- * │                                                              │
- * │  MPC Autonomous College                    View →  Download │
- * └──────────────────────────────────────────────────────────────┘
+ * Academic document library row.
+ * Entire card is clickable to open paper detail/viewer.
+ * Contains only VIEW action, no download button.
  */
 export function PaperRow({ paper, showCollege = true }: PaperRowProps) {
   const collegeName =
@@ -25,27 +20,11 @@ export function PaperRow({ paper, showCollege = true }: PaperRowProps) {
       ? "MPC Autonomous College"
       : paper.college || "MPC Autonomous College";
 
-  const handleDownload = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    // Simulate instantaneous download or open pdf asset
-    const blob = new Blob(
-      [
-        `%PDF-1.4\n% MPC Autonomous College, Baripada\nSubject: ${paper.subject}\nCourse: ${paper.course} Sem ${paper.semester}\nYear: ${paper.year} (${paper.examType})`,
-      ],
-      { type: "application/pdf" },
-    );
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `${paper.course}-Sem${paper.semester}-${paper.subjectShort}-${paper.year}.pdf`;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
-  };
-
   return (
-    <div className="group relative rounded-xl border border-line bg-surface p-4 sm:p-5 transition-all duration-150 hover:border-academic-blue/60 hover:shadow-subtle hover:-translate-y-0.5">
+    <Link
+      to={paperUrl(paper)}
+      className="group relative block rounded-xl border border-line bg-surface p-4 sm:p-5 transition-all duration-150 hover:border-academic-blue/60 hover:shadow-subtle hover:-translate-y-0.5 cursor-pointer focus:outline-none focus:ring-2 focus:ring-academic-blue/20"
+    >
       {/* Top line: Subject and Year */}
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-start gap-3 min-w-0">
@@ -54,24 +33,25 @@ export function PaperRow({ paper, showCollege = true }: PaperRowProps) {
           </div>
 
           <div className="min-w-0">
-            <Link to={paperUrl(paper)} className="focus:outline-none">
-              <h3 className="truncate text-[15px] font-bold tracking-tight text-navy group-hover:text-academic-blue transition-colors">
-                {paper.subjectShort}
-                <span className="ml-2 font-normal text-ink-muted text-xs hidden sm:inline">
-                  — {paper.subject}
-                </span>
-              </h3>
-            </Link>
+            <h3 className="truncate text-[15px] font-bold tracking-tight text-navy group-hover:text-academic-blue transition-colors">
+              {paper.paperName || paper.subject}
+            </h3>
 
             {/* Course, Semester, Exam Type */}
             <div className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-ink-secondary">
               <span className="font-semibold text-navy">{paper.course}</span>
               <span className="text-ink-faint">•</span>
-              <span>Semester {paper.semester}</span>
+              <span>Semester {paper.semester || 1}</span>
               <span className="text-ink-faint">•</span>
               <span className="rounded bg-surface-soft px-1.5 py-0.5 text-[11px] font-medium text-ink-muted">
                 {paper.examType}
               </span>
+            </div>
+
+            {/* Uploader Name */}
+            <div className="mt-1 text-xs text-ink-muted">
+              <span>Uploaded by: </span>
+              <span className="font-medium text-navy">{paper.uploadedByName || "Student Contributor"}</span>
             </div>
           </div>
         </div>
@@ -85,33 +65,20 @@ export function PaperRow({ paper, showCollege = true }: PaperRowProps) {
       {/* Bottom line: College Name and Actions */}
       <div className="mt-3.5 flex flex-wrap items-center justify-between gap-3 border-t border-line/60 pt-3">
         <span className="text-xs text-ink-muted font-medium truncate">
-          {showCollege ? collegeName : `Semester ${paper.semester} Paper`}
+          {showCollege ? collegeName : `Semester ${paper.semester || 1} Paper`}
         </span>
 
         <div className="flex items-center gap-2">
           {/* View Paper action */}
-          <Link
-            to={paperUrl(paper)}
-            className="inline-flex items-center gap-1 rounded-md px-3 py-1.5 text-xs font-semibold text-academic-blue hover:bg-blue-50 transition-colors"
+          <span
+            className="inline-flex items-center gap-1 rounded-md px-3 py-1.5 text-xs font-semibold text-academic-blue group-hover:bg-blue-50 transition-colors"
           >
             <span>View Paper</span>
             <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
-          </Link>
-
-          {/* Download button */}
-          <button
-            type="button"
-            onClick={handleDownload}
-            className="inline-flex items-center gap-1 rounded-md border border-line bg-surface px-2.5 py-1.5 text-xs font-medium text-ink-secondary hover:border-line-strong hover:bg-surface-soft hover:text-ink transition-colors shadow-2xs"
-            title="Download PDF"
-            aria-label={`Download ${paper.subject} PDF`}
-          >
-            <Download className="h-3.5 w-3.5 text-ink-muted" />
-            <span className="hidden xs:inline">Download</span>
-          </button>
+          </span>
         </div>
       </div>
-    </div>
+    </Link>
   );
 }
 

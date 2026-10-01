@@ -1,19 +1,19 @@
-import { mockPages, slugify } from "@/data/mock";
+import { supabase, sanitizeSlugOrCode } from "@/lib/supabase";
+import { isUuid, generateUuid } from "@/lib/uuid";
+import { uploadPageToR2, deleteR2Paper } from "@/lib/r2Upload";
+import { convertToWebp, type ConvertedWebp } from "@/lib/webpConverter";
 import type { ActivityItem, PendingUpload, QuestionPaper, UploadPayload } from "@/types";
-import { ApiError } from "./questionPaperService";
+import { ApiError, R2_PUBLIC_BASE } from "./questionPaperService";
+import { checkDuplicateQuestionPaper, createPaperTag, linkPaperToCourse } from "./paperTagService";
 import { store } from "./store";
 
-const LATENCY = 200;
-const delay = <T,>(value: T, ms = LATENCY): Promise<T> =>
-  new Promise((resolve) => setTimeout(() => resolve(value), ms));
-
-export const ACCEPTED_TYPES = ["application/pdf", "image/jpeg", "image/png"];
-export const MAX_FILE_MB = 15;
+export const ACCEPTED_TYPES = ["image/jpeg", "image/png", "image/webp", "image/jpg"];
+export const MAX_FILE_MB = 10;
 
 export function validateFile(file: File): string | null {
-  const okType = ACCEPTED_TYPES.includes(file.type) || /\.(pdf|jpe?g|png)$/i.test(file.name);
-  if (!okType) return "That file type isn't supported. Please choose a PDF, JPG or PNG.";
-  if (file.size > MAX_FILE_MB * 1024 * 1024) return `That file is too large. Please keep it under ${MAX_FILE_MB} MB.`;
+  const okType = ACCEPTED_TYPES.includes(file.type.toLowerCase()) || /\.(jpe?g|png|webp)$/i.test(file.name);
+  if (!okType) return "That file type isn't supported. Please upload JPG, PNG, or WEBP images.";
+  if (file.size > MAX_FILE_MB * 1024 * 1024) return `"${file.name}" is too large. Please keep each page under ${MAX_FILE_MB} MB.`;
   return null;
 }
 
@@ -24,101 +24,359 @@ const activity = (type: ActivityItem["type"], text: string): ActivityItem => ({
   at: new Date().toISOString(),
 });
 
-/** POST /api/uploads (multipart) */
-export async function submitUpload(payload: UploadPayload): Promise<{ id: string }> {
-  const err = validateFile(payload.file);
-  if (err) throw new ApiError("invalid", err);
-  await delay(null, 500);
-  const d = store.get();
-  const col = d.colleges.find((x) => x.id === payload.collegeId) ?? { id: payload.collegeId, code: payload.collegeId.toUpperCase(), name: payload.collegeId };
-  const s = d.subjects.find((x) => x.id === payload.subjectId);
-  const c = d.courses.find((x) => x.id === payload.courseId);
-  if (!s || !c) throw new ApiError("invalid", "Please check the selected course and subject.");
+/**
+ * Direct user upload flow:
+ * Converts all images to optimized WebP server/client side
+ * Immediately publishes to public archive with status = 'approved'
+ */
+export async function submitUpload(payload: UploadPayload): Promise<{ id: string; title: string }> {
+  const hasReadyPages = Array.isArray(payload.readyPages) && payload.readyPages.length > 0;
+  const files = payload.files && payload.files.length > 0 ? payload.files : [];
 
-  const id = `up-${Date.now()}`;
-  const upload: PendingUpload = {
-    id,
-    collegeId: col.id,
-    college: col.code,
-    subjectId: s.id,
-    subject: s.name,
-    subjectShort: s.shortName,
-    courseId: c.id,
-    course: c.code,
+  if (!hasReadyPages && files.length === 0) {
+    throw new ApiError("invalid", "Please upload at least one question paper image page.");
+  }
+
+  // Input validation
+  if (typeof payload.year !== "number" || payload.year < 2000 || payload.year > 2030) {
+    throw new ApiError("invalid", "Invalid examination year. Must be between 2000 and 2030.");
+  }
+  if (typeof payload.semester !== "number" || payload.semester < 1 || payload.semester > 10) {
+    throw new ApiError("invalid", "Invalid semester number. Must be between 1 and 10.");
+  }
+  if (!payload.paperName || payload.paperName.trim().length < 2 || payload.paperName.trim().length > 150) {
+    throw new ApiError("invalid", "Paper/Subject name must be between 2 and 150 characters.");
+  }
+
+  if (!hasReadyPages) {
+    for (const f of files) {
+      const err = validateFile(f);
+      if (err) throw new ApiError("invalid", err);
+    }
+  }
+
+  // 1. Resolve Course (UUID, shortName, name)
+  let courseUuid = isUuid(payload.courseId) ? payload.courseId : "";
+  let courseShort = payload.courseId.toUpperCase();
+  let courseName = payload.courseId;
+  let courseSlug = payload.courseId;
+
+  try {
+    let query = supabase.from("courses").select("id, name, short_name, slug");
+    if (isUuid(payload.courseId)) {
+      query = query.eq("id", payload.courseId);
+    } else {
+      const cleanId = sanitizeSlugOrCode(payload.courseId);
+      if (cleanId) {
+        query = query.or(`slug.ilike.${cleanId},short_name.ilike.${cleanId}`);
+      }
+    }
+
+    const { data: courseRow } = await query.maybeSingle();
+
+    if (courseRow) {
+      courseUuid = courseRow.id;
+      courseShort = courseRow.short_name || courseRow.slug?.toUpperCase() || "COURSE";
+      courseName = courseRow.name;
+      courseSlug = courseRow.slug;
+    }
+  } catch (err) {
+    console.warn("[UploadService] Course lookup failed:", err);
+  }
+
+  // Fallback to fetch all courses if not resolved yet
+  if (!isUuid(courseUuid)) {
+    try {
+      const { data: allCourses } = await supabase
+        .from("courses")
+        .select("id, name, short_name, slug");
+      const match = (allCourses || []).find(
+        (c) =>
+          c.slug?.toLowerCase() === payload.courseId.toLowerCase() ||
+          c.short_name?.toLowerCase() === payload.courseId.toLowerCase()
+      );
+      if (match) {
+        courseUuid = match.id;
+        courseShort = match.short_name || match.slug?.toUpperCase() || "COURSE";
+        courseName = match.name;
+        courseSlug = match.slug;
+      }
+    } catch {
+      /* ignore */
+    }
+  }
+
+  if (!isUuid(courseUuid)) {
+    throw new ApiError("invalid", "Selected course could not be found. Please re-select the course programme.");
+  }
+
+  // 2. Resolve or Create Paper Tag / Search Metadata
+  let paperUuid = payload.paperId && isUuid(payload.paperId) ? payload.paperId : undefined;
+  let finalPaperName = payload.paperName.trim();
+  let finalShortTag: string | undefined = undefined;
+  const rawCode = payload.paperCode?.trim() || undefined;
+
+  if (paperUuid) {
+    // User picked an existing suggested paper
+    const { data: pRow } = await supabase
+      .from("papers")
+      .select("id, name, code, short_tag")
+      .eq("id", paperUuid)
+      .maybeSingle();
+
+    if (pRow) {
+      finalPaperName = pRow.name;
+      finalShortTag = pRow.short_tag || undefined;
+      if (rawCode && !pRow.code) {
+        await supabase.from("papers").update({ code: rawCode }).eq("id", pRow.id);
+      }
+      await linkPaperToCourse(courseUuid, paperUuid);
+    }
+  } else if (finalPaperName) {
+    // Automatically find existing similar paper or create a new paper record
+    const createdOrFound = await createPaperTag({
+      name: finalPaperName,
+      code: rawCode,
+      courseId: courseUuid,
+    });
+    if (createdOrFound?.id && isUuid(createdOrFound.id)) {
+      paperUuid = createdOrFound.id;
+      finalPaperName = createdOrFound.name;
+      finalShortTag = createdOrFound.shortTag || undefined;
+    }
+  }
+
+  if (!paperUuid || !isUuid(paperUuid)) {
+    throw new ApiError("invalid", "Failed to resolve subject or paper. Please enter a valid paper name.");
+  }
+
+  // 3. Duplicate Prevention Check
+  const dupCheck = await checkDuplicateQuestionPaper(
+    courseUuid,
+    paperUuid,
+    payload.year,
+    payload.examType
+  );
+  if (dupCheck.exists) {
+    throw new ApiError(
+      "invalid",
+      `A question paper for ${courseShort} - ${finalPaperName} (${payload.year} ${payload.examType}) is already archived in the question bank.`
+    );
+  }
+
+  // 4. Resolve Title: User-provided Question Paper Title or fallback
+  const finalTitle =
+    payload.title?.trim() ||
+    `${courseShort} — ${finalPaperName} — ${payload.year} — ${payload.examType}`;
+  const uploaderName = payload.uploadedByName?.trim() || "Student Contributor";
+
+  // 5. Finalize Question Paper record and R2 image mappings
+  let qpId = payload.paperSessionId && isUuid(payload.paperSessionId) ? payload.paperSessionId : generateUuid();
+  let finalPagesList: {
+    storageKey: string;
+    fileSize: number;
+    width?: number;
+    height?: number;
+    originalFilename: string;
+  }[] = [];
+
+  try {
+    const validSemesterId = payload.semesterId && isUuid(payload.semesterId) ? payload.semesterId : null;
+
+    // A. Insert question_papers record with status = 'approved'
+    const qpInsertObj: Record<string, any> = {
+      id: qpId,
+      course_id: courseUuid,
+      paper_id: paperUuid,
+      paper_code: rawCode || null,
+      semester: payload.semester,
+      semester_id: validSemesterId,
+      year: payload.year,
+      exam_type: payload.examType,
+      title: finalTitle,
+      note: payload.note?.trim() || null,
+      uploaded_by_name: uploaderName,
+      status: "approved",
+    };
+
+    const { data: qpRow, error: qpErr } = await supabase
+      .from("question_papers")
+      .insert(qpInsertObj)
+      .select("id, title")
+      .single();
+
+    if (qpErr || !qpRow) {
+      throw new ApiError("server", `Failed to archive question paper: ${qpErr?.message || "Unknown error"}`);
+    }
+    qpId = qpRow.id;
+
+    // B. Handle pages: either already uploaded eagerly or process now
+    if (hasReadyPages && payload.readyPages) {
+      finalPagesList = payload.readyPages.map((rp) => ({
+        storageKey: rp.storageKey,
+        fileSize: rp.fileSize,
+        width: rp.width || 1200,
+        height: rp.height || 1600,
+        originalFilename: rp.originalFilename,
+      }));
+    } else {
+      // Fallback: Convert to WebP and upload each page to Cloudflare R2
+      const convertedPages: ConvertedWebp[] = [];
+      for (const f of files) {
+        const converted = await convertToWebp(f, 0.88);
+        convertedPages.push(converted);
+      }
+
+      for (let idx = 0; idx < convertedPages.length; idx++) {
+        const page = convertedPages[idx];
+        const result = await uploadPageToR2(qpId, idx + 1, page.blob);
+        finalPagesList.push({
+          storageKey: result.storageKey,
+          fileSize: result.fileSize,
+          width: page.width,
+          height: page.height,
+          originalFilename: page.file.name,
+        });
+      }
+    }
+
+    // C. Insert page images metadata into paper_images (strictly .webp)
+    const imageInserts = finalPagesList.map((page, idx) => ({
+      question_paper_id: qpId,
+      storage_key: page.storageKey,
+      page_number: idx + 1,
+      original_filename: page.originalFilename,
+      mime_type: "image/webp",
+      file_size: page.fileSize,
+      width: page.width,
+      height: page.height,
+    }));
+
+    const { error: imgErr } = await supabase.from("paper_images").insert(imageInserts);
+    if (imgErr) {
+      // Metadata insert failed — rollback R2 files + DB row
+      try { await deleteR2Paper(qpId); } catch { /* best-effort */ }
+      await supabase.from("question_papers").delete().eq("id", qpId);
+      throw new ApiError("server", `Failed to save image metadata: ${imgErr.message}`);
+    }
+  } catch (err: any) {
+    console.error("[UploadService] Database insertion error:", err);
+    if (err instanceof ApiError) throw err;
+    throw new ApiError("server", err.message || "Failed to save paper to database.");
+  }
+
+  // 9. Update client store for immediate reactivity
+  const pages = finalPagesList.map(
+    (p, idx) => `${R2_PUBLIC_BASE}/${p.storageKey || `question-papers/${qpId}/page-${String(idx + 1).padStart(2, "0")}.webp`}`
+  );
+
+  const newPaper: QuestionPaper = {
+    id: qpId,
+    courseId: courseSlug,
+    course: courseShort,
+    courseName,
+    paperId: paperUuid,
+    paperName: finalPaperName,
+    paperCode: rawCode || null,
+    shortTag: finalShortTag,
+    title: finalTitle,
     semester: payload.semester,
+    semesterId: payload.semesterId,
     year: payload.year,
     examType: payload.examType,
-    fileName: payload.file.name,
-    fileSize: payload.file.size,
-    pages: mockPages(`${s.id}-${payload.year}-${slugify(payload.examType)}`, 3),
-    uploadedBy: "Student",
-    submittedAt: new Date().toISOString(),
-    status: "pending",
+    note: payload.note || null,
+    uploadedByName: uploaderName,
+    status: "approved",
+    pages: pages.length > 0 ? pages : [`${R2_PUBLIC_BASE}/question-papers/${qpId}/page-01.webp`],
+    pageCount: pages.length,
+    uploadedAt: new Date().toISOString(),
+    subject: finalPaperName,
+    subjectShort: finalShortTag || finalPaperName,
+    subjectId: paperUuid,
+    collegeId: "mpc",
+    college: "MPC",
   };
 
   store.update((db) => {
-    db.uploads = [upload, ...db.uploads];
+    db.papers = [newPaper, ...db.papers];
     db.activity = [
-      activity("upload", `New upload: ${s.name} (${col.code} · ${c.code} • Sem ${payload.semester}, ${payload.year})`),
+      activity("upload", `New paper archived: ${finalTitle}`),
       ...db.activity,
     ];
   });
-  return { id };
+
+  return { id: qpId, title: finalTitle };
 }
 
-/** GET /api/admin/uploads */
-export const getPendingUploads = (): Promise<PendingUpload[]> =>
-  delay(store.get().uploads.filter((u) => u.status === "pending"), 100);
+/**
+ * Fetch pending uploads for moderation (empty if all approved directly)
+ */
+export async function getPendingUploads(): Promise<PendingUpload[]> {
+  try {
+    const { data } = await supabase
+      .from("question_papers")
+      .select(`
+        id,
+        year,
+        exam_type,
+        title,
+        status,
+        created_at,
+        uploaded_by_name,
+        courses ( id, short_name, slug ),
+        papers ( id, name, short_tag ),
+        paper_images ( storage_key )
+      `)
+      .eq("status", "pending")
+      .order("created_at", { ascending: false });
 
-/** PATCH /api/admin/uploads/:id { status } */
+    if (data && data.length > 0) {
+      return data.map((d: any) => ({
+        id: d.id,
+        collegeId: "mpc",
+        college: "MPC",
+        subjectId: d.papers?.id || "",
+        subject: d.papers?.name || "Paper",
+        subjectShort: d.papers?.short_tag || d.papers?.name || "Paper",
+        courseId: d.courses?.slug || "",
+        course: d.courses?.short_name || "Course",
+        semester: 1,
+        year: d.year,
+        examType: d.exam_type,
+        fileName: `${d.title}.pdf`,
+        fileSize: 1024 * 1024,
+        pages: (d.paper_images || []).map((img: any) => `${R2_PUBLIC_BASE}/${img.storage_key}`),
+        uploadedBy: d.uploaded_by_name || "Student Contributor",
+        uploadedByName: d.uploaded_by_name || "Student Contributor",
+        submittedAt: d.created_at,
+        status: d.status,
+      }));
+    }
+  } catch {
+    /* fallback */
+  }
+  return store.get().uploads.filter((u) => u.status === "pending");
+}
+
+/**
+ * Review upload: Approve or Reject
+ */
 export async function reviewUpload(id: string, status: "approved" | "rejected"): Promise<QuestionPaper | null> {
-  await delay(null, 200);
-  const u = store.get().uploads.find((x) => x.id === id);
-  if (!u) throw new ApiError("not_found");
-  let created: QuestionPaper | null = null;
+  try {
+    await supabase.from("question_papers").update({ status }).eq("id", id);
+  } catch {
+    /* fallback */
+  }
+
+  let result: QuestionPaper | null = null;
   store.update((db) => {
     db.uploads = db.uploads.map((x) => (x.id === id ? { ...x, status } : x));
-    const label = `${u.subjectShort} (${u.college} · ${u.course} • Sem ${u.semester}, ${u.year})`;
-    if (status === "approved") {
-      let pid = `${u.courseId}-${slugify(u.subjectShort)}-${u.year}-${slugify(u.examType)}`;
-      if (db.papers.some((p) => p.id === pid)) pid += `-${Date.now().toString(36).slice(-4)}`;
-      created = {
-        id: pid,
-        collegeId: u.collegeId || "mpc",
-        college: u.college || "MPC",
-        subjectId: u.subjectId,
-        subject: u.subject,
-        subjectShort: u.subjectShort,
-        courseId: u.courseId,
-        course: u.course,
-        semester: u.semester,
-        year: u.year,
-        examType: u.examType,
-        pages: u.pages,
-        uploadedAt: new Date().toISOString(),
-        fileSize: u.fileSize,
-      };
-      db.papers = [created, ...db.papers];
-      db.activity = [activity("approved", `Approved: ${label}`), ...db.activity];
-    } else {
-      db.activity = [activity("rejected", `Rejected: ${label}`), ...db.activity];
+    const target = db.papers.find((p) => p.id === id);
+    if (target) {
+      target.status = status;
+      result = target;
     }
   });
-  return created;
-}
 
-/** GET /api/admin/stats */
-export const getAdminStats = () => {
-  const d = store.get();
-  return delay(
-    {
-      totalPapers: d.papers.length,
-      pendingUploads: d.uploads.filter((u) => u.status === "pending").length,
-      colleges: d.colleges.length,
-      courses: d.courses.length,
-      subjects: d.subjects.length,
-      activity: d.activity.slice(0, 8),
-    },
-    100,
-  );
-};
+  return result;
+}

@@ -1,13 +1,36 @@
-import { Check, Eye, FileText, X } from "lucide-react";
+import {
+  Award,
+  BookOpen,
+  Building2,
+  Calendar,
+  Check,
+  CheckCircle2,
+  FileStack,
+  FileText,
+  GitBranch,
+  Inbox,
+  Layers,
+  X,
+} from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { Button } from "@/components/Button";
 import { Modal } from "@/components/Modal";
 import { ErrorState, Skeleton } from "@/components/States";
 import { useToast } from "@/components/Toast";
 import { useQuery } from "@/hooks/useQuery";
 import { resolvePageSrc } from "@/lib/paperImage";
-import { getAdminStats, getPendingUploads, reviewUpload } from "@/services/api";
+import {
+  getAdminColleges,
+  getAdminCourses,
+  getAdminCourseTypes,
+  getAdminExamTypes,
+  getAdminPapersOverview,
+  getAdminSemesters,
+  getAdminStats,
+  getAdminSubjectTypes,
+  getPendingUploads,
+  reviewUpload,
+} from "@/services/api";
 import type { PendingUpload } from "@/types";
 import { AdminHeading } from "./AdminLayout";
 
@@ -15,6 +38,14 @@ export default function Dashboard() {
   const toast = useToast();
   const statsQuery = useQuery(getAdminStats);
   const pendingQuery = useQuery(getPendingUploads);
+  const collegesQuery = useQuery(getAdminColleges);
+  const categoriesQuery = useQuery(getAdminCourseTypes);
+  const streamsQuery = useQuery(getAdminSubjectTypes);
+  const coursesQuery = useQuery(getAdminCourses);
+  const semestersQuery = useQuery(getAdminSemesters);
+  const papersQuery = useQuery(getAdminPapersOverview);
+  const examTypesQuery = useQuery(getAdminExamTypes);
+
   const [previewItem, setPreviewItem] = useState<PendingUpload | null>(null);
   const [actingId, setActingId] = useState<string | null>(null);
 
@@ -25,7 +56,10 @@ export default function Dashboard() {
     setActingId(id);
     try {
       await reviewUpload(id, action);
-      toast(action === "approved" ? "Upload approved and published" : "Upload rejected", action === "approved" ? "info" : "error");
+      toast(
+        action === "approved" ? "Upload approved and published" : "Upload rejected",
+        action === "approved" ? "info" : "error"
+      );
       pendingQuery.retry();
       statsQuery.retry();
       if (previewItem?.id === id) setPreviewItem(null);
@@ -36,17 +70,63 @@ export default function Dashboard() {
     }
   };
 
-  /* Exact Dashboard stats specified in Section 22:
-     Question Papers       342
-     Pending Uploads         8
-     Colleges                3
-     Subjects               46
-  */
   const statCards = [
-    { label: "Question Papers", value: stats?.totalPapers, to: "/admin/questions" },
-    { label: "Pending Uploads", value: stats?.pendingUploads, to: "/admin/uploads", highlight: true },
-    { label: "Colleges", value: stats?.colleges, to: "/admin/categories?tab=Colleges" },
-    { label: "Subjects", value: stats?.subjects, to: "/admin/categories?tab=Subjects" },
+    {
+      label: "Question Papers",
+      value: stats?.totalPapers,
+      icon: FileStack,
+      to: "/admin/questions",
+      color: "text-blue-600 bg-blue-50 border-blue-200",
+    },
+    {
+      label: "Pending Uploads",
+      value: pendingList.length,
+      icon: Inbox,
+      to: "/admin/uploads",
+      color: "text-amber-600 bg-amber-50 border-amber-200",
+    },
+    {
+      label: "Courses",
+      value: coursesQuery.data?.length ?? stats?.courses,
+      icon: BookOpen,
+      to: "/admin/courses",
+      color: "text-emerald-600 bg-emerald-50 border-emerald-200",
+    },
+    {
+      label: "Papers / Subjects",
+      value: papersQuery.data?.length ?? stats?.subjects,
+      icon: FileText,
+      to: "/admin/papers",
+      color: "text-purple-600 bg-purple-50 border-purple-200",
+    },
+    {
+      label: "Semesters",
+      value: semestersQuery.data?.length,
+      icon: Calendar,
+      to: "/admin/semesters",
+      color: "text-indigo-600 bg-indigo-50 border-indigo-200",
+    },
+    {
+      label: "Categories",
+      value: categoriesQuery.data?.length,
+      icon: Layers,
+      to: "/admin/categories",
+      color: "text-cyan-600 bg-cyan-50 border-cyan-200",
+    },
+    {
+      label: "Streams",
+      value: streamsQuery.data?.length,
+      icon: GitBranch,
+      to: "/admin/streams",
+      color: "text-teal-600 bg-teal-50 border-teal-200",
+    },
+    {
+      label: "Colleges",
+      value: collegesQuery.data?.length,
+      icon: Building2,
+      to: "/admin/colleges",
+      color: "text-rose-600 bg-rose-50 border-rose-200",
+    },
   ];
 
   if (statsQuery.error) return <ErrorState error={statsQuery.error} onRetry={statsQuery.retry} />;
@@ -55,22 +135,27 @@ export default function Dashboard() {
     <div>
       <AdminHeading
         title="Admin Dashboard"
-        description="Overview of repository status and moderation queue."
+        description="Overview of repository status, academic catalogue, and moderation queue."
       />
 
-      {/* 4 Dashboard Stat Cards */}
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 mb-8">
+      {/* Primary Repository Stats */}
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5 mb-8">
         {statCards.map((card) => (
           <Link
             key={card.label}
             to={card.to}
-            className="rounded-md border border-line bg-white p-4 shadow-2xs hover:border-line-strong transition-colors"
+            className="rounded-xl border border-[#D9DEE5] bg-white p-4 shadow-xs hover:border-[#2563EB]/60 hover:shadow-subtle transition-all duration-150 group"
           >
-            <p className="text-xs font-medium text-muted">{card.label}</p>
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-semibold text-[#667085]">{card.label}</span>
+              <div className={`grid h-7 w-7 place-items-center rounded-lg border ${card.color}`}>
+                <card.icon className="h-4 w-4" />
+              </div>
+            </div>
             {card.value === undefined ? (
-              <Skeleton className="mt-2 h-7 w-14" />
+              <Skeleton className="mt-3 h-8 w-16" />
             ) : (
-              <p className="mt-1 text-2xl font-bold tracking-tight text-ink tabular-nums">
+              <p className="mt-2 text-2xl font-extrabold tracking-tight text-[#081C2C] tabular-nums group-hover:text-[#2563EB] transition-colors">
                 {card.value}
               </p>
             )}
@@ -78,26 +163,20 @@ export default function Dashboard() {
         ))}
       </div>
 
-      {/* Pending Uploads Section matching prompt 22:
-          Pending uploads
-          DBMS
-          MPC · BCA · Semester 4
-          2024 · End Semester
-          [Preview] [Approve] [Reject]
-      */}
-      <section className="rounded-md border border-line bg-white shadow-xs">
-        <div className="border-b border-line px-5 py-3.5 flex items-center justify-between">
+      {/* Moderation Queue Section */}
+      <section className="rounded-xl border border-[#D9DEE5] bg-white shadow-xs mb-8">
+        <div className="border-b border-[#D9DEE5] px-5 py-4 flex items-center justify-between">
           <div>
-            <h2 className="text-sm font-semibold tracking-tight text-ink">Pending uploads</h2>
-            <p className="text-xs text-muted">Uploaded by students, awaiting review.</p>
+            <h2 className="text-sm font-bold text-[#081C2C]">Pending Moderation Queue</h2>
+            <p className="text-xs text-[#667085]">Submissions awaiting review before public publication.</p>
           </div>
-          <Link to="/admin/uploads" className="text-xs font-semibold text-brand hover:underline">
+          <Link to="/admin/uploads" className="text-xs font-semibold text-[#2563EB] hover:underline">
             View all ({pendingList.length})
           </Link>
         </div>
 
         {pendingQuery.loading ? (
-          <div className="divide-y divide-line p-4 space-y-3">
+          <div className="divide-y divide-[#D9DEE5] p-4 space-y-3">
             {Array.from({ length: 3 }).map((_, i) => (
               <div key={i} className="py-2">
                 <Skeleton className="h-4 w-1/3 mb-1" />
@@ -106,54 +185,53 @@ export default function Dashboard() {
             ))}
           </div>
         ) : pendingList.length === 0 ? (
-          <div className="p-8 text-center text-xs text-muted">
-            No pending uploads. Moderation queue is clear.
+          <div className="p-8 text-center text-xs text-[#667085]">
+            <CheckCircle2 className="mx-auto h-7 w-7 text-emerald-600 mb-1.5" />
+            <p className="font-semibold text-[#081C2C]">Moderation queue is clear</p>
+            <p className="mt-0.5">All uploaded question papers are published live.</p>
           </div>
         ) : (
-          <ul className="divide-y divide-line">
+          <ul className="divide-y divide-[#D9DEE5]">
             {pendingList.slice(0, 5).map((u) => (
               <li key={u.id} className="p-4 sm:px-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="min-w-0">
-                  <h3 className="text-sm font-bold text-ink truncate">
+                  <h3 className="text-sm font-bold text-[#081C2C] truncate">
                     {u.subjectShort || u.subject}
                   </h3>
-                  <p className="mt-0.5 text-xs text-ink-soft">
-                    {u.college || "MPC"} · {u.course} · Semester {u.semester}
+                  <p className="mt-0.5 text-xs text-[#4B5563]">
+                    {u.college || "MPC"} · {u.course} · Sem {u.semester} · {u.year} ({u.examType})
                   </p>
-                  <p className="text-xs text-muted">
-                    {u.year} · {u.examType}
+                  <p className="text-[11px] text-[#667085]">
+                    Uploaded by: {u.uploadedBy || "Student Contributor"}
                   </p>
                 </div>
 
                 <div className="flex items-center gap-2 shrink-0">
-                  <Button
-                    variant="secondary"
-                    size="sm"
+                  <button
+                    type="button"
                     onClick={() => setPreviewItem(u)}
-                    icon={<Eye className="h-3 w-3" />}
+                    className="inline-flex items-center gap-1 rounded-lg border border-[#D9DEE5] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#081C2C] hover:bg-[#F1F3F5] transition-colors cursor-pointer shadow-2xs"
                   >
-                    Preview
-                  </Button>
-                  <Button
-                    variant="secondary"
-                    size="sm"
-                    className="text-success border-success/30 hover:bg-success-soft"
+                    <span>Preview</span>
+                  </button>
+                  <button
+                    type="button"
+                    disabled={actingId === u.id}
                     onClick={() => handleReview(u.id, "approved")}
-                    loading={actingId === u.id}
-                    icon={<Check className="h-3 w-3" />}
+                    className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 transition-colors disabled:opacity-50 cursor-pointer shadow-2xs"
                   >
-                    Approve
-                  </Button>
-                  <Button
-                    variant="secondary"
-                    size="sm"
-                    className="text-danger border-danger/30 hover:bg-danger-soft"
+                    <Check className="h-3.5 w-3.5" />
+                    <span>Approve</span>
+                  </button>
+                  <button
+                    type="button"
+                    disabled={actingId === u.id}
                     onClick={() => handleReview(u.id, "rejected")}
-                    loading={actingId === u.id}
-                    icon={<X className="h-3 w-3" />}
+                    className="inline-flex items-center gap-1 rounded-lg border border-red-200 bg-red-50 px-2.5 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-100 transition-colors disabled:opacity-50 cursor-pointer shadow-2xs"
                   >
-                    Reject
-                  </Button>
+                    <X className="h-3.5 w-3.5 text-red-600" />
+                    <span>Reject</span>
+                  </button>
                 </div>
               </li>
             ))}
@@ -161,60 +239,46 @@ export default function Dashboard() {
         )}
       </section>
 
-      {/* Paper Preview Modal */}
-      {previewItem && (
-        <Modal
-          open={Boolean(previewItem)}
-          onClose={() => setPreviewItem(null)}
-          title={`${previewItem.subjectShort || previewItem.subject} (${previewItem.year})`}
-          description={`${previewItem.college} · ${previewItem.course} · Sem ${previewItem.semester} · ${previewItem.examType}`}
-        >
-          <div className="space-y-4">
-            <div className="rounded border border-line bg-[#f8f7f4] p-3 text-xs flex justify-between items-center">
-              <div>
-                <span className="font-semibold text-ink">{previewItem.fileName}</span>
-                <span className="text-muted ml-2">({Math.round(previewItem.fileSize / 1024)} KB)</span>
-              </div>
-              <span className="text-muted">By {previewItem.uploadedBy}</span>
+      {/* Preview Modal */}
+      <Modal
+        open={Boolean(previewItem)}
+        onClose={() => setPreviewItem(null)}
+        title={previewItem ? `${previewItem.subjectShort || previewItem.subject}` : ""}
+        description={previewItem ? `${previewItem.college} · ${previewItem.course} · Sem ${previewItem.semester} · ${previewItem.year}` : ""}
+        size="lg"
+      >
+        {previewItem && (
+          <div className="space-y-4 pt-2">
+            <div className="rounded-lg border border-[#D9DEE5] p-2 bg-[#F7F7F4] max-h-96 overflow-y-auto">
+              {previewItem.pages.map((p, idx) => (
+                <img
+                  key={idx}
+                  src={resolvePageSrc(p, previewItem)}
+                  alt={`Page ${idx + 1}`}
+                  className="w-full mb-3 rounded border border-[#D9DEE5]"
+                />
+              ))}
             </div>
 
-            <div className="max-h-80 overflow-y-auto rounded border border-line p-2 bg-[#f4f2ec] flex justify-center">
-              <img
-                src={resolvePageSrc(previewItem.pages[0], {
-                  college: previewItem.college,
-                  subject: previewItem.subject,
-                  subjectShort: previewItem.subjectShort,
-                  course: previewItem.course,
-                  semester: previewItem.semester,
-                  year: previewItem.year,
-                  examType: previewItem.examType,
-                })}
-                alt={previewItem.subject}
-                className="max-w-full rounded shadow-xs bg-white"
-              />
-            </div>
-
-            <div className="flex justify-end gap-2 pt-2 border-t border-line">
-              <Button
-                variant="secondary"
-                size="sm"
-                onClick={() => handleReview(previewItem.id, "rejected")}
-                loading={actingId === previewItem.id}
+            <div className="flex justify-end gap-2 pt-3 border-t border-[#D9DEE5]">
+              <button
+                type="button"
+                onClick={() => setPreviewItem(null)}
+                className="rounded-lg border border-[#D9DEE5] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#081C2C] hover:bg-[#F1F3F5] transition-colors cursor-pointer"
               >
-                Reject
-              </Button>
-              <Button
-                variant="primary"
-                size="sm"
+                Close
+              </button>
+              <button
+                type="button"
                 onClick={() => handleReview(previewItem.id, "approved")}
-                loading={actingId === previewItem.id}
+                className="rounded-lg bg-emerald-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 transition-colors cursor-pointer shadow-2xs"
               >
-                Approve Paper
-              </Button>
+                Approve & Publish
+              </button>
             </div>
           </div>
-        </Modal>
-      )}
+        )}
+      </Modal>
     </div>
   );
 }

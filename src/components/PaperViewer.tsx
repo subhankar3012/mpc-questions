@@ -216,6 +216,7 @@ export function PaperViewer({ pages, title, onDownload, downloading, className, 
                 <img
                   src={pages[page]}
                   alt={`${title} - Page ${page + 1}`}
+                  crossOrigin="anonymous"
                   onLoad={() => setLoaded((l) => ({ ...l, [page]: true }))}
                   onError={() => setFailed((f) => ({ ...f, [page]: true }))}
                   className={cn(

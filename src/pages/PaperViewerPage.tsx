@@ -1,23 +1,38 @@
-import { ArrowLeft, Check, Download, FileText, Share2 } from "lucide-react";
-import { useMemo, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { ArrowLeft, Bookmark, BookmarkCheck, Check, Download, FileText, Flag, Share2 } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { Link, useParams } from "react-router-dom";
+import { BrandLogo } from "@/components/BrandLogo";
 import { Container, Page } from "@/components/Layout";
+import { DonationDialogue } from "@/components/DonationDialogue";
+import { AnimatedHeartSvg } from "@/components/GlowingHeart";
 import { PaperViewer } from "@/components/PaperViewer";
+import { ReportIssueModal } from "@/components/ReportIssueModal";
 import { ErrorState, PaperRowSkeleton } from "@/components/States";
 import { useToast } from "@/components/Toast";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { useQuery } from "@/hooks/useQuery";
+import { useUserLibrary } from "@/hooks/useUserLibrary";
 import { resolvePageSrc } from "@/lib/paperImage";
 import { ApiError, downloadPaper, getQuestion, getQuestions } from "@/services/api";
+import { getCanonicalUrl } from "@/config/routes";
+import { cn } from "@/utils/cn";
 
 export default function PaperViewerPage() {
   const { id = "" } = useParams();
-  const navigate = useNavigate();
   const toast = useToast();
   const paper = useQuery(() => getQuestion(id), [id]);
   const p = paper.data;
   const [downloading, setDownloading] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [showReportModal, setShowReportModal] = useState(false);
+  const { isSaved, toggleSave, recordView } = useUserLibrary();
+  const saved = p ? isSaved(p.id) : false;
+
+  useEffect(() => {
+    if (p) {
+      recordView(p);
+    }
+  }, [p?.id, recordView]);
 
   // Fetch sibling papers for same course & subject
   const siblingsQuery = useQuery(
@@ -50,7 +65,7 @@ export default function PaperViewerPage() {
 
   const onShare = async () => {
     if (!p) return;
-    const url = window.location.href;
+    const url = getCanonicalUrl(`/questions/${p.id}`);
     try {
       if (navigator.share) {
         await navigator.share({
@@ -128,8 +143,8 @@ export default function PaperViewerPage() {
           <div className="flex flex-col md:flex-row md:items-start justify-between gap-6">
             <div>
               {/* Top Tag: QUESTION PAPER / 2025 / BCA */}
-              <div className="inline-flex items-center gap-2 rounded-md border border-[#D9DEE5] bg-white px-3 py-1 font-mono text-xs font-bold text-[#081C2C] shadow-2xs mb-3">
-                <span className="text-[#2563EB]">●</span>
+              <div className="inline-flex items-center gap-2 rounded-xl border border-[#D9DEE5] bg-white px-3 py-1 font-mono text-xs font-bold text-[#081C2C] shadow-2xs mb-3">
+                <BrandLogo variant="symbol" className="h-4 w-4 object-contain" />
                 <span>QUESTION PAPER / {p.year} / {p.course}</span>
                 <span className="text-[#CBD5E1]">|</span>
                 <span className="text-[#667085]">BARIPADA ARCHIVE</span>
@@ -137,43 +152,105 @@ export default function PaperViewerPage() {
 
               {/* Large Title */}
               <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-[#081C2C]">
-                {p.subject}
+                {p.title || p.paperName}
               </h1>
 
               {/* Metadata underneath */}
               <div className="mt-3 flex flex-wrap items-center gap-2 sm:gap-3 font-mono text-xs text-[#667085]">
+                <span className="font-bold text-[#081C2C]">{p.paperName}</span>
+                {p.paperCode && (
+                  <>
+                    <span>·</span>
+                    <span className="rounded bg-[#EAEFE9] px-1.5 py-0.5 text-[#081C2C] font-semibold">{p.paperCode}</span>
+                  </>
+                )}
+                <span>·</span>
                 <span className="font-bold text-[#081C2C]">{p.course}</span>
                 <span>·</span>
-                <span>Semester {p.semester}</span>
+                <span>Semester {p.semester || 1}</span>
                 <span>·</span>
                 <span>{p.year}</span>
                 <span>·</span>
                 <span className="text-[#2563EB] font-semibold">{p.examType}</span>
                 <span>·</span>
                 <span className="text-[#98A2B3]">MPC Autonomous College</span>
+                <span>·</span>
+                <span className="text-[#4B5563]">
+                  Uploaded by: <span className="font-semibold text-[#081C2C]">{p.uploadedByName || "Student Contributor"}</span>
+                </span>
               </div>
             </div>
 
-            {/* Actions: Download PDF & Share */}
-            <div className="flex items-center gap-3 shrink-0">
-              <button
-                type="button"
-                onClick={onShare}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-[#D9DEE5] bg-white px-3.5 py-2.5 font-mono text-xs font-bold text-[#081C2C] hover:border-[#081C2C] transition-colors shadow-2xs"
-              >
-                {copied ? <Check className="h-4 w-4 text-emerald-600" /> : <Share2 className="h-4 w-4" />}
-                <span>{copied ? "COPIED" : "SHARE"}</span>
-              </button>
+            {/* Actions: Download PDF, Buy Me a Coffee, Share */}
+            <div className="flex flex-col items-start md:items-end gap-2 shrink-0">
+              <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
+                <button
+                  type="button"
+                  onClick={onDownload}
+                  disabled={downloading}
+                  className="inline-flex items-center gap-2 rounded-xl bg-[#081C2C] px-5 py-2.5 font-mono text-xs font-bold text-white shadow-paper hover:bg-[#2563EB] transition-all disabled:opacity-50 cursor-pointer"
+                >
+                  <Download className="h-4 w-4" />
+                  <span>{downloading ? "DOWNLOADING..." : "DOWNLOAD PAPER"}</span>
+                </button>
 
-              <button
-                type="button"
-                onClick={onDownload}
-                disabled={downloading}
-                className="inline-flex items-center gap-2 rounded-xl bg-[#081C2C] px-5 py-2.5 font-mono text-xs font-bold text-white shadow-paper hover:bg-[#2563EB] transition-all disabled:opacity-50"
-              >
-                <Download className="h-4 w-4" />
-                <span>{downloading ? "DOWNLOADING..." : "DOWNLOAD PDF"}</span>
-              </button>
+                <Link
+                  to="/donate"
+                  className="group relative inline-flex items-center gap-2 overflow-hidden rounded-xl bg-gradient-to-r from-rose-600 via-red-500 to-rose-600 px-4 py-2.5 font-mono text-xs font-bold text-white shadow-lg transition-all animate-glowing-outline hover:scale-[1.03] active:scale-[0.98]"
+                >
+                  <span className="pointer-events-none absolute inset-0 animate-cta-shimmer bg-gradient-to-r from-transparent via-white/20 to-transparent" />
+                  <AnimatedHeartSvg size={18} color="white" />
+                  <span className="relative z-10 font-extrabold tracking-wide">SUPPORT US</span>
+                </Link>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (!p) return;
+                    const isNowSaved = toggleSave(p);
+                    toast(isNowSaved ? "Paper saved to bookmarks" : "Paper removed from bookmarks");
+                  }}
+                  className={cn(
+                    "inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2.5 font-mono text-xs font-bold transition-colors shadow-2xs cursor-pointer",
+                    saved
+                      ? "border-[#2563EB] bg-[#EFF6FF] text-[#2563EB]"
+                      : "border-[#D9DEE5] bg-white text-[#081C2C] hover:border-[#081C2C]"
+                  )}
+                  title={saved ? "Remove from saved papers" : "Save this question paper"}
+                >
+                  {saved ? (
+                    <BookmarkCheck className="h-4 w-4 text-[#2563EB]" />
+                  ) : (
+                    <Bookmark className="h-4 w-4" />
+                  )}
+                  <span>{saved ? "SAVED" : "SAVE"}</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={onShare}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#D9DEE5] bg-white px-3.5 py-2.5 font-mono text-xs font-bold text-[#081C2C] hover:border-[#081C2C] transition-colors shadow-2xs cursor-pointer"
+                  title="Share link"
+                >
+                  {copied ? <Check className="h-4 w-4 text-emerald-600" /> : <Share2 className="h-4 w-4" />}
+                  <span>{copied ? "COPIED" : "SHARE"}</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setShowReportModal(true)}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#D9DEE5] bg-white px-3.5 py-2.5 font-mono text-xs font-semibold text-[#667085] hover:text-amber-700 hover:border-amber-300 transition-colors shadow-2xs cursor-pointer"
+                  title="Report an issue with this question paper"
+                >
+                  <Flag className="h-4 w-4" />
+                  <span>REPORT</span>
+                </button>
+              </div>
+
+              {/* Subtle student dialogue near Download & Support area */}
+              <div className="mt-2 w-full max-w-md">
+                <DonationDialogue linkToDonate />
+              </div>
             </div>
           </div>
         </Container>
@@ -221,6 +298,17 @@ export default function PaperViewerPage() {
           )}
         </Container>
       </section>
+
+      {/* Report Issue Modal */}
+      {p && (
+        <ReportIssueModal
+          isOpen={showReportModal}
+          onClose={() => setShowReportModal(false)}
+          questionPaperId={p.id}
+          paperTitle={p.title}
+          totalLength={pages.length}
+        />
+      )}
     </Page>
   );
 }

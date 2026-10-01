@@ -1,75 +1,396 @@
-import { ArrowRight, CheckCircle2, FileUp, Info, RotateCcw, ShieldCheck } from "lucide-react";
-import { useState, type FormEvent } from "react";
+import {
+  AlertCircle,
+  ArrowRight,
+  CheckCircle2,
+  FileUp,
+  RotateCcw,
+  Sparkles,
+} from "lucide-react";
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { Link, useSearchParams } from "react-router-dom";
+import { BrandLogo } from "@/components/BrandLogo";
 import { Container, Page } from "@/components/Layout";
 import { SelectDropdown, type DropdownOption } from "@/components/SelectDropdown";
 import { UploadDropzone } from "@/components/UploadDropzone";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { useQuery } from "@/hooks/useQuery";
-import { ApiError, getColleges, getCourses, getExamTypes, getSubjects, submitUpload } from "@/services/api";
-import type { ExamType } from "@/types";
+import { generateUuid } from "@/lib/uuid";
+import {
+  ApiError,
+  checkDuplicateQuestionPaper,
+  findSimilarPaper,
+  getCourses,
+  getCourseTypes,
+  getExamTypes,
+  getSemesters,
+  getSubjectTypes,
+  submitUpload,
+} from "@/services/api";
+import {
+  createManagedPageItem,
+  processAndUploadSinglePage,
+  type ManagedPageItem,
+} from "@/services/imageUploadPipeline";
+import type { ExamType, PaperTag } from "@/types";
 
-const YEARS = Array.from({ length: 8 }, (_, i) => 2026 - i);
+const YEARS = Array.from({ length: 9 }, (_, i) => 2026 - i);
 
-type Errors = Partial<Record<"college" | "course" | "semester" | "subject" | "year" | "examType" | "file", string>>;
+type Errors = Partial<
+  Record<
+    | "files"
+    | "course"
+    | "semester"
+    | "paperName"
+    | "paperCode"
+    | "title"
+    | "uploadedByName"
+    | "year"
+    | "examType",
+    string
+  >
+>;
 
 export default function Upload() {
-  usePageMeta("Upload a Question Paper", "Can't find a paper? Add it to the student repository.");
+  usePageMeta(
+    "Upload a Question Paper",
+    "Contribute previous-year question papers to the MPC Autonomous College archive."
+  );
   const [params] = useSearchParams();
 
-  const [college, setCollege] = useState(params.get("college") ?? "mpc");
-  const [course, setCourse] = useState(params.get("course") ?? "");
-  const [semester, setSemester] = useState(params.get("semester") ?? "");
-  const [subject, setSubject] = useState(params.get("subject") ?? "");
-  const [year, setYear] = useState(params.get("year") ?? "");
-  const [examType, setExamType] = useState(params.get("exam") ?? "End Semester");
-  const [file, setFile] = useState<File | null>(null);
+  // 1. Canonical UUID Pipeline Session & Managed Pages
+  const [paperSessionId, setPaperSessionId] = useState<string>(() => generateUuid());
+  const [managedPages, setManagedPages] = useState<ManagedPageItem[]>([]);
+  const promisesRef = useRef<Map<string, Promise<ManagedPageItem>>>(new Map());
 
+  // Eager page processing handler: inspects format, converts if needed, and uploads immediately to R2
+  const handleAddFiles = (newFiles: File[]) => {
+    const newItems = newFiles.map(createManagedPageItem);
+    const startSlot = managedPages.length;
+
+    setManagedPages((prev) => {
+      const combined = [...prev, ...newItems];
+      if (errors.files) {
+        setErrors((e) => ({ ...e, files: undefined }));
+      }
+      return combined;
+    });
+
+    // Fire eager processing immediately for each selected page
+    newItems.forEach((item, i) => {
+      const slot = startSlot + i + 1;
+      const p = processAndUploadSinglePage(item, paperSessionId, slot, (updated) => {
+        setManagedPages((current) =>
+          current.map((page) => (page.id === updated.id ? { ...updated } : page))
+        );
+      });
+      promisesRef.current.set(item.id, p);
+    });
+  };
+
+  const handleRemovePage = (index: number) => {
+    setManagedPages((prev) => {
+      const target = prev[index];
+      if (target) {
+        promisesRef.current.delete(target.id);
+        if (target.previewUrl) URL.revokeObjectURL(target.previewUrl);
+      }
+      return prev.filter((_, i) => i !== index);
+    });
+  };
+
+  const handleMovePage = (from: number, to: number) => {
+    if (to < 0 || to >= managedPages.length) return;
+    setManagedPages((prev) => {
+      const updated = [...prev];
+      const [moved] = updated.splice(from, 1);
+      updated.splice(to, 0, moved);
+      return updated;
+    });
+  };
+
+  const handleRetryPage = (index: number) => {
+    const page = managedPages[index];
+    if (!page) return;
+    page.status = "inspecting";
+    page.errorMessage = undefined;
+    page.statusMessage = "Retrying format inspection & upload...";
+    setManagedPages((prev) => [...prev]);
+
+    const p = processAndUploadSinglePage(page, paperSessionId, index + 1, (updated) => {
+      setManagedPages((current) =>
+        current.map((item) => (item.id === updated.id ? { ...updated } : item))
+      );
+    });
+    promisesRef.current.set(page.id, p);
+  };
+
+  // 2. Course Programme Filters & Selection
+  const [courseType, setCourseType] = useState(params.get("courseType") ?? "");
+  const [subjectType, setSubjectType] = useState(params.get("subjectType") ?? "");
+  const [course, setCourse] = useState(params.get("course") ?? "mca");
+
+  // 3. Semester (Mandatory)
+  const [semester, setSemester] = useState(params.get("semester") ?? "");
+  const [semesterId, setSemesterId] = useState("");
+
+  // 4. Paper Details
+  const [paperName, setPaperName] = useState("");
+  const [paperCode, setPaperCode] = useState("");
+  const [suggestedPaper, setSuggestedPaper] = useState<PaperTag | null>(null);
+  const [confirmedPaper, setConfirmedPaper] = useState<PaperTag | null>(null);
+
+  // 5. Question Paper & Contributor Details
+  const [title, setTitle] = useState("");
+  const [userEditedTitle, setUserEditedTitle] = useState(false);
+  const [uploadedByName, setUploadedByName] = useState("");
+  const [year, setYear] = useState(params.get("year") ?? "2025");
+  const [examType, setExamType] = useState<string>(params.get("exam") ?? "Regular");
+  const [note, setNote] = useState("");
+
+  // Duplicate Check
+  const [duplicateWarning, setDuplicateWarning] = useState<{
+    exists: boolean;
+    existingId?: string;
+    title?: string;
+  }>({ exists: false });
+
+  // Form Submission Status
   const [errors, setErrors] = useState<Errors>({});
   const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
   const [failMsg, setFailMsg] = useState("");
+  const [createdPaperId, setCreatedPaperId] = useState("");
+  const [uploadedTitle, setUploadedTitle] = useState("");
 
-  const collegesQuery = useQuery(getColleges);
-  const coursesQuery = useQuery(() => getCourses(college || undefined), [college]);
+  // Data Queries
+  const courseTypesQuery = useQuery(getCourseTypes);
+  const subjectTypesQuery = useQuery(getSubjectTypes);
+  const coursesQuery = useQuery(getCourses);
   const examTypesQuery = useQuery(getExamTypes);
-  const subjectsQuery = useQuery(
-    () =>
-      course && semester
-        ? getSubjects(course, Number(semester), college || undefined)
-        : Promise.resolve([]),
-    [course, semester, college],
+  const semestersQuery = useQuery(
+    () => (course ? getSemesters(course) : Promise.resolve([])),
+    [course]
   );
 
-  const selectedCourse = coursesQuery.data?.find((c) => c.id === course);
-  const maxSemesters = selectedCourse?.semesters ?? 6;
+  // Reset semester selection when course programme changes
+  useEffect(() => {
+    setSemester("");
+    setSemesterId("");
+  }, [course]);
 
+  // Filter courses based on optional category and stream
+  const filteredCourses = useMemo(() => {
+    let list = coursesQuery.data ?? [];
+    if (courseType) {
+      list = list.filter((c) => c.courseTypeId === courseType);
+    }
+    if (subjectType) {
+      list = list.filter((c) => c.subjectTypeId === subjectType);
+    }
+    return list;
+  }, [coursesQuery.data, courseType, subjectType]);
+
+  // Auto-generate suggested Question Paper Title if user has not manually customized it
+  useEffect(() => {
+    if (userEditedTitle) return;
+
+    const selectedCourseObj = (coursesQuery.data ?? []).find(
+      (c) => c.slug === course || c.id === course
+    );
+    const courseCode =
+      (selectedCourseObj as any)?.short_name ||
+      selectedCourseObj?.shortName ||
+      selectedCourseObj?.code ||
+      course.toUpperCase();
+    const cleanPaper = paperName.trim();
+    const semText = semester ? `Sem ${semester}` : "";
+
+    const parts = [courseCode, cleanPaper, semText, `${year} ${examType}`].filter(Boolean);
+    if (parts.length > 0) {
+      setTitle(parts.join(" — "));
+    }
+  }, [course, semester, paperName, year, examType, coursesQuery.data, userEditedTitle]);
+
+  // Lightweight search against existing papers for convenience matching
+  useEffect(() => {
+    const trimmed = paperName.trim();
+    if (trimmed.length < 2) {
+      setSuggestedPaper(null);
+      return;
+    }
+
+    if (confirmedPaper && confirmedPaper.name.toLowerCase() === trimmed.toLowerCase()) {
+      setSuggestedPaper(null);
+      return;
+    }
+
+    const timer = setTimeout(async () => {
+      const match = await findSimilarPaper(trimmed);
+      if (match && (!confirmedPaper || confirmedPaper.id !== match.id)) {
+        setSuggestedPaper(match);
+      } else {
+        setSuggestedPaper(null);
+      }
+    }, 250);
+
+    return () => clearTimeout(timer);
+  }, [paperName, confirmedPaper]);
+
+  // Check for duplicate question paper whenever course, paper, year, or examType changes
+  useEffect(() => {
+    const activePaperId = confirmedPaper?.id;
+    if (!course || !activePaperId || !year || !examType) {
+      setDuplicateWarning({ exists: false });
+      return;
+    }
+
+    let isMounted = true;
+    checkDuplicateQuestionPaper(course, activePaperId, Number(year), examType).then((res) => {
+      if (isMounted) setDuplicateWarning(res);
+    });
+
+    return () => {
+      isMounted = false;
+    };
+  }, [course, confirmedPaper, year, examType]);
+
+  // Validation
   const validate = () => {
     const e: Errors = {};
-    if (!college) e.college = "Please select a college.";
-    if (!course) e.course = "Please select a course.";
-    if (!semester) e.semester = "Please select a semester.";
-    if (!subject) e.subject = "Please select a subject.";
+
+    if (managedPages.length === 0) {
+      e.files = "Please upload at least one page of the question paper.";
+    }
+
+    if (!course) {
+      e.course = "Please select a course programme.";
+    }
+
+    if (!semester) {
+      e.semester = "Please select a semester.";
+    }
+
+    const trimmedPaperName = paperName.trim();
+    if (!trimmedPaperName) {
+      e.paperName = "Please enter the paper or subject name.";
+    } else if (trimmedPaperName.length < 2) {
+      e.paperName = "Paper name must be at least 2 characters.";
+    } else if (trimmedPaperName.length > 150) {
+      e.paperName = "Paper name cannot exceed 150 characters.";
+    }
+
+    const trimmedCode = paperCode.trim();
+    if (trimmedCode.length > 50) {
+      e.paperCode = "Paper code cannot exceed 50 characters.";
+    }
+
+    const trimmedTitle = title.trim();
+    if (!trimmedTitle) {
+      e.title = "Please enter the question paper title.";
+    } else if (trimmedTitle.length < 3) {
+      e.title = "Title must be at least 3 characters.";
+    }
+
+    const trimmedName = uploadedByName.trim();
+    if (!trimmedName) {
+      e.uploadedByName = "Your name is required.";
+    } else if (trimmedName.length < 2) {
+      e.uploadedByName = "Your name must be at least 2 characters.";
+    } else if (trimmedName.length > 100) {
+      e.uploadedByName = "Your name cannot exceed 100 characters.";
+    }
+
     if (!year) e.year = "Please select an exam year.";
     if (!examType) e.examType = "Please select an exam type.";
-    if (!file) e.file = "Please choose a question paper file.";
+
     setErrors(e);
     return Object.keys(e).length === 0;
   };
 
   const onSubmit = async (ev: FormEvent) => {
     ev.preventDefault();
-    if (!validate() || !file) return;
+    if (!validate()) return;
+    if (duplicateWarning.exists) return;
+
+    // Check every selected page: If any page failed conversion or upload, do NOT publish!
+    const errorPage = managedPages.find((p) => p.status === "error");
+    if (errorPage) {
+      const errIdx = managedPages.indexOf(errorPage);
+      setFailMsg(
+        `Page ${errIdx + 1} (${errorPage.originalName}) failed to process/upload: ${errorPage.errorMessage || "Unknown error"}. Please retry or remove this page before publishing.`
+      );
+      setStatus("error");
+      return;
+    }
+
+    // Check if any pages are still being inspected, converted, or uploaded to R2
+    const hasPending = managedPages.some(
+      (p) => p.status === "inspecting" || p.status === "converting" || p.status === "uploading"
+    );
+
     setStatus("submitting");
+
+    if (hasPending) {
+      try {
+        const promises = managedPages.map((p) => promisesRef.current.get(p.id) || Promise.resolve(p));
+        await Promise.all(promises);
+      } catch (waitErr: any) {
+        setFailMsg(
+          `Background processing error: ${waitErr.message || "Failed to finalize page processing"}. The paper was NOT published.`
+        );
+        setStatus("error");
+        return;
+      }
+    }
+
+    // Re-check after awaiting: All pages must be READY
+    const postErrorPage = managedPages.find((p) => p.status === "error");
+    if (postErrorPage) {
+      const errIdx = managedPages.indexOf(postErrorPage);
+      setFailMsg(
+        `Page ${errIdx + 1} (${postErrorPage.originalName}) failed to upload: ${postErrorPage.errorMessage || "Unknown error"}. The paper was NOT published.`
+      );
+      setStatus("error");
+      return;
+    }
+
+    const unreadyPage = managedPages.find((p) => p.status !== "ready" || !p.storageKey);
+    if (unreadyPage) {
+      setFailMsg("Some pages have not completed uploading to Cloudflare R2. Please wait a moment and try again.");
+      setStatus("error");
+      return;
+    }
+
+    // All pages are verified READY in Cloudflare R2! Finalize question paper
     try {
-      await submitUpload({
-        collegeId: college,
+      const readyPages = managedPages.map((p, idx) => ({
+        storageKey: p.storageKey!,
+        publicUrl: p.publicUrl,
+        fileSize: p.webpSize || p.originalSize,
+        width: p.width || 1200,
+        height: p.height || 1600,
+        originalFilename: p.originalName,
+        pageNumber: idx + 1,
+      }));
+
+      const res = await submitUpload({
         courseId: course,
         semester: Number(semester),
-        subjectId: subject,
+        semesterId: semesterId || undefined,
+        paperId: confirmedPaper?.id,
+        paperName: paperName.trim(),
+        paperCode: paperCode.trim() || undefined,
+        title: title.trim(),
         year: Number(year),
         examType: examType as ExamType,
-        file,
+        note: note.trim() || undefined,
+        uploadedByName: uploadedByName.trim(),
+        files: managedPages.map((p) => p.file),
+        paperSessionId,
+        readyPages,
       });
+
+      setCreatedPaperId(res.id);
+      setUploadedTitle(res.title);
       setStatus("success");
       window.scrollTo({ top: 0, behavior: "smooth" });
     } catch (err) {
@@ -78,49 +399,52 @@ export default function Upload() {
         e.kind === "invalid"
           ? e.message
           : e.kind === "network"
-            ? "Network error. Please check your connection."
-            : "Something went wrong. Please try again.",
+            ? "Network connection error. Please check your internet connection."
+            : e.message || "Failed to submit paper. Please try again."
       );
       setStatus("error");
     }
   };
 
-  // Build SelectDropdown options
-  const collegeOptions: DropdownOption[] = (collegesQuery.data ?? []).map((c) => ({
-    value: c.id,
-    label: c.name,
-    sublabel: c.location,
-    badge: c.code,
-  }));
+  // Dropdown options
+  const courseTypeOptions: DropdownOption[] = [
+    { value: "", label: "All Course Categories (UG, PG, etc.)" },
+    ...(courseTypesQuery.data ?? []).map((ct) => ({
+      value: ct.id,
+      label: ct.name,
+      badge: ct.slug.toUpperCase(),
+    })),
+  ];
+
+  const subjectTypeOptions: DropdownOption[] = [
+    { value: "", label: "All Streams / Subjects" },
+    ...(subjectTypesQuery.data ?? []).map((st) => ({
+      value: st.id,
+      label: st.name,
+      badge: st.slug,
+    })),
+  ];
 
   const courseOptions: DropdownOption[] = [
-    { value: "", label: "Select course..." },
-    ...(coursesQuery.data ?? []).map((c) => ({
-      value: c.id,
-      label: `${c.code} — ${c.name}`,
-      badge: `${c.semesters} Sem`,
+    { value: "", label: "Select course programme..." },
+    ...filteredCourses.map((c) => ({
+      value: c.slug || c.id,
+      label: `${c.code || c.name} — ${c.name}`,
+      badge: `${c.semesters || 6} Sem`,
     })),
   ];
 
   const semesterOptions: DropdownOption[] = [
     { value: "", label: "Select semester..." },
-    ...Array.from({ length: maxSemesters }, (_, i) => ({
-      value: String(i + 1),
-      label: `Semester ${i + 1}`,
-      badge: `Sem ${i + 1}`,
-    })),
-  ];
-
-  const subjectOptions: DropdownOption[] = [
-    { value: "", label: course && semester ? "Select subject..." : "Choose course & semester first" },
-    ...(subjectsQuery.data ?? []).map((s) => ({
-      value: s.id,
-      label: `${s.shortName} — ${s.name}`,
+    ...(semestersQuery.data ?? []).map((s) => ({
+      value: String(s.semesterNumber),
+      label: s.name || `Semester ${s.semesterNumber}`,
+      badge: `Sem ${s.semesterNumber}`,
     })),
   ];
 
   const yearOptions: DropdownOption[] = [
-    { value: "", label: "Select year..." },
+    { value: "", label: "Select examination year..." },
     ...YEARS.map((y) => ({
       value: String(y),
       label: `${y} Examination`,
@@ -133,26 +457,49 @@ export default function Upload() {
     label: et,
   }));
 
+  // Success view: Direct live publication
   if (status === "success") {
     return (
       <Page>
         <Container className="max-w-xl py-12 sm:py-16 text-center">
-          <div className="rounded-2xl border border-line bg-surface p-8 shadow-subtle">
-            <div className="mx-auto mb-4 grid h-14 w-14 place-items-center rounded-2xl bg-emerald-50 text-emerald-600">
+          <div className="rounded-2xl border border-[#D9DEE5] bg-white p-8 shadow-paper">
+            <div className="mx-auto mb-4 grid h-14 w-14 place-items-center rounded-2xl bg-emerald-50 text-emerald-600 shadow-2xs">
               <CheckCircle2 className="h-8 w-8" />
             </div>
 
-            <h1 className="text-2xl font-bold tracking-tight text-navy">
-              Question Paper Submitted
+            <div className="inline-flex items-center gap-2 rounded-md border border-emerald-200 bg-emerald-50/50 px-2.5 py-0.5 font-mono text-[11px] font-bold text-emerald-800 mb-3">
+              <span>●</span>
+              <span>DIRECTLY PUBLISHED</span>
+              <span className="text-emerald-300">|</span>
+              <span>LIVE IN ARCHIVE</span>
+            </div>
+
+            <h1 className="text-2xl font-bold tracking-tight text-[#081C2C]">
+              Question Paper Published Live!
             </h1>
-            <p className="mt-2 text-sm text-ink-muted leading-relaxed max-w-md mx-auto">
-              Thank you for contributing! Your paper has been submitted to the queue and will be reviewed by student moderators before appearing in the public archive.
+            <p className="mt-2 text-sm text-[#4B5563] leading-relaxed max-w-md mx-auto">
+              Thank you for contributing! Your question paper has been archived and is now instantly discoverable in the public question bank.
             </p>
 
+            {uploadedTitle && (
+              <div className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50/40 p-3 font-mono text-xs font-semibold text-emerald-900">
+                {uploadedTitle}
+              </div>
+            )}
+
             <div className="mt-7 flex flex-wrap justify-center gap-3">
+              {createdPaperId && (
+                <Link
+                  to={`/questions/${createdPaperId}`}
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-[#081C2C] px-4 py-2.5 text-xs font-semibold text-white shadow-2xs hover:bg-[#2563EB] transition-colors"
+                >
+                  <span>View Question Paper</span>
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </Link>
+              )}
               <Link
                 to="/questions"
-                className="inline-flex items-center gap-1.5 rounded-lg bg-academic-blue px-4 py-2.5 text-xs font-semibold text-white shadow-xs hover:bg-academic-blue-dark transition-colors"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-[#2563EB] px-4 py-2.5 text-xs font-semibold text-white shadow-2xs hover:bg-[#1D4ED8] transition-colors"
               >
                 <span>Browse Question Bank</span>
                 <ArrowRight className="h-3.5 w-3.5" />
@@ -161,10 +508,21 @@ export default function Upload() {
                 type="button"
                 onClick={() => {
                   setStatus("idle");
-                  setFile(null);
-                  setSubject("");
+                  setManagedPages([]);
+                  setPaperSessionId(generateUuid());
+                  setSemester("");
+                  setSemesterId("");
+                  setPaperName("");
+                  setPaperCode("");
+                  setSuggestedPaper(null);
+                  setConfirmedPaper(null);
+                  setTitle("");
+                  setUserEditedTitle(false);
+                  setUploadedByName("");
+                  setNote("");
+                  setCreatedPaperId("");
                 }}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface px-4 py-2.5 text-xs font-semibold text-navy hover:bg-surface-soft transition-colors"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-[#D9DEE5] bg-white px-4 py-2.5 text-xs font-semibold text-[#081C2C] hover:bg-[#F7F7F4] transition-colors shadow-2xs cursor-pointer"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
                 <span>Upload Another Paper</span>
@@ -181,119 +539,315 @@ export default function Upload() {
       {/* Editorial Header */}
       <section className="border-b border-[#D9DEE5] bg-[#F7F7F4] py-8 sm:py-12 bg-archive-grid">
         <Container className="max-w-3xl">
-          <div className="inline-flex items-center gap-2 rounded-md border border-[#D9DEE5] bg-white px-3 py-1 font-mono text-xs font-bold text-[#081C2C] shadow-2xs mb-3">
-            <span className="text-[#2563EB]">●</span>
-            <span>MPC ARCHIVE / 13</span>
+          <div className="inline-flex items-center gap-2 rounded-xl border border-[#D9DEE5] bg-white px-3 py-1 font-mono text-xs font-bold text-[#081C2C] shadow-2xs mb-3">
+            <BrandLogo variant="symbol" className="h-4 w-4 object-contain" />
+            <span>MPC ARCHIVE</span>
             <span className="text-[#CBD5E1]">|</span>
-            <span className="text-[#667085]">COMMUNITY INGESTION</span>
+            <span className="text-[#667085]">COMMUNITY UPLOAD</span>
           </div>
 
           <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-[#081C2C]">
             Upload a Question Paper
           </h1>
           <p className="mt-2 text-base text-[#4B5563] sm:text-lg leading-relaxed">
-            Missing an exam paper from your department? Upload clear photos or scanned PDFs to contribute to the student archive.
+            Upload clear previous-year question papers for MPC Autonomous College. Papers publish directly to the archive for all students to access.
           </p>
-
-          {/* Workflow Steps Indicator: 01 UPLOAD -> 02 VERIFY -> 03 ARCHIVE */}
-          <div className="mt-6 grid grid-cols-3 gap-3 border-t border-[#D9DEE5] pt-5">
-            <div className="flex items-center gap-2">
-              <span className="font-mono text-xs font-bold text-[#2563EB]">01</span>
-              <div>
-                <p className="font-mono text-xs font-bold text-[#081C2C]">UPLOAD</p>
-                <p className="text-[11px] text-[#667085] hidden sm:block">Submit PDF/Image</p>
-              </div>
-            </div>
-            <div className="flex items-center gap-2">
-              <span className="font-mono text-xs font-bold text-[#2563EB]">02</span>
-              <div>
-                <p className="font-mono text-xs font-bold text-[#081C2C]">VERIFY</p>
-                <p className="text-[11px] text-[#667085] hidden sm:block">Curated for Quality</p>
-              </div>
-            </div>
-            <div className="flex items-center gap-2">
-              <span className="font-mono text-xs font-bold text-[#2563EB]">03</span>
-              <div>
-                <p className="font-mono text-xs font-bold text-[#081C2C]">ARCHIVE</p>
-                <p className="text-[11px] text-[#667085] hidden sm:block">Open for Everyone</p>
-              </div>
-            </div>
-          </div>
         </Container>
       </section>
 
       <Container className="max-w-3xl py-8 sm:py-12">
         <form onSubmit={onSubmit} className="space-y-8">
-          {/* Section 1: Paper Details */}
+          {/* SECTION 1: UPLOAD QUESTION PAPER */}
           <div className="rounded-2xl border border-[#D9DEE5] bg-white p-5 sm:p-7 shadow-paper">
-            <h2 className="text-base font-bold text-[#081C2C] border-b border-[#D9DEE5] pb-3 mb-4">
-              Paper Details
-            </h2>
+            <div className="flex items-center justify-between border-b border-[#D9DEE5] pb-3 mb-5">
+              <h2 className="text-base font-bold text-[#081C2C]">
+                1. Upload Question Paper
+              </h2>
+              <span className="font-mono text-xs text-[#667085]">Page Images (JPG, PNG, WEBP)</span>
+            </div>
+
+            <UploadDropzone
+              pages={managedPages}
+              onAddFiles={handleAddFiles}
+              onRemovePage={handleRemovePage}
+              onMovePage={handleMovePage}
+              onRetryPage={handleRetryPage}
+              error={errors.files}
+              isProcessing={status === "submitting"}
+            />
+          </div>
+
+          {/* SECTION 2: COURSE PROGRAMME */}
+          <div className="rounded-2xl border border-[#D9DEE5] bg-white p-5 sm:p-7 shadow-paper">
+            <div className="flex items-center justify-between border-b border-[#D9DEE5] pb-3 mb-5">
+              <h2 className="text-base font-bold text-[#081C2C]">
+                2. Course Programme
+              </h2>
+              <span className="font-mono text-xs text-[#667085]">Academic Hierarchy</span>
+            </div>
 
             <div className="space-y-4">
-              <SelectDropdown
-                label="College *"
-                value={college}
-                options={collegeOptions}
-                onChange={(c) => {
-                  setCollege(c);
-                  setCourse("");
-                  setSubject("");
-                }}
-              />
-              {errors.college && <p className="text-xs text-danger font-medium">{errors.college}</p>}
-
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <SelectDropdown
-                    label="Course *"
-                    value={course}
-                    options={courseOptions}
-                    onChange={(c) => {
-                      setCourse(c);
-                      setSubject("");
-                    }}
-                    searchable
-                  />
-                  {errors.course && <p className="mt-1 text-xs text-danger font-medium">{errors.course}</p>}
-                </div>
+                <SelectDropdown
+                  label="Category (Optional filter)"
+                  value={courseType}
+                  options={courseTypeOptions}
+                  onChange={(ct) => {
+                    setCourseType(ct);
+                  }}
+                />
 
-                <div>
-                  <SelectDropdown
-                    label="Semester *"
-                    value={semester}
-                    options={semesterOptions}
-                    onChange={(s) => {
-                      setSemester(s);
-                      setSubject("");
-                    }}
-                    disabled={!course}
-                  />
-                  {errors.semester && <p className="mt-1 text-xs text-danger font-medium">{errors.semester}</p>}
-                </div>
+                <SelectDropdown
+                  label="Stream (Optional filter)"
+                  value={subjectType}
+                  options={subjectTypeOptions}
+                  onChange={(st) => {
+                    setSubjectType(st);
+                  }}
+                />
               </div>
 
               <div>
                 <SelectDropdown
-                  label="Subject *"
-                  value={subject}
-                  options={subjectOptions}
-                  onChange={setSubject}
-                  disabled={!course || !semester}
+                  label="Course Programme *"
+                  value={course}
+                  options={courseOptions}
+                  onChange={(c) => {
+                    setCourse(c);
+                    if (errors.course) {
+                      setErrors((prev) => ({ ...prev, course: undefined }));
+                    }
+                  }}
                   searchable
                 />
-                {errors.subject && <p className="mt-1 text-xs text-danger font-medium">{errors.subject}</p>}
+                {errors.course && (
+                  <p className="mt-1 text-xs text-red-600 font-medium">{errors.course}</p>
+                )}
+              </div>
+            </div>
+          </div>
+
+          {/* SECTION 3: SEMESTER (MANDATORY) */}
+          <div className="rounded-2xl border border-[#D9DEE5] bg-white p-5 sm:p-7 shadow-paper">
+            <div className="flex items-center justify-between border-b border-[#D9DEE5] pb-3 mb-5">
+              <h2 className="text-base font-bold text-[#081C2C]">
+                3. Semester
+              </h2>
+              <span className="font-mono text-xs font-semibold text-[#2563EB]">Mandatory</span>
+            </div>
+
+            <div>
+              <SelectDropdown
+                label="Semester *"
+                value={semester}
+                options={semesterOptions}
+                onChange={(s) => {
+                  setSemester(s);
+                  const sObj = (semestersQuery.data ?? []).find(
+                    (item) => String(item.semesterNumber) === s
+                  );
+                  setSemesterId(sObj?.id || "");
+                  if (errors.semester) {
+                    setErrors((prev) => ({ ...prev, semester: undefined }));
+                  }
+                }}
+              />
+              <p className="mt-1.5 text-xs text-[#667085]">
+                {course
+                  ? `Semesters dynamically loaded for ${course.toUpperCase()}.`
+                  : "Please select a Course Programme first to view available semesters."}
+              </p>
+              {errors.semester && (
+                <p className="mt-1 text-xs text-red-600 font-medium">{errors.semester}</p>
+              )}
+            </div>
+          </div>
+
+          {/* SECTION 4: PAPER DETAILS */}
+          <div className="rounded-2xl border border-[#D9DEE5] bg-white p-5 sm:p-7 shadow-paper">
+            <div className="flex items-center justify-between border-b border-[#D9DEE5] pb-3 mb-5">
+              <h2 className="text-base font-bold text-[#081C2C]">
+                4. Paper Details
+              </h2>
+              <span className="font-mono text-xs text-[#667085]">Academic Subject</span>
+            </div>
+
+            <div className="space-y-4">
+              <div>
+                <label className="block text-xs font-bold text-[#081C2C] uppercase tracking-wider mb-1.5">
+                  Paper / Subject Name *
+                </label>
+                <input
+                  type="text"
+                  value={paperName}
+                  onChange={(e) => {
+                    setPaperName(e.target.value);
+                    if (
+                      confirmedPaper &&
+                      confirmedPaper.name.toLowerCase() !== e.target.value.toLowerCase()
+                    ) {
+                      setConfirmedPaper(null);
+                    }
+                    if (errors.paperName) {
+                      setErrors((prev) => ({ ...prev, paperName: undefined }));
+                    }
+                  }}
+                  placeholder="Enter paper or subject name"
+                  className="w-full rounded-xl border border-[#D9DEE5] bg-[#F7F7F4] px-4 py-2.5 text-sm text-[#081C2C] placeholder:text-[#667085] focus:border-[#2563EB] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#2563EB] transition-colors"
+                />
+                {errors.paperName && (
+                  <p className="mt-1 text-xs text-red-600 font-medium">{errors.paperName}</p>
+                )}
+
+                {/* Internal Matching Suggestion */}
+                {suggestedPaper && (
+                  <div className="mt-2.5 flex items-center justify-between gap-3 rounded-xl border border-blue-200 bg-blue-50/70 p-3 text-xs text-[#081C2C]">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <Sparkles className="h-4 w-4 text-[#2563EB] shrink-0" />
+                      <p className="truncate">
+                        Similar paper found:{" "}
+                        <span className="font-bold text-[#081C2C]">{suggestedPaper.name}</span>
+                        {suggestedPaper.code && (
+                          <span className="ml-1 font-mono text-[11px] text-[#667085]">
+                            ({suggestedPaper.code})
+                          </span>
+                        )}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setPaperName(suggestedPaper.name);
+                        if (suggestedPaper.code && !paperCode) {
+                          setPaperCode(suggestedPaper.code);
+                        }
+                        setConfirmedPaper(suggestedPaper);
+                        setSuggestedPaper(null);
+                        setErrors((prev) => ({ ...prev, paperName: undefined }));
+                      }}
+                      className="shrink-0 rounded-lg bg-[#2563EB] px-3 py-1 font-semibold text-white shadow-2xs hover:bg-[#1D4ED8] transition-colors cursor-pointer"
+                    >
+                      Use existing
+                    </button>
+                  </div>
+                )}
+
+                {/* Confirmed existing paper feedback */}
+                {confirmedPaper && (
+                  <div className="mt-2 flex items-center justify-between text-xs text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-1.5">
+                    <span className="font-medium">
+                      ✓ Linked to existing paper: <strong>{confirmedPaper.name}</strong>
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setConfirmedPaper(null)}
+                      className="text-[11px] font-semibold text-emerald-900 underline hover:text-red-700 ml-2 cursor-pointer"
+                    >
+                      Clear
+                    </button>
+                  </div>
+                )}
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-[#081C2C] uppercase tracking-wider mb-1.5">
+                  Paper Code <span className="text-[#667085] font-normal lowercase">(optional)</span>
+                </label>
+                <input
+                  type="text"
+                  value={paperCode}
+                  onChange={(e) => {
+                    setPaperCode(e.target.value);
+                    if (errors.paperCode) {
+                      setErrors((prev) => ({ ...prev, paperCode: undefined }));
+                    }
+                  }}
+                  placeholder="e.g. CA-1.5"
+                  className="w-full rounded-xl border border-[#D9DEE5] bg-[#F7F7F4] px-4 py-2.5 text-sm font-mono text-[#081C2C] placeholder:text-[#667085] focus:border-[#2563EB] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#2563EB] transition-colors"
+                />
+                <p className="mt-1 text-xs text-[#667085]">
+                  Optional paper/subject code from syllabus or exam paper.
+                </p>
+                {errors.paperCode && (
+                  <p className="mt-1 text-xs text-red-600 font-medium">{errors.paperCode}</p>
+                )}
+              </div>
+            </div>
+          </div>
+
+          {/* SECTION 5: QUESTION PAPER & CONTRIBUTOR DETAILS */}
+          <div className="rounded-2xl border border-[#D9DEE5] bg-white p-5 sm:p-7 shadow-paper">
+            <div className="flex items-center justify-between border-b border-[#D9DEE5] pb-3 mb-5">
+              <h2 className="text-base font-bold text-[#081C2C]">
+                5. Question Paper & Contributor Details
+              </h2>
+              <span className="font-mono text-xs text-[#667085]">Metadata & Ownership</span>
+            </div>
+
+            <div className="space-y-4">
+              <div>
+                <label className="block text-xs font-bold text-[#081C2C] uppercase tracking-wider mb-1.5">
+                  Question Paper Title *
+                </label>
+                <input
+                  type="text"
+                  value={title}
+                  onChange={(e) => {
+                    setTitle(e.target.value);
+                    setUserEditedTitle(true);
+                    if (errors.title) {
+                      setErrors((prev) => ({ ...prev, title: undefined }));
+                    }
+                  }}
+                  placeholder="e.g. MCA — Operating System — Sem 2 — 2025 Regular"
+                  className="w-full rounded-xl border border-[#D9DEE5] bg-[#F7F7F4] px-4 py-2.5 text-sm font-semibold text-[#081C2C] placeholder:text-[#667085] focus:border-[#2563EB] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#2563EB] transition-colors"
+                />
+                <p className="mt-1 text-xs text-[#667085]">
+                  Auto-suggested from course, semester, subject, and session. You can edit it manually.
+                </p>
+                {errors.title && (
+                  <p className="mt-1 text-xs text-red-600 font-medium">{errors.title}</p>
+                )}
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-[#081C2C] uppercase tracking-wider mb-1.5">
+                  Your Name *
+                </label>
+                <input
+                  type="text"
+                  value={uploadedByName}
+                  onChange={(e) => {
+                    setUploadedByName(e.target.value);
+                    if (errors.uploadedByName) {
+                      setErrors((prev) => ({ ...prev, uploadedByName: undefined }));
+                    }
+                  }}
+                  placeholder="Enter your name"
+                  className="w-full rounded-xl border border-[#D9DEE5] bg-[#F7F7F4] px-4 py-2.5 text-sm text-[#081C2C] placeholder:text-[#667085] focus:border-[#2563EB] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#2563EB] transition-colors"
+                />
+                <p className="mt-1 text-xs text-[#667085]">
+                  This name will be displayed with the archived question paper.
+                </p>
+                {errors.uploadedByName && (
+                  <p className="mt-1 text-xs text-red-600 font-medium">{errors.uploadedByName}</p>
+                )}
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <SelectDropdown
-                    label="Academic Year *"
+                    label="Year *"
                     value={year}
                     options={yearOptions}
-                    onChange={setYear}
+                    onChange={(y) => {
+                      setYear(y);
+                      if (errors.year) {
+                        setErrors((prev) => ({ ...prev, year: undefined }));
+                      }
+                    }}
                   />
-                  {errors.year && <p className="mt-1 text-xs text-danger font-medium">{errors.year}</p>}
+                  {errors.year && <p className="mt-1 text-xs text-red-600 font-medium">{errors.year}</p>}
                 </div>
 
                 <div>
@@ -301,53 +855,89 @@ export default function Upload() {
                     label="Exam Type *"
                     value={examType}
                     options={examTypeOptions}
-                    onChange={setExamType}
+                    onChange={(et) => {
+                      setExamType(et);
+                      if (errors.examType) {
+                        setErrors((prev) => ({ ...prev, examType: undefined }));
+                      }
+                    }}
                   />
-                  {errors.examType && <p className="mt-1 text-xs text-danger font-medium">{errors.examType}</p>}
+                  {errors.examType && (
+                    <p className="mt-1 text-xs text-red-600 font-medium">{errors.examType}</p>
+                  )}
                 </div>
               </div>
+
+              <div>
+                <label className="block text-xs font-bold text-[#081C2C] uppercase tracking-wider mb-1.5">
+                  Additional Note <span className="text-[#667085] font-normal lowercase">(optional)</span>
+                </label>
+                <input
+                  type="text"
+                  value={note}
+                  onChange={(e) => setNote(e.target.value)}
+                  placeholder="e.g. Morning Session, Special Back Examination, Model Syllabus"
+                  className="w-full rounded-xl border border-[#D9DEE5] bg-[#F7F7F4] px-4 py-2.5 text-sm text-[#081C2C] placeholder:text-[#667085] focus:border-[#2563EB] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#2563EB] transition-colors"
+                />
+              </div>
+
+              {/* Duplicate Question Paper Warning Banner */}
+              {duplicateWarning.exists && (
+                <div className="flex items-start gap-3 rounded-xl border border-red-300 bg-red-50 p-4 text-xs text-red-900">
+                  <AlertCircle className="h-5 w-5 text-red-600 shrink-0 mt-0.5" />
+                  <div>
+                    <p className="font-bold text-sm">Duplicate Question Paper</p>
+                    <p className="mt-1">
+                      A question paper for this subject, year ({year}), and exam type ({examType}) has already been archived.
+                    </p>
+                    {duplicateWarning.existingId && (
+                      <Link
+                        to={`/questions/${duplicateWarning.existingId}`}
+                        target="_blank"
+                        className="mt-2 inline-flex items-center gap-1 font-semibold text-red-700 underline hover:text-red-900"
+                      >
+                        <span>View existing archived paper</span>
+                        <ArrowRight className="h-3 w-3" />
+                      </Link>
+                    )}
+                  </div>
+                </div>
+              )}
             </div>
           </div>
 
-          {/* Section 2: File Dropzone */}
-          <div className="rounded-2xl border border-[#D9DEE5] bg-white p-5 sm:p-7 shadow-paper">
-            <h2 className="text-base font-bold text-[#081C2C] border-b border-[#D9DEE5] pb-3 mb-4">
-              File Upload
-            </h2>
-
-            <UploadDropzone
-              file={file}
-              onChange={setFile}
-              error={errors.file}
-            />
-          </div>
-
-          {/* Review Explanation */}
-          <div className="flex items-start gap-3 rounded-xl border border-[#D9DEE5] bg-[#F7F7F4] p-4 text-xs text-[#4B5563]">
-            <ShieldCheck className="h-4 w-4 text-[#2563EB] shrink-0 mt-0.5" />
-            <p className="leading-relaxed">
-              <span className="font-bold text-[#081C2C]">Quality Assurance: </span>
-              Your upload will be reviewed by student moderators before being added to the public archive.
-              Please ensure photos and scans are clear and readable.
-            </p>
-          </div>
-
-          {status === "error" && (
-            <div className="rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-600 font-mono">
-              {failMsg}
+          {/* SECTION 6: SUBMIT */}
+          <div className="space-y-4">
+            <div className="flex items-start gap-3 rounded-xl border border-emerald-200 bg-emerald-50/50 p-4 text-xs text-emerald-900">
+              <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0 mt-0.5" />
+              <p className="leading-relaxed">
+                <span className="font-bold text-[#081C2C]">Direct Archive Publication: </span>
+                Your question paper will be directly published to the MPC Questions public repository upon submission.
+              </p>
             </div>
-          )}
 
-          {/* Submit Action */}
-          <div>
-            <button
-              type="submit"
-              disabled={status === "submitting"}
-              className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#081C2C] px-6 font-mono text-xs font-bold uppercase tracking-wider text-white shadow-paper hover:bg-[#2563EB] transition-all duration-150 disabled:opacity-50"
-            >
-              <FileUp className="h-4 w-4" />
-              <span>{status === "submitting" ? "Uploading Paper..." : "Submit Question Paper for Review"}</span>
-            </button>
+            {status === "error" && (
+              <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-xs text-red-600 font-mono">
+                {failMsg}
+              </div>
+            )}
+
+            <div>
+              <button
+                type="submit"
+                disabled={status === "submitting" || duplicateWarning.exists}
+                className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#081C2C] px-6 font-mono text-xs font-bold uppercase tracking-wider text-white shadow-paper hover:bg-[#2563EB] transition-all duration-150 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+              >
+                <FileUp className="h-4 w-4" />
+                <span>
+                  {status === "submitting"
+                    ? managedPages.some((p) => p.status !== "ready")
+                      ? "PROCESSING & UPLOADING TO R2..."
+                      : "PUBLISHING QUESTION PAPER..."
+                    : "PUBLISH QUESTION PAPER"}
+                </span>
+              </button>
+            </div>
           </div>
         </form>
       </Container>

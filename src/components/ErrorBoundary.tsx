@@ -27,8 +27,7 @@ export class ErrorBoundary extends Component<Props, State> {
 
   private handleReset = () => {
     this.setState({ hasError: false, error: null });
-    window.location.hash = "#/";
-    window.location.reload();
+    window.location.href = "/";
   };
 
   public render() {
@@ -57,14 +56,14 @@ export class ErrorBoundary extends Component<Props, State> {
             <div className="mt-5 flex items-center justify-center gap-2.5">
               <button
                 onClick={this.handleReset}
-                className="inline-flex items-center gap-1.5 rounded-md bg-brand px-3.5 py-2 text-xs font-semibold text-white hover:bg-brand-dark transition-colors shadow-2xs"
+                className="inline-flex items-center gap-1.5 rounded-md bg-brand px-3.5 py-2 text-xs font-semibold text-white hover:bg-brand-dark transition-colors shadow-2xs cursor-pointer"
               >
                 <RotateCcw className="h-3.5 w-3.5" /> Reload Page
               </button>
               <a
-                href="#/"
+                href="/"
                 onClick={() => this.setState({ hasError: false, error: null })}
-                className="inline-flex items-center gap-1.5 rounded-md border border-line bg-white px-3.5 py-2 text-xs font-medium text-ink hover:bg-black/5 transition-colors"
+                className="inline-flex items-center gap-1.5 rounded-md border border-line bg-white px-3.5 py-2 text-xs font-medium text-ink hover:bg-black/5 transition-colors cursor-pointer"
               >
                 <Home className="h-3.5 w-3.5" /> Back Home
               </a>

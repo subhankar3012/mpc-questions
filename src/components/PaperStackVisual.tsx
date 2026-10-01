@@ -1,5 +1,6 @@
 import { motion } from "framer-motion";
 import { FileText, Sparkles } from "lucide-react";
+import { BrandLogo } from "./BrandLogo";
 
 export function PaperStackVisual() {
   return (
@@ -12,7 +13,7 @@ export function PaperStackVisual() {
         initial={{ opacity: 0, y: -8 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.2, duration: 0.4 }}
-        className="absolute -top-1 right-2 z-30 rounded-full border border-[#D9DEE5] bg-white px-3.5 py-1 text-[11px] font-mono font-bold tracking-wider text-[#081C2C] shadow-paper"
+        className="absolute -top-1 right-2 z-30 rounded-full border border-[#D9DEE5] bg-white px-3.5 py-1 text-[11px] font-mono font-bold tracking-wider text-[#081C2C] shadow-paper flex items-center gap-1.5"
       >
         <span className="text-[#2563EB]">●</span> 120+ PAPERS ARCHIVED
       </motion.div>
@@ -56,16 +57,19 @@ export function PaperStackVisual() {
         >
           {/* Paper Header matching authentic college question paper */}
           <div className="border-b border-[#D9DEE5] pb-4 text-center">
-            <div className="flex items-center justify-between text-[10px] font-mono text-[#667085] mb-1">
+            <div className="flex items-center justify-between text-[10px] font-mono text-[#667085] mb-2">
               <span>EXAM / 2025</span>
               <span>TIME: 3 HOURS</span>
               <span>FULL MARKS: 80</span>
             </div>
 
-            <h4 className="text-xs font-mono font-extrabold tracking-widest uppercase text-[#081C2C]">
-              MPC Autonomous College, Baripada
-            </h4>
-            <p className="text-[11px] font-semibold text-[#667085] mt-0.5">
+            <div className="flex items-center justify-center gap-2 mb-1">
+              <BrandLogo variant="symbol" className="h-5 w-5 object-contain" />
+              <h4 className="text-xs font-mono font-extrabold tracking-widest uppercase text-[#081C2C]">
+                MPC Autonomous College, Baripada
+              </h4>
+            </div>
+            <p className="text-[11px] font-semibold text-[#667085]">
               BCA — SEMESTER IV EXAMINATION, 2025
             </p>
 
@@ -103,7 +107,7 @@ export function PaperStackVisual() {
 
           {/* Bottom archive seal / stamp */}
           <div className="absolute bottom-4 right-5 flex items-center gap-1.5 rounded-lg border border-[#D9DEE5] bg-[#F7F7F4] px-2.5 py-1 text-[10px] font-mono text-[#081C2C]">
-            <FileText className="h-3 w-3 text-[#2563EB]" />
+            <BrandLogo variant="symbol" className="h-3.5 w-3.5 object-contain" />
             <span>VERIFIED ARCHIVE COPY</span>
           </div>
         </motion.div>

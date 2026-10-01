@@ -5,7 +5,7 @@ import type { Course } from "@/types";
 export function CourseCard({ course, paperCount }: { course: Course; paperCount?: number }) {
   return (
     <Link
-      to={`/questions?course=${course.id}`}
+      to={`/courses/${course.slug || course.id}`}
       className="group flex flex-col justify-between rounded-md border border-line bg-white p-4 shadow-2xs hover:border-line-strong hover:bg-black/[0.01] transition-colors"
     >
       <div>

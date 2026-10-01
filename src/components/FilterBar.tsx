@@ -100,11 +100,11 @@ export function FilterBar({
   ];
 
   const subjectOptions: DropdownOption[] = [
-    { value: "", label: localValues.course ? "All Subjects" : "Select course first" },
+    { value: "", label: localValues.course ? "All Subjects / Tags" : "All Subjects / Tags" },
     ...subjects.map((s) => ({
       value: s.id,
-      label: `${s.shortName} — ${s.name}`,
-      badge: `Sem ${s.semester}`,
+      label: s.shortName && s.shortName !== s.name ? `${s.name} (#${s.shortName})` : s.name,
+      badge: s.shortName ? `#${s.shortName}` : undefined,
     })),
   ];
 

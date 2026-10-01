@@ -1,8 +1,14 @@
 import { AnimatePresence, motion } from "framer-motion";
-import { BookOpen, FileUp, Heart, Layers, Menu, Search, X } from "lucide-react";
+import { BookOpen, FileUp, Home, Layers, Menu, Search, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { NavLink, useLocation } from "react-router-dom";
 import { cn } from "@/utils/cn";
+import {
+  AnimatedHeartSvg,
+  GlowingHeart,
+  NavbarHeartLink,
+  NavbarSupportButton,
+} from "./GlowingHeart";
 import { Logo } from "./Logo";
 import { SearchBar } from "./SearchBar";
 
@@ -65,9 +71,9 @@ export function Navbar() {
         </a>
 
         <div className="mx-auto flex h-[68px] max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-          {/* LEFT: University Brand Identity */}
+          {/* LEFT: University Brand Identity & Home Button */}
           <div className="flex items-center gap-6">
-            <Logo />
+            <Logo onClick={() => setMobileMenuOpen(false)} />
           </div>
 
           {/* CENTER & RIGHT: Clean University Navigation */}
@@ -116,21 +122,11 @@ export function Navbar() {
                 <Search className="h-4 w-4" />
               </button>
 
-              {/* Support Link */}
-              <NavLink
-                to="/donate"
-                className={({ isActive }) =>
-                  cn(
-                    "hidden sm:inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold uppercase tracking-wider transition-colors",
-                    isActive
-                      ? "text-[#2563EB] bg-blue-50"
-                      : "text-[#667085] hover:text-[#081C2C] hover:bg-[#E5E9EF]",
-                  )
-                }
-              >
-                <Heart className="h-3.5 w-3.5 text-[#2563EB]" />
-                <span>Support</span>
-              </NavLink>
+              {/* Animated Heart — mobile only (next to search) */}
+              <NavbarHeartLink />
+
+              {/* Support Button — desktop/tablet with glowing outline and animated heart */}
+              <NavbarSupportButton />
 
               {/* Mobile menu toggle */}
               <button
@@ -198,6 +194,25 @@ export function Navbar() {
             className="border-b border-[#D9DEE5] bg-white px-5 py-5 md:hidden shadow-paper"
           >
             <nav className="flex flex-col space-y-2" aria-label="Mobile Navigation">
+              <NavLink
+                to="/"
+                onClick={() => setMobileMenuOpen(false)}
+                className={({ isActive }) =>
+                  cn(
+                    "flex items-center justify-between rounded-xl px-4 py-3 text-sm font-bold transition-colors",
+                    isActive
+                      ? "bg-blue-50 text-[#2563EB]"
+                      : "text-[#081C2C] hover:bg-[#F1F3F5]",
+                  )
+                }
+              >
+                <span className="flex items-center gap-3">
+                  <Home className="h-4 w-4 text-[#667085]" />
+                  <span>Home</span>
+                </span>
+                <span className="text-[#667085] text-xs font-mono">→</span>
+              </NavLink>
+
               {navLinks.map((item) => (
                 <NavLink
                   key={item.path}
@@ -223,10 +238,13 @@ export function Navbar() {
 
               <NavLink
                 to="/donate"
-                className="flex items-center gap-3 rounded-xl px-4 py-2.5 text-sm font-semibold text-[#667085] hover:bg-[#F1F3F5]"
+                className="flex items-center justify-between rounded-xl bg-gradient-to-r from-rose-600 via-red-500 to-rose-600 px-4 py-3 text-sm font-bold text-white shadow-md animate-glowing-outline transition-all"
               >
-                <Heart className="h-4 w-4 text-[#2563EB]" />
-                <span>Support the Archive</span>
+                <span className="flex items-center gap-3">
+                  <AnimatedHeartSvg size={18} color="white" />
+                  <span>Support the Archive ❤️</span>
+                </span>
+                <span className="text-white/80 text-xs font-mono">→</span>
               </NavLink>
             </nav>
           </motion.div>

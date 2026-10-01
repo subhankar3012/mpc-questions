@@ -1,8 +1,8 @@
-import { ArrowRight, BookOpen, Layers } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { useMemo } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { Container, Page } from "@/components/Layout";
-import { CourseCardSkeleton, ErrorState } from "@/components/States";
+import { ErrorState } from "@/components/States";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { useQuery } from "@/hooks/useQuery";
 import { getCourses, getQuestions } from "@/services/api";
@@ -26,8 +26,12 @@ const CATEGORIES: CategoryMeta[] = [
 
 function getCourseCategory(c: Course): CategoryKey[] {
   const cats: CategoryKey[] = ["all"];
-  if (c.id === "mca") {
-    cats.push("pg", "professional");
+  const isPg = c.id === "mca" || c.id === "mba" || c.id === "mcom" || c.id.startsWith("msc");
+  if (isPg) {
+    cats.push("pg");
+    if (c.id === "mca" || c.id === "mba") {
+      cats.push("professional");
+    }
   } else {
     cats.push("ug");
     if (["bca", "bsc-itm", "bba", "bsc-cs"].includes(c.id)) {
@@ -39,6 +43,7 @@ function getCourseCategory(c: Course): CategoryKey[] {
 
 export default function Courses() {
   usePageMeta("Academic Curriculum Directory", "Browse question papers by academic program and semester at MPC Autonomous College.");
+  const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const currentCategory = (searchParams.get("category") as CategoryKey) || "all";
 
@@ -159,7 +164,21 @@ export default function Courses() {
               return (
                 <div
                   key={c.id}
-                  className="group relative border-b border-[#D9DEE5] py-6 sm:py-7 transition-colors hover:border-[#2563EB]"
+                  role="link"
+                  tabIndex={0}
+                  aria-label={`Browse all ${c.code} (${c.name}) question papers`}
+                  onClick={(e) => {
+                    if ((e.target as HTMLElement).closest("a, button")) return;
+                    navigate(`/courses/${c.slug || c.id}`);
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.target !== e.currentTarget) return;
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      navigate(`/courses/${c.slug || c.id}`);
+                    }
+                  }}
+                  className="group relative border-b border-[#D9DEE5] py-6 sm:py-7 transition-all hover:border-[#2563EB] cursor-pointer hover:bg-white/40 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] focus-visible:rounded-xl px-2 -mx-2"
                 >
                   <div className="flex items-start justify-between gap-4">
                     {/* Index + Course Details */}
@@ -170,15 +189,10 @@ export default function Courses() {
                       </span>
 
                       <div className="min-w-0">
-                        {/* Course Code Link */}
-                        <Link
-                          to={`/questions?course=${c.id}`}
-                          className="group-hover:text-[#2563EB] transition-colors focus:outline-none"
-                        >
-                          <h3 className="font-mono text-lg sm:text-xl font-extrabold tracking-tight text-[#081C2C]">
-                            {c.code}
-                          </h3>
-                        </Link>
+                        {/* Course Code */}
+                        <h3 className="font-mono text-lg sm:text-xl font-extrabold tracking-tight text-[#081C2C] group-hover:text-[#2563EB] transition-colors">
+                          {c.code}
+                        </h3>
 
                         {/* Full Degree Name */}
                         <p className="text-sm sm:text-base text-[#4B5563] mt-0.5 font-medium leading-snug">
@@ -198,11 +212,12 @@ export default function Courses() {
 
                         {/* Direct Semester Quick Links */}
                         <div className="mt-3.5 flex flex-wrap items-center gap-1.5">
-                          {Array.from({ length: c.semesters }, (_, i) => (
+                          {Array.from({ length: c.semesters || 6 }, (_, i) => (
                             <Link
                               key={i}
-                              to={`/questions?course=${c.id}&semester=${i + 1}`}
-                              className="rounded border border-[#D9DEE5] bg-white px-2 py-0.5 font-mono text-[11px] font-semibold text-[#081C2C] hover:border-[#2563EB] hover:bg-blue-50 hover:text-[#2563EB] transition-colors shadow-2xs"
+                              to={`/courses/${c.slug || c.id}?semester=${i + 1}`}
+                              onClick={(e) => e.stopPropagation()}
+                              className="relative z-10 rounded border border-[#D9DEE5] bg-white px-2 py-0.5 font-mono text-[11px] font-semibold text-[#081C2C] hover:border-[#2563EB] hover:bg-blue-50 hover:text-[#2563EB] transition-colors shadow-2xs"
                               title={`View ${c.code} Semester ${i + 1} papers`}
                             >
                               Sem {i + 1}
@@ -213,13 +228,12 @@ export default function Courses() {
                     </div>
 
                     {/* Right Arrow Navigation Indicator */}
-                    <Link
-                      to={`/questions?course=${c.id}`}
-                      className="shrink-0 p-2 text-[#98A2B3] group-hover:text-[#2563EB] group-hover:translate-x-1 transition-all focus:outline-none"
-                      aria-label={`Browse all ${c.code} papers`}
+                    <div
+                      className="shrink-0 p-2 text-[#98A2B3] group-hover:text-[#2563EB] group-hover:translate-x-1 transition-all"
+                      aria-hidden="true"
                     >
                       <ArrowRight className="h-5 w-5" />
-                    </Link>
+                    </div>
                   </div>
                 </div>
               );

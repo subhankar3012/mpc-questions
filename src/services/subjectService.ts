@@ -1,48 +1,87 @@
-import { slugify } from "@/data/mock";
 import type { Subject } from "@/types";
+import { getAllPaperTags, getPapersForCourse, createPaperTag } from "./paperTagService";
 import { store } from "./store";
 
-const LATENCY = 150;
+const LATENCY = 100;
 const delay = <T,>(value: T, ms = LATENCY): Promise<T> =>
   new Promise((resolve) => setTimeout(() => resolve(value), ms));
 
-export const getSubjects = (courseId?: string, semester?: number, collegeId?: string): Promise<Subject[]> =>
-  delay(
+/**
+ * Fetch subjects/papers for a course or all available subjects
+ */
+export async function getSubjects(
+  courseId?: string,
+  _semester?: number,
+  _collegeId?: string
+): Promise<Subject[]> {
+  try {
+    const tags = courseId ? await getPapersForCourse(courseId) : await getAllPaperTags();
+    if (tags && tags.length > 0) {
+      return tags.map((t) => ({
+        id: t.id,
+        courseId: courseId || "",
+        semester: 1,
+        shortName: t.shortTag || t.name,
+        name: t.name,
+        collegeId: "mpc",
+      }));
+    }
+  } catch (err) {
+    console.warn("[SubjectService] Error loading authentic papers from database:", err);
+  }
+
+  return delay(
     store
       .get()
-      .subjects.filter(
-        (s) =>
-          (!courseId || s.courseId === courseId) &&
-          (!semester || s.semester === semester) &&
-          (!collegeId || !s.collegeId || s.collegeId === collegeId),
-      ),
+      .subjects.filter((s) => !courseId || s.courseId === courseId)
   );
+}
 
-export const getSubject = async (id: string): Promise<Subject> => {
+export async function getSubject(id: string): Promise<Subject> {
+  const tags = await getAllPaperTags();
+  const found = tags.find((t) => t.id === id || t.slug === id);
+  if (found) {
+    return {
+      id: found.id,
+      courseId: "",
+      semester: 1,
+      name: found.name,
+      shortName: found.shortTag || found.name,
+      collegeId: "mpc",
+    };
+  }
+
   const s = store.get().subjects.find((x) => x.id === id);
   if (!s) throw new Error("Subject not found");
   return delay(s);
-};
+}
 
 export async function addSubject(
   courseId: string,
-  semester: number,
+  _semester: number,
   name: string,
   shortName: string,
-  collegeId = "mpc",
+  _collegeId = "mpc"
 ): Promise<Subject> {
-  await delay(null, 100);
-  const subject: Subject = {
-    id: `${courseId}-${slugify(shortName || name)}`,
+  const tag = await createPaperTag({
+    name,
+    shortTag: shortName,
     courseId,
-    semester,
-    name: name.trim(),
-    shortName: (shortName || name).trim(),
-    collegeId,
+  });
+
+  const subject: Subject = {
+    id: tag.id,
+    courseId,
+    semester: 1,
+    name: tag.name,
+    shortName: tag.shortTag || tag.name,
+    collegeId: "mpc",
   };
+
   store.update((db) => {
     db.subjects = [...db.subjects, subject];
   });
+
   return subject;
 }
 

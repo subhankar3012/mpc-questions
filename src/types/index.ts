@@ -1,57 +1,203 @@
-// Shared domain types. These mirror the shape the future REST API
-// (PostgreSQL + object storage) is expected to return.
+// ====================================================================
+// MPC Questions — Core Domain Types (PostgreSQL + Cloudflare R2)
+// ====================================================================
 
 export type ExamType =
-  | "End Semester"
-  | "Mid Semester"
-  | "Back Examination"
-  | "Internal"
+  | "Regular"
+  | "Back"
+  | "Mid"
   | "Practical"
+  | "Internal"
   | "Other";
 
-export type College = {
-  id: string; // e.g. "mpc"
-  code: string; // e.g. "MPC"
-  name: string; // e.g. "MPC Autonomous College"
-  location?: string; // e.g. "Baripada"
-};
+export interface College {
+  id: string; // UUID
+  name: string;
+  shortName?: string | null;
+  slug: string;
+  description?: string | null;
+  isActive: boolean;
+  createdAt?: string;
+  updatedAt?: string;
+}
 
-export type Course = {
-  id: string; // e.g. "bca"
-  code: string; // e.g. "BCA"
-  name: string; // e.g. "Bachelor of Computer Applications"
-  semesters: number;
-  collegeId?: string;
-};
+export interface CourseType {
+  id: string; // UUID
+  name: string; // e.g. "UG", "PG", "B.Ed / ITEP", "Professional"
+  slug: string;
+  description?: string | null;
+  sortOrder: number;
+  isActive: boolean;
+  createdAt?: string;
+  updatedAt?: string;
+}
 
+export interface SubjectType {
+  id: string; // UUID
+  name: string; // e.g. "Arts", "Science", "Commerce", "Computer Science"
+  slug: string;
+  description?: string | null;
+  sortOrder: number;
+  isActive: boolean;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface Course {
+  id: string; // UUID or slug
+  collegeId: string;
+  courseTypeId?: string;
+  subjectTypeId?: string | null;
+  name: string;
+  shortName?: string | null;
+  code?: string;
+  slug?: string;
+  description?: string | null;
+  durationSemesters?: number | null;
+  semesters?: number;
+  isActive?: boolean;
+  createdAt?: string;
+  updatedAt?: string;
+  // Joined relation metadata
+  college?: College | string;
+  courseType?: CourseType;
+  subjectType?: SubjectType;
+}
+
+export interface Semester {
+  id: string; // UUID
+  courseId: string;
+  semesterNumber: number;
+  name: string;
+  sortOrder: number;
+  isActive: boolean;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export type PaperStatus = "pending" | "approved" | "rejected";
+
+export interface PaperTag {
+  id: string; // UUID
+  name: string; // e.g. "Database Management Systems"
+  code?: string | null; // e.g. "CA-1.5"
+  slug: string; // "database-management-systems"
+  normalizedName?: string; // "databasemanagementsystems"
+  shortTag?: string | null; // e.g. "DBMS"
+  description?: string | null;
+  isActive: boolean;
+  createdAt?: string;
+  updatedAt?: string;
+  courseCount?: number;
+  questionCount?: number;
+  courses?: string[];
+  courseIds?: string[];
+}
+
+export interface CoursePaper {
+  id: string; // UUID
+  courseId: string;
+  paperId: string;
+  createdAt?: string;
+  paper?: PaperTag;
+  course?: Course;
+}
+
+// Retain Subject type alias for backward compatibility
 export type Subject = {
   id: string;
-  name: string; // "Database Management Systems"
-  shortName: string; // "DBMS"
   courseId: string;
   semester: number;
+  shortName: string;
+  name: string;
   collegeId?: string;
 };
 
-export type QuestionPaper = {
-  id: string; // URL slug, e.g. "bca-dbms-2025-end-semester"
+export interface Paper {
+  id: string; // UUID
   collegeId: string;
-  college: string; // "MPC"
-  subjectId: string;
-  subject: string;
-  subjectShort: string;
   courseId: string;
-  course: string; // course code "BCA"
-  semester: number;
+  semesterId?: string;
+  examTypeId?: string;
+  paperName: string;
+  paperCode?: string | null;
   year: number;
-  examType: ExamType;
-  /** Page image URLs. Mock pages use the `mock://` scheme and are rendered locally. */
-  pages: string[];
-  uploadedAt: string; // ISO date
+  note?: string | null;
+  status: PaperStatus;
+  createdBy?: string | null;
+  uploadedByName?: string | null;
+  createdAt: string;
+  updatedAt: string;
+  // Joined relations & images
+  images?: PaperImage[];
+  college?: College;
+  course?: Course;
+  semester?: Semester;
+}
+
+export interface PaperImage {
+  id: string; // UUID
+  questionPaperId?: string;
+  paperId?: string;
+  storageKey: string; // "question-papers/{paperId}/page-01.webp"
+  pageNumber: number;
+  originalFilename?: string | null;
+  mimeType: string; // "image/webp"
+  fileSize?: number | null;
+  width?: number | null;
+  height?: number | null;
+  createdAt: string;
+  url?: string; // Resolved public or signed CDN URL
+}
+
+export interface PaperUpload {
+  id: string; // UUID
+  paperId?: string | null;
+  uploadedBy?: string | null;
+  uploadedByName?: string | null;
+  note?: string | null;
+  status: PaperStatus;
+  reviewedBy?: string | null;
+  reviewedAt?: string | null;
+  rejectionReason?: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+// --------------------------------------------------------------------
+// UI Compatibility Layer (Frontend-facing structures)
+// --------------------------------------------------------------------
+
+export type QuestionPaper = {
+  id: string; // UUID or slug
+  courseId: string;
+  course: string; // Course short name / code (e.g. "MCA")
+  courseName?: string;
+  paperId: string;
+  paperName: string; // Subject / Paper Name
+  paperCode?: string | null; // e.g. "CA-1.5"
+  shortTag?: string; // e.g. "DBMS"
+  title: string; // "MCA — Database Management Systems — 2025 — Regular"
+  year: number;
+  examType: ExamType | string;
+  note?: string | null;
+  status: "approved" | "pending" | "rejected";
+  pages: string[]; // Resolved R2 page image URLs
+  pageCount?: number;
+  uploadedAt: string;
+  uploadedByName?: string; // e.g. "Rahul Kumar"
   fileSize?: number;
+  // Backward compatibility aliases:
+  subject: string; // = paperName
+  subjectShort: string; // = shortTag || paperName
+  subjectId?: string; // = paperId
+  collegeId: string; // "mpc"
+  college: string; // "MPC"
+  semester: number; // default 1 if not specified
+  semesterId?: string | null;
 };
 
-export type UploadStatus = "pending" | "approved" | "rejected";
+export type UploadStatus = "approved" | "pending" | "rejected";
 
 export type PendingUpload = {
   id: string;
@@ -64,32 +210,56 @@ export type PendingUpload = {
   course: string;
   semester: number;
   year: number;
-  examType: ExamType;
+  examType: ExamType | string;
   fileName: string;
   fileSize: number;
   pages: string[];
   uploadedBy: string;
+  uploadedByName?: string;
   submittedAt: string;
   status: UploadStatus;
 };
 
 export type PaperFilters = {
   college?: string;
+  courseType?: string;
+  subjectType?: string;
   course?: string;
   semester?: number;
+  paperName?: string;
   subject?: string;
+  tag?: string;
   examType?: string;
   year?: number;
 };
 
 export type UploadPayload = {
-  collegeId: string;
+  collegeId?: string;
   courseId: string;
   semester: number;
-  subjectId: string;
+  semesterId?: string;
+  paperId?: string;
+  paperName: string;
+  paperCode?: string;
+  title?: string;
   year: number;
-  examType: ExamType;
-  file: File;
+  examType: ExamType | string;
+  note?: string;
+  uploadedByName: string;
+  files: File[];
+  paperSessionId?: string;
+  readyPages?: {
+    storageKey: string;
+    publicUrl?: string;
+    fileSize: number;
+    width?: number;
+    height?: number;
+    originalFilename: string;
+    pageNumber: number;
+  }[];
+  newPaperName?: string;
+  newPaperShortTag?: string;
+  subjectId?: string;
 };
 
 export type ContactPayload = {

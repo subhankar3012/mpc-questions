@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { getCanonicalUrl } from "@/config/routes";
 
 const SITE = "MPC Questions";
 
@@ -12,7 +13,7 @@ function setMeta(attr: "name" | "property", key: string, content: string) {
   el.content = content;
 }
 
-/** Sets document title, meta description and Open Graph tags per page. */
+/** Sets document title, meta description, canonical link, and Open Graph tags per page. */
 export function usePageMeta(title: string, description?: string) {
   useEffect(() => {
     const full = title ? `${title} — ${SITE}` : `${SITE} — Previous Year Questions, All in One Place`;
@@ -21,6 +22,18 @@ export function usePageMeta(title: string, description?: string) {
     setMeta("name", "description", desc);
     setMeta("property", "og:title", full);
     setMeta("property", "og:description", desc);
-    setMeta("property", "og:url", window.location.href);
+
+    const pathname = window.location.pathname || "/";
+    const search = window.location.search || "";
+    const canonical = getCanonicalUrl(`${pathname}${search}`);
+    setMeta("property", "og:url", canonical);
+
+    let canonicalLink = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+    if (!canonicalLink) {
+      canonicalLink = document.createElement("link");
+      canonicalLink.setAttribute("rel", "canonical");
+      document.head.appendChild(canonicalLink);
+    }
+    canonicalLink.href = canonical;
   }, [title, description]);
 }
