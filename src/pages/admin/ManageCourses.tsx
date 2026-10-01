@@ -216,6 +216,12 @@ export default function ManageCourses() {
                     )}
                     <span>·</span>
                     <span className="font-semibold text-[#081C2C]">{c.durationSemesters} Semesters</span>
+                    {c.mode && (
+                      <>
+                        <span>·</span>
+                        <span className="text-[#2563EB] font-medium">{c.mode}</span>
+                      </>
+                    )}
                   </div>
 
                   {c.description && (

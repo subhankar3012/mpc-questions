@@ -41,6 +41,8 @@ export interface AdminCourse {
   slug: string;
   description?: string;
   durationSemesters: number;
+  mode?: string;
+  sortOrder?: number;
   isActive: boolean;
 }
 
@@ -417,13 +419,15 @@ export async function getAdminCourses(): Promise<AdminCourse[]> {
         name,
         short_name,
         slug,
+        mode,
+        sort_order,
         description,
         duration_semesters,
         is_active,
         course_types ( name ),
         subject_types ( name )
       `)
-      .order("name");
+      .order("sort_order");
 
     if (!error && data) {
       return data.map((c: any) => ({
@@ -436,6 +440,8 @@ export async function getAdminCourses(): Promise<AdminCourse[]> {
         name: c.name,
         shortName: c.short_name || c.slug?.toUpperCase() || "",
         slug: c.slug,
+        mode: c.mode || "Regular",
+        sortOrder: c.sort_order || 0,
         description: c.description || "",
         durationSemesters: c.duration_semesters || 6,
         isActive: c.is_active ?? true,

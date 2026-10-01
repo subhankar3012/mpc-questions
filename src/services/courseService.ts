@@ -36,13 +36,12 @@ export async function getCourseTypes(): Promise<CourseType[]> {
   return [
     { id: "ug", name: "UG", slug: "ug", sortOrder: 1, isActive: true },
     { id: "pg", name: "PG", slug: "pg", sortOrder: 2, isActive: true },
-    { id: "bed-itep", name: "B.Ed / ITEP", slug: "bed-itep", sortOrder: 3, isActive: true },
-    { id: "professional", name: "Professional", slug: "professional", sortOrder: 4, isActive: true },
+    { id: "pre-phd", name: "Pre-Ph.D.", slug: "pre-phd", sortOrder: 3, isActive: true },
   ];
 }
 
 /**
- * Fetch Subject Types / Streams (Arts, Science, Commerce, Computer Science, Management, Education, etc.)
+ * Fetch Subject Types / Streams (Arts, Science, Commerce, Self-Financing / PPP Mode, Regular)
  */
 export async function getSubjectTypes(): Promise<SubjectType[]> {
   try {
@@ -70,9 +69,8 @@ export async function getSubjectTypes(): Promise<SubjectType[]> {
     { id: "arts", name: "Arts", slug: "arts", sortOrder: 1, isActive: true },
     { id: "science", name: "Science", slug: "science", sortOrder: 2, isActive: true },
     { id: "commerce", name: "Commerce", slug: "commerce", sortOrder: 3, isActive: true },
-    { id: "computer-science", name: "Computer Science", slug: "computer-science", sortOrder: 4, isActive: true },
-    { id: "management", name: "Management", slug: "management", sortOrder: 5, isActive: true },
-    { id: "education", name: "Education", slug: "education", sortOrder: 6, isActive: true },
+    { id: "self-financing", name: "Self-Financing / PPP Mode", slug: "self-financing", sortOrder: 4, isActive: true },
+    { id: "regular", name: "Regular", slug: "regular", sortOrder: 5, isActive: true },
   ];
 }
 
@@ -91,13 +89,15 @@ export const getCourses = async (collegeId?: string): Promise<Course[]> => {
         name,
         short_name,
         slug,
+        mode,
+        sort_order,
         description,
         duration_semesters,
         is_active,
         colleges ( name, short_name )
       `)
       .eq("is_active", true)
-      .order("name");
+      .order("sort_order");
 
     const { data, error } = await query;
     if (!error && data && data.length > 0) {
@@ -111,6 +111,8 @@ export const getCourses = async (collegeId?: string): Promise<Course[]> => {
         college: c.colleges?.short_name || "MPC",
         courseTypeId: c.course_type_id,
         subjectTypeId: c.subject_type_id,
+        mode: c.mode || "Regular",
+        sortOrder: c.sort_order || 0,
         slug: c.slug,
         isActive: c.is_active,
       }));
@@ -195,9 +197,12 @@ export const getCourse = async (id: string): Promise<Course> => {
       .select(`
         id,
         college_id,
+        course_type_id,
+        subject_type_id,
         name,
         short_name,
         slug,
+        mode,
         duration_semesters,
         colleges ( short_name )
       `);
@@ -213,6 +218,10 @@ export const getCourse = async (id: string): Promise<Course> => {
         id: data.slug || data.id,
         code: data.short_name || data.slug?.toUpperCase() || "COURSE",
         name: data.name,
+        slug: data.slug,
+        mode: data.mode || "Regular",
+        courseTypeId: data.course_type_id,
+        subjectTypeId: data.subject_type_id,
         semesters: data.duration_semesters || 6,
         collegeId: data.college_id,
         college: data.colleges?.short_name || "MPC",

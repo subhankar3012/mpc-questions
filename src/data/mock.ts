@@ -22,22 +22,20 @@ export const EXAM_TYPES: ExamType[] = [
 ];
 
 export const COURSES: Course[] = [
-  { id: "bsc-cs", code: "B.Sc CS", name: "B.Sc Computer Science (Honours)", semesters: 6, collegeId: "mpc", slug: "bsc-cs", isActive: true },
-  { id: "bca", code: "BCA", name: "Bachelor of Computer Applications", semesters: 6, collegeId: "mpc", slug: "bca", isActive: true },
-  { id: "bcom", code: "B.Com", name: "Bachelor of Commerce (Honours)", semesters: 6, collegeId: "mpc", slug: "bcom", isActive: true },
-  { id: "bba", code: "BBA", name: "Bachelor of Business Administration", semesters: 6, collegeId: "mpc", slug: "bba", isActive: true },
-  { id: "ba", code: "BA", name: "Bachelor of Arts (Honours)", semesters: 6, collegeId: "mpc", slug: "ba", isActive: true },
-  { id: "bsc", code: "B.Sc", name: "Bachelor of Science (Physical & Life)", semesters: 6, collegeId: "mpc", slug: "bsc", isActive: true },
-  { id: "mca", code: "MCA", name: "Master of Computer Applications", semesters: 4, collegeId: "mpc", slug: "mca", isActive: true },
-  { id: "mba", code: "MBA", name: "Master of Business Administration", semesters: 4, collegeId: "mpc", slug: "mba", isActive: true },
-  { id: "mcom", code: "M.Com", name: "Master of Commerce", semesters: 4, collegeId: "mpc", slug: "mcom", isActive: true },
-  { id: "msc-math", code: "M.Sc Math", name: "Master of Science in Mathematics", semesters: 4, collegeId: "mpc", slug: "msc-math", isActive: true },
-  { id: "msc-chem", code: "M.Sc Chem", name: "Master of Science in Chemistry", semesters: 4, collegeId: "mpc", slug: "msc-chem", isActive: true },
-  { id: "msc-botany", code: "M.Sc Botany", name: "Master of Science in Botany", semesters: 4, collegeId: "mpc", slug: "msc-botany", isActive: true },
-  { id: "msc-zoology", code: "M.Sc Zoology", name: "Master of Science in Zoology", semesters: 4, collegeId: "mpc", slug: "msc-zoology", isActive: true },
-  { id: "msc-geology", code: "M.Sc Geology", name: "Master of Science in Geology", semesters: 4, collegeId: "mpc", slug: "msc-geology", isActive: true },
-  { id: "ba-bed-itep", code: "B.A. B.Ed", name: "B.A. B.Ed (ITEP)", semesters: 8, collegeId: "mpc", slug: "ba-bed-itep", isActive: true },
-  { id: "bsc-bed-itep", code: "B.Sc. B.Ed", name: "B.Sc. B.Ed (ITEP)", semesters: 8, collegeId: "mpc", slug: "bsc-bed-itep", isActive: true },
+  { id: "mca", code: "MCA", name: "MCA", semesters: 4, collegeId: "mpc", slug: "mca", mode: "SFC / PPP Mode (Professional / Applied Science)", isActive: true },
+  { id: "mba", code: "MBA", name: "MBA", semesters: 4, collegeId: "mpc", slug: "mba", mode: "SFC / PPP Mode (Professional / Applied Science)", isActive: true },
+  { id: "bca", code: "BCA", name: "BCA", semesters: 6, collegeId: "mpc", slug: "bca", mode: "Self-Financing / PPP Mode (Professional)", isActive: true },
+  { id: "bba", code: "BBA", name: "BBA", semesters: 6, collegeId: "mpc", slug: "bba", mode: "Self-Financing / PPP Mode (Professional)", isActive: true },
+  { id: "bsc-cs", code: "B.SC CS", name: "Computer Science", semesters: 6, collegeId: "mpc", slug: "bsc-cs", mode: "Self-Financing / PPP Mode (Professional)", isActive: true },
+  { id: "bcom", code: "B.Com", name: "Commerce (B.Com Hons)", semesters: 6, collegeId: "mpc", slug: "bcom", mode: "Regular", isActive: true },
+  { id: "mcom", code: "M.Com", name: "Commerce (M.Com)", semesters: 4, collegeId: "mpc", slug: "mcom", mode: "Regular", isActive: true },
+  { id: "ba-bed-itep", code: "BA B.Ed", name: "Int. B.A. B.Ed.", semesters: 8, collegeId: "mpc", slug: "ba-bed-itep", mode: "Integrated Course (Separate / Non-Regular)", isActive: true },
+  { id: "bsc-bed-itep", code: "B.Sc B.Ed", name: "Int. B.Sc. B.Ed.", semesters: 8, collegeId: "mpc", slug: "bsc-bed-itep", mode: "Integrated Course (Separate / Non-Regular)", isActive: true },
+  { id: "msc-botany", code: "M.SC BOT", name: "Botany", semesters: 4, collegeId: "mpc", slug: "msc-botany", mode: "Regular", isActive: true },
+  { id: "msc-chem", code: "M.SC CHEM", name: "Chemistry", semesters: 4, collegeId: "mpc", slug: "msc-chem", mode: "Regular", isActive: true },
+  { id: "msc-geology", code: "M.SC GEOL", name: "Geology", semesters: 4, collegeId: "mpc", slug: "msc-geology", mode: "Regular", isActive: true },
+  { id: "msc-math", code: "M.SC MATH", name: "Mathematics", semesters: 4, collegeId: "mpc", slug: "msc-math", mode: "Regular", isActive: true },
+  { id: "msc-zoology", code: "M.SC ZOOL", name: "Zoology", semesters: 4, collegeId: "mpc", slug: "msc-zoology", mode: "Regular", isActive: true },
 ];
 
 export const slugify = (s: string) =>

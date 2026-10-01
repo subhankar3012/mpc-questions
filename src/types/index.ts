@@ -55,6 +55,8 @@ export interface Course {
   description?: string | null;
   durationSemesters?: number | null;
   semesters?: number;
+  mode?: string;
+  sortOrder?: number;
   isActive?: boolean;
   createdAt?: string;
   updatedAt?: string;

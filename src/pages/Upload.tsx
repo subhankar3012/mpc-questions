@@ -429,7 +429,7 @@ export default function Upload() {
     { value: "", label: "Select course programme..." },
     ...filteredCourses.map((c) => ({
       value: c.slug || c.id,
-      label: `${c.code || c.name} — ${c.name}`,
+      label: c.code && c.code !== c.name ? `${c.code} — ${c.name}` : c.name,
       badge: `${c.semesters || 6} Sem`,
     })),
   ];

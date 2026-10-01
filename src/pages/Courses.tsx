@@ -8,7 +8,7 @@ import { useQuery } from "@/hooks/useQuery";
 import { getCourses, getQuestions } from "@/services/api";
 import type { Course } from "@/types";
 
-type CategoryKey = "all" | "ug" | "pg" | "professional";
+type CategoryKey = "all" | "ug" | "pg" | "professional" | "pre-phd";
 
 interface CategoryMeta {
   key: CategoryKey;
@@ -19,25 +19,39 @@ interface CategoryMeta {
 
 const CATEGORIES: CategoryMeta[] = [
   { key: "all", label: "All Programmes", badge: "Archive Index", description: "Complete academic degree offerings at MPC Autonomous College, Baripada." },
-  { key: "ug", label: "Undergraduate (UG)", badge: "3-Year Degree", description: "Bachelor degree programs across Computer Applications, Science, Commerce, and Arts." },
-  { key: "pg", label: "Postgraduate (PG)", badge: "Master Degree", description: "Advanced post-graduate master degree curriculums and university papers." },
-  { key: "professional", label: "Professional Tracks", badge: "Vocational & Applied", description: "Specialized computer applications, management, and technology programs." },
+  { key: "ug", label: "Undergraduate (UG)", badge: "UG Degrees", description: "Bachelor degree programs across Arts, Science, Commerce, and Self-Financing." },
+  { key: "pg", label: "Postgraduate (PG)", badge: "Master Degrees", description: "Postgraduate master degree curricula across Arts, Science, Commerce, and SFC / PPP." },
+  { key: "professional", label: "Self-Financing / SFC", badge: "SFC / PPP Mode", description: "Specialized professional, vocational, and self-financing curricula (UG & PG)." },
+  { key: "pre-phd", label: "Pre-Ph.D.", badge: "Research Program", description: "Pre-Doctoral research coursework across Commerce, Philosophy, History, and Political Science." },
 ];
 
 function getCourseCategory(c: Course): CategoryKey[] {
   const cats: CategoryKey[] = ["all"];
-  const isPg = c.id === "mca" || c.id === "mba" || c.id === "mcom" || c.id.startsWith("msc");
-  if (isPg) {
+  const slug = (c.slug || c.id || "").toLowerCase();
+  const typeId = c.courseTypeId;
+
+  const isPhd = typeId === "3d2c0d84-448a-4d2e-8509-42a63017fd34" || slug.startsWith("phd-");
+  const isPg =
+    typeId === "9c6df462-b081-4128-bac1-5c55963ac4f9" ||
+    slug.startsWith("pg-") ||
+    slug.startsWith("msc-") ||
+    slug.startsWith("ma-") ||
+    ["mca", "mba", "mcom", "pgdca", "msw-sfc", "mcom-entrepreneurship"].includes(slug);
+  const isSfc =
+    Boolean(c.mode && (c.mode.includes("Self-Financing") || c.mode.includes("SFC"))) ||
+    ["bca", "bba", "bsc-cs", "bsc-itm", "bsc-ds", "mca", "mba", "pgdca", "msw-sfc"].includes(slug) ||
+    slug.includes("-sfc");
+
+  if (isPhd) {
+    cats.push("pre-phd");
+  } else if (isPg) {
     cats.push("pg");
-    if (c.id === "mca" || c.id === "mba") {
-      cats.push("professional");
-    }
+    if (isSfc) cats.push("professional");
   } else {
     cats.push("ug");
-    if (["bca", "bsc-itm", "bba", "bsc-cs"].includes(c.id)) {
-      cats.push("professional");
-    }
+    if (isSfc) cats.push("professional");
   }
+
   return cats;
 }
 
@@ -206,6 +220,12 @@ export default function Courses() {
                           </span>
                           <span>·</span>
                           <span>{c.semesters} Semesters</span>
+                          {c.mode && (
+                            <>
+                              <span>·</span>
+                              <span className="text-[#2563EB] font-medium">{c.mode}</span>
+                            </>
+                          )}
                           <span>·</span>
                           <span className="text-[#98A2B3]">Autonomous</span>
                         </div>
