@@ -1,5 +1,7 @@
-import { Link } from "react-router-dom";
+import { useRef, useEffect } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import { SOCIAL_LINKS } from "@/config/social";
+import { routes } from "@/config/routes";
 import {
   IconGithub,
   IconInstagram,
@@ -38,6 +40,84 @@ function SocialIcon({ icon }: { icon: string }) {
 
 export function Footer() {
   const activeSocials = SOCIAL_LINKS.filter((s) => Boolean(s.url?.trim()));
+  const navigate = useNavigate();
+
+  // Desktop Shortcut State:
+  // 1. Press Ctrl + Shift + A (arms secret trigger for 20 seconds)
+  // 2. Click "© 2026 MPC Questions" exactly 4 times -> Navigates to Admin
+  const desktopArmedRef = useRef(false);
+  const desktopClicksRef = useRef(0);
+  const armTimeoutRef = useRef<any>(null);
+
+  // Mobile Shortcut State (No physical keyboard):
+  // 1. Tap "© 2026 MPC Questions" 7 times within 3 seconds (Android Developer Mode style) OR
+  // 2. Long-press (touch & hold) for 3.5 seconds
+  const mobileTapCountRef = useRef(0);
+  const mobileTapTimerRef = useRef<any>(null);
+  const longPressTimerRef = useRef<any>(null);
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.shiftKey && (e.key === "a" || e.key === "A")) {
+        desktopArmedRef.current = true;
+        desktopClicksRef.current = 0;
+        if (armTimeoutRef.current) clearTimeout(armTimeoutRef.current);
+        armTimeoutRef.current = setTimeout(() => {
+          desktopArmedRef.current = false;
+          desktopClicksRef.current = 0;
+        }, 20000);
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+      if (armTimeoutRef.current) clearTimeout(armTimeoutRef.current);
+      if (mobileTapTimerRef.current) clearTimeout(mobileTapTimerRef.current);
+      if (longPressTimerRef.current) clearTimeout(longPressTimerRef.current);
+    };
+  }, []);
+
+  const handleCopyrightClick = () => {
+    // 1. Desktop Check: if armed by Ctrl + Shift + A
+    if (desktopArmedRef.current) {
+      desktopClicksRef.current += 1;
+      if (desktopClicksRef.current >= 4) {
+        desktopArmedRef.current = false;
+        desktopClicksRef.current = 0;
+        navigate(routes.admin.dashboard());
+        return;
+      }
+    }
+
+    // 2. Mobile / Touch Check: 7 rapid taps
+    mobileTapCountRef.current += 1;
+    if (mobileTapCountRef.current === 1) {
+      if (mobileTapTimerRef.current) clearTimeout(mobileTapTimerRef.current);
+      mobileTapTimerRef.current = setTimeout(() => {
+        mobileTapCountRef.current = 0;
+      }, 3000);
+    }
+
+    if (mobileTapCountRef.current >= 7) {
+      mobileTapCountRef.current = 0;
+      if (mobileTapTimerRef.current) clearTimeout(mobileTapTimerRef.current);
+      navigate(routes.admin.dashboard());
+    }
+  };
+
+  const handleTouchStart = () => {
+    // Mobile long press: hold for 3.5 seconds
+    longPressTimerRef.current = setTimeout(() => {
+      navigate(routes.admin.dashboard());
+    }, 3500);
+  };
+
+  const handleTouchEnd = () => {
+    if (longPressTimerRef.current) {
+      clearTimeout(longPressTimerRef.current);
+    }
+  };
 
   return (
     <footer className="mt-20 border-t border-line bg-surface">
@@ -89,7 +169,17 @@ export function Footer() {
 
         {/* Subtle Divider */}
         <div className="mt-8 border-t border-line/70 pt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between text-xs text-ink-muted">
-          <p>© 2026 MPC Questions</p>
+          <p>
+            <span
+              onClick={handleCopyrightClick}
+              onTouchStart={handleTouchStart}
+              onTouchEnd={handleTouchEnd}
+              onTouchCancel={handleTouchEnd}
+              className="select-none cursor-default"
+            >
+              © 2026 MPC Questions
+            </span>
+          </p>
           <p className="flex items-center gap-2">
             <span>Made for students of MPC Autonomous College, Baripada.</span>
           </p>
