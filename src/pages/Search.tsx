@@ -246,7 +246,7 @@ export default function Search() {
               <button
                 type="button"
                 onClick={() => {
-                  if (window.history.length > 1) {
+                  if (window.history.state && typeof window.history.state.idx === "number" && window.history.state.idx > 0) {
                     navigate(-1);
                   } else {
                     navigate("/");

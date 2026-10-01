@@ -20,8 +20,8 @@ export function useQuery<T>(fn: () => Promise<T>, deps: unknown[] = []) {
     const depKey = JSON.stringify(deps) + attempt;
     const depsChanged = depKey !== lastDeps.current;
     lastDeps.current = depKey;
-    // Background refresh on store changes; show skeletons only when inputs change.
-    if (depsChanged) setState((s) => ({ ...s, loading: true, error: null }));
+    // Reset data and show skeletons when inputs/route params change.
+    if (depsChanged) setState({ data: undefined, loading: true, error: null });
     fnRef
       .current()
       .then((data) => !cancelled && setState({ data, loading: false, error: null }))

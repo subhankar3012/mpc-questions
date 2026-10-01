@@ -3,7 +3,10 @@
  * Production Domain: https://mpcquestions.com
  */
 
-export const SITE_URL = "https://mpcquestions.com";
+export const SITE_URL =
+  typeof window !== "undefined" && window.location.origin
+    ? window.location.origin
+    : "https://mpc-questions.pages.dev";
 
 export const routes = {
   // Public Routes
@@ -46,12 +49,10 @@ export const routes = {
 } as const;
 
 /**
- * Derives the canonical production URL for any path.
- * Strips hash fragments and guarantees the official https://mpcquestions.com domain.
+ * Derives the canonical clean production URL for any path.
  */
 export function getCanonicalUrl(path = "/"): string {
   const cleanPath = path.startsWith("/") ? path : `/${path}`;
-  // Strip any legacy hash fragment if present
   const noHashPath = cleanPath.split("#")[0];
-  return `${SITE_URL}${noHashPath}`;
+  return `${SITE_URL}${noHashPath.startsWith("/") ? noHashPath : "/" + noHashPath}`;
 }

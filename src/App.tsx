@@ -1,5 +1,4 @@
-import { useEffect } from "react";
-import { BrowserRouter, HashRouter, Route, Routes, useNavigate } from "react-router-dom";
+import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { SiteLayout } from "@/components/Layout";
 import { ToastProvider } from "@/components/Toast";
@@ -28,36 +27,9 @@ import QuestionBank from "@/pages/QuestionBank";
 import Search from "@/pages/Search";
 import Upload from "@/pages/Upload";
 
-/**
- * Handles seamless backward compatibility for legacy hash URLs (e.g. `/#/questions/:id` or `/#/courses`).
- * When detected on a web server, automatically converts the URL to clean path without reload.
- */
-function LegacyHashRedirect() {
-  const navigate = useNavigate();
-
-  useEffect(() => {
-    if (typeof window !== "undefined" && window.location.hash.startsWith("#/")) {
-      const cleanPath = window.location.hash.slice(1);
-      try {
-        window.history.replaceState(null, "", cleanPath);
-        navigate(cleanPath, { replace: true });
-      } catch {
-        // Fallback for sandboxed environments
-      }
-    }
-  }, [navigate]);
-
-  return null;
-}
-
 export default function App() {
-  // Use HashRouter when opened directly as a file (file:///), otherwise use modern clean BrowserRouter.
-  const isFileProtocol = typeof window !== "undefined" && window.location.protocol === "file:";
-  const Router = isFileProtocol ? HashRouter : BrowserRouter;
-
   return (
-    <Router>
-      <LegacyHashRedirect />
+    <BrowserRouter>
       <ErrorBoundary>
         <ToastProvider>
           <Routes>
@@ -92,6 +64,6 @@ export default function App() {
           </Routes>
         </ToastProvider>
       </ErrorBoundary>
-    </Router>
+    </BrowserRouter>
   );
 }

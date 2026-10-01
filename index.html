@@ -43,13 +43,11 @@
   <body>
     <div id="root"></div>
     <script>
-      // When opened directly as a file without a web server, automatically redirect to the compiled single-file bundle in dist/
       (function() {
-        if (window.location.protocol === 'file:') {
-          var p = window.location.pathname.replace(/\\/g, '/');
-          if (!p.endsWith('/dist/index.html')) {
-            window.location.replace('./dist/index.html' + window.location.hash);
-          }
+        // If opened with a legacy hash fragment (e.g. /#/questions or /#/courses), smoothly migrate to clean SPA URL
+        if (window.location.hash && window.location.hash.startsWith('#/')) {
+          var clean = window.location.hash.slice(1);
+          window.location.replace(clean);
         }
       })();
     </script>

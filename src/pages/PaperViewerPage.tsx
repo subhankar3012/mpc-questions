@@ -159,7 +159,7 @@ export default function PaperViewerPage() {
               <button
                 type="button"
                 onClick={() => {
-                  if (window.history.length > 1) {
+                  if (window.history.state && typeof window.history.state.idx === "number" && window.history.state.idx > 0) {
                     navigate(-1);
                   } else {
                     navigate("/questions");
@@ -304,6 +304,7 @@ export default function PaperViewerPage() {
         <Container className="max-w-5xl">
           <div className="rounded-2xl border border-[#D9DEE5] bg-white p-3 sm:p-6 shadow-paper-elevated">
             <PaperViewer
+              key={p.id}
               pages={pages}
               title={`${p.subject} (${p.year} ${p.examType})`}
               onDownload={onDownload}
