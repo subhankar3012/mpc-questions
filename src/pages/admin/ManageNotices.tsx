@@ -1,5 +1,4 @@
 import {
-  AlertCircle,
   Archive,
   Calendar,
   CheckCircle2,
@@ -12,7 +11,7 @@ import {
   Trash2,
   X,
 } from "lucide-react";
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { NoticeModal } from "@/components/NoticeModal";
 import { useToast } from "@/components/Toast";
 import { NoticeButtonBuilder } from "@/components/admin/NoticeButtonBuilder";

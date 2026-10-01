@@ -67,11 +67,11 @@ export const INTERNAL_NOTICE_ROUTES = [
 ];
 
 const WORKER_URL =
-  import.meta.env.VITE_R2_WORKER_URL ||
+  (import.meta as any).env?.VITE_R2_WORKER_URL ||
   "https://mpc-r2-upload.subhankardas1534.workers.dev";
 
 const UPLOAD_TOKEN =
-  import.meta.env.VITE_R2_UPLOAD_TOKEN || "mpc-upload-2025-secure-token";
+  (import.meta as any).env?.VITE_R2_UPLOAD_TOKEN || "mpc-upload-2025-secure-token";
 
 /**
  * Converts any browser Image File (JPEG, PNG, WebP) into an optimized WebP Blob.
