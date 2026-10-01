@@ -9,22 +9,38 @@ export function ActiveNoticeModal() {
   useEffect(() => {
     let isMounted = true;
 
+    // Purge any legacy persistent dismissal keys from localStorage
+    try {
+      const keysToRemove: string[] = [];
+      for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i);
+        if (
+          key &&
+          (key.startsWith("notice_dismissed") ||
+            key.includes("dismissedNotice") ||
+            key.includes("noticeDismissed") ||
+            key.includes("alreadySeen"))
+        ) {
+          keysToRemove.push(key);
+        }
+      }
+      for (const k of keysToRemove) {
+        localStorage.removeItem(k);
+      }
+    } catch {
+      // Graceful fallback for restricted storage environments
+    }
+
     async function loadActiveNotice() {
       try {
         const active = await getActivePublicNotice();
         if (!active || !isMounted) return;
 
-        // Check dismissal persistence
-        const dismissedKey = `notice_dismissed_${active.id}`;
-        const isDismissed = localStorage.getItem(dismissedKey);
-
-        if (!isDismissed) {
-          setNotice(active);
-          setIsOpen(true);
-        }
+        // Display notice immediately in foreground on every visit / refresh
+        setNotice(active);
+        setIsOpen(true);
       } catch (err) {
-        // Silently catch to prevent disruption of student browsing
-        console.warn("[ActiveNoticeModal] Failed to load notice:", err);
+        console.warn("[Notice] Failed to load active notice:", err);
       }
     }
 
@@ -36,13 +52,9 @@ export function ActiveNoticeModal() {
   }, []);
 
   const handleClose = () => {
-    if (notice?.id) {
-      try {
-        localStorage.setItem(`notice_dismissed_${notice.id}`, "true");
-      } catch (e) {
-        // Handle private browsing quota exceptions gracefully
-      }
-    }
+    // Closes the popup for the current React render/page session only.
+    // Zero localStorage or persistent storage used.
+    console.log("[Notice] Popup closed for current view session.");
     setIsOpen(false);
   };
 

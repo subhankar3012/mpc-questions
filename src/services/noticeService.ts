@@ -173,7 +173,8 @@ export async function deleteNoticeImageFromR2(noticeId: string): Promise<void> {
 
 /**
  * Public Query: Fetches the currently active published notice with the highest priority.
- * Respects RLS, start_at, and end_at bounds.
+ * Respects RLS, status = 'published', start_at, and end_at bounds.
+ * Single source of truth from Supabase.
  */
 export async function getActivePublicNotice(): Promise<Notice | null> {
   try {
@@ -181,41 +182,53 @@ export async function getActivePublicNotice(): Promise<Notice | null> {
 
     const { data: notices, error: noticeErr } = await supabase
       .from("notices")
-      .select("*")
+      .select("*, notice_buttons(*)")
       .eq("status", "published")
       .or(`start_at.is.null,start_at.lte.${nowIso}`)
-      .or(`end_at.is.null,end_at.gte.${nowIso}`)
+      .or(`end_at.is.null,end_at.gt.${nowIso}`)
       .order("priority", { ascending: false })
       .order("created_at", { ascending: false })
       .limit(1);
 
     if (noticeErr) {
-      console.warn("[NoticeService] fetch active notice error:", noticeErr);
+      console.warn("[Notice] fetch active notice error:", noticeErr);
       return null;
     }
 
     if (!notices || notices.length === 0) {
+      console.log("[Notice]");
+      console.log("Fetched active notice: null");
+      console.log("Notice status: none");
+      console.log("Notice start_at: none");
+      console.log("Notice end_at: none");
+      console.log("Should display: false");
+      console.log("Dismissed: false");
       return null;
     }
 
-    const notice = notices[0] as Notice;
+    const row = notices[0];
+    const buttons: NoticeButton[] = Array.isArray(row.notice_buttons)
+      ? [...row.notice_buttons].sort(
+          (a: any, b: any) => (a.sort_order ?? 0) - (b.sort_order ?? 0)
+        )
+      : [];
 
-    // Fetch corresponding buttons
-    const { data: buttons, error: btnErr } = await supabase
-      .from("notice_buttons")
-      .select("*")
-      .eq("notice_id", notice.id)
-      .order("sort_order", { ascending: true });
+    const notice: Notice = {
+      ...row,
+      buttons,
+    };
 
-    if (!btnErr && buttons) {
-      notice.buttons = buttons as NoticeButton[];
-    } else {
-      notice.buttons = [];
-    }
+    console.log("[Notice]");
+    console.log("Fetched active notice:", notice.title);
+    console.log("Notice status:", notice.status);
+    console.log("Notice start_at:", notice.start_at || "null (immediate)");
+    console.log("Notice end_at:", notice.end_at || "null (indefinite)");
+    console.log("Should display: true");
+    console.log("Dismissed: false");
 
     return notice;
   } catch (err) {
-    console.warn("[NoticeService] error getting active notice:", err);
+    console.warn("[Notice] error getting active notice:", err);
     return null;
   }
 }
