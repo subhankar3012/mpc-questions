@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
   clearRecentlyViewed,
   clearSavedPapers,
@@ -32,15 +32,23 @@ export function useUserLibrary() {
     };
   }, []);
 
+  const isSaved = useCallback((paperId: string) => isPaperSaved(paperId), []);
+  const save = useCallback((paper: QuestionPaper) => savePaper(paper), []);
+  const removeSaved = useCallback((paperId: string) => removeSavedPaper(paperId), []);
+  const toggleSave = useCallback((paper: QuestionPaper) => toggleSavePaper(paper), []);
+  const recordView = useCallback((paper: QuestionPaper) => recordRecentlyViewed(paper), []);
+  const clearRecent = useCallback(() => clearRecentlyViewed(), []);
+  const clearSaved = useCallback(() => clearSavedPapers(), []);
+
   return {
     savedPapers,
     recentPapers,
-    isSaved: (paperId: string) => isPaperSaved(paperId),
-    save: (paper: QuestionPaper) => savePaper(paper),
-    removeSaved: (paperId: string) => removeSavedPaper(paperId),
-    toggleSave: (paper: QuestionPaper) => toggleSavePaper(paper),
-    recordView: (paper: QuestionPaper) => recordRecentlyViewed(paper),
-    clearRecent: () => clearRecentlyViewed(),
-    clearSaved: () => clearSavedPapers(),
+    isSaved,
+    save,
+    removeSaved,
+    toggleSave,
+    recordView,
+    clearRecent,
+    clearSaved,
   };
 }

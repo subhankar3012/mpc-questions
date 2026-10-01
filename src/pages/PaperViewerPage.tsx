@@ -14,6 +14,7 @@ import { useQuery } from "@/hooks/useQuery";
 import { useUserLibrary } from "@/hooks/useUserLibrary";
 import { resolvePageSrc } from "@/lib/paperImage";
 import { ApiError, downloadPaper, getQuestion, getQuestions } from "@/services/api";
+import { recordRecentlyViewed } from "@/services/userLibraryService";
 import { getCanonicalUrl } from "@/config/routes";
 import { cn } from "@/utils/cn";
 
@@ -26,14 +27,14 @@ export default function PaperViewerPage() {
   const [downloading, setDownloading] = useState(false);
   const [copied, setCopied] = useState(false);
   const [showReportModal, setShowReportModal] = useState(false);
-  const { isSaved, toggleSave, recordView } = useUserLibrary();
+  const { isSaved, toggleSave } = useUserLibrary();
   const saved = p ? isSaved(p.id) : false;
 
   useEffect(() => {
     if (p) {
-      recordView(p);
+      recordRecentlyViewed(p);
     }
-  }, [p?.id, recordView]);
+  }, [p?.id]);
 
   // Fetch sibling papers for same course & subject
   const siblingsQuery = useQuery(
