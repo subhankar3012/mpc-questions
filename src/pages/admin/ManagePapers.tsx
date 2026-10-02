@@ -8,6 +8,7 @@ import {
   FileText,
   Image as ImageIcon,
   Loader2,
+  ListOrdered,
   Pencil,
   Plus,
   RefreshCw,
@@ -43,6 +44,7 @@ import { formatQuestionPaperTitle } from "@/lib/format";
 import { generateUuid } from "@/lib/uuid";
 import type { QuestionPaper } from "@/types";
 import { DangerousActionModal } from "@/components/admin/DangerousActionModal";
+import { ExtractedQuestionsModal } from "@/components/admin/ExtractedQuestionsModal";
 import { logAdminAction } from "@/services/auditService";
 import { AdminHeading } from "./AdminLayout";
 
@@ -61,6 +63,9 @@ export default function ManagePapers() {
 
   // In-panel Preview state
   const [viewing, setViewing] = useState<QuestionPaper | null>(null);
+
+  // Extracted Questions Management state
+  const [managingQuestionsPaper, setManagingQuestionsPaper] = useState<QuestionPaper | null>(null);
 
   // Edit Modal State
   const [editing, setEditing] = useState<QuestionPaper | null>(null);
@@ -533,6 +538,16 @@ export default function ManagePapers() {
                           >
                             <ExternalLink className="h-3.5 w-3.5" />
                           </Link>
+
+                          {/* Manage Extracted Questions */}
+                          <button
+                            type="button"
+                            onClick={() => setManagingQuestionsPaper(p)}
+                            className="grid h-7 w-7 place-items-center rounded text-[#667085] hover:bg-[#F1F3F5] hover:text-[#2563EB] transition-colors cursor-pointer"
+                            title="Catalogue & manage extracted questions"
+                          >
+                            <ListOrdered className="h-3.5 w-3.5" />
+                          </button>
 
                           {/* Edit Details & Scans */}
                           <button
@@ -1260,6 +1275,12 @@ export default function ManagePapers() {
         confirmationKeyword="DELETE"
         confirmButtonText="Delete Paper Permanently"
         busy={busy}
+      />
+
+      {/* 5. EXTRACTED EXAM QUESTIONS MODAL */}
+      <ExtractedQuestionsModal
+        paper={managingQuestionsPaper}
+        onClose={() => setManagingQuestionsPaper(null)}
       />
     </div>
   );

@@ -173,10 +173,11 @@ export async function updatePaperQuestion(
     updated_at: new Date().toISOString(),
   };
 
-  if (patch.questionNumber !== undefined) updateObj.question_number = patch.questionNumber;
+  if (patch.questionNumber !== undefined) updateObj.question_number = String(patch.questionNumber);
   if (patch.subQuestion !== undefined) updateObj.sub_question = patch.subQuestion;
   if (patch.questionText !== undefined) updateObj.question_text = patch.questionText;
-  if (patch.marks !== undefined) updateObj.marks = patch.marks;
+  if (patch.marks !== undefined) updateObj.marks = patch.marks !== null ? Number(patch.marks) : null;
+  if (patch.pageNumber !== undefined) updateObj.page_number = patch.pageNumber !== null ? Number(patch.pageNumber) : 1;
   if (patch.topic !== undefined) updateObj.topic = patch.topic;
   if (patch.tags !== undefined) updateObj.tags = patch.tags;
   if (patch.ocrVerified !== undefined) updateObj.ocr_verified = patch.ocrVerified;
@@ -188,6 +189,64 @@ export async function updatePaperQuestion(
 
   if (error) {
     throw new Error(error.message || "Failed to update question text.");
+  }
+}
+
+/**
+ * Admin action: Add a new extracted question to a paper
+ */
+export async function createPaperQuestion(
+  payload: Omit<PaperQuestion, "id" | "createdAt" | "updatedAt">
+): Promise<PaperQuestion> {
+  const insertObj: Record<string, any> = {
+    paper_id: payload.paperId,
+    question_number: String(payload.questionNumber || "1"),
+    sub_question: payload.subQuestion || null,
+    question_text: payload.questionText,
+    marks: payload.marks !== undefined && payload.marks !== null ? Number(payload.marks) : null,
+    page_number: payload.pageNumber !== undefined && payload.pageNumber !== null ? Number(payload.pageNumber) : 1,
+    topic: payload.topic || null,
+    tags: payload.tags || [],
+    ocr_verified: payload.ocrVerified ?? true,
+  };
+
+  const { data, error } = await supabase
+    .from("paper_questions")
+    .insert(insertObj)
+    .select()
+    .single();
+
+  if (error || !data) {
+    throw new Error(error?.message || "Failed to create question.");
+  }
+
+  return {
+    id: data.id,
+    paperId: data.paper_id,
+    questionNumber: data.question_number,
+    subQuestion: data.sub_question,
+    questionText: data.question_text,
+    marks: data.marks,
+    pageNumber: data.page_number,
+    topic: data.topic,
+    tags: data.tags || [],
+    ocrVerified: data.ocr_verified,
+    createdAt: data.created_at,
+    updatedAt: data.updated_at,
+  };
+}
+
+/**
+ * Admin action: Delete a question by ID
+ */
+export async function deletePaperQuestion(questionId: string): Promise<void> {
+  const { error } = await supabase
+    .from("paper_questions")
+    .delete()
+    .eq("id", questionId);
+
+  if (error) {
+    throw new Error(error.message || "Failed to delete question.");
   }
 }
 

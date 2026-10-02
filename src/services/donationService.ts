@@ -331,9 +331,15 @@ export async function getRecentConfirmations(limit = 50): Promise<DonationConfir
       ? "*"
       : "id, certificate_id, donor_name, donor_course, amount, status, created_at, verified_at";
 
-    const { data, error } = await supabase
+    let query = supabase
       .from(targetTable)
-      .select(selectCols)
+      .select(selectCols);
+
+    if (!session) {
+      query = query.neq("status", "rejected");
+    }
+
+    const { data, error } = await query
       .order("created_at", { ascending: false })
       .limit(limit);
 

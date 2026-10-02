@@ -339,6 +339,7 @@ export async function getPendingUploads(): Promise<PendingUpload[]> {
       .select(`
         id,
         year,
+        semester,
         exam_type,
         title,
         status,
@@ -361,7 +362,7 @@ export async function getPendingUploads(): Promise<PendingUpload[]> {
         subjectShort: d.papers?.short_tag || d.papers?.name || "Paper",
         courseId: d.courses?.slug || "",
         course: d.courses?.short_name || "Course",
-        semester: 1,
+        semester: d.semester || 1,
         year: d.year,
         examType: d.exam_type,
         fileName: `${d.title}.pdf`,

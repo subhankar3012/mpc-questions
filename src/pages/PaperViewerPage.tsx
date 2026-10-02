@@ -92,6 +92,30 @@ export default function PaperViewerPage() {
 
   const pages = useMemo(() => (p ? p.pages.map((u) => resolvePageSrc(u, p)) : []), [p]);
 
+  const jsonLd = useMemo(() => {
+    if (!p) return null;
+    return {
+      "@context": "https://schema.org",
+      "@type": "CreativeWork",
+      name: p.title,
+      headline: `${p.year} ${p.subject} Question Paper — ${p.course} Semester ${p.semester}`,
+      educationalLevel: `${p.course} Semester ${p.semester}`,
+      about: p.subject,
+      provider: {
+        "@type": "EducationalOrganization",
+        name: "MPC Autonomous College, Baripada",
+        url: "https://mpcquestions.com",
+      },
+      datePublished: p.uploadedAt,
+      hasPart: (questionsQuery.data || []).map((q) => ({
+        "@type": "Question",
+        name: `Question ${q.questionNumber}`,
+        text: q.questionText,
+        eduQuestionType: "Examination Question",
+      })),
+    };
+  }, [p, questionsQuery.data]);
+
   const onDownload = async () => {
     if (!p) return;
     setDownloading(true);
@@ -167,30 +191,6 @@ export default function PaperViewerPage() {
   }
 
   const otherYears = (siblingsQuery.data ?? []).filter((x) => x.id !== p.id);
-
-  const jsonLd = useMemo(() => {
-    if (!p) return null;
-    return {
-      "@context": "https://schema.org",
-      "@type": "CreativeWork",
-      name: p.title,
-      headline: `${p.year} ${p.subject} Question Paper — ${p.course} Semester ${p.semester}`,
-      educationalLevel: `${p.course} Semester ${p.semester}`,
-      about: p.subject,
-      provider: {
-        "@type": "EducationalOrganization",
-        name: "MPC Autonomous College, Baripada",
-        url: "https://mpcquestions.com",
-      },
-      datePublished: p.uploadedAt,
-      hasPart: (questionsQuery.data || []).map((q) => ({
-        "@type": "Question",
-        name: `Question ${q.questionNumber}`,
-        text: q.questionText,
-        eduQuestionType: "Examination Question",
-      })),
-    };
-  }, [p, questionsQuery.data]);
 
   return (
     <Page>

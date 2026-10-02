@@ -562,9 +562,9 @@ export async function getAdminStats(): Promise<{
     return {
       totalPapers: papersRes.count ?? 0,
       pendingUploads: pendingRes.count ?? 0,
-      colleges: collegesRes.count ?? 1,
-      courses: coursesRes.count ?? 15,
-      subjects: tagsRes.count ?? 280,
+      colleges: collegesRes.count ?? 0,
+      courses: coursesRes.count ?? 0,
+      subjects: tagsRes.count ?? 0,
       totalPages: imagesRes.count ?? 0,
     };
   } catch (err) {
@@ -574,9 +574,9 @@ export async function getAdminStats(): Promise<{
   return {
     totalPapers: 0,
     pendingUploads: 0,
-    colleges: 1,
-    courses: 15,
-    subjects: 280,
+    colleges: 0,
+    courses: 0,
+    subjects: 0,
     totalPages: 0,
   };
 }
