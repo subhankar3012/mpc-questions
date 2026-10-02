@@ -44,10 +44,19 @@ export async function checkMfaRequirement(): Promise<MfaRequirementStatus> {
     const currentLevel = aalData?.currentLevel || null;
     const nextLevel = aalData?.nextLevel || null;
 
-    // Enforce MFA if verified factor exists and current session hasn't completed AAL2
+    // If current session has already achieved AAL2, MFA verification is already complete!
+    if (currentLevel === "aal2") {
+      return {
+        isMfaEnforced: false,
+        factorId: verifiedTotp?.id,
+        currentLevel,
+        nextLevel,
+      };
+    }
+
+    // MFA is only enforced if the user actually has a verified TOTP factor AND is at AAL1
     const isMfaEnforced =
-      hasVerifiedTotp &&
-      (currentLevel === "aal1" || nextLevel === "aal2" || currentLevel !== "aal2");
+      hasVerifiedTotp && (currentLevel === "aal1" || nextLevel === "aal2" || !currentLevel);
 
     return {
       isMfaEnforced,

@@ -5,6 +5,8 @@ import {
   Building2,
   Calendar,
   ExternalLink,
+  Eye,
+  EyeOff,
   FileStack,
   FileText,
   Flag,
@@ -61,6 +63,7 @@ export default function AdminLayout() {
   const [authLoading, setAuthLoading] = useState(true);
   const [loginEmail, setLoginEmail] = useState("");
   const [loginPassword, setLoginPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [loginError, setLoginError] = useState("");
   const [loginBusy, setLoginBusy] = useState(false);
 
@@ -239,6 +242,13 @@ export default function AdminLayout() {
       const res = await verifyMfaChallenge(mfaFactorId, mfaCode);
       if (res.success) {
         resetAdminLoginLock();
+        setLoginEmail("");
+        setLoginPassword("");
+        setShowPassword(false);
+        setLoginError("");
+        setMfaCode("");
+        setMfaError("");
+
         const { data: { session: freshSession } } = await supabase.auth.getSession();
         setSession(freshSession || pendingSession);
         setPendingSession(null);
@@ -269,18 +279,30 @@ export default function AdminLayout() {
     setMfaFactorId("");
     setMfaCode("");
     setMfaError("");
+    setLoginEmail("");
+    setLoginPassword("");
+    setShowPassword(false);
+    setLoginError("");
   };
 
   const handleLogout = async () => {
     try {
       await logAdminAction({ action: "AUTH_LOGOUT" });
       await supabase.auth.signOut();
+    } catch {
+      // ignore
+    } finally {
       setSession(null);
       setPendingSession(null);
       setMfaStep(false);
+      setMfaFactorId("");
+      setMfaCode("");
+      setMfaError("");
+      setLoginEmail("");
+      setLoginPassword("");
+      setShowPassword(false);
+      setLoginError("");
       toast("Logged out of Admin Portal", "info");
-    } catch {
-      toast("Error logging out", "error");
     }
   };
 
@@ -426,6 +448,7 @@ export default function AdminLayout() {
                     value={loginEmail}
                     onChange={(e) => setLoginEmail(e.target.value)}
                     placeholder="admin@example.com"
+                    autoComplete="off"
                     className="w-full rounded-xl border border-[#D9DEE5] bg-[#F7F7F4] px-4 py-2.5 text-sm text-[#081C2C] focus:border-[#2563EB] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#2563EB] transition-colors"
                   />
                 </div>
@@ -434,14 +457,26 @@ export default function AdminLayout() {
                   <label className="block text-xs font-bold text-[#081C2C] uppercase tracking-wider mb-1.5">
                     Password *
                   </label>
-                  <input
-                    type="password"
-                    required
-                    value={loginPassword}
-                    onChange={(e) => setLoginPassword(e.target.value)}
-                    placeholder="••••••••••••"
-                    className="w-full rounded-xl border border-[#D9DEE5] bg-[#F7F7F4] px-4 py-2.5 text-sm text-[#081C2C] focus:border-[#2563EB] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#2563EB] transition-colors"
-                  />
+                  <div className="relative">
+                    <input
+                      type={showPassword ? "text" : "password"}
+                      required
+                      value={loginPassword}
+                      onChange={(e) => setLoginPassword(e.target.value)}
+                      placeholder="••••••••••••"
+                      autoComplete="new-password"
+                      className="w-full rounded-xl border border-[#D9DEE5] bg-[#F7F7F4] pl-4 pr-11 py-2.5 text-sm text-[#081C2C] focus:border-[#2563EB] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#2563EB] transition-colors"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword(!showPassword)}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-[#667085] hover:text-[#081C2C] p-1 transition-colors cursor-pointer"
+                      title={showPassword ? "Hide password" : "Show password"}
+                      aria-label={showPassword ? "Hide password" : "Show password"}
+                    >
+                      {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                    </button>
+                  </div>
                 </div>
 
                 <div>
