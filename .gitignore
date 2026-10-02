@@ -56,5 +56,6 @@ __pycache__/
 *.pyd
 *.zip
 *.sql
+!supabase/migrations/*.sql
 *.txt
 *.py

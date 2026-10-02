@@ -1,6 +1,7 @@
 import { AlertCircle, Building2, Check, Pencil, Plus, Trash2, X } from "lucide-react";
 import { useState } from "react";
 import { Modal } from "@/components/Modal";
+import { DangerousActionModal } from "@/components/admin/DangerousActionModal";
 import { Skeleton } from "@/components/States";
 import { useToast } from "@/components/Toast";
 import { useQuery } from "@/hooks/useQuery";
@@ -11,6 +12,7 @@ import {
   updateCollege,
   type AdminCollege,
 } from "@/services/api";
+import { logAdminAction } from "@/services/auditService";
 import { AdminHeading } from "./AdminLayout";
 
 export default function ManageColleges() {
@@ -66,14 +68,25 @@ export default function ManageColleges() {
           location: location.trim(),
           isActive,
         });
+        await logAdminAction("COLLEGE_UPDATE", {
+          collegeId: editing.id,
+          name: name.trim(),
+          shortName: shortName.trim(),
+          isActive,
+        });
         toast("College updated successfully", "success");
         setEditing(null);
       } else if (isCreating) {
-        await createCollege({
+        const created = await createCollege({
           name: name.trim(),
           shortName: shortName.trim(),
           location: location.trim(),
           isActive,
+        });
+        await logAdminAction("COLLEGE_CREATE", {
+          collegeId: created?.id,
+          name: name.trim(),
+          shortName: shortName.trim(),
         });
         toast("College created successfully", "success");
         setIsCreating(false);
@@ -91,6 +104,11 @@ export default function ManageColleges() {
     setBusy(true);
     try {
       await deleteCollege(deleting.id);
+      await logAdminAction("COLLEGE_DELETE", {
+        collegeId: deleting.id,
+        name: deleting.name,
+        shortName: deleting.shortName,
+      });
       toast(`College ${deleting.name} removed/disabled`, "info");
       setDeleting(null);
       collegesQuery.retry();
@@ -268,37 +286,16 @@ export default function ManageColleges() {
       </Modal>
 
       {/* Delete / Disable Confirmation Modal */}
-      <Modal
-        open={Boolean(deleting)}
+      <DangerousActionModal
+        isOpen={Boolean(deleting)}
         onClose={() => setDeleting(null)}
-        title="Confirm Removal / Disable"
-        description="Are you sure you want to disable or delete this college?"
-        size="sm"
-      >
-        <div className="space-y-4 pt-2">
-          <p className="text-xs text-[#4B5563] leading-relaxed">
-            If courses or question papers exist for <strong>{deleting?.name}</strong>, it will be safely marked as <strong>Inactive</strong> to preserve existing academic archives and prevent broken records.
-          </p>
-
-          <div className="flex justify-end gap-2.5 pt-3 border-t border-[#D9DEE5]">
-            <button
-              type="button"
-              onClick={() => setDeleting(null)}
-              className="rounded-lg border border-[#D9DEE5] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#081C2C] hover:bg-[#F1F3F5] transition-colors cursor-pointer"
-            >
-              Cancel
-            </button>
-            <button
-              type="button"
-              onClick={handleDelete}
-              disabled={busy}
-              className="rounded-lg bg-red-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-red-700 transition-colors disabled:opacity-50 cursor-pointer shadow-2xs"
-            >
-              {busy ? "Processing..." : "Confirm"}
-            </button>
-          </div>
-        </div>
-      </Modal>
+        onConfirm={handleDelete}
+        title="Confirm College Deletion / Disable"
+        itemName={deleting?.name || ""}
+        itemType="College Institution"
+        warningMessage="If courses or question papers exist for this college, it will be marked as inactive. Otherwise it will be permanently deleted."
+        loading={busy}
+      />
     </div>
   );
 }

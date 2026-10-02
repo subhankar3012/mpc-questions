@@ -18,9 +18,10 @@ import {
   Menu,
   QrCode,
   Shield,
+  ShieldCheck,
   X,
 } from "lucide-react";
-import { useEffect, useState, useSyncExternalStore, type FormEvent } from "react";
+import { useCallback, useEffect, useState, useSyncExternalStore, type FormEvent } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import { Logo } from "@/components/Logo";
 import { useToast } from "@/components/Toast";
@@ -33,6 +34,9 @@ import {
   recordFailedAdminLogin,
   resetAdminLoginLock,
 } from "@/lib/rateLimit";
+import { useAdminSession } from "@/hooks/useAdminSession";
+import { logAdminAction } from "@/services/auditService";
+import { getMfaFactors, verifyMfaChallenge } from "@/services/mfaService";
 
 interface NavSection {
   title?: string;
@@ -53,11 +57,29 @@ export default function AdminLayout() {
 
   // Supabase Authentication state
   const [session, setSession] = useState<any>(null);
+  const [pendingSession, setPendingSession] = useState<any>(null);
   const [authLoading, setAuthLoading] = useState(true);
   const [loginEmail, setLoginEmail] = useState("");
   const [loginPassword, setLoginPassword] = useState("");
   const [loginError, setLoginError] = useState("");
   const [loginBusy, setLoginBusy] = useState(false);
+
+  // MFA Challenge state during login
+  const [mfaStep, setMfaStep] = useState(false);
+  const [mfaFactorId, setMfaFactorId] = useState("");
+  const [mfaCode, setMfaCode] = useState("");
+  const [mfaError, setMfaError] = useState("");
+  const [mfaBusy, setMfaBusy] = useState(false);
+
+  // Inactivity timeout (30 minutes)
+  const handleSessionExpired = useCallback(() => {
+    setSession(null);
+    setPendingSession(null);
+    setMfaStep(false);
+    toast("Your admin session expired due to 30 minutes of inactivity.", "error");
+  }, [toast]);
+
+  useAdminSession(Boolean(session?.user), handleSessionExpired, 30);
 
   // Mobile drawer state
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -123,6 +145,10 @@ export default function AdminLayout() {
 
       if (error) {
         const fail = recordFailedAdminLogin();
+        await logAdminAction({
+          action: "AUTH_LOGIN_FAILED",
+          metadata: { email, reason: error.message },
+        });
         if (fail.isNowLocked) {
           setLoginError("Account locked for 15 minutes due to 5 consecutive failed login attempts.");
         } else {
@@ -131,15 +157,38 @@ export default function AdminLayout() {
       } else if (data.session) {
         // Enforce strict maintainer email authorization
         if (email !== "subhankardas1534@gmail.com") {
+          await logAdminAction({
+            action: "AUTH_LOGIN_UNAUTHORIZED",
+            metadata: { email },
+          });
           await supabase.auth.signOut();
           setSession(null);
           setLoginError("Access denied. Only authorized MPC administrators may access this portal.");
           return;
         }
 
-        resetAdminLoginLock();
-        setSession(data.session);
-        toast("Welcome to MPC Questions Admin", "success");
+        // Check if Admin has MFA / TOTP enabled
+        const mfaRes = await getMfaFactors();
+        const totpFactor = mfaRes.factors.find(
+          (f) => f.factorType === "totp" && f.status === "verified"
+        );
+
+        if (totpFactor) {
+          // Require Step-Up Authenticator Code
+          setPendingSession(data.session);
+          setMfaFactorId(totpFactor.id);
+          setMfaStep(true);
+          setMfaCode("");
+          setMfaError("");
+        } else {
+          resetAdminLoginLock();
+          setSession(data.session);
+          await logAdminAction({
+            action: "AUTH_LOGIN_SUCCESS",
+            metadata: { mfaEnforced: false },
+          });
+          toast("Welcome to MPC Questions Admin", "success");
+        }
       }
     } catch (err: any) {
       setLoginError(err.message || "Authentication failed.");
@@ -148,10 +197,55 @@ export default function AdminLayout() {
     }
   };
 
+  const handleVerifyMfaCode = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!mfaFactorId || !mfaCode.trim()) return;
+
+    setMfaBusy(true);
+    setMfaError("");
+
+    try {
+      const res = await verifyMfaChallenge(mfaFactorId, mfaCode);
+      if (res.success) {
+        resetAdminLoginLock();
+        setSession(pendingSession);
+        setPendingSession(null);
+        setMfaStep(false);
+        await logAdminAction({
+          action: "AUTH_LOGIN_SUCCESS",
+          metadata: { mfaEnforced: true },
+        });
+        toast("Two-factor authentication verified. Welcome!", "success");
+      } else {
+        await logAdminAction({
+          action: "AUTH_MFA_FAILED",
+          metadata: { factorId: mfaFactorId },
+        });
+        setMfaError(res.error || "Invalid 6-digit code. Please check your authenticator app.");
+      }
+    } catch (err: any) {
+      setMfaError(err.message || "Failed to verify authenticator code.");
+    } finally {
+      setMfaBusy(false);
+    }
+  };
+
+  const handleCancelMfa = async () => {
+    await supabase.auth.signOut();
+    setPendingSession(null);
+    setMfaStep(false);
+    setMfaFactorId("");
+    setMfaCode("");
+    setMfaError("");
+  };
+
   const handleLogout = async () => {
     try {
+      await logAdminAction({ action: "AUTH_LOGOUT" });
       await supabase.auth.signOut();
       setSession(null);
+      setPendingSession(null);
+      setMfaStep(false);
       toast("Logged out of Admin Portal", "info");
     } catch {
       toast("Error logging out", "error");
@@ -195,6 +289,7 @@ export default function AdminLayout() {
       links: [
         { to: routes.admin.reports(), label: "Paper Reports", icon: Flag },
         { to: routes.admin.donations(), label: "Donation & UPI", icon: QrCode },
+        { to: routes.admin.security(), label: "Security & Logs", icon: ShieldCheck },
       ],
     },
   ];
@@ -227,62 +322,118 @@ export default function AdminLayout() {
 
         <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md px-4 sm:px-0">
           <div className="rounded-2xl border border-[#D9DEE5] bg-white p-6 sm:p-8 shadow-paper">
-            <form onSubmit={handleLogin} className="space-y-5">
-              {loginError && (
-                <div className="rounded-xl border border-red-200 bg-red-50 p-3.5 text-xs text-red-700 leading-relaxed font-medium">
-                  {loginError}
+            {mfaStep ? (
+              <form onSubmit={handleVerifyMfaCode} className="space-y-5">
+                <div className="text-center">
+                  <div className="mx-auto mb-3 grid h-12 w-12 place-items-center rounded-2xl bg-blue-50 text-[#2563EB]">
+                    <ShieldCheck className="h-6 w-6" />
+                  </div>
+                  <h3 className="text-lg font-bold text-[#081C2C]">
+                    Two-Factor Authentication
+                  </h3>
+                  <p className="mt-1 text-xs text-[#667085]">
+                    Enter the 6-digit verification code from your Google Authenticator or Authy app.
+                  </p>
                 </div>
-              )}
 
-              <div>
-                <label className="block text-xs font-bold text-[#081C2C] uppercase tracking-wider mb-1.5">
-                  Admin Email *
-                </label>
-                <input
-                  type="email"
-                  required
-                  value={loginEmail}
-                  onChange={(e) => setLoginEmail(e.target.value)}
-                  placeholder="admin@example.com"
-                  className="w-full rounded-xl border border-[#D9DEE5] bg-[#F7F7F4] px-4 py-2.5 text-sm text-[#081C2C] focus:border-[#2563EB] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#2563EB] transition-colors"
-                />
-              </div>
+                {mfaError && (
+                  <div className="rounded-xl border border-red-200 bg-red-50 p-3 text-xs text-red-700 font-medium">
+                    {mfaError}
+                  </div>
+                )}
 
-              <div>
-                <label className="block text-xs font-bold text-[#081C2C] uppercase tracking-wider mb-1.5">
-                  Password *
-                </label>
-                <input
-                  type="password"
-                  required
-                  value={loginPassword}
-                  onChange={(e) => setLoginPassword(e.target.value)}
-                  placeholder="••••••••••••"
-                  className="w-full rounded-xl border border-[#D9DEE5] bg-[#F7F7F4] px-4 py-2.5 text-sm text-[#081C2C] focus:border-[#2563EB] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#2563EB] transition-colors"
-                />
-              </div>
+                <div>
+                  <label className="block text-xs font-bold text-[#081C2C] uppercase tracking-wider mb-1.5 text-center">
+                    6-Digit Security Code
+                  </label>
+                  <input
+                    type="text"
+                    maxLength={6}
+                    autoFocus
+                    required
+                    value={mfaCode}
+                    onChange={(e) => setMfaCode(e.target.value.replace(/\D/g, ""))}
+                    placeholder="123456"
+                    className="w-full rounded-xl border border-[#D9DEE5] bg-[#F7F7F4] px-4 py-3 text-center font-mono text-xl font-bold tracking-widest text-[#081C2C] focus:border-[#2563EB] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#2563EB] transition-colors"
+                  />
+                </div>
 
-              <div>
-                <button
-                  type="submit"
-                  disabled={loginBusy}
-                  className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#081C2C] px-5 font-mono text-xs font-bold uppercase tracking-wider text-white shadow-paper hover:bg-[#2563EB] transition-all disabled:opacity-50 cursor-pointer"
-                >
-                  <Lock className="h-3.5 w-3.5" />
-                  <span>{loginBusy ? "Authenticating..." : "Sign In to Admin Portal"}</span>
-                </button>
-              </div>
+                <div className="space-y-2 pt-1">
+                  <button
+                    type="submit"
+                    disabled={mfaBusy || mfaCode.length < 6}
+                    className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#081C2C] px-5 font-mono text-xs font-bold uppercase tracking-wider text-white shadow-paper hover:bg-[#2563EB] transition-all disabled:opacity-50 cursor-pointer"
+                  >
+                    <Shield className="h-3.5 w-3.5" />
+                    <span>{mfaBusy ? "Verifying..." : "Verify & Sign In"}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleCancelMfa}
+                    className="w-full py-2 text-xs font-semibold text-[#667085] hover:text-[#081C2C] transition-colors cursor-pointer"
+                  >
+                    Cancel & Return to Login
+                  </button>
+                </div>
+              </form>
+            ) : (
+              <form onSubmit={handleLogin} className="space-y-5">
+                {loginError && (
+                  <div className="rounded-xl border border-red-200 bg-red-50 p-3.5 text-xs text-red-700 leading-relaxed font-medium">
+                    {loginError}
+                  </div>
+                )}
 
-              <div className="pt-3 border-t border-[#D9DEE5] text-center">
-                <Link
-                  to="/"
-                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#667085] hover:text-[#081C2C]"
-                >
-                  <span>Return to Public Website</span>
-                  <ExternalLink className="h-3 w-3" />
-                </Link>
-              </div>
-            </form>
+                <div>
+                  <label className="block text-xs font-bold text-[#081C2C] uppercase tracking-wider mb-1.5">
+                    Admin Email *
+                  </label>
+                  <input
+                    type="email"
+                    required
+                    value={loginEmail}
+                    onChange={(e) => setLoginEmail(e.target.value)}
+                    placeholder="admin@example.com"
+                    className="w-full rounded-xl border border-[#D9DEE5] bg-[#F7F7F4] px-4 py-2.5 text-sm text-[#081C2C] focus:border-[#2563EB] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#2563EB] transition-colors"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-[#081C2C] uppercase tracking-wider mb-1.5">
+                    Password *
+                  </label>
+                  <input
+                    type="password"
+                    required
+                    value={loginPassword}
+                    onChange={(e) => setLoginPassword(e.target.value)}
+                    placeholder="••••••••••••"
+                    className="w-full rounded-xl border border-[#D9DEE5] bg-[#F7F7F4] px-4 py-2.5 text-sm text-[#081C2C] focus:border-[#2563EB] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#2563EB] transition-colors"
+                  />
+                </div>
+
+                <div>
+                  <button
+                    type="submit"
+                    disabled={loginBusy}
+                    className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#081C2C] px-5 font-mono text-xs font-bold uppercase tracking-wider text-white shadow-paper hover:bg-[#2563EB] transition-all disabled:opacity-50 cursor-pointer"
+                  >
+                    <Lock className="h-3.5 w-3.5" />
+                    <span>{loginBusy ? "Authenticating..." : "Sign In to Admin Portal"}</span>
+                  </button>
+                </div>
+
+                <div className="pt-3 border-t border-[#D9DEE5] text-center">
+                  <Link
+                    to="/"
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#667085] hover:text-[#081C2C]"
+                  >
+                    <span>Return to Public Website</span>
+                    <ExternalLink className="h-3 w-3" />
+                  </Link>
+                </div>
+              </form>
+            )}
           </div>
         </div>
       </div>

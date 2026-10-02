@@ -18,6 +18,7 @@ import ManageSemesters from "@/pages/admin/ManageSemesters";
 import ManageStreams from "@/pages/admin/ManageStreams";
 import ManageSubjects from "@/pages/admin/ManageSubjects";
 import PendingUploads from "@/pages/admin/PendingUploads";
+import SecuritySettings from "@/pages/admin/SecuritySettings";
 import Contact from "@/pages/Contact";
 import CourseDetailPage from "@/pages/CourseDetailPage";
 import Courses from "@/pages/Courses";
@@ -79,6 +80,7 @@ export default function App() {
               <Route path="exam-types" element={<ManageExamTypes />} />
               <Route path="donations" element={<ManageDonations />} />
               <Route path="reports" element={<ManageReports />} />
+              <Route path="security" element={<SecuritySettings />} />
             </Route>
           </Routes>
         </ToastProvider>

@@ -13,6 +13,7 @@ import {
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useToast } from "@/components/Toast";
+import { logAdminAction } from "@/services/auditService";
 import {
   getDonationSettings,
   getRecentConfirmations,
@@ -115,6 +116,11 @@ export default function ManageDonations() {
       });
 
       setSettings(updated);
+      await logAdminAction("DONATION_SETTINGS_UPDATE", {
+        upi_id: validation.sanitized,
+        upi_name: upiName.trim(),
+        has_qr_image: Boolean(qrImageUrl),
+      });
       toast("Donation and UPI settings updated successfully!");
     } catch (err: any) {
       toast(err.message || "Failed to save settings", "error");

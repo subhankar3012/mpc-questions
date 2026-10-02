@@ -1,0 +1,85 @@
+import { supabase } from "@/lib/supabase";
+
+export interface AdminAuditLogItem {
+  id: string;
+  admin_user_id: string | null;
+  admin_email: string;
+  action: string;
+  target_type: string | null;
+  target_id: string | null;
+  metadata: Record<string, any>;
+  ip_address?: string | null;
+  user_agent?: string | null;
+  created_at: string;
+}
+
+export interface LogActionParams {
+  action: string;
+  targetType?: string;
+  targetId?: string;
+  metadata?: Record<string, any>;
+}
+
+/**
+ * Record an append-only administrative audit log.
+ * Fails safely without halting the parent administrative operation.
+ */
+export async function logAdminAction({
+  action,
+  targetType,
+  targetId,
+  metadata = {},
+}: LogActionParams): Promise<void> {
+  try {
+    const { data: sessionData } = await supabase.auth.getSession();
+    const session = sessionData?.session;
+    const adminEmail = session?.user?.email || "unknown_admin";
+    const adminUserId = session?.user?.id || null;
+    const userAgent = typeof navigator !== "undefined" ? navigator.userAgent : null;
+
+    // Filter out any accidentally passed sensitive keys in metadata
+    const sanitizedMeta = { ...metadata };
+    delete sanitizedMeta.password;
+    delete sanitizedMeta.secret;
+    delete sanitizedMeta.token;
+    delete sanitizedMeta.otp;
+    delete sanitizedMeta.mfa_secret;
+
+    await supabase.from("admin_audit_logs").insert([
+      {
+        admin_user_id: adminUserId,
+        admin_email: adminEmail,
+        action,
+        target_type: targetType || null,
+        target_id: targetId || null,
+        metadata: sanitizedMeta,
+        user_agent: userAgent ? userAgent.substring(0, 255) : null,
+      },
+    ]);
+  } catch (err) {
+    console.warn("[auditService] Failed to record audit log:", err);
+  }
+}
+
+/**
+ * Fetch recent audit logs for review in the Security & Audit tab.
+ */
+export async function getAuditLogs(limit = 60): Promise<AdminAuditLogItem[]> {
+  try {
+    const { data, error } = await supabase
+      .from("admin_audit_logs")
+      .select("*")
+      .order("created_at", { ascending: false })
+      .limit(limit);
+
+    if (error) {
+      console.warn("[auditService] Error fetching audit logs:", error);
+      return [];
+    }
+
+    return (data as AdminAuditLogItem[]) || [];
+  } catch (err) {
+    console.warn("[auditService] Exception fetching audit logs:", err);
+    return [];
+  }
+}

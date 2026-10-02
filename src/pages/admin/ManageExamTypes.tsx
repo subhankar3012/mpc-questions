@@ -1,6 +1,7 @@
 import { Award, Pencil, Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { Modal } from "@/components/Modal";
+import { DangerousActionModal } from "@/components/admin/DangerousActionModal";
 import { Skeleton } from "@/components/States";
 import { useToast } from "@/components/Toast";
 import { useQuery } from "@/hooks/useQuery";
@@ -11,6 +12,7 @@ import {
   updateExamType,
   type AdminExamType,
 } from "@/services/api";
+import { logAdminAction } from "@/services/auditService";
 import { AdminHeading } from "./AdminLayout";
 
 export default function ManageExamTypes() {
@@ -65,15 +67,24 @@ export default function ManageExamTypes() {
           sortOrder: Number(sortOrder) || 1,
           isActive,
         });
+        await logAdminAction("EXAM_TYPE_UPDATE", {
+          examTypeId: editing.id,
+          name: name.trim(),
+          isActive,
+        });
         toast("Exam type updated successfully", "success");
         setEditing(null);
       } else if (isCreating) {
-        await createExamType({
+        const created = await createExamType({
           name: name.trim(),
           slug: slug.trim() || undefined,
           description: description.trim(),
           sortOrder: Number(sortOrder) || 1,
           isActive,
+        });
+        await logAdminAction("EXAM_TYPE_CREATE", {
+          examTypeId: created?.id,
+          name: name.trim(),
         });
         toast("Exam type created successfully", "success");
         setIsCreating(false);
@@ -91,6 +102,10 @@ export default function ManageExamTypes() {
     setBusy(true);
     try {
       await deleteExamType(deleting.id);
+      await logAdminAction("EXAM_TYPE_DELETE", {
+        examTypeId: deleting.id,
+        name: deleting.name,
+      });
       toast(`Exam type ${deleting.name} removed`, "info");
       setDeleting(null);
       query.retry();
@@ -284,37 +299,16 @@ export default function ManageExamTypes() {
       </Modal>
 
       {/* Delete Confirmation Modal */}
-      <Modal
-        open={Boolean(deleting)}
+      <DangerousActionModal
+        isOpen={Boolean(deleting)}
         onClose={() => setDeleting(null)}
+        onConfirm={handleDelete}
         title="Confirm Exam Type Deletion"
-        description="Are you sure you want to delete this exam type?"
-        size="sm"
-      >
-        <div className="space-y-4 pt-2">
-          <p className="text-xs text-[#4B5563] leading-relaxed">
-            This will permanently remove <strong>{deleting?.name}</strong> from the catalog.
-          </p>
-
-          <div className="flex justify-end gap-2.5 pt-3 border-t border-[#D9DEE5]">
-            <button
-              type="button"
-              onClick={() => setDeleting(null)}
-              className="rounded-lg border border-[#D9DEE5] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#081C2C] hover:bg-[#F1F3F5] transition-colors cursor-pointer"
-            >
-              Cancel
-            </button>
-            <button
-              type="button"
-              onClick={handleDelete}
-              disabled={busy}
-              className="rounded-lg bg-red-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-red-700 transition-colors disabled:opacity-50 cursor-pointer shadow-2xs"
-            >
-              {busy ? "Processing..." : "Delete"}
-            </button>
-          </div>
-        </div>
-      </Modal>
+        itemName={deleting?.name || ""}
+        itemType="Exam Type"
+        warningMessage="This will permanently delete this exam type from the academic catalog."
+        loading={busy}
+      />
     </div>
   );
 }

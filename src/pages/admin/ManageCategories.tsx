@@ -1,6 +1,7 @@
 import { Layers, Pencil, Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { Modal } from "@/components/Modal";
+import { DangerousActionModal } from "@/components/admin/DangerousActionModal";
 import { Skeleton } from "@/components/States";
 import { useToast } from "@/components/Toast";
 import { useQuery } from "@/hooks/useQuery";
@@ -11,6 +12,7 @@ import {
   updateCourseType,
   type AdminCourseCategory,
 } from "@/services/api";
+import { logAdminAction } from "@/services/auditService";
 import { AdminHeading } from "./AdminLayout";
 
 export default function ManageCategories() {
@@ -65,15 +67,24 @@ export default function ManageCategories() {
           sortOrder: Number(sortOrder) || 1,
           isActive,
         });
+        await logAdminAction("CATEGORY_UPDATE", {
+          categoryId: editing.id,
+          name: name.trim(),
+          isActive,
+        });
         toast("Category updated successfully", "success");
         setEditing(null);
       } else if (isCreating) {
-        await createCourseType({
+        const created = await createCourseType({
           name: name.trim(),
           slug: slug.trim() || undefined,
           description: description.trim(),
           sortOrder: Number(sortOrder) || 1,
           isActive,
+        });
+        await logAdminAction("CATEGORY_CREATE", {
+          categoryId: created?.id,
+          name: name.trim(),
         });
         toast("Category created successfully", "success");
         setIsCreating(false);
@@ -91,6 +102,10 @@ export default function ManageCategories() {
     setBusy(true);
     try {
       await deleteCourseType(deleting.id);
+      await logAdminAction("CATEGORY_DELETE", {
+        categoryId: deleting.id,
+        name: deleting.name,
+      });
       toast(`Category ${deleting.name} removed/disabled`, "info");
       setDeleting(null);
       query.retry();
@@ -284,37 +299,16 @@ export default function ManageCategories() {
       </Modal>
 
       {/* Delete / Disable Confirmation Modal */}
-      <Modal
-        open={Boolean(deleting)}
+      <DangerousActionModal
+        isOpen={Boolean(deleting)}
         onClose={() => setDeleting(null)}
-        title="Confirm Removal / Disable"
-        description="Are you sure you want to disable or delete this category?"
-        size="sm"
-      >
-        <div className="space-y-4 pt-2">
-          <p className="text-xs text-[#4B5563] leading-relaxed">
-            If courses depend on <strong>{deleting?.name}</strong>, it will be marked as <strong>Inactive</strong> to prevent breaking existing courses and question papers.
-          </p>
-
-          <div className="flex justify-end gap-2.5 pt-3 border-t border-[#D9DEE5]">
-            <button
-              type="button"
-              onClick={() => setDeleting(null)}
-              className="rounded-lg border border-[#D9DEE5] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#081C2C] hover:bg-[#F1F3F5] transition-colors cursor-pointer"
-            >
-              Cancel
-            </button>
-            <button
-              type="button"
-              onClick={handleDelete}
-              disabled={busy}
-              className="rounded-lg bg-red-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-red-700 transition-colors disabled:opacity-50 cursor-pointer shadow-2xs"
-            >
-              {busy ? "Processing..." : "Confirm"}
-            </button>
-          </div>
-        </div>
-      </Modal>
+        onConfirm={handleDelete}
+        title="Confirm Category Deletion / Disable"
+        itemName={deleting?.name || ""}
+        itemType="Course Category"
+        warningMessage="If courses depend on this category, it will be marked as inactive. Otherwise it will be permanently deleted."
+        loading={busy}
+      />
     </div>
   );
 }

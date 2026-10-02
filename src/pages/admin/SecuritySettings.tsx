@@ -1,0 +1,501 @@
+import {
+  AlertTriangle,
+  CheckCircle2,
+  Clock,
+  Copy,
+  Laptop,
+  LogOut,
+  QrCode,
+  RefreshCw,
+  Search,
+  Shield,
+  ShieldAlert,
+  ShieldCheck,
+  Smartphone,
+  Trash2,
+} from "lucide-react";
+import { useEffect, useState } from "react";
+import { Modal } from "@/components/Modal";
+import { useToast } from "@/components/Toast";
+import { parseUserAgent } from "@/hooks/useAdminSession";
+import { supabase } from "@/lib/supabase";
+import { getAuditLogs, logAdminAction, type AdminAuditLogItem } from "@/services/auditService";
+import {
+  enrollMfaTotp,
+  getMfaFactors,
+  unenrollMfaFactor,
+  verifyMfaChallenge,
+  type MfaEnrollmentResponse,
+  type MfaFactorInfo,
+} from "@/services/mfaService";
+import { AdminHeading } from "./AdminLayout";
+
+export default function SecuritySettings() {
+  const toast = useToast();
+  const [activeTab, setActiveTab] = useState<"audit" | "mfa" | "session">("audit");
+
+  // MFA state
+  const [factors, setFactors] = useState<MfaFactorInfo[]>([]);
+  const [hasMfa, setHasMfa] = useState(false);
+  const [mfaLoading, setMfaLoading] = useState(true);
+  const [enrollModal, setEnrollModal] = useState(false);
+  const [enrollData, setEnrollData] = useState<MfaEnrollmentResponse | null>(null);
+  const [verifyCode, setVerifyCode] = useState("");
+  const [verifyBusy, setVerifyBusy] = useState(false);
+  const [verifyError, setVerifyError] = useState("");
+
+  // Audit Logs state
+  const [auditLogs, setAuditLogs] = useState<AdminAuditLogItem[]>([]);
+  const [auditLoading, setAuditLoading] = useState(true);
+  const [auditFilter, setAuditFilter] = useState("");
+
+  // Current session info
+  const [deviceInfo, setDeviceInfo] = useState<any>(null);
+
+  const loadMfa = async () => {
+    setMfaLoading(true);
+    try {
+      const res = await getMfaFactors();
+      setFactors(res.factors);
+      setHasMfa(res.hasVerifiedTotp);
+    } catch {
+      // ignore
+    } finally {
+      setMfaLoading(false);
+    }
+  };
+
+  const loadLogs = async () => {
+    setAuditLoading(true);
+    try {
+      const logs = await getAuditLogs(100);
+      setAuditLogs(logs);
+    } catch {
+      // ignore
+    } finally {
+      setAuditLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    loadMfa();
+    loadLogs();
+    if (typeof navigator !== "undefined") {
+      setDeviceInfo(parseUserAgent(navigator.userAgent));
+    }
+  }, []);
+
+  // MFA Handlers
+  const handleStartEnroll = async () => {
+    setVerifyError("");
+    setVerifyCode("");
+    setVerifyBusy(true);
+    try {
+      const res = await enrollMfaTotp();
+      setEnrollData(res);
+      setEnrollModal(true);
+    } catch (err: any) {
+      toast(err.message || "Could not start MFA enrollment.", "error");
+    } finally {
+      setVerifyBusy(false);
+    }
+  };
+
+  const handleVerifyEnroll = async () => {
+    if (!enrollData || !verifyCode.trim()) return;
+    setVerifyBusy(true);
+    setVerifyError("");
+    try {
+      const res = await verifyMfaChallenge(enrollData.factorId, verifyCode);
+      if (res.success) {
+        toast("MFA / Two-Factor Authentication enabled successfully!", "success");
+        await logAdminAction({
+          action: "MFA_ENABLED",
+          metadata: { factorId: enrollData.factorId },
+        });
+        setEnrollModal(false);
+        setEnrollData(null);
+        setVerifyCode("");
+        loadMfa();
+      } else {
+        setVerifyError(res.error || "Invalid authenticator code. Please try again.");
+      }
+    } catch (err: any) {
+      setVerifyError(err.message || "Failed to verify code.");
+    } finally {
+      setVerifyBusy(false);
+    }
+  };
+
+  const handleDisableMfa = async (factorId: string) => {
+    if (!window.confirm("Are you sure you want to disable two-factor authentication?")) return;
+    try {
+      const res = await unenrollMfaFactor(factorId);
+      if (res.success) {
+        toast("Two-factor authentication disabled.", "info");
+        await logAdminAction({
+          action: "MFA_DISABLED",
+          metadata: { factorId },
+        });
+        loadMfa();
+      } else {
+        toast(res.error || "Failed to remove authenticator.", "error");
+      }
+    } catch {
+      toast("Error disabling MFA.", "error");
+    }
+  };
+
+  const handleSignOutAllOther = async () => {
+    if (!window.confirm("Sign out of all other sessions on all devices?")) return;
+    try {
+      await supabase.auth.signOut({ scope: "others" });
+      toast("Signed out of all other sessions.", "success");
+      await logAdminAction({ action: "SESSION_REVOKED_OTHERS" });
+    } catch {
+      toast("Failed to sign out other sessions.", "error");
+    }
+  };
+
+  const filteredLogs = auditLogs.filter((log) => {
+    if (!auditFilter) return true;
+    const q = auditFilter.toLowerCase();
+    return (
+      log.action.toLowerCase().includes(q) ||
+      (log.target_type && log.target_type.toLowerCase().includes(q)) ||
+      (log.admin_email && log.admin_email.toLowerCase().includes(q)) ||
+      (log.target_id && log.target_id.toLowerCase().includes(q))
+    );
+  });
+
+  return (
+    <div className="space-y-6">
+      <AdminHeading
+        title="Security & Audit Trail"
+        description="Two-factor authentication, active session policies, and immutable system audit trail."
+      />
+
+      {/* Navigation Pills */}
+      <div className="flex border-b border-[#D9DEE5]">
+        <button
+          type="button"
+          onClick={() => setActiveTab("audit")}
+          className={`px-4 py-2.5 font-mono text-xs font-bold transition-colors cursor-pointer border-b-2 -mb-[2px] ${
+            activeTab === "audit"
+              ? "border-[#2563EB] text-[#2563EB]"
+              : "border-transparent text-[#667085] hover:text-[#081C2C]"
+          }`}
+        >
+          Audit Trail ({auditLogs.length})
+        </button>
+        <button
+          type="button"
+          onClick={() => setActiveTab("mfa")}
+          className={`px-4 py-2.5 font-mono text-xs font-bold transition-colors cursor-pointer border-b-2 -mb-[2px] flex items-center gap-1.5 ${
+            activeTab === "mfa"
+              ? "border-[#2563EB] text-[#2563EB]"
+              : "border-transparent text-[#667085] hover:text-[#081C2C]"
+          }`}
+        >
+          <span>Two-Factor Auth (MFA)</span>
+          {hasMfa && <span className="h-2 w-2 rounded-full bg-emerald-500" />}
+        </button>
+        <button
+          type="button"
+          onClick={() => setActiveTab("session")}
+          className={`px-4 py-2.5 font-mono text-xs font-bold transition-colors cursor-pointer border-b-2 -mb-[2px] ${
+            activeTab === "session"
+              ? "border-[#2563EB] text-[#2563EB]"
+              : "border-transparent text-[#667085] hover:text-[#081C2C]"
+          }`}
+        >
+          Session & Device
+        </button>
+      </div>
+
+      {/* TAB 1: AUDIT TRAIL */}
+      {activeTab === "audit" && (
+        <div className="space-y-4">
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+            <div className="relative flex-1 max-w-sm">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#9CA3AF]" />
+              <input
+                type="text"
+                value={auditFilter}
+                onChange={(e) => setAuditFilter(e.target.value)}
+                placeholder="Filter by action, target or email..."
+                className="h-9 w-full rounded-xl border border-[#D9DEE5] bg-white pl-8 pr-3 text-xs text-[#081C2C] placeholder:text-[#9CA3AF] shadow-2xs focus:border-[#2563EB] focus:outline-none"
+              />
+            </div>
+            <button
+              type="button"
+              onClick={loadLogs}
+              disabled={auditLoading}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#D9DEE5] bg-white px-3 py-1.5 font-mono text-xs font-semibold text-[#081C2C] hover:bg-[#F1F3F5] transition-colors shadow-2xs cursor-pointer"
+            >
+              <RefreshCw className={`h-3.5 w-3.5 ${auditLoading ? "animate-spin" : ""}`} />
+              <span>Refresh Trail</span>
+            </button>
+          </div>
+
+          <div className="rounded-2xl border border-[#D9DEE5] bg-white shadow-paper overflow-hidden">
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr className="border-b border-[#D9DEE5] bg-[#F7F7F4] font-mono text-[11px] font-bold text-[#667085] uppercase">
+                    <th className="py-3 px-4">Action</th>
+                    <th className="py-3 px-4">Target</th>
+                    <th className="py-3 px-4">Admin Email</th>
+                    <th className="py-3 px-4">Timestamp</th>
+                    <th className="py-3 px-4">Details</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#E5E7EB]">
+                  {auditLoading ? (
+                    <tr>
+                      <td colSpan={5} className="py-8 text-center text-xs text-[#667085]">
+                        Loading audit trail...
+                      </td>
+                    </tr>
+                  ) : filteredLogs.length === 0 ? (
+                    <tr>
+                      <td colSpan={5} className="py-8 text-center text-xs text-[#667085]">
+                        No audit events recorded yet.
+                      </td>
+                    </tr>
+                  ) : (
+                    filteredLogs.map((log) => {
+                      const isDanger = log.action.includes("DELETE") || log.action.includes("FAILED");
+                      const isCreate = log.action.includes("CREATE") || log.action.includes("ENABLED");
+                      const isUpdate = log.action.includes("UPDATE") || log.action.includes("APPROVE");
+
+                      return (
+                        <tr key={log.id} className="hover:bg-[#F9FAFB] transition-colors">
+                          <td className="py-3 px-4 font-mono font-bold">
+                            <span
+                              className={`inline-block rounded px-2 py-0.5 text-[10px] uppercase font-bold tracking-wider ${
+                                isDanger
+                                  ? "bg-red-50 text-red-700 border border-red-200"
+                                  : isCreate
+                                  ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
+                                  : isUpdate
+                                  ? "bg-blue-50 text-blue-700 border border-blue-200"
+                                  : "bg-gray-100 text-gray-700 border border-gray-200"
+                              }`}
+                            >
+                              {log.action}
+                            </span>
+                          </td>
+                          <td className="py-3 px-4 font-mono text-gray-800">
+                            {log.target_type ? (
+                              <span>
+                                {log.target_type}
+                                {log.target_id && (
+                                  <span className="text-[#9CA3AF] ml-1">#{log.target_id.slice(0, 8)}</span>
+                                )}
+                              </span>
+                            ) : (
+                              <span className="text-gray-400">—</span>
+                            )}
+                          </td>
+                          <td className="py-3 px-4 font-mono text-gray-600">{log.admin_email}</td>
+                          <td className="py-3 px-4 font-mono text-gray-500 whitespace-nowrap">
+                            {new Date(log.created_at).toLocaleString([], {
+                              month: "short",
+                              day: "numeric",
+                              hour: "2-digit",
+                              minute: "2-digit",
+                            })}
+                          </td>
+                          <td className="py-3 px-4 text-gray-500 font-mono text-[11px] max-w-xs truncate">
+                            {Object.keys(log.metadata || {}).length > 0
+                              ? JSON.stringify(log.metadata)
+                              : "—"}
+                          </td>
+                        </tr>
+                      );
+                    })
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* TAB 2: TWO-FACTOR AUTH (MFA) */}
+      {activeTab === "mfa" && (
+        <div className="space-y-6 max-w-2xl">
+          <div className="rounded-2xl border border-[#D9DEE5] bg-white p-6 shadow-paper">
+            <div className="flex items-start justify-between gap-4">
+              <div className="flex items-start gap-3.5">
+                <div
+                  className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl ${
+                    hasMfa ? "bg-emerald-50 text-emerald-600" : "bg-amber-50 text-amber-600"
+                  }`}
+                >
+                  {hasMfa ? <ShieldCheck className="h-5 w-5" /> : <ShieldAlert className="h-5 w-5" />}
+                </div>
+                <div>
+                  <h3 className="text-base font-bold text-[#081C2C]">
+                    Authenticator App (TOTP)
+                  </h3>
+                  <p className="mt-1 text-xs text-[#667085] leading-relaxed">
+                    Protect your administrative account with Google Authenticator, Authy, or Microsoft Authenticator. When enabled, signing in requires your password plus a 6-digit verification code generated on your phone.
+                  </p>
+                  <div className="mt-3 flex items-center gap-2">
+                    <span
+                      className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-0.5 font-mono text-[11px] font-bold uppercase ${
+                        hasMfa
+                          ? "bg-emerald-100 text-emerald-800"
+                          : "bg-gray-100 text-gray-700"
+                      }`}
+                    >
+                      {hasMfa ? "● ACTIVE & ENFORCED" : "○ NOT CONFIGURED"}
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <div>
+                {hasMfa ? (
+                  <button
+                    type="button"
+                    onClick={() => factors[0]?.id && handleDisableMfa(factors[0].id)}
+                    className="rounded-lg border border-red-200 bg-red-50 px-3.5 py-2 font-mono text-xs font-semibold text-red-700 hover:bg-red-100 transition-colors cursor-pointer"
+                  >
+                    Remove 2FA
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={handleStartEnroll}
+                    disabled={verifyBusy}
+                    className="rounded-lg bg-[#2563EB] px-4 py-2 font-mono text-xs font-bold text-white hover:bg-[#1D4ED8] transition-colors cursor-pointer shadow-2xs"
+                  >
+                    Setup 2FA Now
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* TAB 3: SESSION & DEVICE */}
+      {activeTab === "session" && (
+        <div className="space-y-6 max-w-2xl">
+          <div className="rounded-2xl border border-[#D9DEE5] bg-white p-6 shadow-paper space-y-4">
+            <div className="flex items-center gap-2 text-sm font-bold text-[#081C2C]">
+              <Laptop className="h-4 w-4 text-[#2563EB]" />
+              <span>Current Admin Session & Environment</span>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs font-mono">
+              <div className="rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] p-3.5">
+                <span className="text-[#667085] block mb-1">OPERATING SYSTEM</span>
+                <span className="text-sm font-bold text-[#081C2C]">{deviceInfo?.os || "Windows"}</span>
+              </div>
+              <div className="rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] p-3.5">
+                <span className="text-[#667085] block mb-1">BROWSER</span>
+                <span className="text-sm font-bold text-[#081C2C]">{deviceInfo?.browser || "Web Browser"}</span>
+              </div>
+              <div className="rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] p-3.5">
+                <span className="text-[#667085] block mb-1">DEVICE CLASSIFICATION</span>
+                <span className="text-sm font-bold text-[#081C2C]">{deviceInfo?.deviceType || "Desktop"}</span>
+              </div>
+              <div className="rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] p-3.5">
+                <span className="text-[#667085] block mb-1">INACTIVITY AUTO-LOCKOUT</span>
+                <span className="text-sm font-bold text-emerald-700">30-Minute Idle Timeout Active</span>
+              </div>
+            </div>
+
+            <div className="border-t border-[#D9DEE5] pt-4 flex justify-end">
+              <button
+                type="button"
+                onClick={handleSignOutAllOther}
+                className="inline-flex items-center gap-2 rounded-lg border border-[#D9DEE5] bg-white px-3.5 py-2 font-mono text-xs font-semibold text-[#081C2C] hover:bg-[#F1F3F5] transition-colors cursor-pointer"
+              >
+                <LogOut className="h-3.5 w-3.5" />
+                <span>Sign Out All Other Sessions</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* MFA Setup Modal */}
+      <Modal
+        open={enrollModal}
+        onClose={() => setEnrollModal(false)}
+        title="Setup Authenticator App (TOTP)"
+        size="md"
+      >
+        <div className="space-y-5">
+          <p className="text-xs text-[#4B5563] leading-relaxed">
+            1. Open Google Authenticator or Authy on your phone.<br />
+            2. Scan the QR code below, or manually enter the secret key.<br />
+            3. Enter the 6-digit code shown in your app to activate.
+          </p>
+
+          {enrollData?.qrCode && (
+            <div className="flex flex-col items-center justify-center rounded-2xl border border-[#D9DEE5] bg-[#F9FAFB] p-5">
+              <img
+                src={enrollData.qrCode}
+                alt="Authenticator QR Code"
+                className="h-48 w-48 rounded-lg shadow-2xs border border-white"
+              />
+              <div className="mt-4 flex items-center gap-2 rounded-lg bg-white px-3 py-1.5 border border-[#D9DEE5] font-mono text-xs text-[#081C2C]">
+                <span>Secret: {enrollData.secret}</span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    navigator.clipboard.writeText(enrollData.secret);
+                    toast("Secret copied to clipboard", "info");
+                  }}
+                  className="text-[#2563EB] hover:text-[#1D4ED8]"
+                  title="Copy secret"
+                >
+                  <Copy className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            </div>
+          )}
+
+          <div>
+            <label className="block text-xs font-bold uppercase tracking-wider text-[#4B5563] mb-1.5">
+              Enter 6-Digit Verification Code
+            </label>
+            <input
+              type="text"
+              maxLength={6}
+              value={verifyCode}
+              onChange={(e) => setVerifyCode(e.target.value.replace(/\D/g, ""))}
+              placeholder="e.g. 123456"
+              className="h-11 w-full rounded-xl border border-[#D9DEE5] bg-white px-3.5 text-center font-mono text-lg font-bold tracking-widest text-[#081C2C] shadow-2xs focus:border-[#2563EB] focus:outline-none"
+            />
+            {verifyError && <p className="mt-1 text-xs text-red-600 font-medium">{verifyError}</p>}
+          </div>
+
+          <div className="flex justify-end gap-2.5 pt-3 border-t border-[#D9DEE5]">
+            <button
+              type="button"
+              onClick={() => setEnrollModal(false)}
+              className="rounded-lg border border-[#D9DEE5] bg-white px-3.5 py-2 text-xs font-semibold text-[#081C2C] hover:bg-[#F1F3F5] transition-colors cursor-pointer"
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              onClick={handleVerifyEnroll}
+              disabled={verifyBusy || verifyCode.length < 6}
+              className="rounded-lg bg-[#2563EB] px-4 py-2 text-xs font-bold text-white hover:bg-[#1D4ED8] transition-colors disabled:opacity-40 cursor-pointer shadow-2xs"
+            >
+              {verifyBusy ? "Verifying..." : "Verify & Enable 2FA"}
+            </button>
+          </div>
+        </div>
+      </Modal>
+    </div>
+  );
+}

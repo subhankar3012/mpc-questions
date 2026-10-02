@@ -7,6 +7,7 @@ import {
   type QuestionPaperReport,
 } from "@/services/issueReportService";
 import { useToast } from "@/components/Toast";
+import { logAdminAction } from "@/services/auditService";
 
 export default function ManageReports() {
   const toast = useToast();
@@ -39,6 +40,10 @@ export default function ManageReports() {
       setReports((prev) =>
         prev.map((r) => (r.id === id ? { ...r, status: newStatus } : r))
       );
+      await logAdminAction("REPORT_STATUS_CHANGE", {
+        reportId: id,
+        newStatus,
+      });
       toast(`Report marked as ${newStatus}`);
     } catch {
       toast("Failed to update status", "error");

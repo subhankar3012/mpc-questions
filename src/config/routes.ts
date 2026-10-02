@@ -56,6 +56,7 @@ export const routes = {
     examTypes: () => `${ADMIN_BASE_PATH}/exam-types`,
     donations: () => `${ADMIN_BASE_PATH}/donations`,
     reports: () => `${ADMIN_BASE_PATH}/reports`,
+    security: () => `${ADMIN_BASE_PATH}/security`,
   },
 } as const;
 

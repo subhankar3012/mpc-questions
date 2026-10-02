@@ -1,6 +1,7 @@
 import { Calendar, Pencil, Plus, Trash2 } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Modal } from "@/components/Modal";
+import { DangerousActionModal } from "@/components/admin/DangerousActionModal";
 import { Skeleton } from "@/components/States";
 import { useToast } from "@/components/Toast";
 import { useQuery } from "@/hooks/useQuery";
@@ -12,6 +13,7 @@ import {
   updateSemester,
   type AdminSemester,
 } from "@/services/api";
+import { logAdminAction } from "@/services/auditService";
 import { AdminHeading } from "./AdminLayout";
 
 export default function ManageSemesters() {
@@ -78,15 +80,26 @@ export default function ManageSemesters() {
           sortOrder: Number(sortOrder) || 1,
           isActive,
         });
+        await logAdminAction("SEMESTER_UPDATE", {
+          semesterId: editing.id,
+          name: name.trim(),
+          courseId,
+          isActive,
+        });
         toast("Semester updated successfully", "success");
         setEditing(null);
       } else if (isCreating) {
-        await createSemester({
+        const created = await createSemester({
           courseId,
           semesterNumber: Number(semesterNumber) || 1,
           name: name.trim(),
           sortOrder: Number(sortOrder) || 1,
           isActive,
+        });
+        await logAdminAction("SEMESTER_CREATE", {
+          semesterId: created?.id,
+          name: name.trim(),
+          courseId,
         });
         toast("Semester created successfully", "success");
         setIsCreating(false);
@@ -104,6 +117,11 @@ export default function ManageSemesters() {
     setBusy(true);
     try {
       await deleteSemester(deleting.id);
+      await logAdminAction("SEMESTER_DELETE", {
+        semesterId: deleting.id,
+        name: deleting.name,
+        courseShortName: deleting.courseShortName,
+      });
       toast(`Semester removed`, "info");
       setDeleting(null);
       semestersQuery.retry();
@@ -321,37 +339,16 @@ export default function ManageSemesters() {
       </Modal>
 
       {/* Delete Confirmation Modal */}
-      <Modal
-        open={Boolean(deleting)}
+      <DangerousActionModal
+        isOpen={Boolean(deleting)}
         onClose={() => setDeleting(null)}
+        onConfirm={handleDelete}
         title="Confirm Semester Deletion"
-        description="Are you sure you want to delete this semester?"
-        size="sm"
-      >
-        <div className="space-y-4 pt-2">
-          <p className="text-xs text-[#4B5563] leading-relaxed">
-            This will remove <strong>{deleting?.name}</strong> from <strong>{deleting?.courseShortName}</strong>.
-          </p>
-
-          <div className="flex justify-end gap-2.5 pt-3 border-t border-[#D9DEE5]">
-            <button
-              type="button"
-              onClick={() => setDeleting(null)}
-              className="rounded-lg border border-[#D9DEE5] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#081C2C] hover:bg-[#F1F3F5] transition-colors cursor-pointer"
-            >
-              Cancel
-            </button>
-            <button
-              type="button"
-              onClick={handleDelete}
-              disabled={busy}
-              className="rounded-lg bg-red-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-red-700 transition-colors disabled:opacity-50 cursor-pointer shadow-2xs"
-            >
-              {busy ? "Processing..." : "Delete"}
-            </button>
-          </div>
-        </div>
-      </Modal>
+        itemName={deleting?.name || ""}
+        itemType={`Semester of ${deleting?.courseShortName || "Course"}`}
+        warningMessage="This will permanently delete this semester from the course curriculum."
+        loading={busy}
+      />
     </div>
   );
 }

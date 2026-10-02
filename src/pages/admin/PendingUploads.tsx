@@ -11,6 +11,7 @@ import { useQuery } from "@/hooks/useQuery";
 import { fileSize, paperUrl, timeAgo } from "@/lib/format";
 import { resolvePageSrc } from "@/lib/paperImage";
 import { getPendingUploads, reviewUpload } from "@/services/api";
+import { logAdminAction } from "@/services/auditService";
 import type { PendingUpload, QuestionPaper } from "@/types";
 import { AdminHeading } from "./AdminLayout";
 
@@ -29,7 +30,22 @@ export default function PendingUploads() {
       if (status === "approved" && paper) {
         setApproved(paper);
         toast(`Approved ${u.subjectShort} ${u.year}`);
-      } else toast(`Rejected ${u.subjectShort} ${u.year}`, "info");
+        await logAdminAction("UPLOAD_APPROVE", {
+          uploadId: u.id,
+          paperId: paper.id,
+          subject: u.subject,
+          college: u.college,
+          year: u.year,
+        });
+      } else {
+        toast(`Rejected ${u.subjectShort} ${u.year}`, "info");
+        await logAdminAction("UPLOAD_REJECT", {
+          uploadId: u.id,
+          subject: u.subject,
+          college: u.college,
+          year: u.year,
+        });
+      }
       uploads.retry();
     } catch {
       toast("Action failed. Please try again.", "error");

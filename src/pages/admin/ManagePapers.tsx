@@ -9,6 +9,8 @@ import { useQuery } from "@/hooks/useQuery";
 import { deletePaper, getCourses, getExamTypes, getQuestions, updatePaper } from "@/services/api";
 import { formatQuestionPaperTitle } from "@/lib/format";
 import type { QuestionPaper } from "@/types";
+import { DangerousActionModal } from "@/components/admin/DangerousActionModal";
+import { logAdminAction } from "@/services/auditService";
 import { AdminHeading } from "./AdminLayout";
 
 const PAGE = 25;
@@ -74,6 +76,12 @@ export default function ManagePapers() {
         courseId: draft.courseId || undefined,
         note: draft.note.trim() || undefined,
       });
+      await logAdminAction({
+        action: "PAPER_UPDATE",
+        targetType: "question_papers",
+        targetId: editing.id,
+        metadata: { title: draft.title.trim() },
+      });
       papers.retry();
       toast("Paper updated successfully", "success");
       setEditing(null);
@@ -89,6 +97,12 @@ export default function ManagePapers() {
     setBusy(true);
     try {
       await deletePaper(deleting.id);
+      await logAdminAction({
+        action: "PAPER_DELETE",
+        targetType: "question_papers",
+        targetId: deleting.id,
+        metadata: { title: deleting.title || deleting.paperName },
+      });
       papers.retry();
       toast(`Deleted ${deleting.title || deleting.paperName}`, "info");
       setDeleting(null);
@@ -391,35 +405,18 @@ export default function ManagePapers() {
         </div>
       </Modal>
 
-      {/* Delete Modal */}
-      <Modal
+      {/* Hardened Dangerous Action Confirmation Modal */}
+      <DangerousActionModal
         open={Boolean(deleting)}
         onClose={() => setDeleting(null)}
+        onConfirm={confirmDelete}
         title="Delete Question Paper"
-        description={deleting ? `Delete ${deleting.title || deleting.paperName}?` : ""}
-        size="sm"
-      >
-        <p className="text-xs text-[#4B5563] leading-relaxed mb-4">
-          This question paper and all its page image metadata will be permanently removed from the archive repository.
-        </p>
-        <div className="flex justify-end gap-2.5 pt-3 border-t border-[#D9DEE5]">
-          <button
-            type="button"
-            onClick={() => setDeleting(null)}
-            className="rounded-lg border border-[#D9DEE5] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#081C2C] hover:bg-[#F1F3F5] transition-colors cursor-pointer"
-          >
-            Cancel
-          </button>
-          <button
-            type="button"
-            onClick={confirmDelete}
-            disabled={busy}
-            className="rounded-lg bg-red-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-red-700 transition-colors disabled:opacity-50 cursor-pointer shadow-2xs"
-          >
-            {busy ? "Deleting..." : "Delete Paper"}
-          </button>
-        </div>
-      </Modal>
+        description="This question paper and all its page image metadata will be permanently removed from the archive repository. This action cannot be undone."
+        itemName={deleting ? deleting.title || deleting.paperName : ""}
+        confirmationKeyword="DELETE"
+        confirmButtonText="Delete Paper Permanently"
+        busy={busy}
+      />
     </div>
   );
 }

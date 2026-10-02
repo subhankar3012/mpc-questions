@@ -1,6 +1,7 @@
 import { FileText, Pencil, Plus, Search, Trash2 } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Modal } from "@/components/Modal";
+import { DangerousActionModal } from "@/components/admin/DangerousActionModal";
 import { Skeleton } from "@/components/States";
 import { useToast } from "@/components/Toast";
 import { useQuery } from "@/hooks/useQuery";
@@ -12,6 +13,7 @@ import {
   updatePaperMetadata,
   type AdminPaperItem,
 } from "@/services/api";
+import { logAdminAction } from "@/services/auditService";
 import { AdminHeading } from "./AdminLayout";
 
 export default function ManageSubjects() {
@@ -79,6 +81,12 @@ export default function ManageSubjects() {
           courseIds: selectedCourseIds,
           isActive,
         });
+        await logAdminAction("SUBJECT_UPDATE", {
+          subjectId: editing.id,
+          name: name.trim(),
+          code: code.trim() || undefined,
+          isActive,
+        });
         toast("Paper / Subject updated successfully", "success");
         setEditing(null);
       } else if (isCreating) {
@@ -94,6 +102,11 @@ export default function ManageSubjects() {
             courseIds: selectedCourseIds,
           });
         }
+        await logAdminAction("SUBJECT_CREATE", {
+          subjectId: created?.id,
+          name: name.trim(),
+          code: code.trim() || undefined,
+        });
         toast("Paper / Subject created successfully", "success");
         setIsCreating(false);
       }
@@ -110,6 +123,11 @@ export default function ManageSubjects() {
     setBusy(true);
     try {
       await deletePaperTag(deleting.id);
+      await logAdminAction("SUBJECT_DELETE", {
+        subjectId: deleting.id,
+        name: deleting.name,
+        code: deleting.code,
+      });
       toast(`Paper ${deleting.name} deleted`, "info");
       setDeleting(null);
       papersQuery.retry();
@@ -365,37 +383,16 @@ export default function ManageSubjects() {
       </Modal>
 
       {/* Delete Confirmation Modal */}
-      <Modal
-        open={Boolean(deleting)}
+      <DangerousActionModal
+        isOpen={Boolean(deleting)}
         onClose={() => setDeleting(null)}
+        onConfirm={handleDelete}
         title="Confirm Paper Deletion"
-        description="Are you sure you want to delete this subject / paper?"
-        size="sm"
-      >
-        <div className="space-y-4 pt-2">
-          <p className="text-xs text-[#4B5563] leading-relaxed">
-            This will permanently remove <strong>{deleting?.name}</strong> from the academic catalog and clear course associations.
-          </p>
-
-          <div className="flex justify-end gap-2.5 pt-3 border-t border-[#D9DEE5]">
-            <button
-              type="button"
-              onClick={() => setDeleting(null)}
-              className="rounded-lg border border-[#D9DEE5] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#081C2C] hover:bg-[#F1F3F5] transition-colors cursor-pointer"
-            >
-              Cancel
-            </button>
-            <button
-              type="button"
-              onClick={handleDelete}
-              disabled={busy}
-              className="rounded-lg bg-red-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-red-700 transition-colors disabled:opacity-50 cursor-pointer shadow-2xs"
-            >
-              {busy ? "Processing..." : "Delete"}
-            </button>
-          </div>
-        </div>
-      </Modal>
+        itemName={deleting?.name || ""}
+        itemType="Academic Paper / Subject"
+        warningMessage="This will permanently delete this subject from the academic catalog and clear all associated course mappings."
+        loading={busy}
+      />
     </div>
   );
 }

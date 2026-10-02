@@ -13,6 +13,8 @@ import {
   updateCourse,
   type AdminCourse,
 } from "@/services/api";
+import { DangerousActionModal } from "@/components/admin/DangerousActionModal";
+import { logAdminAction } from "@/services/auditService";
 import { AdminHeading } from "./AdminLayout";
 
 export default function ManageCourses() {
@@ -102,6 +104,12 @@ export default function ManageCourses() {
           description: description.trim(),
           isActive,
         });
+        await logAdminAction({
+          action: "COURSE_UPDATE",
+          targetType: "courses",
+          targetId: editing.id,
+          metadata: { name: name.trim(), shortName: shortName.trim() },
+        });
         toast("Course updated successfully", "success");
         setEditing(null);
       } else if (isCreating) {
@@ -114,6 +122,11 @@ export default function ManageCourses() {
           durationSemesters: Number(durationSemesters) || 6,
           description: description.trim(),
           isActive,
+        });
+        await logAdminAction({
+          action: "COURSE_CREATE",
+          targetType: "courses",
+          metadata: { name: name.trim(), shortName: shortName.trim() },
         });
         toast("Course created successfully", "success");
         setIsCreating(false);
@@ -131,6 +144,12 @@ export default function ManageCourses() {
     setBusy(true);
     try {
       await deleteCourse(deleting.id);
+      await logAdminAction({
+        action: "COURSE_DELETE",
+        targetType: "courses",
+        targetId: deleting.id,
+        metadata: { name: deleting.name, shortName: deleting.shortName },
+      });
       toast(`Course ${deleting.shortName || deleting.name} removed/disabled`, "info");
       setDeleting(null);
       coursesQuery.retry();
@@ -398,38 +417,18 @@ export default function ManageCourses() {
         </form>
       </Modal>
 
-      {/* Delete / Disable Confirmation Modal */}
-      <Modal
+      {/* Hardened Dangerous Action Confirmation Modal */}
+      <DangerousActionModal
         open={Boolean(deleting)}
         onClose={() => setDeleting(null)}
-        title="Confirm Removal / Disable"
-        description="Are you sure you want to disable or delete this course?"
-        size="sm"
-      >
-        <div className="space-y-4 pt-2">
-          <p className="text-xs text-[#4B5563] leading-relaxed">
-            If question papers exist for <strong>{deleting?.name}</strong>, it will be safely marked as <strong>Inactive</strong> to prevent breaking archived question papers.
-          </p>
-
-          <div className="flex justify-end gap-2.5 pt-3 border-t border-[#D9DEE5]">
-            <button
-              type="button"
-              onClick={() => setDeleting(null)}
-              className="rounded-lg border border-[#D9DEE5] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#081C2C] hover:bg-[#F1F3F5] transition-colors cursor-pointer"
-            >
-              Cancel
-            </button>
-            <button
-              type="button"
-              onClick={handleDelete}
-              disabled={busy}
-              className="rounded-lg bg-red-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-red-700 transition-colors disabled:opacity-50 cursor-pointer shadow-2xs"
-            >
-              {busy ? "Processing..." : "Confirm"}
-            </button>
-          </div>
-        </div>
-      </Modal>
+        onConfirm={handleDelete}
+        title="Delete Course Programme"
+        description="If question papers exist for this course, it will be safely deactivated or removed. This action cannot be undone."
+        itemName={deleting ? `${deleting.shortName} — ${deleting.name}` : ""}
+        confirmationKeyword="DELETE"
+        confirmButtonText="Delete Course"
+        busy={busy}
+      />
     </div>
   );
 }

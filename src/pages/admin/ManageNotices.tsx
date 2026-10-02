@@ -30,6 +30,8 @@ import {
   type NoticeStatus,
   type NoticeType,
 } from "@/services/noticeService";
+import { DangerousActionModal } from "@/components/admin/DangerousActionModal";
+import { logAdminAction } from "@/services/auditService";
 
 export default function ManageNotices() {
   const toast = useToast();
@@ -61,6 +63,10 @@ export default function ManageNotices() {
   // Live Preview Modal State
   const [previewNotice, setPreviewNotice] = useState<Notice | null>(null);
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
+
+  // Dangerous Action Modal State
+  const [deletingNotice, setDeletingNotice] = useState<Notice | null>(null);
+  const [deleteBusy, setDeleteBusy] = useState(false);
 
   // Load notices
   const loadNotices = async () => {
@@ -211,6 +217,12 @@ export default function ManageNotices() {
           },
           buttons
         );
+        await logAdminAction({
+          action: "NOTICE_UPDATE",
+          targetType: "notices",
+          targetId: editingNotice.id,
+          metadata: { title },
+        });
 
         toast("Notice updated successfully", "success");
       } else {
@@ -239,6 +251,11 @@ export default function ManageNotices() {
           },
           buttons
         );
+        await logAdminAction({
+          action: "NOTICE_CREATE",
+          targetType: "notices",
+          metadata: { title, noticeType },
+        });
 
         toast(
           finalStatus === "published"
@@ -260,6 +277,12 @@ export default function ManageNotices() {
   const handleToggleStatus = async (notice: Notice, newStatus: NoticeStatus) => {
     try {
       await setNoticeStatus(notice.id, newStatus);
+      await logAdminAction({
+        action: "NOTICE_STATUS_CHANGE",
+        targetType: "notices",
+        targetId: notice.id,
+        metadata: { title: notice.title, newStatus },
+      });
       toast(`Notice marked as ${newStatus}`, "success");
       await loadNotices();
     } catch (err: any) {
@@ -267,17 +290,28 @@ export default function ManageNotices() {
     }
   };
 
-  const handleDelete = async (notice: Notice) => {
-    if (!window.confirm(`Are you sure you want to permanently delete "${notice.title}"?`)) {
-      return;
-    }
+  const handleDelete = (notice: Notice) => {
+    setDeletingNotice(notice);
+  };
 
+  const handleConfirmDelete = async () => {
+    if (!deletingNotice) return;
+    setDeleteBusy(true);
     try {
-      await deleteNotice(notice.id, notice.image_storage_key);
+      await deleteNotice(deletingNotice.id, deletingNotice.image_storage_key);
+      await logAdminAction({
+        action: "NOTICE_DELETE",
+        targetType: "notices",
+        targetId: deletingNotice.id,
+        metadata: { title: deletingNotice.title },
+      });
       toast("Notice deleted successfully", "info");
+      setDeletingNotice(null);
       await loadNotices();
     } catch (err: any) {
       toast(err.message || "Failed to delete notice", "error");
+    } finally {
+      setDeleteBusy(false);
     }
   };
 
@@ -747,6 +781,19 @@ export default function ManageNotices() {
         isOpen={isPreviewOpen}
         onClose={() => setIsPreviewOpen(false)}
         isPreview={true}
+      />
+
+      {/* Dangerous Action Confirmation Modal */}
+      <DangerousActionModal
+        open={Boolean(deletingNotice)}
+        onClose={() => setDeletingNotice(null)}
+        onConfirm={handleConfirmDelete}
+        title="Delete Announcement Notice"
+        description="This notice and all associated action buttons will be permanently deleted. This action cannot be undone."
+        itemName={deletingNotice?.title}
+        confirmationKeyword="DELETE"
+        confirmButtonText="Delete Notice Permanently"
+        busy={deleteBusy}
       />
     </div>
   );
