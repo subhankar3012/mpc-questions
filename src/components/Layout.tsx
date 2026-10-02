@@ -3,6 +3,7 @@ import { useEffect, type ReactNode } from "react";
 import { Outlet, useLocation } from "react-router-dom";
 import { cn } from "@/utils/cn";
 import { ActiveNoticeModal } from "./ActiveNoticeModal";
+import { CookieConsent } from "./CookieConsent";
 import { FloatingShareButton } from "./FloatingShareButton";
 import { Footer } from "./Footer";
 import { Navbar } from "./Navbar";
@@ -23,6 +24,7 @@ export function SiteLayout() {
       {!isViewer && <Footer />}
       <FloatingShareButton />
       <ActiveNoticeModal />
+      <CookieConsent />
     </div>
   );
 }

@@ -27,8 +27,10 @@ import Donate from "@/pages/Donate";
 import Home from "@/pages/Home";
 import NotFound from "@/pages/NotFound";
 import PaperViewerPage from "@/pages/PaperViewerPage";
+import Privacy from "@/pages/Privacy";
 import QuestionBank from "@/pages/QuestionBank";
 import Search from "@/pages/Search";
+import Terms from "@/pages/Terms";
 import Upload from "@/pages/Upload";
 import { ADMIN_PATH_SEGMENT } from "@/config/routes";
 
@@ -53,6 +55,8 @@ export default function App() {
               <Route path="donate" element={<Donate />} />
               <Route path="about" element={<About />} />
               <Route path="contact" element={<Contact />} />
+              <Route path="privacy" element={<Privacy />} />
+              <Route path="terms" element={<Terms />} />
               {/* Probe traps: block public scanner bots on common admin URLs */}
               <Route path="admin" element={<NotFound />} />
               <Route path="admin/*" element={<NotFound />} />

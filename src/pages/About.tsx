@@ -83,7 +83,7 @@ export default function About() {
               MPC Questions was established with a singular, information-first mission: help any student find the exact question paper they need within seconds.
             </p>
             <p className="text-[#4B5563]">
-              No advertisements, no mandatory account logins, no paywalls, and no corporate clutter. Just a clean, accessible catalog organized systematically by Course, Semester, Subject, and Academic Year.
+              Free open access, no mandatory account logins, no paywalls, and no corporate clutter. Just a clean, accessible catalog organized systematically by Course, Semester, Subject, and Academic Year.
             </p>
           </div>
 

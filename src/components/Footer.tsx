@@ -11,14 +11,22 @@ import {
 } from "./SocialIcons";
 import { Logo } from "./Logo";
 
-const links = [
+const exploreLinks = [
   { to: "/questions", label: "Question Bank" },
-  { to: "/courses", label: "Courses" },
-  { to: "/upload", label: "Upload" },
+  { to: "/courses", label: "Courses & Syllabus" },
+  { to: "/upload", label: "Contribute Paper" },
   { to: "/docs", label: "Documentation" },
-  { to: "/about", label: "About" },
-  { to: "/contact", label: "Contact" },
-  { to: "/donate", label: "Donate" },
+];
+
+const projectLinks = [
+  { to: "/about", label: "About Repository" },
+  { to: "/contact", label: "Contact & Feedback" },
+  { to: "/donate", label: "Support the Project" },
+];
+
+const legalLinks = [
+  { to: "/privacy", label: "Privacy Policy" },
+  { to: "/terms", label: "Terms of Service" },
 ];
 
 function SocialIcon({ icon }: { icon: string }) {
@@ -66,6 +74,10 @@ export function Footer() {
     } catch {
       window.location.href = routes.admin.dashboard();
     }
+  };
+
+  const openCookiePreferences = () => {
+    window.dispatchEvent(new CustomEvent("open-cookie-settings"));
   };
 
   useEffect(() => {
@@ -156,35 +168,17 @@ export function Footer() {
 
   return (
     <footer className="mt-20 border-t border-line bg-surface">
-      <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-        <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
-          {/* LEFT: Brand & Tagline */}
-          <div>
+      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+        {/* Main Footer Grid */}
+        <div className="grid grid-cols-1 gap-8 md:grid-cols-12 lg:gap-12">
+          {/* Column 1: Brand & Identity (Span 5) */}
+          <div className="md:col-span-5 space-y-3">
             <Logo showSubtext={false} />
-            <p className="mt-2 text-xs font-medium text-ink-muted">
-              Previous Year Questions, All in One Place.
+            <p className="text-xs font-medium text-ink-muted leading-relaxed max-w-sm">
+              Previous Year Questions, All in One Place. A digital, non-commercial academic repository built for students of MPC Autonomous College, Baripada.
             </p>
-          </div>
-
-          {/* RIGHT: Navigation Links & Social Links */}
-          <div className="flex flex-col items-start md:items-end gap-3">
-            <nav aria-label="Footer Navigation">
-              <ul className="flex flex-wrap gap-x-6 gap-y-2 text-xs font-medium">
-                {links.map((l) => (
-                  <li key={l.to}>
-                    <Link
-                      to={l.to}
-                      className="text-ink-secondary hover:text-academic-blue transition-colors"
-                    >
-                      {l.label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </nav>
-
             {activeSocials.length > 0 && (
-              <div className="flex items-center gap-2 pt-1" aria-label="Social Media Links">
+              <div className="flex items-center gap-2 pt-2" aria-label="Social Media Links">
                 {activeSocials.map((s) => (
                   <a
                     key={s.name}
@@ -200,10 +194,76 @@ export function Footer() {
               </div>
             )}
           </div>
+
+          {/* Column 2: Explore (Span 2) */}
+          <div className="md:col-span-3 lg:col-span-2">
+            <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-ink block mb-3">
+              Explore
+            </span>
+            <ul className="space-y-2 text-xs">
+              {exploreLinks.map((l) => (
+                <li key={l.to}>
+                  <Link
+                    to={l.to}
+                    className="text-ink-secondary hover:text-academic-blue transition-colors"
+                  >
+                    {l.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* Column 3: Project (Span 2) */}
+          <div className="md:col-span-2 lg:col-span-2">
+            <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-ink block mb-3">
+              Project
+            </span>
+            <ul className="space-y-2 text-xs">
+              {projectLinks.map((l) => (
+                <li key={l.to}>
+                  <Link
+                    to={l.to}
+                    className="text-ink-secondary hover:text-academic-blue transition-colors"
+                  >
+                    {l.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* Column 4: Legal & Privacy (Span 3) */}
+          <div className="md:col-span-2 lg:col-span-3">
+            <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-ink block mb-3">
+              Legal & Privacy
+            </span>
+            <ul className="space-y-2 text-xs">
+              {legalLinks.map((l) => (
+                <li key={l.to}>
+                  <Link
+                    to={l.to}
+                    className="text-ink-secondary hover:text-academic-blue transition-colors"
+                  >
+                    {l.label}
+                  </Link>
+                </li>
+              ))}
+              <li>
+                <button
+                  type="button"
+                  onClick={openCookiePreferences}
+                  className="text-ink-secondary hover:text-academic-blue transition-colors text-left cursor-pointer"
+                >
+                  Cookie Settings
+                </button>
+              </li>
+            </ul>
+          </div>
         </div>
 
-        {/* Subtle Divider */}
-        <div className="mt-8 border-t border-line/70 pt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between text-xs text-ink-muted">
+        {/* Subtle Bottom Bar */}
+        <div className="mt-10 border-t border-line/70 pt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between text-xs text-ink-muted">
           <p>
             <span
               onClick={handleCopyrightClick}
