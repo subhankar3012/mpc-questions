@@ -142,7 +142,7 @@ export default function Home() {
               className="group inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#2563EB] hover:text-[#1D4ED8]"
             >
               <span>
-                View All {stats.totalCourses > 0 ? `${stats.totalCourses} ` : ""}Programmes
+                View All {stats.totalCourses > 1 ? `${stats.totalCourses - 1}+ ` : stats.totalCourses > 0 ? `${stats.totalCourses} ` : ""}Programmes
               </span>
               <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
             </Link>
@@ -195,8 +195,12 @@ export default function Home() {
               <p className="font-mono text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight">
                 {statsQuery.loading ? (
                   <span className="opacity-40 animate-pulse">...</span>
+                ) : stats.totalPapers > 1 ? (
+                  `${stats.totalPapers - 1}+`
+                ) : stats.totalPapers > 0 ? (
+                  `${stats.totalPapers}+`
                 ) : (
-                  stats.totalPapers
+                  "0"
                 )}
               </p>
               <p className="mt-1 text-xs text-[#98A2B3]">Question Papers Catalogued</p>
@@ -209,8 +213,12 @@ export default function Home() {
               <p className="font-mono text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight">
                 {statsQuery.loading ? (
                   <span className="opacity-40 animate-pulse">...</span>
+                ) : stats.totalCourses > 1 ? (
+                  `${stats.totalCourses - 1}+`
+                ) : stats.totalCourses > 0 ? (
+                  `${stats.totalCourses}+`
                 ) : (
-                  stats.totalCourses
+                  "0"
                 )}
               </p>
               <p className="mt-1 text-xs text-[#98A2B3]">Undergraduate & Master Tracks</p>

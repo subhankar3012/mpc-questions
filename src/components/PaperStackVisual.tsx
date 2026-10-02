@@ -22,7 +22,9 @@ export function PaperStackVisual({
         className="absolute -top-1 right-2 z-30 rounded-full border border-[#D9DEE5] bg-white px-3.5 py-1 text-[11px] font-mono font-bold tracking-wider text-[#081C2C] shadow-paper flex items-center gap-1.5"
       >
         <span className="text-[#2563EB]">●</span>{" "}
-        {paperCount ? `${paperCount} PAPERS ARCHIVED` : "DIGITAL ARCHIVE"}
+        {paperCount
+          ? `${paperCount > 1 ? `${paperCount - 1}+` : paperCount} PAPERS ARCHIVED`
+          : "DIGITAL ARCHIVE"}
       </motion.div>
 
       <motion.div
