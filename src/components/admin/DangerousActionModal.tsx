@@ -16,6 +16,7 @@ interface DangerousActionModalProps {
   confirmButtonText?: string;
   busy?: boolean;
   loading?: boolean;
+  children?: React.ReactNode;
 }
 
 export function DangerousActionModal({
@@ -32,6 +33,7 @@ export function DangerousActionModal({
   confirmButtonText = "Delete Permanently",
   busy = false,
   loading = false,
+  children,
 }: DangerousActionModalProps) {
   const isModalOpen = Boolean(open ?? isOpen);
   const isBusy = Boolean(busy || loading);
@@ -71,6 +73,8 @@ export function DangerousActionModal({
             Target: {itemName} {itemType ? `(${itemType})` : ""}
           </div>
         )}
+
+        {children}
 
         <div>
           <label

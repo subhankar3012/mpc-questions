@@ -3,6 +3,7 @@ import { supabase } from "@/lib/supabase";
 import { isUuid } from "@/lib/uuid";
 import { formatQuestionPaperTitle } from "@/lib/format";
 import type { ExamType, PaperFilters, QuestionPaper } from "@/types";
+import { createPaperTag } from "./paperTagService";
 import { store } from "./store";
 
 export class ApiError extends Error {
@@ -489,6 +490,7 @@ export async function updatePaper(
     uploadedByName?: string;
     courseId?: string;
     paperId?: string;
+    paperName?: string;
   }
 ): Promise<void> {
   if (isUuid(id)) {
@@ -504,8 +506,36 @@ export async function updatePaper(
       if (patch.examType !== undefined) updateObj.exam_type = patch.examType;
       if (patch.note !== undefined) updateObj.note = patch.note;
       if (patch.uploadedByName !== undefined) updateObj.uploaded_by_name = patch.uploadedByName;
-      if (patch.courseId !== undefined && isUuid(patch.courseId)) updateObj.course_id = patch.courseId;
-      if (patch.paperId !== undefined && isUuid(patch.paperId)) updateObj.paper_id = patch.paperId;
+
+      if (patch.courseId !== undefined) {
+        if (isUuid(patch.courseId)) {
+          updateObj.course_id = patch.courseId;
+        } else {
+          const { data: cRow } = await supabase
+            .from("courses")
+            .select("id")
+            .or(`slug.eq.${patch.courseId},short_name.ilike.${patch.courseId}`)
+            .maybeSingle();
+          if (cRow?.id) updateObj.course_id = cRow.id;
+        }
+      }
+
+      if (patch.paperName && patch.paperName.trim()) {
+        try {
+          const pt = await createPaperTag({
+            name: patch.paperName.trim(),
+            code: patch.paperCode || undefined,
+            courseId: updateObj.course_id,
+          });
+          if (pt?.id && isUuid(pt.id)) {
+            updateObj.paper_id = pt.id;
+          }
+        } catch (e) {
+          console.warn("[QuestionPaperService] Error resolving paper tag for update:", e);
+        }
+      } else if (patch.paperId !== undefined && isUuid(patch.paperId)) {
+        updateObj.paper_id = patch.paperId;
+      }
 
       await supabase
         .from("question_papers")
@@ -522,11 +552,73 @@ export async function updatePaper(
       return {
         ...p,
         title: patch.title || p.title,
+        paperName: patch.paperName || p.paperName,
+        subject: patch.paperName || p.subject,
         paperCode: patch.paperCode !== undefined ? patch.paperCode : p.paperCode,
         semester: patch.semester !== undefined ? patch.semester : p.semester,
         year: patch.year ?? p.year,
         examType: patch.examType || p.examType,
         uploadedByName: patch.uploadedByName !== undefined ? patch.uploadedByName : p.uploadedByName,
+        note: patch.note !== undefined ? patch.note : p.note,
+      };
+    });
+  });
+}
+
+/**
+ * Replace all page scans for an existing question paper.
+ * Removes old paper_images rows and inserts new verified WebP storage keys.
+ */
+export async function replacePaperPages(
+  paperId: string,
+  pages: Array<{
+    storageKey: string;
+    fileSize?: number;
+    width?: number;
+    height?: number;
+    originalFilename?: string;
+  }>
+): Promise<void> {
+  if (!isUuid(paperId) || pages.length === 0) {
+    throw new ApiError("invalid", "Invalid paper ID or empty pages list.");
+  }
+
+  // 1. Delete previous page records in paper_images
+  const { error: delErr } = await supabase
+    .from("paper_images")
+    .delete()
+    .eq("question_paper_id", paperId);
+
+  if (delErr) {
+    console.warn("[QuestionPaperService] Warning deleting old pages:", delErr);
+  }
+
+  // 2. Insert new page records
+  const imageRows = pages.map((page, idx) => ({
+    question_paper_id: paperId,
+    storage_key: page.storageKey,
+    page_number: idx + 1,
+    mime_type: "image/webp",
+    file_size: page.fileSize || 0,
+    width: page.width || 1200,
+    height: page.height || 1600,
+    original_filename: page.originalFilename || `page-${idx + 1}.webp`,
+  }));
+
+  const { error: insErr } = await supabase.from("paper_images").insert(imageRows);
+  if (insErr) {
+    throw new ApiError("server", `Failed to save new paper images: ${insErr.message}`);
+  }
+
+  // 3. Update store.ts
+  const newPageUrls = pages.map((p) => `${R2_PUBLIC_BASE}/${p.storageKey}`);
+  store.update((db) => {
+    db.papers = db.papers.map((p) => {
+      if (p.id !== paperId) return p;
+      return {
+        ...p,
+        pages: newPageUrls,
+        pageCount: newPageUrls.length,
       };
     });
   });

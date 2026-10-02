@@ -19,6 +19,7 @@ import ManageStreams from "@/pages/admin/ManageStreams";
 import ManageSubjects from "@/pages/admin/ManageSubjects";
 import PendingUploads from "@/pages/admin/PendingUploads";
 import SecuritySettings from "@/pages/admin/SecuritySettings";
+import SystemSettings from "@/pages/admin/SystemSettings";
 import Contact from "@/pages/Contact";
 import CourseDetailPage from "@/pages/CourseDetailPage";
 import Courses from "@/pages/Courses";
@@ -91,6 +92,7 @@ export default function App() {
               <Route path="donations" element={<ManageDonations />} />
               <Route path="reports" element={<ManageReports />} />
               <Route path="security" element={<SecuritySettings />} />
+              <Route path="settings" element={<SystemSettings />} />
             </Route>
           </Routes>
         </ToastProvider>

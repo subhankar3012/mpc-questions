@@ -39,15 +39,15 @@ import {
   getAdminCourses,
   getAdminCourseTypes,
   getAdminExamTypes,
-  getAdminPapersOverview,
   getAdminSemesters,
   getAdminStats,
   getAdminSubjectTypes,
   getPendingUploads,
+  getQuestions,
   reviewUpload,
 } from "@/services/api";
 import { getAuditLogs, type AdminAuditLogItem } from "@/services/auditService";
-import type { PendingUpload } from "@/types";
+import type { PendingUpload, QuestionPaper } from "@/types";
 import { AdminHeading } from "./AdminLayout";
 
 export default function Dashboard() {
@@ -59,10 +59,11 @@ export default function Dashboard() {
   const streamsQuery = useQuery(getAdminSubjectTypes);
   const coursesQuery = useQuery(getAdminCourses);
   const semestersQuery = useQuery(getAdminSemesters);
-  const papersQuery = useQuery(getAdminPapersOverview);
+  const papersQuery = useQuery(getQuestions);
   const examTypesQuery = useQuery(getAdminExamTypes);
 
   const [previewItem, setPreviewItem] = useState<PendingUpload | null>(null);
+  const [viewingPaper, setViewingPaper] = useState<QuestionPaper | null>(null);
   const [actingId, setActingId] = useState<string | null>(null);
   const [tableSearch, setTableSearch] = useState("");
   const [courseFilter, setCourseFilter] = useState("all");
@@ -110,16 +111,19 @@ export default function Dashboard() {
 
   // Filter papers for recent management table
   const filteredPapers = papersList.filter((p) => {
+    const term = tableSearch.toLowerCase();
     const matchesSearch =
       !tableSearch ||
-      p.title.toLowerCase().includes(tableSearch.toLowerCase()) ||
-      p.courses?.name.toLowerCase().includes(tableSearch.toLowerCase()) ||
-      p.papers?.name.toLowerCase().includes(tableSearch.toLowerCase());
+      p.title.toLowerCase().includes(term) ||
+      (p.paperName && p.paperName.toLowerCase().includes(term)) ||
+      (p.paperCode && p.paperCode.toLowerCase().includes(term)) ||
+      (p.course && p.course.toLowerCase().includes(term)) ||
+      (p.uploadedByName && p.uploadedByName.toLowerCase().includes(term));
 
     const matchesCourse =
       courseFilter === "all" ||
-      p.courses?.short_name.toLowerCase() === courseFilter.toLowerCase() ||
-      p.courses?.name.toLowerCase() === courseFilter.toLowerCase();
+      (p.course && p.course.toLowerCase() === courseFilter.toLowerCase()) ||
+      (p.courseName && p.courseName.toLowerCase() === courseFilter.toLowerCase());
 
     return matchesSearch && matchesCourse;
   });
@@ -146,7 +150,7 @@ export default function Dashboard() {
         {/* Primary Command Actions */}
         <div className="flex flex-wrap items-center gap-3 shrink-0">
           <Link
-            to={routes.admin.questions()}
+            to={`${routes.admin.questions()}?upload=true`}
             className="inline-flex items-center gap-2 rounded-xl bg-[#081C2C] px-4 py-2.5 font-mono text-xs font-bold uppercase tracking-wider text-white shadow-sm hover:bg-[#2563EB] transition-all cursor-pointer"
           >
             <Plus className="h-4 w-4" />
@@ -308,10 +312,11 @@ export default function Dashboard() {
                     className="h-9 rounded-xl border border-[#D9DEE5] bg-[#F8FAFC] px-3 font-mono text-xs text-[#081C2C] focus:border-[#2563EB] focus:bg-white focus:outline-none"
                   >
                     <option value="all">All Degree Tracks</option>
-                    <option value="BCA">BCA</option>
-                    <option value="MCA">MCA</option>
-                    <option value="B.Sc ITM">B.Sc ITM</option>
-                    <option value="B.Com">B.Com</option>
+                    {(coursesQuery.data ?? []).map((c) => (
+                      <option key={c.id} value={c.shortName || c.code || c.name}>
+                        {c.shortName || c.code || c.name} — {c.name}
+                      </option>
+                    ))}
                   </select>
                 </div>
               </div>
@@ -338,7 +343,7 @@ export default function Dashboard() {
                       <th className="py-3 px-4">Subject & Paper</th>
                       <th className="py-3 px-4">Course & Sem</th>
                       <th className="py-3 px-4">Session & Type</th>
-                      <th className="py-3 px-4">Status</th>
+                      <th className="py-3 px-4">Status & Pages</th>
                       <th className="py-3 px-4 text-right">Actions</th>
                     </tr>
                   </thead>
@@ -346,14 +351,14 @@ export default function Dashboard() {
                     {filteredPapers.slice(0, 7).map((p) => (
                       <tr key={p.id} className="hover:bg-[#F8FAFC]/80 transition-colors">
                         <td className="py-3 px-4">
-                          <div className="font-bold text-[#081C2C]">{p.papers?.name || p.title}</div>
+                          <div className="font-bold text-[#081C2C]">{p.paperName || p.title}</div>
                           <div className="font-mono text-[11px] text-[#64748B] mt-0.5">
-                            {p.papers?.code || `ID: ${p.id.substring(0, 8)}`}
+                            {p.paperCode || `ID: ${p.id.substring(0, 8)}`}
                           </div>
                         </td>
                         <td className="py-3 px-4">
                           <span className="font-semibold text-[#081C2C]">
-                            {p.courses?.short_name || p.courses?.name || "Degree"}
+                            {p.course}
                           </span>
                           <span className="text-[#64748B] font-mono text-[11px] block">
                             Semester {p.semester || 1}
@@ -362,7 +367,7 @@ export default function Dashboard() {
                         <td className="py-3 px-4">
                           <span className="font-mono font-bold text-[#081C2C]">{p.year}</span>
                           <span className="ml-1 text-[10px] rounded bg-blue-50 border border-blue-200 text-[#2563EB] px-1.5 py-0.2 font-mono">
-                            {p.exam_type || "Regular"}
+                            {p.examType || "Regular"}
                           </span>
                         </td>
                         <td className="py-3 px-4">
@@ -370,16 +375,27 @@ export default function Dashboard() {
                             <CheckCircle2 className="h-3 w-3" />
                             Approved
                           </span>
+                          <span className="font-mono text-[11px] text-[#64748B] block mt-0.5">
+                            {p.pages?.length || 0} pages
+                          </span>
                         </td>
                         <td className="py-3 px-4 text-right">
                           <div className="inline-flex items-center gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => setViewingPaper(p)}
+                              className="rounded-lg border border-[#D9DEE5] bg-white p-1.5 text-[#64748B] hover:text-[#2563EB] hover:bg-[#F8FAFC] transition-colors shadow-2xs cursor-pointer"
+                              title="Preview Scanned Pages in Admin Console"
+                            >
+                              <Eye className="h-3.5 w-3.5" />
+                            </button>
                             <Link
                               to={`/questions/${p.id}`}
                               target="_blank"
                               className="rounded-lg border border-[#D9DEE5] bg-white p-1.5 text-[#64748B] hover:text-[#2563EB] hover:bg-[#F8FAFC] transition-colors shadow-2xs"
                               title="View Document in Student Reader"
                             >
-                              <Eye className="h-3.5 w-3.5" />
+                              <ExternalLink className="h-3.5 w-3.5" />
                             </Link>
                           </div>
                         </td>
@@ -656,6 +672,107 @@ export default function Dashboard() {
               >
                 Approve & Publish to Archive
               </button>
+            </div>
+          </div>
+        )}
+      </Modal>
+
+      {/* Question Paper In-Panel Preview Modal */}
+      <Modal
+        open={Boolean(viewingPaper)}
+        onClose={() => setViewingPaper(null)}
+        title={viewingPaper ? (viewingPaper.paperName || viewingPaper.title) : ""}
+        description={
+          viewingPaper
+            ? `${viewingPaper.course} • Semester ${viewingPaper.semester || 1} • ${viewingPaper.year} (${viewingPaper.examType}) • ${viewingPaper.pages?.length || 0} Pages`
+            : ""
+        }
+        size="lg"
+      >
+        {viewingPaper && (
+          <div className="space-y-4 pt-2">
+            <div className="flex flex-wrap items-center gap-2 pb-2 border-b border-[#E2E8F0] text-xs">
+              <span className="font-mono bg-blue-50 text-[#2563EB] border border-blue-200 px-2 py-0.5 rounded font-bold">
+                {viewingPaper.course}
+              </span>
+              <span className="font-mono bg-[#F1F3F5] text-[#081C2C] border border-[#D9DEE5] px-2 py-0.5 rounded">
+                Sem {viewingPaper.semester || 1}
+              </span>
+              <span className="font-mono bg-[#F1F3F5] text-[#081C2C] border border-[#D9DEE5] px-2 py-0.5 rounded">
+                Year: {viewingPaper.year}
+              </span>
+              <span className="font-mono bg-[#F1F3F5] text-[#081C2C] border border-[#D9DEE5] px-2 py-0.5 rounded">
+                {viewingPaper.examType}
+              </span>
+              {viewingPaper.paperCode && (
+                <span className="font-mono bg-purple-50 text-purple-700 border border-purple-200 px-2 py-0.5 rounded">
+                  Code: {viewingPaper.paperCode}
+                </span>
+              )}
+              {viewingPaper.uploadedByName && (
+                <span className="text-[#64748B] ml-auto">
+                  Contributor: {viewingPaper.uploadedByName}
+                </span>
+              )}
+            </div>
+
+            <div className="rounded-xl border border-[#D9DEE5] p-3 bg-[#F8FAFC] max-h-[60vh] overflow-y-auto space-y-4">
+              {viewingPaper.pages && viewingPaper.pages.length > 0 ? (
+                viewingPaper.pages.map((p, idx) => (
+                  <div key={idx} className="space-y-1.5">
+                    <div className="flex items-center justify-between text-[11px] font-mono text-[#64748B]">
+                      <span>Page {idx + 1} of {viewingPaper.pages.length}</span>
+                      <a
+                        href={resolvePageSrc(p, viewingPaper)}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="text-[#2563EB] hover:underline inline-flex items-center gap-1"
+                      >
+                        <ExternalLink className="h-3 w-3" />
+                        <span>Open High-Res</span>
+                      </a>
+                    </div>
+                    <img
+                      src={resolvePageSrc(p, viewingPaper)}
+                      alt={`${viewingPaper.paperName || viewingPaper.title} - Page ${idx + 1}`}
+                      className="w-full rounded-lg border border-[#D9DEE5] shadow-xs bg-white"
+                      loading="lazy"
+                    />
+                  </div>
+                ))
+              ) : (
+                <div className="py-12 text-center text-xs text-[#64748B]">
+                  <FileText className="mx-auto h-8 w-8 text-[#94A3B8] mb-2" />
+                  <p className="font-bold text-[#081C2C]">No scanned pages attached</p>
+                  <p className="mt-1">This question paper record has no page images stored.</p>
+                </div>
+              )}
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-2.5 pt-3 border-t border-[#D9DEE5]">
+              <Link
+                to={`/questions/${viewingPaper.id}`}
+                target="_blank"
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#2563EB] hover:underline"
+              >
+                <ExternalLink className="h-3.5 w-3.5" />
+                <span>Open in Student Interactive Reader</span>
+              </Link>
+              <div className="flex items-center gap-2">
+                <Link
+                  to={`${routes.admin.questions()}?edit=${viewingPaper.id}`}
+                  className="rounded-xl border border-[#D9DEE5] bg-white px-3.5 py-2 text-xs font-semibold text-[#081C2C] hover:bg-[#F1F3F5] transition-colors"
+                >
+                  Edit Paper Details
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => setViewingPaper(null)}
+                  className="rounded-xl bg-[#081C2C] px-4 py-2 text-xs font-semibold text-white hover:bg-[#2563EB] transition-colors cursor-pointer shadow-xs"
+                >
+                  Close
+                </button>
+              </div>
             </div>
           </div>
         )}

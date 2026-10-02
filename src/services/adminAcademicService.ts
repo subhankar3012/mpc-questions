@@ -298,19 +298,27 @@ export async function toggleCourseTypeActive(id: string, isActive: boolean): Pro
   await updateCourseType(id, { isActive });
 }
 
-export async function deleteCourseType(id: string): Promise<void> {
-  // Check if any courses depend on this category
-  const { data: courses, error: countError } = await supabase
-    .from("courses")
-    .select("id, name")
-    .eq("course_type_id", id);
+export async function deleteCourseType(id: string, reassignToCategoryId?: string): Promise<void> {
+  if (reassignToCategoryId) {
+    const { error: updateErr } = await supabase
+      .from("courses")
+      .update({ course_type_id: reassignToCategoryId, updated_at: new Date().toISOString() })
+      .eq("course_type_id", id);
+    if (updateErr) throw new Error(`Failed to reassign courses: ${updateErr.message}`);
+  } else {
+    // Check if any courses depend on this category
+    const { data: courses, error: countError } = await supabase
+      .from("courses")
+      .select("id, name")
+      .eq("course_type_id", id);
 
-  if (countError) throw new Error(countError.message);
+    if (countError) throw new Error(countError.message);
 
-  if (courses && courses.length > 0) {
-    throw new Error(
-      `Cannot permanently delete category: ${courses.length} course(s) are assigned to it (e.g., "${courses[0].name}"). Please reassign or delete those courses first, or mark this category as Inactive.`
-    );
+    if (courses && courses.length > 0) {
+      throw new Error(
+        `Cannot delete category directly: ${courses.length} course(s) are assigned to it. Please select a target category to reassign these courses to.`
+      );
+    }
   }
 
   const { error } = await supabase.from("course_types").delete().eq("id", id);

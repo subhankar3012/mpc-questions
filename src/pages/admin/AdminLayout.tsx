@@ -26,6 +26,7 @@ import {
   Menu,
   QrCode,
   Search,
+  Settings,
   Shield,
   ShieldAlert,
   ShieldCheck,
@@ -405,6 +406,7 @@ export default function AdminLayout() {
       links: [
         { to: routes.admin.reports(), label: "Paper Reports", icon: Flag },
         { to: routes.admin.donations(), label: "Donations & UPI", icon: QrCode },
+        { to: routes.admin.settings(), label: "System Settings", icon: Settings },
       ],
     },
     {
@@ -461,6 +463,7 @@ export default function AdminLayout() {
     if (pathname.includes("/admin/exam-types")) return ["Administration", "Academic", "Examination Types"];
     if (pathname.includes("/admin/reports")) return ["Administration", "Operations", "Paper Reports"];
     if (pathname.includes("/admin/donations")) return ["Administration", "Operations", "Donations & UPI"];
+    if (pathname.includes("/admin/settings")) return ["Administration", "Operations", "System Settings"];
     if (pathname.includes("/admin/security")) return ["Administration", "Security", "Security Center & Audit"];
     return ["Administration", "Workspace"];
   };

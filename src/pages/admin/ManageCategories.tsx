@@ -24,7 +24,14 @@ export default function ManageCategories() {
   const [editing, setEditing] = useState<AdminCourseCategory | null>(null);
   const [isCreating, setIsCreating] = useState(false);
   const [deleting, setDeleting] = useState<AdminCourseCategory | null>(null);
+  const [reassignCategoryId, setReassignCategoryId] = useState<string>("");
   const [busy, setBusy] = useState(false);
+
+  const openDelete = (c: AdminCourseCategory) => {
+    setDeleting(c);
+    const other = categories.find((x) => x.id !== c.id);
+    setReassignCategoryId(other ? other.id : "");
+  };
 
   // Form fields
   const [name, setName] = useState("");
@@ -129,13 +136,20 @@ export default function ManageCategories() {
     if (!deleting) return;
     setBusy(true);
     try {
-      await deleteCourseType(deleting.id);
+      const hasAssigned = (deleting.coursesCount ?? 0) > 0;
+      if (hasAssigned && !reassignCategoryId) {
+        toast("Please select a target category to reassign active courses to.", "error");
+        setBusy(false);
+        return;
+      }
+      await deleteCourseType(deleting.id, hasAssigned ? reassignCategoryId : undefined);
       await logAdminAction({
         action: "CATEGORY_DELETE",
         targetType: "category",
         targetId: deleting.id,
         metadata: {
           name: deleting.name,
+          reassignedTo: hasAssigned ? reassignCategoryId : null,
         },
       });
       toast(`Category "${deleting.name}" permanently deleted`, "success");
@@ -245,9 +259,9 @@ export default function ManageCategories() {
                     </button>
                     <button
                       type="button"
-                      onClick={() => setDeleting(c)}
+                      onClick={() => openDelete(c)}
                       className="inline-flex items-center gap-1.5 rounded-lg border border-red-200 bg-red-50/50 px-3 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-100 transition-colors cursor-pointer shadow-2xs"
-                      title={hasAssignedCourses ? "Category has assigned courses" : "Permanently delete category"}
+                      title="Permanently delete category"
                     >
                       <Trash2 className="h-3.5 w-3.5 text-red-600" />
                       <span>Delete</span>
@@ -371,14 +385,39 @@ export default function ManageCategories() {
         itemType="Degree Category"
         description={
           deleting && (deleting.coursesCount ?? 0) > 0
-            ? `Cannot permanently delete: ${deleting.coursesCount} course(s) are assigned to this category. Database foreign keys prevent deleting categories with active courses. Please reassign or delete these courses first, or mark this category as Inactive.`
+            ? `This category has ${deleting.coursesCount} course(s) assigned. Select a target category below to automatically migrate these courses before deleting.`
             : `Are you sure you want to permanently delete "${deleting?.name}"? This action cannot be undone.`
         }
         confirmationKeyword="DELETE"
         confirmButtonText="Delete Category"
         busy={busy}
         loading={busy}
-      />
+      >
+        {deleting && (deleting.coursesCount ?? 0) > 0 && (
+          <div className="space-y-1.5 rounded-xl border border-amber-200 bg-amber-50/70 p-3 text-xs">
+            <label className="block font-bold text-amber-900 uppercase font-mono text-[10px]">
+              Reassign {deleting.coursesCount} Dependent Course(s) To: *
+            </label>
+            <select
+              required
+              value={reassignCategoryId}
+              onChange={(e) => setReassignCategoryId(e.target.value)}
+              className="w-full rounded-lg border border-[#D9DEE5] bg-white px-3 py-1.5 text-xs text-[#081C2C] focus:border-[#2563EB] focus:outline-none"
+            >
+              {categories
+                .filter((x) => x.id !== deleting.id)
+                .map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.name} ({c.slug.toUpperCase()})
+                  </option>
+                ))}
+            </select>
+            <p className="text-[10px] text-amber-800">
+              All courses will be migrated to the selected category automatically.
+            </p>
+          </div>
+        )}
+      </DangerousActionModal>
     </div>
   );
 }

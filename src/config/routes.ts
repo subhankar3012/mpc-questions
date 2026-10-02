@@ -64,6 +64,7 @@ export const routes = {
     donations: () => `${ADMIN_BASE_PATH}/donations`,
     reports: () => `${ADMIN_BASE_PATH}/reports`,
     security: () => `${ADMIN_BASE_PATH}/security`,
+    settings: () => `${ADMIN_BASE_PATH}/settings`,
   },
 } as const;
 
