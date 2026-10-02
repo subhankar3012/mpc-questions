@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from "framer-motion";
-import { BookMarked, BookOpen, FileUp, Home, Layers, Menu, Search, X } from "lucide-react";
+import { BookOpen, FileUp, Layers, Menu, Search, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import { cn } from "@/utils/cn";
@@ -46,10 +46,8 @@ export function Navbar() {
   }, [navigate]);
 
   const navLinks = [
-    { label: "Home", path: "/", icon: Home },
     { label: "Question Bank", path: "/questions", icon: BookOpen },
     { label: "Courses", path: "/courses", icon: Layers },
-    { label: "Docs", path: "/docs", icon: BookMarked },
     { label: "Upload", path: "/upload", icon: FileUp },
   ];
 
@@ -79,7 +77,7 @@ export function Navbar() {
           {/* CENTER & RIGHT: Clean University Navigation */}
           <div className="flex items-center gap-6 sm:gap-8">
             <nav
-              className="hidden md:flex items-center gap-6"
+              className="hidden md:flex items-center gap-1.5"
               aria-label="Main Navigation"
             >
               {navLinks.map((item) => (
@@ -88,24 +86,14 @@ export function Navbar() {
                   to={item.path}
                   className={({ isActive }) =>
                     cn(
-                      "group relative py-1 text-[14px] font-semibold transition-colors",
+                      "px-3.5 py-1.5 rounded-lg text-sm font-semibold transition-all duration-150 cursor-pointer",
                       isActive
-                        ? "text-[#2563EB]"
-                        : "text-[#111827] hover:text-[#2563EB]",
+                        ? "bg-[#081C2C] text-white shadow-xs font-bold"
+                        : "text-[#4B5563] hover:text-[#081C2C] hover:bg-[#E5E9EF]/80",
                     )
                   }
                 >
-                  {({ isActive }) => (
-                    <>
-                      <span>{item.label}</span>
-                      {isActive && (
-                        <motion.span
-                          layoutId="nav-underline"
-                          className="absolute -bottom-1 left-0 right-0 h-[2px] bg-[#2563EB] rounded-full"
-                        />
-                      )}
-                    </>
-                  )}
+                  <span>{item.label}</span>
                 </NavLink>
               ))}
             </nav>
@@ -153,46 +141,26 @@ export function Navbar() {
             transition={{ duration: 0.2, ease: "easeOut" }}
             className="border-b border-[#D9DEE5] bg-white px-5 py-5 md:hidden shadow-paper"
           >
-            <nav className="flex flex-col space-y-2" aria-label="Mobile Navigation">
-              <NavLink
-                to="/"
-                onClick={() => setMobileMenuOpen(false)}
-                className={({ isActive }) =>
-                  cn(
-                    "flex items-center justify-between rounded-xl px-4 py-3 text-sm font-bold transition-colors",
-                    isActive
-                      ? "bg-blue-50 text-[#2563EB]"
-                      : "text-[#081C2C] hover:bg-[#F1F3F5]",
-                  )
-                }
-              >
-                <span className="flex items-center gap-3">
-                  <Home className="h-4 w-4 text-[#667085]" />
-                  <span>Home</span>
-                </span>
-                <span className="text-[#667085] text-xs font-mono">→</span>
-              </NavLink>
-
-              {navLinks
-                .filter((item) => item.path !== "/")
-                .map((item) => (
+            <nav className="flex flex-col space-y-1.5" aria-label="Mobile Navigation">
+              {navLinks.map((item) => (
                 <NavLink
                   key={item.path}
                   to={item.path}
+                  onClick={() => setMobileMenuOpen(false)}
                   className={({ isActive }) =>
                     cn(
-                      "flex items-center justify-between rounded-xl px-4 py-3 text-sm font-bold transition-colors",
+                      "flex items-center justify-between rounded-xl px-4 py-3 text-sm font-semibold transition-all",
                       isActive
-                        ? "bg-blue-50 text-[#2563EB]"
+                        ? "bg-[#081C2C] text-white shadow-xs font-bold"
                         : "text-[#081C2C] hover:bg-[#F1F3F5]",
                     )
                   }
                 >
                   <span className="flex items-center gap-3">
-                    <item.icon className="h-4 w-4 text-[#667085]" />
+                    <item.icon className="h-4 w-4" />
                     <span>{item.label}</span>
                   </span>
-                  <span className="text-[#667085] text-xs font-mono">→</span>
+                  <span className="text-xs font-mono opacity-60">→</span>
                 </NavLink>
               ))}
 

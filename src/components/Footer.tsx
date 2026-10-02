@@ -11,17 +11,19 @@ import {
 } from "./SocialIcons";
 import { Logo } from "./Logo";
 
-const exploreLinks = [
+const archiveLinks = [
+  { to: "/", label: "Home" },
   { to: "/questions", label: "Question Bank" },
   { to: "/question-papers", label: "Question Papers Index" },
-  { to: "/subjects", label: "Subjects & Topics" },
+  { to: "/search", label: "Search Archive" },
   { to: "/years", label: "Examination Years" },
-  { to: "/courses", label: "Courses & Syllabus" },
-  { to: "/upload", label: "Contribute Paper" },
-  { to: "/docs", label: "Documentation" },
+  { to: "/subjects", label: "Subjects & Topics" },
 ];
 
-const projectLinks = [
+const academicLinks = [
+  { to: "/courses", label: "Courses & Syllabus" },
+  { to: "/docs", label: "Documentation & Guides" },
+  { to: "/upload", label: "Contribute Paper" },
   { to: "/about", label: "About Repository" },
   { to: "/contact", label: "Contact & Feedback" },
   { to: "/donate", label: "Support the Project" },
@@ -173,9 +175,9 @@ export function Footer() {
     <footer className="mt-20 border-t border-line bg-surface">
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
         {/* Main Footer Grid */}
-        <div className="grid grid-cols-1 gap-8 md:grid-cols-12 lg:gap-12">
-          {/* Column 1: Brand & Identity (Span 5) */}
-          <div className="md:col-span-5 space-y-3">
+        <div className="grid grid-cols-1 gap-8 md:grid-cols-12 lg:gap-10">
+          {/* Column 1: Brand & Identity (Span 4) */}
+          <div className="md:col-span-4 space-y-3">
             <Logo showSubtext={false} />
             <p className="text-xs font-medium text-ink-muted leading-relaxed max-w-sm">
               Previous Year Questions, All in One Place. A digital, non-commercial academic repository built for students of MPC Autonomous College, Baripada.
@@ -189,7 +191,7 @@ export function Footer() {
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label={s.ariaLabel}
-                    className="grid h-7 w-7 place-items-center rounded-lg border border-line bg-surface text-ink-muted hover:border-academic-blue hover:text-academic-blue transition-colors focus:outline-none focus:ring-1 focus:ring-academic-blue"
+                    className="grid h-7 w-7 place-items-center rounded-lg border border-line bg-surface text-ink-muted hover:border-[#081C2C] hover:text-[#081C2C] transition-colors focus:outline-none focus:ring-1 focus:ring-[#081C2C]"
                   >
                     <SocialIcon icon={s.icon} />
                   </a>
@@ -198,17 +200,17 @@ export function Footer() {
             )}
           </div>
 
-          {/* Column 2: Explore (Span 2) */}
-          <div className="md:col-span-3 lg:col-span-2">
-            <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-ink block mb-3">
-              Explore
+          {/* Column 2: Question Archive (Span 3) */}
+          <div className="md:col-span-3">
+            <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#081C2C] block mb-3">
+              Question Archive
             </span>
             <ul className="space-y-2 text-xs">
-              {exploreLinks.map((l) => (
+              {archiveLinks.map((l) => (
                 <li key={l.to}>
                   <Link
                     to={l.to}
-                    className="text-ink-secondary hover:text-academic-blue transition-colors"
+                    className="text-[#4B5563] hover:text-[#081C2C] hover:translate-x-0.5 transition-all inline-block"
                   >
                     {l.label}
                   </Link>
@@ -217,17 +219,17 @@ export function Footer() {
             </ul>
           </div>
 
-          {/* Column 3: Project (Span 2) */}
-          <div className="md:col-span-2 lg:col-span-2">
-            <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-ink block mb-3">
-              Project
+          {/* Column 3: Academic & Community (Span 3) */}
+          <div className="md:col-span-3">
+            <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#081C2C] block mb-3">
+              Academics & Support
             </span>
             <ul className="space-y-2 text-xs">
-              {projectLinks.map((l) => (
+              {academicLinks.map((l) => (
                 <li key={l.to}>
                   <Link
                     to={l.to}
-                    className="text-ink-secondary hover:text-academic-blue transition-colors"
+                    className="text-[#4B5563] hover:text-[#081C2C] hover:translate-x-0.5 transition-all inline-block"
                   >
                     {l.label}
                   </Link>
@@ -236,17 +238,17 @@ export function Footer() {
             </ul>
           </div>
 
-          {/* Column 4: Legal & Privacy (Span 3) */}
-          <div className="md:col-span-2 lg:col-span-3">
-            <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-ink block mb-3">
-              Legal & Privacy
+          {/* Column 4: Legal & Policy (Span 2) */}
+          <div className="md:col-span-2">
+            <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#081C2C] block mb-3">
+              Legal & Policy
             </span>
             <ul className="space-y-2 text-xs">
               {legalLinks.map((l) => (
                 <li key={l.to}>
                   <Link
                     to={l.to}
-                    className="text-ink-secondary hover:text-academic-blue transition-colors"
+                    className="text-[#4B5563] hover:text-[#081C2C] hover:translate-x-0.5 transition-all inline-block"
                   >
                     {l.label}
                   </Link>
@@ -256,7 +258,7 @@ export function Footer() {
                 <button
                   type="button"
                   onClick={openCookiePreferences}
-                  className="text-ink-secondary hover:text-academic-blue transition-colors text-left cursor-pointer"
+                  className="text-[#4B5563] hover:text-[#081C2C] hover:translate-x-0.5 transition-all text-left cursor-pointer inline-block"
                 >
                   Cookie Settings
                 </button>

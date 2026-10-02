@@ -276,12 +276,10 @@ async function main() {
           <a href="/" class="flex items-center gap-3">
             <span class="font-extrabold text-[#081C2C] text-lg tracking-tight">MPC QUESTIONS</span>
           </a>
-          <nav class="flex items-center gap-4 text-xs font-mono font-bold">
-            <a href="/questions" class="hover:text-[#2563EB]">QUESTION BANK</a>
-            <a href="/subjects" class="hover:text-[#2563EB]">SUBJECTS</a>
-            <a href="/years" class="hover:text-[#2563EB]">YEARS</a>
-            <a href="/courses" class="hover:text-[#2563EB]">COURSES</a>
-            <a href="/docs" class="hover:text-[#2563EB]">DOCS</a>
+          <nav class="flex items-center gap-1.5 text-xs font-mono font-bold">
+            <a href="/questions" class="px-3.5 py-1.5 rounded-lg text-[#4B5563] hover:text-[#081C2C] hover:bg-[#E5E9EF]/80 transition-all">QUESTION BANK</a>
+            <a href="/courses" class="px-3.5 py-1.5 rounded-lg text-[#4B5563] hover:text-[#081C2C] hover:bg-[#E5E9EF]/80 transition-all">COURSES</a>
+            <a href="/upload" class="px-3.5 py-1.5 rounded-lg text-[#4B5563] hover:text-[#081C2C] hover:bg-[#E5E9EF]/80 transition-all">UPLOAD</a>
           </nav>
         </div>
       </header>
@@ -642,12 +640,10 @@ async function main() {
         <a href="/" class="flex items-center gap-3">
           <span class="font-extrabold text-[#081C2C] text-lg tracking-tight">MPC QUESTIONS</span>
         </a>
-        <nav class="flex items-center gap-4 text-xs font-mono font-bold">
-          <a href="/questions" class="hover:text-[#2563EB]">QUESTION BANK</a>
-          <a href="/subjects" class="hover:text-[#2563EB]">SUBJECTS</a>
-          <a href="/years" class="hover:text-[#2563EB]">YEARS</a>
-          <a href="/courses" class="hover:text-[#2563EB]">COURSES</a>
-          <a href="/docs" class="hover:text-[#2563EB]">DOCS</a>
+        <nav class="flex items-center gap-1.5 text-xs font-mono font-bold">
+          <a href="/questions" class="px-3.5 py-1.5 rounded-lg text-[#4B5563] hover:text-[#081C2C] hover:bg-[#E5E9EF]/80 transition-all">QUESTION BANK</a>
+          <a href="/courses" class="px-3.5 py-1.5 rounded-lg text-[#4B5563] hover:text-[#081C2C] hover:bg-[#E5E9EF]/80 transition-all">COURSES</a>
+          <a href="/upload" class="px-3.5 py-1.5 rounded-lg text-[#4B5563] hover:text-[#081C2C] hover:bg-[#E5E9EF]/80 transition-all">UPLOAD</a>
         </nav>
       </div>
     </header>
