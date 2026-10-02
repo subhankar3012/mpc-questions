@@ -361,7 +361,10 @@ export default function SecuritySettings() {
                 {hasMfa ? (
                   <button
                     type="button"
-                    onClick={() => factors[0]?.id && handleDisableMfa(factors[0].id)}
+                    onClick={() => {
+                      const verified = factors.find((f) => f.status === "verified") || factors[0];
+                      if (verified?.id) handleDisableMfa(verified.id);
+                    }}
                     className="rounded-lg border border-red-200 bg-red-50 px-3.5 py-2 font-mono text-xs font-semibold text-red-700 hover:bg-red-100 transition-colors cursor-pointer"
                   >
                     Remove 2FA

@@ -36,7 +36,7 @@ import {
 } from "@/lib/rateLimit";
 import { useAdminSession } from "@/hooks/useAdminSession";
 import { logAdminAction } from "@/services/auditService";
-import { getMfaFactors, verifyMfaChallenge } from "@/services/mfaService";
+import { checkMfaRequirement, getMfaFactors, verifyMfaChallenge } from "@/services/mfaService";
 
 interface NavSection {
   title?: string;
@@ -86,16 +86,43 @@ export default function AdminLayout() {
 
   useEffect(() => {
     const verifySession = async (s: any) => {
-      if (s?.user) {
-        if (s.user.email?.toLowerCase() !== "subhankardas1534@gmail.com") {
-          console.warn("[AdminAuth] Unauthorized account session rejected.");
-          await supabase.auth.signOut();
+      if (!s?.user) {
+        setSession(null);
+        setPendingSession(null);
+        setMfaStep(false);
+        setAuthLoading(false);
+        return;
+      }
+
+      if (s.user.email?.toLowerCase() !== "subhankardas1534@gmail.com") {
+        console.warn("[AdminAuth] Unauthorized account session rejected.");
+        await supabase.auth.signOut();
+        setSession(null);
+        setPendingSession(null);
+        setMfaStep(false);
+        setAuthLoading(false);
+        return;
+      }
+
+      try {
+        const mfaStatus = await checkMfaRequirement();
+        if (mfaStatus.isMfaEnforced && mfaStatus.factorId) {
+          setPendingSession(s);
+          setMfaFactorId(mfaStatus.factorId);
+          setMfaStep(true);
+          setMfaCode("");
+          setMfaError("");
           setSession(null);
           setAuthLoading(false);
           return;
         }
+      } catch (err) {
+        console.warn("[AdminAuth] MFA verification check error:", err);
       }
+
       setSession(s);
+      setPendingSession(null);
+      setMfaStep(false);
       setAuthLoading(false);
     };
 
@@ -105,8 +132,15 @@ export default function AdminLayout() {
 
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, s) => {
-      verifySession(s);
+    } = supabase.auth.onAuthStateChange((event, s) => {
+      if (event === "SIGNED_OUT") {
+        setSession(null);
+        setPendingSession(null);
+        setMfaStep(false);
+        setAuthLoading(false);
+      } else {
+        verifySession(s);
+      }
     });
 
     return () => subscription.unsubscribe();
@@ -168,18 +202,15 @@ export default function AdminLayout() {
         }
 
         // Check if Admin has MFA / TOTP enabled
-        const mfaRes = await getMfaFactors();
-        const totpFactor = mfaRes.factors.find(
-          (f) => f.factorType === "totp" && f.status === "verified"
-        );
-
-        if (totpFactor) {
+        const mfaStatus = await checkMfaRequirement();
+        if (mfaStatus.isMfaEnforced && mfaStatus.factorId) {
           // Require Step-Up Authenticator Code
           setPendingSession(data.session);
-          setMfaFactorId(totpFactor.id);
+          setMfaFactorId(mfaStatus.factorId);
           setMfaStep(true);
           setMfaCode("");
           setMfaError("");
+          setSession(null);
         } else {
           resetAdminLoginLock();
           setSession(data.session);
@@ -208,7 +239,8 @@ export default function AdminLayout() {
       const res = await verifyMfaChallenge(mfaFactorId, mfaCode);
       if (res.success) {
         resetAdminLoginLock();
-        setSession(pendingSession);
+        const { data: { session: freshSession } } = await supabase.auth.getSession();
+        setSession(freshSession || pendingSession);
         setPendingSession(null);
         setMfaStep(false);
         await logAdminAction({
