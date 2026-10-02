@@ -312,10 +312,10 @@ export default function CourseDetailPage() {
                   </span>
                   <Link
                     to={routes.questions({ course: course.id, semester: selectedSemester || undefined })}
-                    className="font-bold text-[#2563EB] hover:underline inline-flex items-center gap-1"
+                    className="font-bold text-[#2563EB] hover:text-[#1D4ED8] transition-colors inline-flex items-center gap-1 group no-underline"
                   >
                     <span>View in Question Bank</span>
-                    <ArrowRight className="h-3 w-3" />
+                    <ArrowRight className="h-3 w-3 transition-transform group-hover:translate-x-0.5" />
                   </Link>
                 </div>
 
@@ -375,7 +375,7 @@ export default function CourseDetailPage() {
                   <div className="pt-2 border-t border-[#D9DEE5]/60 text-center">
                     <Link
                       to={routes.courses()}
-                      className="font-mono text-xs font-bold text-[#2563EB] hover:underline"
+                      className="font-mono text-xs font-bold text-[#2563EB] hover:text-[#1D4ED8] transition-colors inline-block"
                     >
                       View all {allCoursesQuery.data?.length || 9} programmes →
                     </Link>

@@ -60,6 +60,32 @@ body {
   overflow-x: hidden;
 }
 
+/* Universal Link Reset: Eliminate all browser default & hover underlines across the entire website */
+a,
+a:hover,
+a:focus,
+a:active,
+a:visited,
+button,
+button:hover,
+.group,
+.group:hover,
+.group:hover * {
+  text-decoration: none !important;
+}
+
+/* Ensure child elements inside links never inherit underlines */
+a *,
+a:hover * {
+  text-decoration: none !important;
+}
+
+/* Opt-in only for inline prose article body paragraphs */
+.prose-notice a,
+.prose a {
+  text-decoration: underline !important;
+}
+
 /* Subtle academic paper grid pattern */
 .bg-archive-grid {
   background-image: radial-gradient(rgba(8, 28, 44, 0.08) 1px, transparent 1px);

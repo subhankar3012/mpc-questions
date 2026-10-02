@@ -828,7 +828,7 @@ export default function Upload() {
                     <button
                       type="button"
                       onClick={() => setConfirmedPaper(null)}
-                      className="text-[11px] font-semibold text-emerald-900 underline hover:text-red-700 ml-2 cursor-pointer"
+                      className="text-[11px] font-semibold text-emerald-900 hover:text-red-700 transition-colors ml-2 cursor-pointer"
                     >
                       Clear
                     </button>
@@ -1006,7 +1006,7 @@ export default function Upload() {
                       <Link
                         to={`/questions/${duplicateWarning.existingId}`}
                         target="_blank"
-                        className="mt-2 inline-flex items-center gap-1 font-semibold text-red-700 underline hover:text-red-900"
+                        className="mt-2 inline-flex items-center gap-1 font-semibold text-red-700 hover:text-red-900 transition-colors"
                       >
                         <span>View existing archived paper</span>
                         <ArrowRight className="h-3 w-3" />

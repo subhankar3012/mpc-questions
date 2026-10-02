@@ -183,7 +183,7 @@ export default function NotFound() {
             <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-6 border-t border-[#E5E7EB] text-xs text-[#9CA3AF]">
               <div>
                 If you believe this document should exist in the repository, you can{" "}
-                <Link to="/contact" className="text-[#2563EB] font-semibold hover:underline">
+                <Link to="/contact" className="text-[#2563EB] font-semibold hover:text-[#1D4ED8] transition-colors">
                   contact our moderation team
                 </Link>
                 .

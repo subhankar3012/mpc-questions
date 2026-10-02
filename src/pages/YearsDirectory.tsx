@@ -126,25 +126,22 @@ export default function YearsDirectory() {
                 .map((year) => {
                   const list = yearsMap.get(year) || [];
                   return (
-                    <article
+                    <Link
                       key={year}
-                      className="group rounded-2xl border border-[#D9DEE5] bg-white p-6 shadow-paper transition-all hover:border-[#2563EB] hover:shadow-subtle"
+                      to={`/years/${year}`}
+                      className="group block rounded-2xl border border-[#D9DEE5] bg-white p-6 shadow-paper transition-all duration-300 hover:-translate-y-1 hover:border-[#2563EB] hover:shadow-paper-elevated no-underline"
                     >
-                      <span className="font-mono text-3xl font-black text-[#081C2C] group-hover:text-[#2563EB] transition-colors">
+                      <span className="font-mono text-3xl font-black text-[#081C2C] group-hover:text-[#2563EB] transition-colors duration-200">
                         {year}
                       </span>
                       <p className="mt-2 text-xs text-[#667085]">
                         {list.length} question paper{list.length > 1 ? "s" : ""} catalogued
                       </p>
-                      <div className="mt-4 pt-3 border-t border-[#E5E7EB]">
-                        <Link
-                          to={`/years/${year}`}
-                          className="font-mono text-xs font-bold text-[#2563EB] hover:underline"
-                        >
-                          VIEW {year} PAPERS →
-                        </Link>
+                      <div className="mt-4 pt-3 border-t border-[#E5E7EB] flex items-center justify-between text-xs font-mono font-bold text-[#2563EB]">
+                        <span>VIEW {year} PAPERS</span>
+                        <span className="transition-transform duration-200 group-hover:translate-x-1">→</span>
                       </div>
-                    </article>
+                    </Link>
                   );
                 })}
             </div>

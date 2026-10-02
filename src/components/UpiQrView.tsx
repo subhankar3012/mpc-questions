@@ -106,7 +106,7 @@ export function UpiQrView({
         <button
           type="button"
           onClick={() => setUseStatic(!useStatic)}
-          className="inline-flex items-center gap-1 text-[11px] font-mono text-[#667085] hover:text-[#2563EB] transition-colors underline cursor-pointer"
+          className="inline-flex items-center gap-1 text-[11px] font-mono text-[#667085] hover:text-[#2563EB] transition-colors cursor-pointer"
         >
           <RefreshCw className="h-3 w-3" />
           <span>{useStatic ? "Switch to ₹" + amount + " Auto-QR" : "Show Original Static QR"}</span>

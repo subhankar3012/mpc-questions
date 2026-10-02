@@ -152,7 +152,7 @@ export default function Contact() {
                 <span>Notice for Rights Holders & Faculty</span>
               </div>
               Please include the direct URL or title of the paper, your institution or relationship to the material, and the reason for removal. Our team will review and take prompt action in accordance with our{" "}
-              <Link to="/terms" className="underline font-semibold text-amber-950">
+              <Link to="/terms" className="font-semibold text-amber-950 hover:text-amber-800 transition-colors">
                 Terms of Service
               </Link>.
             </div>

@@ -203,7 +203,7 @@ export function PaperViewer({ pages, title, onDownload, downloading, className, 
                 <button
                   type="button"
                   onClick={() => setFailed((f) => ({ ...f, [page]: false }))}
-                  className="mt-3 font-mono text-xs text-[#2563EB] hover:underline"
+                  className="mt-3 font-mono text-xs font-bold text-[#2563EB] hover:text-[#1D4ED8] transition-colors cursor-pointer"
                 >
                   Retry loading
                 </button>

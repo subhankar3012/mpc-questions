@@ -254,7 +254,7 @@ export default function MaintenanceModePage({ settings }: MaintenanceModePagePro
                 <span>Urgent inquiries:</span>
                 <a
                   href={`mailto:${contactEmail}`}
-                  className="font-mono text-[#2563EB] hover:underline font-bold"
+                  className="font-mono text-[#2563EB] hover:text-[#1D4ED8] transition-colors font-bold"
                 >
                   {contactEmail}
                 </a>

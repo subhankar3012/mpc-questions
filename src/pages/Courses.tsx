@@ -214,7 +214,7 @@ export default function Courses() {
               <button
                 type="button"
                 onClick={() => setCourseSearch("")}
-                className="font-mono text-xs font-semibold text-[#2563EB] hover:underline cursor-pointer mr-2"
+                className="font-mono text-xs font-semibold text-[#2563EB] hover:text-[#1D4ED8] transition-colors cursor-pointer mr-2"
               >
                 Clear Search
               </button>

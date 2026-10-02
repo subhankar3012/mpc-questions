@@ -193,31 +193,30 @@ export default function SubjectsDirectory() {
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               {Array.from(subjectsMap.values()).map((sub) => (
-                <article
+                <Link
                   key={sub.slug}
-                  className="group rounded-2xl border border-[#D9DEE5] bg-white p-5 shadow-paper transition-all hover:border-[#2563EB] hover:shadow-subtle"
+                  to={`/subjects/${sub.slug}`}
+                  className="group block rounded-2xl border border-[#D9DEE5] bg-white p-5 shadow-paper transition-all duration-300 hover:-translate-y-1 hover:border-[#2563EB] hover:shadow-paper-elevated no-underline"
                 >
                   <div className="flex items-center gap-2 mb-2 font-mono text-[11px] text-[#2563EB] font-bold">
                     <span>{sub.course} SEMESTER {sub.semester}</span>
                   </div>
-                  <h2 className="text-base font-bold text-[#081C2C] group-hover:text-[#2563EB] transition-colors">
-                    <Link to={`/subjects/${sub.slug}`}>{sub.name}</Link>
+                  <h2 className="text-base font-bold text-[#081C2C] group-hover:text-[#2563EB] transition-colors duration-200">
+                    {sub.name}
                   </h2>
                   <p className="mt-1 text-xs text-[#667085]">
                     {sub.papers.length} question paper{sub.papers.length > 1 ? "s" : ""} catalogued across {sub.years.length} year{sub.years.length > 1 ? "s" : ""}.
                   </p>
-                  <div className="mt-4 pt-3 border-t border-[#E5E7EB] flex items-center justify-between">
-                    <span className="font-mono text-xs text-[#667085]">
+                  <div className="mt-4 pt-3 border-t border-[#E5E7EB] flex items-center justify-between text-xs font-mono font-bold text-[#2563EB]">
+                    <span className="text-[#667085] font-normal">
                       {sub.years.sort((a, b) => b - a).join(", ")}
                     </span>
-                    <Link
-                      to={`/subjects/${sub.slug}`}
-                      className="font-mono text-xs font-bold text-[#2563EB] hover:underline"
-                    >
-                      EXPLORE →
-                    </Link>
+                    <span className="inline-flex items-center gap-1">
+                      <span>EXPLORE</span>
+                      <span className="transition-transform duration-200 group-hover:translate-x-1">→</span>
+                    </span>
                   </div>
-                </article>
+                </Link>
               ))}
             </div>
           </div>

@@ -175,7 +175,7 @@ export default function Privacy() {
                       href="https://adssettings.google.com/"
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-[#2563EB] underline font-semibold inline-flex items-center gap-0.5"
+                      className="text-[#2563EB] hover:text-[#1D4ED8] font-semibold inline-flex items-center gap-0.5 transition-colors"
                     >
                       Google Ads Settings <ExternalLink className="h-3 w-3 inline" />
                     </a>
@@ -184,7 +184,7 @@ export default function Privacy() {
                       href="https://www.aboutads.info/choices/"
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-[#2563EB] underline font-semibold inline-flex items-center gap-0.5"
+                      className="text-[#2563EB] hover:text-[#1D4ED8] font-semibold inline-flex items-center gap-0.5 transition-colors"
                     >
                       aboutads.info choices <ExternalLink className="h-3 w-3 inline" />
                     </a>
@@ -196,7 +196,7 @@ export default function Privacy() {
                       href="https://policies.google.com/technologies/partner-sites"
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-[#2563EB] underline font-semibold inline-flex items-center gap-0.5"
+                      className="text-[#2563EB] hover:text-[#1D4ED8] font-semibold inline-flex items-center gap-0.5 transition-colors"
                     >
                       policies.google.com/technologies/partner-sites <ExternalLink className="h-3 w-3 inline" />
                     </a>

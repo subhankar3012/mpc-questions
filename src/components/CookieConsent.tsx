@@ -115,7 +115,7 @@ export function CookieConsent() {
                   </h3>
                   <p className="mt-1 text-xs leading-relaxed text-[#4B5563]">
                     We use essential cookies to maintain archive performance, and optional cookies to analyze traffic and display relevant advertisements that help keep this student repository 100% free. Learn more in our{" "}
-                    <Link to="/privacy" className="text-[#2563EB] underline hover:text-[#081C2C]">
+                    <Link to="/privacy" className="text-[#2563EB] font-medium hover:text-[#081C2C] transition-colors">
                       Privacy Policy
                     </Link>.
                   </p>
@@ -138,7 +138,7 @@ export function CookieConsent() {
                     <button
                       type="button"
                       onClick={() => setShowModal(true)}
-                      className="inline-flex items-center gap-1 px-2 py-1 font-mono text-xs font-semibold text-[#2563EB] hover:underline cursor-pointer"
+                      className="inline-flex items-center gap-1 px-2 py-1 font-mono text-xs font-semibold text-[#2563EB] hover:text-[#1D4ED8] transition-colors cursor-pointer"
                     >
                       <Sliders className="h-3 w-3" />
                       <span>CUSTOMIZE</span>
@@ -263,7 +263,7 @@ export function CookieConsent() {
                     href="https://policies.google.com/technologies/partner-sites"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 text-[11px] font-medium text-[#2563EB] hover:underline"
+                    className="inline-flex items-center gap-1 text-[11px] font-medium text-[#2563EB] hover:text-[#1D4ED8] transition-colors"
                   >
                     <span>How Google uses information from sites that use its services</span>
                     <ExternalLink className="h-3 w-3" />

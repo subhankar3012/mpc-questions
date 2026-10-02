@@ -382,7 +382,7 @@ export default function Search() {
                 <button
                   type="button"
                   onClick={() => applyDidYouMean(didYouMean)}
-                  className="font-bold text-[#2563EB] underline hover:text-[#1D4ED8] cursor-pointer"
+                  className="font-bold text-[#2563EB] hover:text-[#1D4ED8] transition-colors cursor-pointer"
                 >
                   {didYouMean}
                 </button>

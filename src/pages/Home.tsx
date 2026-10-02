@@ -154,29 +154,29 @@ export default function Home() {
               <Link
                 key={cat.num}
                 to={cat.path}
-                className="group relative flex flex-col justify-between rounded-2xl border border-[#D9DEE5] bg-white p-6 sm:p-7 shadow-paper transition-all duration-200 hover:-translate-y-1 hover:border-[#2563EB] hover:shadow-paper-elevated"
+                className="group relative flex flex-col justify-between rounded-2xl border border-[#D9DEE5] bg-white p-6 sm:p-7 shadow-paper transition-all duration-300 hover:-translate-y-1.5 hover:border-[#2563EB] hover:shadow-paper-elevated no-underline"
               >
                 <div>
-                  {/* Top-left bold numbering & thin blue accent line */}
+                  {/* Top-left bold numbering & expanding blue accent line */}
                   <div className="flex items-center justify-between mb-4">
-                    <span className="font-mono text-2xl font-black tracking-tighter text-[#081C2C] group-hover:text-[#2563EB] transition-colors">
+                    <span className="font-mono text-2xl font-black tracking-tighter text-[#081C2C] group-hover:text-[#2563EB] transition-colors duration-200">
                       {cat.num}
                     </span>
-                    <span className="h-[2px] w-8 bg-[#2563EB] transition-all group-hover:w-12" />
+                    <span className="h-[2px] w-8 bg-[#2563EB] rounded-full transition-all duration-300 group-hover:w-14" />
                   </div>
 
-                  <h3 className="text-xl font-extrabold tracking-tight text-[#081C2C] group-hover:text-[#2563EB] transition-colors">
+                  <h3 className="text-xl font-extrabold tracking-tight text-[#081C2C] group-hover:text-[#2563EB] transition-colors duration-200">
                     {cat.title}
                   </h3>
 
-                  <p className="mt-2 text-xs font-medium text-[#667085] leading-relaxed">
+                  <p className="mt-2 text-xs font-medium text-[#667085] leading-relaxed group-hover:text-[#4B5563] transition-colors duration-200">
                     {cat.list}
                   </p>
                 </div>
 
                 <div className="mt-8 flex items-center justify-between border-t border-[#D9DEE5]/80 pt-4 text-xs font-bold text-[#2563EB]">
                   <span>{cat.tag}</span>
-                  <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1.5" />
+                  <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1.5" />
                 </div>
               </Link>
             ))}
