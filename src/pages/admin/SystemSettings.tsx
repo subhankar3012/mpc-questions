@@ -2,6 +2,7 @@ import {
   AlertTriangle,
   Building2,
   CheckCircle2,
+  Clock,
   Globe,
   HardDrive,
   Lock,
@@ -12,6 +13,8 @@ import {
   Shield,
   ShieldCheck,
   Sliders,
+  Timer,
+  X,
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useToast } from "@/components/Toast";
@@ -23,6 +26,24 @@ import {
 } from "@/services/siteSettingsService";
 import { logAdminAction } from "@/services/auditService";
 import { AdminHeading } from "./AdminLayout";
+
+function toLocalDatetimeString(isoString?: string | null): string {
+  if (!isoString) return "";
+  try {
+    const d = new Date(isoString);
+    if (isNaN(d.getTime())) return "";
+    const pad = (n: number) => n.toString().padStart(2, "0");
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  } catch {
+    return "";
+  }
+}
+
+function fromLocalDatetimeString(localString: string): string | null {
+  if (!localString) return null;
+  const d = new Date(localString);
+  return isNaN(d.getTime()) ? null : d.toISOString();
+}
 
 export default function SystemSettings() {
   const toast = useToast();
@@ -60,6 +81,7 @@ export default function SystemSettings() {
         maxUploadSizeMb: form.maxUploadSizeMb,
         maintenanceMode: form.maintenanceMode,
         maintenanceMessage: form.maintenanceMessage,
+        maintenanceUntil: form.maintenanceUntil,
       });
 
       await logAdminAction({
@@ -70,6 +92,7 @@ export default function SystemSettings() {
           institution: updated.institutionShort,
           autoApprove: updated.autoApproveUploads,
           maintenanceMode: updated.maintenanceMode,
+          maintenanceUntil: updated.maintenanceUntil,
         },
       });
 
@@ -259,15 +282,15 @@ export default function SystemSettings() {
             </div>
             <div>
               <h2 className="text-sm font-bold text-[#081C2C] uppercase tracking-wider font-mono">
-                Repository Maintenance Mode
+                Repository Maintenance Mode & Public Lockdown
               </h2>
               <p className="text-xs text-[#64748B]">
-                Temporarily broadcast a maintenance announcement banner to public students and pause submissions.
+                Lock down public pages and display the dedicated maintenance screen. Authorized administrators retain full portal access.
               </p>
             </div>
           </div>
 
-          <div className="space-y-4">
+          <div className="space-y-5">
             <div className="flex items-center gap-3">
               <input
                 type="checkbox"
@@ -277,15 +300,23 @@ export default function SystemSettings() {
                 className="h-4 w-4 rounded border-[#D9DEE5] text-amber-600 focus:ring-amber-500 cursor-pointer"
               />
               <label htmlFor="maint-mode" className="text-xs font-bold text-[#081C2C] cursor-pointer">
-                Enable Repository Maintenance Mode & Global Public Banner
+                Enable Full-Screen Maintenance Lockout
               </label>
             </div>
 
             {form.maintenanceMode && (
-              <div className="space-y-3 pt-2">
+              <div className="space-y-4 pt-2 border-t border-[#F1F5F9]">
+                {/* Admin Access Reassurance Notice */}
+                <div className="flex items-start gap-2.5 rounded-xl border border-blue-200 bg-blue-50/80 p-3 text-xs text-[#1E3A8A]">
+                  <Lock className="h-4 w-4 text-[#2563EB] shrink-0 mt-0.5" />
+                  <div>
+                    <span className="font-bold">Admin Portal Immunity Active:</span> All public student routes (<code className="font-mono bg-blue-100 px-1 py-0.5 rounded text-[11px]">/</code>, <code className="font-mono bg-blue-100 px-1 py-0.5 rounded text-[11px]">/questions</code>, <code className="font-mono bg-blue-100 px-1 py-0.5 rounded text-[11px]">/upload</code>, <code className="font-mono bg-blue-100 px-1 py-0.5 rounded text-[11px]">/docs</code>) are intercepted and locked. Authorized administrators navigating <code className="font-mono bg-blue-100 px-1 py-0.5 rounded text-[11px]">/secure-mpc-mgmt-9x7k2</code> remain 100% accessible to manage archives and turn off maintenance.
+                  </div>
+                </div>
+
                 <div>
                   <label className="block text-xs font-bold text-[#081C2C] uppercase tracking-wider mb-1.5">
-                    Maintenance Announcement Text *
+                    Official Maintenance Announcement Text *
                   </label>
                   <textarea
                     rows={2}
@@ -293,18 +324,95 @@ export default function SystemSettings() {
                     value={form.maintenanceMessage}
                     onChange={(e) => setForm({ ...form, maintenanceMessage: e.target.value })}
                     className="w-full rounded-xl border border-[#D9DEE5] bg-white px-4 py-2.5 text-xs text-[#081C2C] focus:border-[#2563EB] focus:outline-none focus:ring-1 focus:ring-[#2563EB]"
-                    placeholder="e.g. The repository is undergoing scheduled system upgrades. Uploads are temporarily paused."
+                    placeholder="e.g. The repository is undergoing scheduled system upgrades. Uploads and downloads are temporarily paused."
                   />
                 </div>
 
-                {/* Live Banner Preview */}
+                {/* Estimated Completion Countdown Timer */}
+                <div className="rounded-xl border border-[#D9DEE5] bg-[#F8FAFC] p-4 space-y-3">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <Clock className="h-4 w-4 text-[#2563EB]" />
+                      <span className="text-xs font-bold text-[#081C2C] uppercase tracking-wider font-mono">
+                        Estimated Completion Countdown Timer (Optional)
+                      </span>
+                    </div>
+                    {form.maintenanceUntil && (
+                      <button
+                        type="button"
+                        onClick={() => setForm({ ...form, maintenanceUntil: null })}
+                        className="inline-flex items-center gap-1 text-[11px] font-bold text-red-600 hover:text-red-700 cursor-pointer"
+                      >
+                        <X className="h-3 w-3" />
+                        <span>Clear Timer</span>
+                      </button>
+                    )}
+                  </div>
+
+                  <p className="text-[11px] text-[#64748B]">
+                    Optionally display a live ticking countdown on the maintenance screen. The page auto-refreshes when the countdown concludes.
+                  </p>
+
+                  <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center">
+                    <input
+                      type="datetime-local"
+                      value={toLocalDatetimeString(form.maintenanceUntil)}
+                      onChange={(e) =>
+                        setForm({
+                          ...form,
+                          maintenanceUntil: fromLocalDatetimeString(e.target.value),
+                        })
+                      }
+                      className="rounded-xl border border-[#D9DEE5] bg-white px-3 py-2 text-xs text-[#081C2C] font-mono focus:border-[#2563EB] focus:outline-none"
+                    />
+
+                    {/* Quick Preset Buttons */}
+                    <div className="flex flex-wrap gap-1.5 items-center">
+                      <span className="text-[10px] font-mono font-bold text-[#94A3B8] uppercase mr-1">
+                        Presets:
+                      </span>
+                      {[
+                        { label: "+30 Mins", minutes: 30 },
+                        { label: "+1 Hour", minutes: 60 },
+                        { label: "+2 Hours", minutes: 120 },
+                        { label: "+4 Hours", minutes: 240 },
+                      ].map((preset) => (
+                        <button
+                          key={preset.label}
+                          type="button"
+                          onClick={() => {
+                            const target = new Date(Date.now() + preset.minutes * 60 * 1000);
+                            setForm({ ...form, maintenanceUntil: target.toISOString() });
+                          }}
+                          className="rounded-lg border border-[#D9DEE5] bg-white px-2.5 py-1 text-[11px] font-bold text-[#081C2C] hover:border-[#2563EB] hover:text-[#2563EB] transition-colors cursor-pointer shadow-2xs"
+                        >
+                          {preset.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Live Maintenance Screen Preview */}
                 <div className="space-y-1.5">
                   <span className="text-[11px] font-mono font-bold text-[#64748B] uppercase">
-                    Live Public Banner Preview:
+                    Live Maintenance Screen Preview:
                   </span>
-                  <div className="flex items-center justify-center gap-2 rounded-xl border border-amber-300 bg-amber-500 text-slate-950 px-4 py-2.5 text-xs font-semibold shadow-xs">
-                    <AlertTriangle className="h-4 w-4 shrink-0 text-slate-950" />
-                    <span>{form.maintenanceMessage || DEFAULT_SITE_SETTINGS.maintenanceMessage}</span>
+                  <div className="rounded-2xl border border-amber-300 bg-amber-50/70 p-4 space-y-2">
+                    <div className="flex items-center justify-between text-xs font-bold text-amber-900 font-mono">
+                      <div className="flex items-center gap-2">
+                        <AlertTriangle className="h-4 w-4 text-amber-600" />
+                        <span>PAUSED FOR MAINTENANCE</span>
+                      </div>
+                      {form.maintenanceUntil && (
+                        <span className="text-[11px] text-[#2563EB] bg-blue-50 border border-blue-200 px-2 py-0.5 rounded-full font-mono">
+                          Timer Active: {new Date(form.maintenanceUntil).toLocaleString()}
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-xs text-[#1F2937] italic">
+                      "{form.maintenanceMessage || DEFAULT_SITE_SETTINGS.maintenanceMessage}"
+                    </p>
                   </div>
                 </div>
               </div>

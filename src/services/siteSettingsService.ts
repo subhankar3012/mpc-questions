@@ -11,6 +11,8 @@ export interface SiteSettings {
   maxUploadSizeMb: number;
   maintenanceMode: boolean;
   maintenanceMessage: string;
+  maintenanceUntil?: string | null;
+  maintenanceStart?: string | null;
   updatedAt?: string;
 }
 
@@ -26,6 +28,8 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   maintenanceMode: false,
   maintenanceMessage:
     "The repository is currently undergoing scheduled maintenance. Please check back shortly.",
+  maintenanceUntil: null,
+  maintenanceStart: null,
 };
 
 let cachedSettings: SiteSettings | null = null;
@@ -73,6 +77,8 @@ export async function getSiteSettings(forceFresh = false): Promise<SiteSettings>
         maintenanceMode: data.maintenance_mode ?? false,
         maintenanceMessage:
           data.maintenance_message || DEFAULT_SITE_SETTINGS.maintenanceMessage,
+        maintenanceUntil: data.maintenance_until || null,
+        maintenanceStart: data.maintenance_start || null,
         updatedAt: data.updated_at,
       };
 
@@ -125,6 +131,8 @@ export async function updateSiteSettings(
   if (patch.maxUploadSizeMb !== undefined) updateObj.max_upload_size_mb = Number(patch.maxUploadSizeMb) || 10;
   if (patch.maintenanceMode !== undefined) updateObj.maintenance_mode = patch.maintenanceMode;
   if (patch.maintenanceMessage !== undefined) updateObj.maintenance_message = patch.maintenanceMessage.trim();
+  if (patch.maintenanceUntil !== undefined) updateObj.maintenance_until = patch.maintenanceUntil;
+  if (patch.maintenanceStart !== undefined) updateObj.maintenance_start = patch.maintenanceStart;
 
   // Always enforce the locked R2 gateway constant
   updateObj.r2_public_url = DEFAULT_SITE_SETTINGS.r2PublicUrl;
