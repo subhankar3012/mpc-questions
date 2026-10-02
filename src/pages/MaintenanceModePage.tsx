@@ -2,7 +2,6 @@ import {
   AlertTriangle,
   Clock,
   ExternalLink,
-  Lock,
   Mail,
   RefreshCw,
   Shield,
@@ -10,8 +9,6 @@ import {
   Terminal,
 } from "lucide-react";
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
-import { ADMIN_BASE_PATH } from "@/config/routes";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import type { SiteSettings } from "@/services/siteSettingsService";
 
@@ -264,17 +261,10 @@ export default function MaintenanceModePage({ settings }: MaintenanceModePagePro
               </div>
             </div>
 
-            {/* Bottom Discreet Admin Bypass Access Gateway */}
+            {/* Bottom System Identity */}
             <div className="pt-4 border-t border-[#E5E7EB] flex items-center justify-between text-[11px] text-[#9CA3AF]">
               <span>MPC Questions Digital Archive System</span>
-              <Link
-                to={ADMIN_BASE_PATH}
-                className="inline-flex items-center gap-1.5 font-mono text-[#9CA3AF] hover:text-[#081C2C] transition-colors"
-                title="Authorized Administrator Gateway"
-              >
-                <Lock className="h-3 w-3" />
-                <span>Authorized Administrator Access →</span>
-              </Link>
+              <span className="font-mono">Secure Institutional Archive</span>
             </div>
           </div>
         </div>

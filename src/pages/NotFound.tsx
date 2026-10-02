@@ -5,14 +5,13 @@ import {
   BookOpen,
   FileStack,
   Home,
-  Lock,
   Megaphone,
   Search,
   Terminal,
 } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { ADMIN_BASE_PATH, routes } from "@/config/routes";
+import { routes } from "@/config/routes";
 import { usePageMeta } from "@/hooks/usePageMeta";
 
 export default function NotFound() {
@@ -180,7 +179,7 @@ export default function NotFound() {
               </div>
             </div>
 
-            {/* Bottom Footer Note with Discreet Admin Login link */}
+            {/* Bottom Footer Note */}
             <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-6 border-t border-[#E5E7EB] text-xs text-[#9CA3AF]">
               <div>
                 If you believe this document should exist in the repository, you can{" "}
@@ -190,15 +189,9 @@ export default function NotFound() {
                 .
               </div>
 
-              {/* Discreet Administrator Entry Gateway */}
-              <Link
-                to={ADMIN_BASE_PATH}
-                className="inline-flex items-center gap-1.5 font-mono text-[11px] text-[#9CA3AF] hover:text-[#081C2C] transition-colors"
-                title="Authorized Administrator Portal"
-              >
-                <Lock className="h-3 w-3" />
-                <span>Admin Console</span>
-              </Link>
+              <span className="font-mono text-[11px] text-[#9CA3AF]">
+                MPC Questions Digital Archive
+              </span>
             </div>
           </div>
         </div>
