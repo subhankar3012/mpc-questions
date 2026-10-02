@@ -1,4 +1,4 @@
-import { Layers, Pencil, Plus, Trash2 } from "lucide-react";
+import { Layers, Pencil, Plus, Trash2, Power } from "lucide-react";
 import { useState } from "react";
 import { Modal } from "@/components/Modal";
 import { DangerousActionModal } from "@/components/admin/DangerousActionModal";
@@ -10,6 +10,7 @@ import {
   deleteCourseType,
   getAdminCourseTypes,
   updateCourseType,
+  toggleCourseTypeActive,
   type AdminCourseCategory,
 } from "@/services/api";
 import { logAdminAction } from "@/services/auditService";
@@ -67,10 +68,14 @@ export default function ManageCategories() {
           sortOrder: Number(sortOrder) || 1,
           isActive,
         });
-        await logAdminAction("CATEGORY_UPDATE", {
-          categoryId: editing.id,
-          name: name.trim(),
-          isActive,
+        await logAdminAction({
+          action: "CATEGORY_UPDATE",
+          targetType: "category",
+          targetId: editing.id,
+          metadata: {
+            name: name.trim(),
+            isActive,
+          },
         });
         toast("Category updated successfully", "success");
         setEditing(null);
@@ -82,9 +87,13 @@ export default function ManageCategories() {
           sortOrder: Number(sortOrder) || 1,
           isActive,
         });
-        await logAdminAction("CATEGORY_CREATE", {
-          categoryId: created?.id,
-          name: name.trim(),
+        await logAdminAction({
+          action: "CATEGORY_CREATE",
+          targetType: "category",
+          targetId: created?.id,
+          metadata: {
+            name: name.trim(),
+          },
         });
         toast("Category created successfully", "success");
         setIsCreating(false);
@@ -97,16 +106,39 @@ export default function ManageCategories() {
     }
   };
 
+  const handleToggleStatus = async (c: AdminCourseCategory) => {
+    try {
+      await toggleCourseTypeActive(c.id, !c.isActive);
+      await logAdminAction({
+        action: "CATEGORY_STATUS_TOGGLE",
+        targetType: "category",
+        targetId: c.id,
+        metadata: {
+          name: c.name,
+          isActive: !c.isActive,
+        },
+      });
+      toast(`Category "${c.name}" marked as ${!c.isActive ? "Active" : "Inactive"}`, "success");
+      query.retry();
+    } catch (err: any) {
+      toast(err.message || "Failed to update category status", "error");
+    }
+  };
+
   const handleDelete = async () => {
     if (!deleting) return;
     setBusy(true);
     try {
       await deleteCourseType(deleting.id);
-      await logAdminAction("CATEGORY_DELETE", {
-        categoryId: deleting.id,
-        name: deleting.name,
+      await logAdminAction({
+        action: "CATEGORY_DELETE",
+        targetType: "category",
+        targetId: deleting.id,
+        metadata: {
+          name: deleting.name,
+        },
       });
-      toast(`Category ${deleting.name} removed/disabled`, "info");
+      toast(`Category "${deleting.name}" permanently deleted`, "success");
       setDeleting(null);
       query.retry();
     } catch (err: any) {
@@ -147,53 +179,83 @@ export default function ManageCategories() {
       ) : (
         <div className="overflow-hidden rounded-xl border border-[#D9DEE5] bg-white shadow-xs">
           <div className="divide-y divide-[#D9DEE5]">
-            {categories.map((c) => (
-              <div
-                key={c.id}
-                className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 sm:p-5 hover:bg-[#F7F7F4]/60 transition-colors"
-              >
-                <div className="min-w-0">
-                  <div className="flex items-center gap-2">
-                    <span className="font-mono text-xs font-bold text-[#2563EB] bg-blue-50 border border-blue-200 px-2 py-0.5 rounded">
-                      {c.slug.toUpperCase()}
-                    </span>
-                    <h3 className="text-sm font-bold text-[#081C2C]">{c.name}</h3>
-                    <span className="text-[11px] font-mono text-[#667085]">
-                      Order: {c.sortOrder}
-                    </span>
-                    {!c.isActive && (
-                      <span className="rounded bg-amber-50 border border-amber-200 px-2 py-0.5 text-[10px] font-semibold text-amber-800">
-                        Inactive
+            {categories.map((c) => {
+              const hasAssignedCourses = (c.coursesCount ?? 0) > 0;
+              return (
+                <div
+                  key={c.id}
+                  className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 sm:p-5 hover:bg-[#F7F7F4]/60 transition-colors"
+                >
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="font-mono text-xs font-bold text-[#2563EB] bg-blue-50 border border-blue-200 px-2 py-0.5 rounded">
+                        {c.slug.toUpperCase()}
                       </span>
+                      <h3 className="text-sm font-bold text-[#081C2C]">{c.name}</h3>
+
+                      {/* Course Dependency Badge */}
+                      {hasAssignedCourses ? (
+                        <span className="rounded bg-slate-100 border border-slate-200 px-2 py-0.5 text-[10px] font-mono font-semibold text-slate-700">
+                          {c.coursesCount} {c.coursesCount === 1 ? "Course" : "Courses"} Linked
+                        </span>
+                      ) : (
+                        <span className="rounded bg-emerald-50 border border-emerald-200 px-2 py-0.5 text-[10px] font-mono font-semibold text-emerald-700">
+                          0 Courses · Deletable
+                        </span>
+                      )}
+
+                      {/* Active / Inactive Toggle Pill */}
+                      <button
+                        type="button"
+                        onClick={() => handleToggleStatus(c)}
+                        title={`Click to mark ${c.isActive ? "Inactive" : "Active"}`}
+                        className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[10px] font-semibold border transition-colors cursor-pointer ${
+                          c.isActive
+                            ? "bg-emerald-50 border-emerald-200 text-emerald-800 hover:bg-emerald-100"
+                            : "bg-amber-50 border-amber-200 text-amber-800 hover:bg-amber-100"
+                        }`}
+                      >
+                        <span
+                          className={`h-1.5 w-1.5 rounded-full ${
+                            c.isActive ? "bg-emerald-500" : "bg-amber-500"
+                          }`}
+                        />
+                        <span>{c.isActive ? "Active" : "Inactive"}</span>
+                      </button>
+
+                      <span className="text-[11px] font-mono text-[#667085]">
+                        Order: {c.sortOrder}
+                      </span>
+                    </div>
+                    {c.description && (
+                      <p className="mt-1.5 text-xs text-[#667085] leading-relaxed">
+                        {c.description}
+                      </p>
                     )}
                   </div>
-                  {c.description && (
-                    <p className="mt-1 text-xs text-[#667085] leading-relaxed">
-                      {c.description}
-                    </p>
-                  )}
-                </div>
 
-                <div className="flex items-center gap-2 shrink-0">
-                  <button
-                    type="button"
-                    onClick={() => openEdit(c)}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-[#D9DEE5] bg-white px-3 py-1.5 text-xs font-semibold text-[#081C2C] hover:bg-[#F1F3F5] transition-colors cursor-pointer shadow-2xs"
-                  >
-                    <Pencil className="h-3.5 w-3.5 text-[#667085]" />
-                    <span>Edit</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setDeleting(c)}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-red-200 bg-red-50/50 px-3 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-100 transition-colors cursor-pointer shadow-2xs"
-                  >
-                    <Trash2 className="h-3.5 w-3.5 text-red-600" />
-                    <span>{c.isActive ? "Disable" : "Delete"}</span>
-                  </button>
+                  <div className="flex items-center gap-2 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => openEdit(c)}
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-[#D9DEE5] bg-white px-3 py-1.5 text-xs font-semibold text-[#081C2C] hover:bg-[#F1F3F5] transition-colors cursor-pointer shadow-2xs"
+                    >
+                      <Pencil className="h-3.5 w-3.5 text-[#667085]" />
+                      <span>Edit</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setDeleting(c)}
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-red-200 bg-red-50/50 px-3 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-100 transition-colors cursor-pointer shadow-2xs"
+                      title={hasAssignedCourses ? "Category has assigned courses" : "Permanently delete category"}
+                    >
+                      <Trash2 className="h-3.5 w-3.5 text-red-600" />
+                      <span>Delete</span>
+                    </button>
+                  </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </div>
       )}
@@ -298,15 +360,23 @@ export default function ManageCategories() {
         </form>
       </Modal>
 
-      {/* Delete / Disable Confirmation Modal */}
+      {/* Delete Confirmation Modal */}
       <DangerousActionModal
+        open={Boolean(deleting)}
         isOpen={Boolean(deleting)}
         onClose={() => setDeleting(null)}
         onConfirm={handleDelete}
-        title="Confirm Category Deletion / Disable"
-        itemName={deleting?.name || ""}
-        itemType="Course Category"
-        warningMessage="If courses depend on this category, it will be marked as inactive. Otherwise it will be permanently deleted."
+        title="Delete Course Category"
+        itemName={deleting ? `${deleting.name} (${deleting.slug.toUpperCase()})` : ""}
+        itemType="Degree Category"
+        description={
+          deleting && (deleting.coursesCount ?? 0) > 0
+            ? `Cannot permanently delete: ${deleting.coursesCount} course(s) are assigned to this category. Database foreign keys prevent deleting categories with active courses. Please reassign or delete these courses first, or mark this category as Inactive.`
+            : `Are you sure you want to permanently delete "${deleting?.name}"? This action cannot be undone.`
+        }
+        confirmationKeyword="DELETE"
+        confirmButtonText="Delete Category"
+        busy={busy}
         loading={busy}
       />
     </div>

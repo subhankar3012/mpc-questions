@@ -6,6 +6,7 @@ import {
   Building2,
   Calendar,
   CheckCircle2,
+  ChevronDown,
   ChevronRight,
   Clock,
   ExternalLink,
@@ -51,7 +52,9 @@ import { logAdminAction } from "@/services/auditService";
 import { checkMfaRequirement, verifyMfaChallenge } from "@/services/mfaService";
 
 interface NavSection {
+  id?: string;
   title?: string;
+  collapsible?: boolean;
   links: {
     to: string;
     label: string;
@@ -98,6 +101,30 @@ export default function AdminLayout() {
 
   // Mobile drawer state
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  // Collapsible sidebar navigation sections with persistence
+  const [openSections, setOpenSections] = useState<Record<string, boolean>>(() => {
+    try {
+      const saved = localStorage.getItem("mpc_admin_open_sections");
+      if (saved) return JSON.parse(saved);
+    } catch {}
+    return {
+      repository: true,
+      academic: true,
+      operations: true,
+      security: true,
+    };
+  });
+
+  const toggleSection = (id: string) => {
+    setOpenSections((prev) => {
+      const next = { ...prev, [id]: !prev[id] };
+      try {
+        localStorage.setItem("mpc_admin_open_sections", JSON.stringify(next));
+      } catch {}
+      return next;
+    });
+  };
 
   useEffect(() => {
     const verifySession = async (s: any) => {
@@ -334,12 +361,16 @@ export default function AdminLayout() {
   // Structured Scalable Navigation Architecture (Phase 8 Spec)
   const navSections: NavSection[] = [
     {
+      id: "overview",
+      collapsible: false,
       links: [
         { to: routes.admin.dashboard(), label: "Dashboard", icon: LayoutDashboard, end: true },
       ],
     },
     {
+      id: "repository",
       title: "Repository Content",
+      collapsible: true,
       links: [
         { to: routes.admin.questions(), label: "Question Papers", icon: FileStack },
         {
@@ -354,7 +385,9 @@ export default function AdminLayout() {
       ],
     },
     {
+      id: "academic",
       title: "Academic Master Data",
+      collapsible: true,
       links: [
         { to: routes.admin.colleges(), label: "Colleges", icon: Building2 },
         { to: routes.admin.categories(), label: "Degree Categories", icon: Layers },
@@ -366,14 +399,18 @@ export default function AdminLayout() {
       ],
     },
     {
+      id: "operations",
       title: "Operations & Support",
+      collapsible: true,
       links: [
         { to: routes.admin.reports(), label: "Paper Reports", icon: Flag },
         { to: routes.admin.donations(), label: "Donations & UPI", icon: QrCode },
       ],
     },
     {
+      id: "security",
       title: "Security & Compliance",
+      collapsible: true,
       links: [
         {
           to: routes.admin.security(),
@@ -384,6 +421,29 @@ export default function AdminLayout() {
       ],
     },
   ];
+
+  // Auto-expand the section containing current active route so admin never loses context
+  useEffect(() => {
+    navSections.forEach((sec) => {
+      if (
+        sec.id &&
+        sec.links.some(
+          (l) => pathname === l.to || (l.to !== "/admin" && pathname.startsWith(l.to))
+        )
+      ) {
+        setOpenSections((prev) => {
+          if (!prev[sec.id!]) {
+            const next = { ...prev, [sec.id!]: true };
+            try {
+              localStorage.setItem("mpc_admin_open_sections", JSON.stringify(next));
+            } catch {}
+            return next;
+          }
+          return prev;
+        });
+      }
+    });
+  }, [pathname]);
 
   // Derive dynamic breadcrumbs
   const getBreadcrumbs = () => {
@@ -821,50 +881,83 @@ export default function AdminLayout() {
       <div className="flex-1 flex w-full">
         {/* Desktop Sidebar (260px, Sticky Full-Height, Dark Navy #081C2C) */}
         <aside className="sticky top-16 hidden h-[calc(100vh-4rem)] w-[260px] shrink-0 overflow-y-auto border-r border-[#1E293B] bg-[#081C2C] text-white py-6 px-3.5 md:flex md:flex-col md:justify-between shadow-lg">
-          <nav aria-label="Admin Navigation" className="space-y-6">
-            {navSections.map((sec, idx) => (
-              <div key={idx}>
-                {sec.title && (
-                  <h4 className="px-3 text-[10px] font-mono font-bold uppercase tracking-wider text-slate-400 mb-2">
-                    {sec.title}
-                  </h4>
-                )}
-                <ul className="space-y-1">
-                  {sec.links.map((link) => (
-                    <li key={link.to}>
-                      <NavLink
-                        to={link.to}
-                        end={link.end}
-                        className={({ isActive }) =>
-                          cn(
-                            "flex h-9 items-center gap-2.5 rounded-xl px-3 text-xs font-semibold transition-all duration-150",
-                            isActive
-                              ? "bg-[#2563EB] text-white shadow-md font-bold"
-                              : "text-slate-300 hover:bg-white/10 hover:text-white"
-                          )
-                        }
-                      >
-                        <link.icon className="h-4 w-4 shrink-0 text-slate-300" aria-hidden="true" />
-                        <span className="flex-1 truncate">{link.label}</span>
-                        {typeof link.badgeCount === "number" && link.badgeCount > 0 && (
-                          <span
-                            className={cn(
-                              "rounded-full px-2 py-0.5 text-[10px] font-mono font-bold text-white",
-                              link.badgeVariant === "amber" ? "bg-amber-500" : "bg-[#2563EB]"
-                            )}
+          <nav aria-label="Admin Navigation" className="space-y-4">
+            {navSections.map((sec, idx) => {
+              const isCollapsible = sec.collapsible !== false && Boolean(sec.id && sec.title);
+              const isOpen = sec.id ? (openSections[sec.id] ?? true) : true;
+              const hasActiveChild = sec.links.some(
+                (l) => pathname === l.to || (l.to !== "/admin" && pathname.startsWith(l.to))
+              );
+
+              return (
+                <div key={sec.id || idx} className="space-y-1">
+                  {sec.title && isCollapsible ? (
+                    <button
+                      type="button"
+                      onClick={() => sec.id && toggleSection(sec.id)}
+                      className="group flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-[10px] font-mono font-bold uppercase tracking-wider text-slate-400 hover:text-white hover:bg-white/5 transition-all cursor-pointer select-none mb-1"
+                      aria-expanded={isOpen}
+                    >
+                      <div className="flex items-center gap-2">
+                        <span className={cn(hasActiveChild && "text-blue-400 font-bold")}>
+                          {sec.title}
+                        </span>
+                        <span className="text-[9px] font-mono font-normal text-slate-500 bg-white/5 px-1.5 py-0.5 rounded border border-white/10 group-hover:text-slate-300 transition-colors">
+                          {sec.links.length}
+                        </span>
+                      </div>
+                      <ChevronDown
+                        className={cn(
+                          "h-3.5 w-3.5 text-slate-400 group-hover:text-white transition-transform duration-200",
+                          isOpen ? "rotate-0" : "-rotate-90"
+                        )}
+                      />
+                    </button>
+                  ) : sec.title ? (
+                    <h4 className="px-2.5 py-1 text-[10px] font-mono font-bold uppercase tracking-wider text-slate-400 mb-1">
+                      {sec.title}
+                    </h4>
+                  ) : null}
+
+                  {(!isCollapsible || isOpen) && (
+                    <ul className="space-y-1 transition-all duration-200">
+                      {sec.links.map((link) => (
+                        <li key={link.to}>
+                          <NavLink
+                            to={link.to}
+                            end={link.end}
+                            className={({ isActive }) =>
+                              cn(
+                                "flex h-9 items-center gap-2.5 rounded-xl px-3 text-xs font-semibold transition-all duration-150",
+                                isActive
+                                  ? "bg-[#2563EB] text-white shadow-md font-bold"
+                                  : "text-slate-300 hover:bg-white/10 hover:text-white"
+                              )
+                            }
                           >
-                            {link.badgeCount}
-                          </span>
-                        )}
-                        {link.badgeVariant === "emerald" && (
-                          <span className="h-2 w-2 rounded-full bg-emerald-400" title="Active Protection" />
-                        )}
-                      </NavLink>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
+                            <link.icon className="h-4 w-4 shrink-0 text-slate-300" aria-hidden="true" />
+                            <span className="flex-1 truncate">{link.label}</span>
+                            {typeof link.badgeCount === "number" && link.badgeCount > 0 && (
+                              <span
+                                className={cn(
+                                  "rounded-full px-2 py-0.5 text-[10px] font-mono font-bold text-white",
+                                  link.badgeVariant === "amber" ? "bg-amber-500" : "bg-[#2563EB]"
+                                )}
+                              >
+                                {link.badgeCount}
+                              </span>
+                            )}
+                            {link.badgeVariant === "emerald" && (
+                              <span className="h-2 w-2 rounded-full bg-emerald-400" title="Active Protection" />
+                            )}
+                          </NavLink>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              );
+            })}
           </nav>
 
           {/* Sidebar Bottom Terminal Card */}
@@ -913,43 +1006,76 @@ export default function AdminLayout() {
                 </button>
               </div>
 
-              <nav className="flex-1 space-y-6 overflow-y-auto">
-                {navSections.map((sec, idx) => (
-                  <div key={idx}>
-                    {sec.title && (
-                      <h4 className="px-3 text-[10px] font-mono font-bold uppercase tracking-wider text-slate-400 mb-2">
-                        {sec.title}
-                      </h4>
-                    )}
-                    <ul className="space-y-1">
-                      {sec.links.map((link) => (
-                        <li key={link.to}>
-                          <NavLink
-                            to={link.to}
-                            end={link.end}
-                            onClick={() => setMobileMenuOpen(false)}
-                            className={({ isActive }) =>
-                              cn(
-                                "flex h-10 items-center gap-3 rounded-xl px-3 text-xs font-semibold transition-all",
-                                isActive
-                                  ? "bg-[#2563EB] text-white font-bold"
-                                  : "text-slate-300 hover:bg-white/10 hover:text-white"
-                              )
-                            }
-                          >
-                            <link.icon className="h-4 w-4 shrink-0" aria-hidden="true" />
-                            <span className="flex-1 truncate">{link.label}</span>
-                            {typeof link.badgeCount === "number" && link.badgeCount > 0 && (
-                              <span className="rounded-full bg-amber-500 px-2 py-0.5 text-[10px] font-mono font-bold text-white">
-                                {link.badgeCount}
-                              </span>
+              <nav className="flex-1 space-y-4 overflow-y-auto">
+                {navSections.map((sec, idx) => {
+                  const isCollapsible = sec.collapsible !== false && Boolean(sec.id && sec.title);
+                  const isOpen = sec.id ? (openSections[sec.id] ?? true) : true;
+                  const hasActiveChild = sec.links.some(
+                    (l) => pathname === l.to || (l.to !== "/admin" && pathname.startsWith(l.to))
+                  );
+
+                  return (
+                    <div key={sec.id || idx} className="space-y-1">
+                      {sec.title && isCollapsible ? (
+                        <button
+                          type="button"
+                          onClick={() => sec.id && toggleSection(sec.id)}
+                          className="group flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-[11px] font-mono font-bold uppercase tracking-wider text-slate-400 hover:text-white hover:bg-white/5 transition-all cursor-pointer select-none mb-1"
+                          aria-expanded={isOpen}
+                        >
+                          <div className="flex items-center gap-2">
+                            <span className={cn(hasActiveChild && "text-blue-400 font-bold")}>
+                              {sec.title}
+                            </span>
+                            <span className="text-[9px] font-mono font-normal text-slate-500 bg-white/5 px-1.5 py-0.5 rounded border border-white/10 group-hover:text-slate-300 transition-colors">
+                              {sec.links.length}
+                            </span>
+                          </div>
+                          <ChevronDown
+                            className={cn(
+                              "h-4 w-4 text-slate-400 group-hover:text-white transition-transform duration-200",
+                              isOpen ? "rotate-0" : "-rotate-90"
                             )}
-                          </NavLink>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                ))}
+                          />
+                        </button>
+                      ) : sec.title ? (
+                        <h4 className="px-2.5 py-1 text-[11px] font-mono font-bold uppercase tracking-wider text-slate-400 mb-1">
+                          {sec.title}
+                        </h4>
+                      ) : null}
+
+                      {(!isCollapsible || isOpen) && (
+                        <ul className="space-y-1 transition-all duration-200">
+                          {sec.links.map((link) => (
+                            <li key={link.to}>
+                              <NavLink
+                                to={link.to}
+                                end={link.end}
+                                onClick={() => setMobileMenuOpen(false)}
+                                className={({ isActive }) =>
+                                  cn(
+                                    "flex h-10 items-center gap-3 rounded-xl px-3 text-xs font-semibold transition-all",
+                                    isActive
+                                      ? "bg-[#2563EB] text-white font-bold"
+                                      : "text-slate-300 hover:bg-white/10 hover:text-white"
+                                  )
+                                }
+                              >
+                                <link.icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                                <span className="flex-1 truncate">{link.label}</span>
+                                {typeof link.badgeCount === "number" && link.badgeCount > 0 && (
+                                  <span className="rounded-full bg-amber-500 px-2 py-0.5 text-[10px] font-mono font-bold text-white">
+                                    {link.badgeCount}
+                                  </span>
+                                )}
+                              </NavLink>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </div>
+                  );
+                })}
               </nav>
 
               <div className="pt-4 border-t border-white/10">

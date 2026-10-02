@@ -18,6 +18,7 @@ export interface AdminCourseCategory {
   description?: string;
   sortOrder: number;
   isActive: boolean;
+  coursesCount?: number;
 }
 
 export interface AdminStream {
@@ -212,17 +213,21 @@ export async function getAdminCourseTypes(): Promise<AdminCourseCategory[]> {
   try {
     const { data, error } = await supabase
       .from("course_types")
-      .select("id, name, slug, description, sort_order, is_active")
+      .select("id, name, slug, description, sort_order, is_active, courses(count)")
       .order("sort_order");
 
     if (!error && data) {
-      return data.map((d) => ({
+      return data.map((d: any) => ({
         id: d.id,
         name: d.name,
         slug: d.slug,
         description: d.description || "",
         sortOrder: d.sort_order || 0,
         isActive: d.is_active ?? true,
+        coursesCount:
+          Array.isArray(d.courses) && d.courses[0]?.count != null
+            ? Number(d.courses[0].count)
+            : 0,
       }));
     }
   } catch (err) {
@@ -264,6 +269,7 @@ export async function createCourseType(input: {
     description: data.description || "",
     sortOrder: data.sort_order,
     isActive: data.is_active,
+    coursesCount: 0,
   };
 }
 
@@ -288,17 +294,23 @@ export async function updateCourseType(
   if (error) throw new Error(error.message);
 }
 
+export async function toggleCourseTypeActive(id: string, isActive: boolean): Promise<void> {
+  await updateCourseType(id, { isActive });
+}
+
 export async function deleteCourseType(id: string): Promise<void> {
   // Check if any courses depend on this category
-  const { data: courses } = await supabase
+  const { data: courses, error: countError } = await supabase
     .from("courses")
-    .select("id")
-    .eq("course_type_id", id)
-    .limit(1);
+    .select("id, name")
+    .eq("course_type_id", id);
+
+  if (countError) throw new Error(countError.message);
 
   if (courses && courses.length > 0) {
-    await updateCourseType(id, { isActive: false });
-    return;
+    throw new Error(
+      `Cannot permanently delete category: ${courses.length} course(s) are assigned to it (e.g., "${courses[0].name}"). Please reassign or delete those courses first, or mark this category as Inactive.`
+    );
   }
 
   const { error } = await supabase.from("course_types").delete().eq("id", id);

@@ -287,14 +287,17 @@ export default function ManageColleges() {
 
       {/* Delete / Disable Confirmation Modal */}
       <DangerousActionModal
+        open={Boolean(deleting)}
         isOpen={Boolean(deleting)}
         onClose={() => setDeleting(null)}
         onConfirm={handleDelete}
         title="Confirm College Deletion / Disable"
         itemName={deleting?.name || ""}
         itemType="College Institution"
-        warningMessage="If courses or question papers exist for this college, it will be marked as inactive. Otherwise it will be permanently deleted."
-        loading={busy}
+        description="If courses or question papers exist for this college, it will be marked as inactive. Otherwise it will be permanently deleted."
+        confirmationKeyword="DELETE"
+        confirmButtonText="Delete College"
+        busy={busy}
       />
     </div>
   );

@@ -300,14 +300,17 @@ export default function ManageStreams() {
 
       {/* Delete / Disable Confirmation Modal */}
       <DangerousActionModal
+        open={Boolean(deleting)}
         isOpen={Boolean(deleting)}
         onClose={() => setDeleting(null)}
         onConfirm={handleDelete}
         title="Confirm Stream Deletion / Disable"
         itemName={deleting?.name || ""}
         itemType="Academic Stream"
-        warningMessage="If courses depend on this stream, it will be marked as inactive. Otherwise it will be permanently deleted."
-        loading={busy}
+        description="If courses depend on this stream, it will be marked as inactive. Otherwise it will be permanently deleted."
+        confirmationKeyword="DELETE"
+        confirmButtonText="Delete Stream"
+        busy={busy}
       />
     </div>
   );

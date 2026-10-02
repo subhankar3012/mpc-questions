@@ -3,61 +3,72 @@ import { useState, useEffect, type FormEvent } from "react";
 import { Modal } from "@/components/Modal";
 
 interface DangerousActionModalProps {
-  open: boolean;
+  open?: boolean;
+  isOpen?: boolean;
   onClose: () => void;
   onConfirm: () => Promise<void> | void;
   title: string;
-  description: string;
+  description?: string;
+  warningMessage?: string;
   itemName?: string;
+  itemType?: string;
   confirmationKeyword?: string;
   confirmButtonText?: string;
   busy?: boolean;
+  loading?: boolean;
 }
 
 export function DangerousActionModal({
   open,
+  isOpen,
   onClose,
   onConfirm,
   title,
   description,
+  warningMessage,
   itemName,
+  itemType,
   confirmationKeyword = "DELETE",
   confirmButtonText = "Delete Permanently",
   busy = false,
+  loading = false,
 }: DangerousActionModalProps) {
+  const isModalOpen = Boolean(open ?? isOpen);
+  const isBusy = Boolean(busy || loading);
+  const descText = description || warningMessage || "This action cannot be undone.";
   const [typedKeyword, setTypedKeyword] = useState("");
 
   // Reset input when modal opens or closes
   useEffect(() => {
-    if (open) {
+    if (isModalOpen) {
       setTypedKeyword("");
     }
-  }, [open]);
+  }, [isModalOpen]);
 
   const isConfirmed = typedKeyword.trim().toUpperCase() === confirmationKeyword.toUpperCase();
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
-    if (isConfirmed && !busy) {
+    if (isConfirmed && !isBusy) {
       onConfirm();
     }
   };
 
   return (
-    <Modal open={open} onClose={onClose} title={title} size="sm">
+    <Modal open={isModalOpen} onClose={onClose} title={title} size="sm">
       <form onSubmit={handleSubmit} className="space-y-4">
         {/* Warning Banner */}
         <div className="flex items-start gap-3 rounded-xl border border-red-200 bg-red-50/70 p-3.5 text-xs text-red-900 leading-relaxed">
           <AlertTriangle className="h-4 w-4 shrink-0 text-red-600 mt-0.5" />
           <div>
             <p className="font-semibold text-red-950">Destructive Action Warning</p>
-            <p className="mt-0.5">{description}</p>
+            <p className="mt-0.5">{descText}</p>
           </div>
         </div>
 
         {itemName && (
           <div className="rounded-lg border border-[#D9DEE5] bg-[#F7F7F4] px-3.5 py-2 font-mono text-xs text-[#081C2C] font-semibold break-all">
-            Target: {itemName}
+            Target: {itemName} {itemType ? `(${itemType})` : ""}
           </div>
         )}
 
@@ -83,18 +94,18 @@ export function DangerousActionModal({
           <button
             type="button"
             onClick={onClose}
-            disabled={busy}
+            disabled={isBusy}
             className="rounded-lg border border-[#D9DEE5] bg-white px-3.5 py-2 text-xs font-semibold text-[#081C2C] hover:bg-[#F1F3F5] transition-colors cursor-pointer"
           >
             Cancel
           </button>
           <button
             type="submit"
-            disabled={!isConfirmed || busy}
+            disabled={!isConfirmed || isBusy}
             className="inline-flex items-center gap-1.5 rounded-lg bg-red-600 px-4 py-2 text-xs font-semibold text-white hover:bg-red-700 transition-colors disabled:opacity-40 disabled:cursor-not-allowed shadow-2xs cursor-pointer"
           >
             <Trash2 className="h-3.5 w-3.5" />
-            <span>{busy ? "Deleting..." : confirmButtonText}</span>
+            <span>{isBusy ? "Processing..." : confirmButtonText}</span>
           </button>
         </div>
       </form>

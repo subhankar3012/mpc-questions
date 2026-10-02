@@ -340,14 +340,17 @@ export default function ManageSemesters() {
 
       {/* Delete Confirmation Modal */}
       <DangerousActionModal
+        open={Boolean(deleting)}
         isOpen={Boolean(deleting)}
         onClose={() => setDeleting(null)}
         onConfirm={handleDelete}
         title="Confirm Semester Deletion"
         itemName={deleting?.name || ""}
         itemType={`Semester of ${deleting?.courseShortName || "Course"}`}
-        warningMessage="This will permanently delete this semester from the course curriculum."
-        loading={busy}
+        description="This will permanently delete this semester from the course curriculum."
+        confirmationKeyword="DELETE"
+        confirmButtonText="Delete Semester"
+        busy={busy}
       />
     </div>
   );

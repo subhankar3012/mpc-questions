@@ -300,14 +300,17 @@ export default function ManageExamTypes() {
 
       {/* Delete Confirmation Modal */}
       <DangerousActionModal
+        open={Boolean(deleting)}
         isOpen={Boolean(deleting)}
         onClose={() => setDeleting(null)}
         onConfirm={handleDelete}
         title="Confirm Exam Type Deletion"
         itemName={deleting?.name || ""}
         itemType="Exam Type"
-        warningMessage="This will permanently delete this exam type from the academic catalog."
-        loading={busy}
+        description="This will permanently delete this exam type from the academic catalog."
+        confirmationKeyword="DELETE"
+        confirmButtonText="Delete Exam Type"
+        busy={busy}
       />
     </div>
   );

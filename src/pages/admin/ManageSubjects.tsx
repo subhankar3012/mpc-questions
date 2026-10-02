@@ -384,14 +384,17 @@ export default function ManageSubjects() {
 
       {/* Delete Confirmation Modal */}
       <DangerousActionModal
+        open={Boolean(deleting)}
         isOpen={Boolean(deleting)}
         onClose={() => setDeleting(null)}
         onConfirm={handleDelete}
         title="Confirm Paper Deletion"
         itemName={deleting?.name || ""}
         itemType="Academic Paper / Subject"
-        warningMessage="This will permanently delete this subject from the academic catalog and clear all associated course mappings."
-        loading={busy}
+        description="This will permanently delete this subject from the academic catalog and clear all associated course mappings."
+        confirmationKeyword="DELETE"
+        confirmButtonText="Delete Paper"
+        busy={busy}
       />
     </div>
   );

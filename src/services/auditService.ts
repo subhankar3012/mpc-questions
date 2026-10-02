@@ -23,13 +23,39 @@ export interface LogActionParams {
 /**
  * Record an append-only administrative audit log.
  * Fails safely without halting the parent administrative operation.
+ * Supports both object signature `{ action, ... }` and positional `(action, metadata, targetType, targetId)`.
  */
-export async function logAdminAction({
-  action,
-  targetType,
-  targetId,
-  metadata = {},
-}: LogActionParams): Promise<void> {
+export async function logAdminAction(
+  arg1: string | LogActionParams,
+  arg2?: Record<string, any>,
+  arg3?: string,
+  arg4?: string
+): Promise<void> {
+  let action: string;
+  let targetType: string | null = null;
+  let targetId: string | null = null;
+  let metadata: Record<string, any> = {};
+
+  if (typeof arg1 === "string") {
+    action = arg1;
+    metadata = arg2 || {};
+    targetType = arg3 || (metadata.targetType as string) || null;
+    targetId =
+      arg4 ||
+      (metadata.targetId as string) ||
+      (metadata.categoryId as string) ||
+      (metadata.courseId as string) ||
+      (metadata.subjectId as string) ||
+      (metadata.collegeId as string) ||
+      null;
+  } else if (arg1 && typeof arg1 === "object") {
+    action = arg1.action;
+    targetType = arg1.targetType || null;
+    targetId = arg1.targetId || null;
+    metadata = arg1.metadata || {};
+  } else {
+    return;
+  }
   try {
     const { data: sessionData } = await supabase.auth.getSession();
     const session = sessionData?.session;

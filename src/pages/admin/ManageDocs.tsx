@@ -823,17 +823,21 @@ export default function ManageDocs() {
 
       {/* DELETE CONFIRMATION MODAL */}
       <DangerousActionModal
+        open={Boolean(deleteTarget)}
         isOpen={Boolean(deleteTarget)}
         onClose={() => setDeleteTarget(null)}
         onConfirm={handleConfirmDelete}
         title={deleteTarget?.type === "section" ? "Delete Documentation Section" : "Delete Documentation Article"}
         itemName={deleteTarget?.name || ""}
         itemType={deleteTarget?.type === "section" ? "Section & All Included Docs" : "Documentation Article"}
-        warningMessage={
+        description={
           deleteTarget?.type === "section"
             ? "Deleting this section will also permanently cascade delete all documentation articles contained within it from the database."
             : "This documentation article will be permanently removed from the public website."
         }
+        confirmationKeyword="DELETE"
+        confirmButtonText="Delete Permanently"
+        busy={isDeleting}
         loading={isDeleting}
       />
 
