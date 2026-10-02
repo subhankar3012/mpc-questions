@@ -62,12 +62,44 @@ async function fetchFromSupabase(endpoint) {
 }
 
 function extractAssetTags(indexHtml) {
-  const cssMatch = indexHtml.match(/<link[^>]+rel=["']stylesheet["'][^>]*>/i);
-  const scriptMatch = indexHtml.match(/<script[^>]+type=["']module["'][^>]*src=["'][^"']+["'][^>]*><\/script>/i);
+  let cssTag = "";
+  let scriptTag = "";
+
+  // 1. Direct inspection of dist/assets directory ensures 100% reliable detection of Vite emitted bundles
+  const assetsDir = path.join(DIST_DIR, "assets");
+  if (fs.existsSync(assetsDir)) {
+    const assetFiles = fs.readdirSync(assetsDir);
+    const cssFiles = assetFiles.filter((f) => f.endsWith(".css"));
+    if (cssFiles.length > 0) {
+      cssTag = cssFiles
+        .map((f) => `<link rel="stylesheet" crossorigin href="/assets/${f}">`)
+        .join("\n    ");
+    }
+
+    const jsFiles = assetFiles.filter((f) => f.endsWith(".js") && f.startsWith("index-"));
+    if (jsFiles.length > 0) {
+      scriptTag = `<script type="module" crossorigin src="/assets/${jsFiles[0]}"></script>`;
+    }
+  }
+
+  // 2. Fallback regex on indexHtml if directory inspection was empty
+  if (!cssTag) {
+    const cssMatches = indexHtml.match(/<link[^>]+href=["'][^"']*\/assets\/[^"']+\.css["'][^>]*>/gi);
+    if (cssMatches && cssMatches.length > 0) {
+      cssTag = cssMatches.join("\n    ");
+    }
+  }
+
+  if (!scriptTag) {
+    const scriptMatch = indexHtml.match(/<script[^>]+type=["']module["'][^>]*src=["'][^"']+["'][^>]*><\/script>/i);
+    if (scriptMatch) {
+      scriptTag = scriptMatch[0];
+    }
+  }
 
   return {
-    cssTag: cssMatch ? cssMatch[0] : "",
-    scriptTag: scriptMatch ? scriptMatch[0] : "",
+    cssTag,
+    scriptTag,
   };
 }
 
