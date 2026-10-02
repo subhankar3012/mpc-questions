@@ -1,5 +1,5 @@
 /**
- * MPC Questions — Centralized Route Configuration & Canonical URL Helpers
+ * MPC Questions: Centralized Route Configuration & Canonical URL Helpers
  * Production Domain: https://mpcquestions.com
  */
 
@@ -74,6 +74,7 @@ export const routes = {
  */
 export function getCanonicalUrl(path = "/"): string {
   const cleanPath = path.startsWith("/") ? path : `/${path}`;
-  const noHashPath = cleanPath.split("#")[0];
-  return `${SITE_URL}${noHashPath.startsWith("/") ? noHashPath : "/" + noHashPath}`;
+  const noHashPath = cleanPath.split("#")[0].split("?")[0];
+  const trimmed = noHashPath.length > 1 && noHashPath.endsWith("/") ? noHashPath.slice(0, -1) : noHashPath;
+  return `${SITE_URL}${trimmed.startsWith("/") ? trimmed : "/" + trimmed}`;
 }

@@ -218,7 +218,7 @@ export default function AdminLayout() {
   }, [session, pathname]);
 
   useEffect(() => {
-    document.title = "Admin Portal — MPC Questions";
+    document.title = "Admin Portal | MPC Questions";
   }, [pathname]);
 
   const handleLogin = async (e: FormEvent) => {
@@ -792,7 +792,7 @@ export default function AdminLayout() {
 
         {/* Bottom Institutional Accreditation Footer */}
         <footer className="border-t border-[#E2E8F0] bg-white py-4 px-4 text-center text-xs text-[#64748B] font-mono">
-          <p>© 2026 MPC Questions — Maharaja Purna Chandra Autonomous College, Baripada, Mayurbhanj, Odisha.</p>
+          <p>© {new Date().getFullYear()} MPC Questions, Maharaja Purna Chandra Autonomous College, Baripada, Mayurbhanj, Odisha.</p>
         </footer>
       </div>
     );

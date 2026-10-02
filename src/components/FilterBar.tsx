@@ -85,7 +85,7 @@ export function FilterBar({
     { value: "", label: "All Courses" },
     ...courses.map((c) => ({
       value: c.id,
-      label: `${c.code} — ${c.name}`,
+      label: `${c.code}: ${c.name}`,
       badge: `${c.semesters} Sem`,
     })),
   ];

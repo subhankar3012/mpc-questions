@@ -44,8 +44,8 @@ export function Logo({
         "focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] focus-visible:ring-offset-2",
         className,
       )}
-      title="MPC Questions — Home"
-      aria-label="MPC Questions — Home"
+      title="MPC Questions: Home"
+      aria-label="MPC Questions: Home"
     >
       <LogoMark className="h-9 w-9 sm:h-10 sm:w-10" />
       <div className="flex flex-col justify-center">

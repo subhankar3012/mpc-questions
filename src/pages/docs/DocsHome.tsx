@@ -11,7 +11,7 @@ export default function DocsHome() {
   const [searchOpen, setSearchOpen] = useState(false);
 
   useEffect(() => {
-    document.title = "Documentation — MPC Questions";
+    document.title = "Documentation | MPC Questions";
     async function load() {
       try {
         const data = await getPublicDocSectionsWithDocs();

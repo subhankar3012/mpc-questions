@@ -79,7 +79,7 @@ export function PaperStackVisual({
               </h4>
             </div>
             <p className="text-[11px] font-semibold text-[#667085]">
-              BCA — SEMESTER IV EXAMINATION, 2025
+              BCA: SEMESTER IV EXAMINATION, 2025
             </p>
 
             <div className="mt-2 inline-block rounded border border-[#2563EB]/40 bg-blue-50/60 px-2.5 py-0.5 text-xs font-bold text-[#2563EB]">
@@ -94,7 +94,7 @@ export function PaperStackVisual({
           <div className="mt-4 space-y-3 font-serif text-[11.5px] leading-relaxed text-[#111827]">
             <div className="border-l-2 border-[#2563EB] pl-2.5">
               <span className="font-sans font-bold text-[10px] text-[#2563EB] uppercase block">
-                GROUP — A (Answer all questions)
+                GROUP A (Answer all questions)
               </span>
               <p className="mt-1">
                 <strong>Q1.</strong> (a) Explain <strong>BCNF</strong> with a suitable relational schema and compare it with 3NF.
@@ -106,7 +106,7 @@ export function PaperStackVisual({
 
             <div className="border-l-2 border-[#D9DEE5] pl-2.5 pt-1">
               <span className="font-sans font-bold text-[10px] text-[#667085] uppercase block">
-                GROUP — B (Answer any two)
+                GROUP B (Answer any two)
               </span>
               <p className="mt-1">
                 <strong>Q2.</strong> What is two-phase locking protocol? Explain concurrency control in DBMS.

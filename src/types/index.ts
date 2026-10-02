@@ -1,5 +1,5 @@
 // ====================================================================
-// MPC Questions — Core Domain Types (PostgreSQL + Cloudflare R2)
+// MPC Questions - Core Domain Types (PostgreSQL + Cloudflare R2)
 // ====================================================================
 
 export type ExamType =
@@ -179,7 +179,7 @@ export type QuestionPaper = {
   paperName: string; // Subject / Paper Name
   paperCode?: string | null; // e.g. "CA-1.5"
   shortTag?: string; // e.g. "DBMS"
-  title: string; // "MCA — Database Management Systems — 2025 — Regular"
+  title: string; // "MCA - Database Management Systems - 2025 - Regular"
   year: number;
   examType: ExamType | string;
   note?: string | null;

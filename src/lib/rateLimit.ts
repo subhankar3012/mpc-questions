@@ -1,5 +1,5 @@
 /**
- * MPC Questions — Client-Side Rate Limiter & Abuse Prevention
+ * MPC Questions - Client-Side Rate Limiter & Abuse Prevention
  * Enforces sliding-window limits and tracks failed attempts.
  */
 

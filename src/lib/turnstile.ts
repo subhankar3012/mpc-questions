@@ -1,5 +1,5 @@
 /**
- * MPC Questions — Cloudflare Turnstile Client
+ * MPC Questions - Cloudflare Turnstile Client
  * Validates Turnstile tokens with backend Worker for abuse protection
  */
 

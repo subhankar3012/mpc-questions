@@ -56,7 +56,7 @@ export const store = {
     try {
       localStorage.setItem(KEY, JSON.stringify(db));
     } catch {
-      /* storage full or unavailable — keep in memory */
+      /* storage full or unavailable - keep in memory */
     }
     listeners.forEach((l) => l());
   },

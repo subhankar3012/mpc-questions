@@ -162,7 +162,7 @@ export default function ManageSemesters() {
           <option value="">All Courses ({semesters.length} Semesters)</option>
           {courses.map((c) => (
             <option key={c.id} value={c.id}>
-              {c.shortName} — {c.name}
+              {c.shortName}: {c.name}
             </option>
           ))}
         </select>
@@ -259,7 +259,7 @@ export default function ManageSemesters() {
               <option value="">Select course...</option>
               {courses.map((c) => (
                 <option key={c.id} value={c.id}>
-                  {c.shortName} — {c.name}
+                  {c.shortName}: {c.name}
                 </option>
               ))}
             </select>

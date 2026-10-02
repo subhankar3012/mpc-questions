@@ -12,7 +12,7 @@ export default function About() {
       {/* Editorial Header */}
       <section className="border-b border-[#D9DEE5] bg-[#F7F7F4] py-8 sm:py-12 bg-archive-grid">
         <Container className="max-w-7xl">
-          {/* Breadcrumb Navigation & Back to Home — Spans full width of container */}
+          {/* Breadcrumb Navigation & Back to Home - Spans full width of container */}
           <div className="flex items-center justify-between gap-4 mb-6">
             <nav className="flex items-center gap-2 text-xs font-mono font-semibold text-[#667085]" aria-label="Breadcrumb">
               <Link to="/" className="inline-flex items-center gap-1.5 hover:text-[#2563EB] transition-colors">

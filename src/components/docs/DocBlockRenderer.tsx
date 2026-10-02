@@ -164,7 +164,7 @@ function RenderSingleBlock({ block }: { block: DocBlock; index: number }) {
           <p className="text-sm sm:text-base leading-relaxed">"{block.text}"</p>
           {block.author && (
             <footer className="mt-2 text-xs font-semibold not-italic text-[#6B7280]">
-              — {block.author}
+              ({block.author})
             </footer>
           )}
         </blockquote>

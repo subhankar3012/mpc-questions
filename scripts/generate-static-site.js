@@ -1,5 +1,5 @@
 /**
- * MPC Questions — Production Static Site Generator & Prerenderer (SSG)
+ * MPC Questions: Production Static Site Generator & Prerenderer (SSG)
  *
  * Runs post-build (npm run build) to generate static, crawlable, AI-readable
  * HTML pages for all public question papers, subjects, years, courses, docs, and sitemap.
@@ -127,7 +127,7 @@ function renderHtmlPage({
     <!-- Open Graph / Social Sharing -->
     <meta property="og:type" content="website" />
     <meta property="og:url" content="${escapeHtml(canonicalUrl)}" />
-    <meta property="og:site_name" content="MPC Questions Archive" />
+    <meta property="og:site_name" content="MPC Questions" />
     <meta property="og:title" content="${escapeHtml(title)}" />
     <meta property="og:description" content="${escapeHtml(description)}" />
     <meta property="og:image" content="${escapeHtml(ogImage)}" />
@@ -169,7 +169,7 @@ function writePage(subPath, html) {
 
 async function main() {
   console.log("==================================================");
-  console.log("MPC Questions — Starting Static Site Prerenderer");
+  console.log("MPC Questions: Starting Static Site Prerenderer");
   console.log("==================================================");
 
   if (!fs.existsSync(DIST_DIR)) {
@@ -244,29 +244,42 @@ async function main() {
       (a, b) => a.page_number - b.page_number
     );
 
-    const pageTitle = `${year} ${paperName} Question Paper — ${courseShort} Semester ${sem} | MPC Questions`;
-    const pageDescription = `View the ${year} ${paperName} (${examType}) question paper for ${courseShort} Semester ${sem} from MPC Autonomous College, Baripada, including extracted questions and multi-page preview.`;
+    const pageTitle = `${paperName} Question Paper, ${courseShort} Semester ${sem}, ${year} | MPC Questions`;
+    const pageDescription = `Download the ${year} ${examType} ${paperName} question paper for ${courseShort} Semester ${sem} at MPC Autonomous College, Baripada.`;
     const canonicalUrl = `${SITE_URL}/questions/${p.id}`;
 
     const jsonLd = {
       "@context": "https://schema.org",
-      "@type": "CreativeWork",
-      name: p.title,
-      headline: `${year} ${paperName} Question Paper`,
-      about: paperName,
-      educationalLevel: `${courseShort} Semester ${sem}`,
-      provider: {
-        "@type": "EducationalOrganization",
-        name: "MPC Autonomous College, Baripada",
-        url: SITE_URL,
-      },
-      datePublished: p.created_at,
-      hasPart: questions.map((q) => ({
-        "@type": "Question",
-        name: `Question ${q.question_number}`,
-        text: q.question_text,
-        eduQuestionType: "Examination Question",
-      })),
+      "@graph": [
+        {
+          "@type": "CreativeWork",
+          name: p.title,
+          headline: `${paperName} Question Paper, ${courseShort} Semester ${sem}, ${year}`,
+          about: paperName,
+          educationalLevel: `${courseShort} Semester ${sem}`,
+          provider: {
+            "@type": "EducationalOrganization",
+            name: "MPC Autonomous College, Baripada",
+            url: SITE_URL,
+          },
+          datePublished: p.created_at,
+          hasPart: questions.map((q) => ({
+            "@type": "Question",
+            name: `Question ${q.question_number}`,
+            text: q.question_text,
+            eduQuestionType: "Examination Question",
+          })),
+        },
+        {
+          "@type": "BreadcrumbList",
+          itemListElement: [
+            { "@type": "ListItem", "position": 1, "name": "Home", "item": `${SITE_URL}/` },
+            { "@type": "ListItem", "position": 2, "name": "Question Papers", "item": `${SITE_URL}/question-papers` },
+            { "@type": "ListItem", "position": 3, "name": `${year} Papers`, "item": `${SITE_URL}/question-papers/${year}` },
+            { "@type": "ListItem", "position": 4, "name": `${year} ${paperName}`, "item": canonicalUrl }
+          ]
+        }
+      ]
     };
 
     // Build Semantic Body Content
@@ -384,12 +397,12 @@ async function main() {
                 <figure class="rounded-xl border border-[#D9DEE5] overflow-hidden bg-[#F7F7F4] p-3 text-center">
                   <img
                     src="${R2_BASE}/${escapeHtml(img.storage_key)}"
-                    alt="${escapeHtml(year)} ${escapeHtml(paperName)} question paper page ${img.page_number} — MPC Autonomous College, Baripada"
+                    alt="${escapeHtml(year)} ${escapeHtml(paperName)} question paper page ${img.page_number}, MPC Autonomous College, Baripada"
                     loading="lazy"
                     class="mx-auto rounded-lg shadow-sm max-w-full"
                   />
                   <figcaption class="mt-2 text-xs font-mono text-[#667085]">
-                    Page ${img.page_number} — ${escapeHtml(paperName)} (${year})
+                    Page ${img.page_number}: ${escapeHtml(paperName)} (${year})
                   </figcaption>
                 </figure>
               `).join("")}
@@ -399,7 +412,7 @@ async function main() {
       </main>
 
       <footer class="border-t border-[#D9DEE5] bg-white py-8 text-center text-xs text-[#667085]">
-        <p>© 2026 MPC Questions — Centralized Question Paper Archive for MPC Autonomous College, Baripada.</p>
+        <p>© ${new Date().getFullYear()} MPC Questions: Centralized question paper archive for MPC Autonomous College, Baripada.</p>
       </footer>
     `;
 
@@ -462,7 +475,7 @@ async function main() {
   distinctYears.forEach((year) => {
     const yearPapers = rawPapers.filter((p) => p.year === year);
     const yearHtml = renderHtmlPage({
-      title: `${year} Question Papers — MPC Autonomous College, Baripada | MPC Questions`,
+      title: `${year} Question Papers | MPC Autonomous College, Baripada`,
       description: `Browse all ${year} examination question papers for MPC Autonomous College, Baripada.`,
       canonicalUrl: `${SITE_URL}/question-papers/${year}`,
       bodyContent: `
@@ -526,7 +539,7 @@ async function main() {
   // /subjects/:slug
   subjectsMap.forEach((sub) => {
     const subHtml = renderHtmlPage({
-      title: `${sub.name} Question Papers — Previous Year Questions | MPC Questions`,
+      title: `${sub.name} Question Papers | MPC Questions`,
       description: `View all previous-year examination papers for ${sub.name} at MPC Autonomous College, Baripada.`,
       canonicalUrl: `${SITE_URL}/subjects/${sub.slug}`,
       bodyContent: `
@@ -654,10 +667,13 @@ async function main() {
           MPC AUTONOMOUS COLLEGE, BARIPADA
         </span>
         <h1 class="text-4xl sm:text-5xl font-extrabold text-[#081C2C] tracking-tight leading-tight">
-          Previous Year Question Papers Archive
+          MPC Questions
         </h1>
+        <p class="mt-3 text-xl font-bold text-[#2563EB] sm:text-2xl">
+          Previous-year question papers from MPC Autonomous College, Baripada
+        </p>
         <p class="mt-4 text-base sm:text-lg text-[#4B5563] max-w-2xl mx-auto leading-relaxed">
-          Centralized digital repository of previous-year question papers for undergraduate &amp; postgraduate degrees at MPC Autonomous College, Takhatpur, Baripada, Odisha.
+          Find question papers by course, semester, subject, year, and exam type. A student-built archive to find and download previous-year examination papers.
         </p>
 
         <div class="mt-8 flex flex-wrap justify-center gap-4">
@@ -674,15 +690,15 @@ async function main() {
         <div class="max-w-5xl mx-auto px-4 sm:px-6">
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 text-center font-mono">
             <div class="p-6 rounded-2xl bg-[#F7F7F4] border border-[#E5E7EB]">
-              <span class="block text-3xl font-black text-[#081C2C]">10+</span>
+              <span class="block text-3xl font-black text-[#081C2C]">${rawPapers.length > 0 ? `${rawPapers.length}+` : "0"}</span>
               <span class="text-xs text-[#667085] mt-1 block">Question Papers Catalogued</span>
             </div>
             <div class="p-6 rounded-2xl bg-[#F7F7F4] border border-[#E5E7EB]">
-              <span class="block text-3xl font-black text-[#081C2C]">74+</span>
+              <span class="block text-3xl font-black text-[#081C2C]">${rawCourses.length > 0 ? `${rawCourses.length}+` : "0"}</span>
               <span class="text-xs text-[#667085] mt-1 block">Academic Degree Tracks</span>
             </div>
             <div class="p-6 rounded-2xl bg-[#F7F7F4] border border-[#E5E7EB]">
-              <span class="block text-3xl font-black text-[#081C2C]">03+</span>
+              <span class="block text-3xl font-black text-[#081C2C]">${new Set(rawPapers.map(p => p.year).filter(Boolean)).size > 0 ? `${new Set(rawPapers.map(p => p.year).filter(Boolean)).size}+` : "0"}</span>
               <span class="text-xs text-[#667085] mt-1 block">Examination Sessions</span>
             </div>
           </div>
@@ -690,7 +706,7 @@ async function main() {
       </section>
 
       <section class="py-12 max-w-5xl mx-auto px-4 sm:px-6">
-        <h2 class="text-xl font-bold text-[#081C2C] mb-6">Recent Examination Papers</h2>
+        <h2 class="text-xl font-bold text-[#081C2C] mb-6">Latest Question Papers</h2>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           ${rawPapers.slice(0, 6).map(p => `
             <article class="bg-white rounded-xl border border-[#D9DEE5] p-5 shadow-sm">
@@ -700,17 +716,49 @@ async function main() {
           `).join("")}
         </div>
       </section>
+
+      <section class="py-12 max-w-5xl mx-auto px-4 sm:px-6 border-t border-[#D9DEE5]">
+        <h2 class="text-xl font-bold text-[#081C2C] mb-3">About MPC Questions</h2>
+        <p class="text-sm text-[#4B5563] leading-relaxed">
+          MPC Questions is an independent, student-built archive created to help students of Maharaja Purna Chandra (Autonomous) College, Baripada find previous-year examination papers quickly. Papers are contributed by students, reviewed for legibility, and organized by degree course, semester, subject, exam type, and year.
+        </p>
+        <p class="text-xs text-[#667085] mt-3 font-mono">
+          Campus Location: Takhatpur, Baripada, Mayurbhanj, Odisha 757003
+        </p>
+      </section>
     </main>
 
     <footer class="border-t border-[#D9DEE5] bg-white py-8 text-center text-xs text-[#667085]">
-      <p>© 2026 MPC Questions — Free academic resource for students of MPC Autonomous College, Baripada.</p>
+      <p>© ${new Date().getFullYear()} MPC Questions: Free academic resource for students of MPC Autonomous College, Baripada.</p>
     </footer>
   `;
 
+  const homeJsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": `${SITE_URL}/#website`,
+        name: "MPC Questions",
+        url: `${SITE_URL}/`,
+        description: "Student-built archive of previous-year question papers for MPC Autonomous College, Baripada."
+      },
+      {
+        "@type": "Organization",
+        "@id": `${SITE_URL}/#organization`,
+        name: "MPC Questions",
+        url: `${SITE_URL}/`,
+        logo: `${SITE_URL}/pwa-512x512.png`,
+        description: "Student-built archive of previous-year examination question papers for Maharaja Purna Chandra (Autonomous) College, Baripada, Odisha."
+      }
+    ]
+  };
+
   const updatedIndexHtml = renderHtmlPage({
-    title: "MPC Questions — Question Paper Archive | MPC Autonomous College, Baripada",
-    description: "Centralized previous-year question paper archive for MPC Autonomous College, Takhatpur, Baripada, Odisha. Free multi-page view & ZIP download for BCA, B.Sc, B.Com, BA, MCA, MBA and M.Sc.",
+    title: "MPC Questions: Previous Year Question Papers | MPC Autonomous College, Baripada",
+    description: "Find previous-year question papers from MPC Autonomous College, Baripada. Search by course, semester, subject, year, and exam type.",
     canonicalUrl: `${SITE_URL}/`,
+    jsonLd: homeJsonLd,
     bodyContent: homeBodyContent,
     cssTag,
     scriptTag,

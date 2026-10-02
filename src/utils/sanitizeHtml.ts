@@ -1,5 +1,5 @@
 /**
- * MPC Questions — Safe HTML Sanitizer
+ * MPC Questions - Safe HTML Sanitizer
  * Strips all script execution, event handlers, and dangerous tags/protocols.
  * Allows only safe formatting elements: p, br, strong, b, em, i, u, h1-h4, ul, ol, li, a, blockquote, code.
  */

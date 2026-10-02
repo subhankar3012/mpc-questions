@@ -275,7 +275,7 @@ export async function submitUpload(payload: UploadPayload): Promise<{ id: string
 
     const { error: imgErr } = await supabase.from("paper_images").insert(imageInserts);
     if (imgErr) {
-      // Metadata insert failed — rollback R2 files + DB row
+      // Metadata insert failed - rollback R2 files + DB row
       try { await deleteR2Paper(qpId); } catch { /* best-effort */ }
       await supabase.from("question_papers").delete().eq("id", qpId);
       throw new ApiError("server", `Failed to save image metadata: ${imgErr.message}`);

@@ -279,7 +279,7 @@ export function Footer() {
               style={{ touchAction: "manipulation", WebkitTapHighlightColor: "transparent" }}
               className="select-none cursor-default outline-none"
             >
-              © 2026 MPC Questions
+              © {new Date().getFullYear()} MPC Questions
             </span>
           </p>
           <p className="flex items-center gap-2">

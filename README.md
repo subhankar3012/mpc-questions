@@ -1,4 +1,4 @@
-# MPC Questions — Digital Examination Archive
+# MPC Questions - Digital Examination Archive
 
 Official digital repository for previous-year question papers, curriculum outlines, and academic examination sets for Maharaja Purna Chandra (Autonomous) College, Baripada, Odisha.
 
@@ -63,4 +63,4 @@ Configured for continuous deployment via Cloudflare Pages:
 
 ## License
 
-Internal Academic Project — Maharaja Purna Chandra (Autonomous) College, Baripada.
+Internal Academic Project - Maharaja Purna Chandra (Autonomous) College, Baripada.

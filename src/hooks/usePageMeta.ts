@@ -16,16 +16,30 @@ function setMeta(attr: "name" | "property", key: string, content: string) {
 /** Sets document title, meta description, canonical link, and Open Graph tags per page. */
 export function usePageMeta(title: string, description?: string) {
   useEffect(() => {
-    const full = title ? `${title} — ${SITE}` : `${SITE} — Previous Year Questions, All in One Place`;
+    let full = "";
+    if (!title || title.trim() === "") {
+      full = "MPC Questions: Previous Year Question Papers | MPC Autonomous College, Baripada";
+    } else if (title.includes("|") || title.startsWith("MPC Questions:")) {
+      full = title;
+    } else {
+      full = `${title} | ${SITE}`;
+    }
+
     document.title = full;
-    const desc = description ?? "Find, view and share previous-year question papers from your college.";
+    const desc =
+      description ??
+      "Find previous-year question papers from MPC Autonomous College, Baripada. Search by course, semester, subject, year, and exam type.";
+
     setMeta("name", "description", desc);
+    setMeta("property", "og:site_name", SITE);
     setMeta("property", "og:title", full);
     setMeta("property", "og:description", desc);
+    setMeta("name", "twitter:card", "summary_large_image");
+    setMeta("name", "twitter:title", full);
+    setMeta("name", "twitter:description", desc);
 
     const pathname = window.location.pathname || "/";
-    const search = window.location.search || "";
-    const canonical = getCanonicalUrl(`${pathname}${search}`);
+    const canonical = getCanonicalUrl(pathname);
     setMeta("property", "og:url", canonical);
 
     let canonicalLink = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]');

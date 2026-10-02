@@ -184,11 +184,11 @@ export function StepFinder() {
       num: "04",
       key: "course",
       label: "Programme",
-      value: selectedCourseObj ? `${selectedCourseObj.code} — ${selectedCourseObj.name}` : "Choose Programme...",
+      value: selectedCourseObj ? `${selectedCourseObj.code}: ${selectedCourseObj.name}` : "Choose Programme...",
       sub: selectedCourseObj ? `${selectedCourseObj.semesters} Semesters` : "BCA, B.Sc CS, B.Com, MCA...",
       options: filteredCourses.map((c) => ({
         id: c.slug || c.id,
-        primary: `${c.code} — ${c.name}`,
+        primary: `${c.code}: ${c.name}`,
         secondary: `${c.semesters} Semesters`,
       })),
       onSelect: (id: string) => {
@@ -228,13 +228,13 @@ export function StepFinder() {
       num: "06",
       key: "subject",
       label: "Paper / Subject",
-      value: selectedSubjectObj ? `${selectedSubjectObj.shortName} — ${selectedSubjectObj.name}` : "All Papers / Subjects",
+      value: selectedSubjectObj ? `${selectedSubjectObj.shortName}: ${selectedSubjectObj.name}` : "All Papers / Subjects",
       sub: course ? "Department Curriculum" : "Pick semester first",
       options: [
         { id: "", primary: "All Papers in Semester", secondary: "Show all subjects" },
         ...(subjectsQuery.data ?? []).map((s) => ({
           id: s.id,
-          primary: `${s.shortName} — ${s.name}`,
+          primary: `${s.shortName}: ${s.name}`,
           secondary: `Sem ${s.semester}`,
         })),
       ],
@@ -249,7 +249,7 @@ export function StepFinder() {
       key: "year",
       label: "Exam Year",
       value: year ? `${year} Examination` : "Any Year...",
-      sub: "2021 — 2026 Archive",
+      sub: "2021 to 2026 Archive",
       options: [
         { id: "", primary: "All Exam Years", secondary: "Any available year" },
         ...(yearsQuery.data ?? []).map((y) => ({
@@ -302,7 +302,7 @@ export function StepFinder() {
             <span>8-Level Academic Selector Chain</span>
           </div>
           <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
-            Find Your Question Paper
+            Search Question Papers
           </h2>
           <p className="mt-1 text-sm text-[#98A2B3] max-w-lg">
             Filter through college, programme level, stream, semester and subject to pinpoint exact previous-year papers.

@@ -47,7 +47,7 @@ const AMOUNT_BADGES: AmountBadge[] = [
 
 export default function Donate() {
   usePageMeta(
-    "Support MPC Questions — Keep the Archive Free",
+    "Support MPC Questions: Keep the Archive Free",
     "Help cover Cloudflare R2 storage, servers and domain costs for MPC Autonomous College students."
   );
 
@@ -103,7 +103,7 @@ export default function Donate() {
       {/* Compact Responsive Header */}
       <section className="border-b border-[#D9DEE5] bg-[#F7F7F4] py-6 sm:py-10 bg-archive-grid">
         <Container className="max-w-7xl">
-          {/* Breadcrumb Navigation & Back to Home — Spans full width of container */}
+          {/* Breadcrumb Navigation & Back to Home - Spans full width of container */}
           <div className="flex items-center justify-between gap-4 mb-6">
             <nav className="flex items-center gap-2 text-xs font-mono font-semibold text-[#667085]" aria-label="Breadcrumb">
               <Link to="/" className="inline-flex items-center gap-1.5 hover:text-[#2563EB] transition-colors">

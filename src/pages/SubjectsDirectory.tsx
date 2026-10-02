@@ -59,7 +59,7 @@ export default function SubjectsDirectory() {
   );
 
   const pageTitle = currentSubject
-    ? `${currentSubject.name} Question Papers — Previous Year Questions | MPC Questions`
+    ? `${currentSubject.name} Question Papers | MPC Questions`
     : "Academic Subjects & Courses Archive | MPC Questions";
 
   const pageDescription = currentSubject

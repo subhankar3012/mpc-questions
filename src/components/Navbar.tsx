@@ -110,10 +110,10 @@ export function Navbar() {
                 <Search className="h-4 w-4" />
               </button>
 
-              {/* Animated Heart — mobile only (next to search) */}
+              {/* Animated Heart - mobile only (next to search) */}
               <NavbarHeartLink />
 
-              {/* Support Button — desktop/tablet with glowing outline and animated heart */}
+              {/* Support Button - desktop/tablet with glowing outline and animated heart */}
               <NavbarSupportButton />
 
               {/* Mobile menu toggle */}

@@ -361,7 +361,7 @@ export default function Dashboard() {
                     <option value="all">All Degree Tracks</option>
                     {(coursesQuery.data ?? []).map((c) => (
                       <option key={c.id} value={c.shortName || c.code || c.name}>
-                        {c.shortName || c.code || c.name} — {c.name}
+                        {c.shortName || c.code || c.name}: {c.name}
                       </option>
                     ))}
                   </select>

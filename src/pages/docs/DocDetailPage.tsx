@@ -72,9 +72,9 @@ export default function DocDetailPage() {
         setAllSections(res.allSections);
 
         if (res.doc) {
-          document.title = `${res.doc.title} — MPC Questions Docs`;
+          document.title = `${res.doc.title} | MPC Questions Docs`;
         } else {
-          document.title = "Document Not Found — MPC Questions";
+          document.title = "Document Not Found | MPC Questions";
         }
       } catch (err) {
         console.warn("[DocDetailPage] error loading document:", err);

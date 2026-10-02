@@ -109,7 +109,7 @@ export default function Contact() {
   return (
     <Page>
       <Container className="max-w-7xl py-8 sm:py-12">
-        {/* Breadcrumb Navigation & Back to Home — Spans full width of container */}
+        {/* Breadcrumb Navigation & Back to Home - Spans full width of container */}
         <div className="flex items-center justify-between gap-4 mb-8">
           <nav className="flex items-center gap-2 text-xs font-mono font-semibold text-[#667085]" aria-label="Breadcrumb">
             <Link to="/" className="inline-flex items-center gap-1.5 hover:text-[#2563EB] transition-colors">

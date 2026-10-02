@@ -459,7 +459,7 @@ export default function Search() {
                 <option value="">All Programmes</option>
                 {(coursesQuery.data ?? []).map((c) => (
                   <option key={c.id} value={c.slug}>
-                    {c.code && c.code !== c.name ? `${c.code} — ${c.name}` : c.name}
+                    {c.code && c.code !== c.name ? `${c.code}: ${c.name}` : c.name}
                   </option>
                 ))}
               </select>

@@ -441,7 +441,7 @@ export default function ManagePapers() {
           <option value="">All Courses ({papers.data?.length ?? 0})</option>
           {(courses.data ?? []).map((c) => (
             <option key={c.id} value={c.slug || c.id}>
-              {c.code || c.shortName || c.name} — {c.name}
+              {c.code || c.shortName || c.name}: {c.name}
             </option>
           ))}
         </select>
@@ -1034,7 +1034,7 @@ export default function ManagePapers() {
               >
                 {(courses.data ?? []).map((c) => (
                   <option key={c.id} value={c.slug || c.id}>
-                    {c.code || c.shortName || c.name} — {c.name}
+                    {c.code || c.shortName || c.name}: {c.name}
                   </option>
                 ))}
               </select>

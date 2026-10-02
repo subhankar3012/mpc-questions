@@ -49,7 +49,7 @@ export function FloatingShareButton() {
 
   const getShareData = () => {
     const isPaper = pathname.startsWith("/questions/") || pathname.startsWith("/paper/");
-    const title = document.title || "MPC Questions — Academic Archive";
+    const title = document.title || "MPC Questions: Academic Archive";
     const text = isPaper
       ? `Check out this previous year question paper on MPC Questions:`
       : `Explore previous year question papers for MPC Autonomous College on MPC Questions:`;

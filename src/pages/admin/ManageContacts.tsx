@@ -127,7 +127,7 @@ export default function ManageContacts() {
     const reasonInfo = REASON_METADATA[item.reason] || { label: item.reason };
 
     // Set default standardized subject line
-    setReplySubject(`[MPC Questions] Re: ${reasonInfo.label} — Inquiry #${item.id.slice(0, 8)}`);
+    setReplySubject(`[MPC Questions] Re: ${reasonInfo.label}: Inquiry #${item.id.slice(0, 8)}`);
 
     // Set default template body based on reason
     applyTemplate("resolved", item);

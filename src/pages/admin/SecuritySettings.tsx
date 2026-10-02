@@ -526,7 +526,7 @@ export default function SecuritySettings() {
                                 )}
                               </span>
                             ) : (
-                              <span className="text-gray-400">—</span>
+                              <span className="text-gray-400">-</span>
                             )}
                           </td>
                           <td className="py-3 px-4 font-mono text-gray-600">{log.admin_email}</td>
@@ -541,7 +541,7 @@ export default function SecuritySettings() {
                           <td className="py-3 px-4 text-gray-500 font-mono text-[11px] max-w-xs truncate">
                             {Object.keys(log.metadata || {}).length > 0
                               ? JSON.stringify(log.metadata)
-                              : "—"}
+                              : "-"}
                           </td>
                         </tr>
                       );

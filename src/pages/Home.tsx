@@ -23,7 +23,10 @@ import {
 } from "@/services/api";
 
 export default function Home() {
-  usePageMeta("", "Digital question paper repository for MPC Autonomous College, Baripada.");
+  usePageMeta(
+    "MPC Questions: Previous Year Question Papers | MPC Autonomous College, Baripada",
+    "Find previous-year question papers from MPC Autonomous College, Baripada. Search by course, semester, subject, year, and exam type."
+  );
 
   // Database-driven archive stats, programme groups, and recent additions
   const statsQuery = useQuery(getArchiveStats);
@@ -53,25 +56,25 @@ export default function Home() {
           <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12">
             {/* LEFT: Editorial Heading & Context */}
             <div className="lg:col-span-7">
-              {/* Official Academic Eyebrow */}
+              {/* Student-Built Academic Eyebrow */}
               <div className="inline-flex items-center gap-2.5 rounded-xl border border-[#D9DEE5] bg-white px-3.5 py-1.5 font-mono text-xs font-bold text-[#081C2C] shadow-2xs mb-5">
                 <BrandLogo variant="symbol" className="h-5 w-5 object-contain" />
                 <span>MPC QUESTIONS</span>
                 <span className="text-[#CBD5E1]">|</span>
-                <span className="text-[#2563EB]">OFFICIAL ARCHIVE</span>
+                <span className="text-[#2563EB]">STUDENT-BUILT ARCHIVE</span>
               </div>
 
-              {/* Large Impact Heading */}
+              {/* Primary H1 */}
               <h1 className="text-4xl font-extrabold tracking-tight text-[#081C2C] sm:text-5xl lg:text-6xl sm:leading-[1.12]">
-                Previous Year <br />
-                Questions, <br />
-                <span className="text-[#2563EB]">Sorted.</span>
+                MPC Questions
               </h1>
 
               {/* Supporting Editorial Text */}
-              <p className="mt-5 max-w-xl text-base text-[#4B5563] sm:text-lg leading-relaxed">
-                Find and download authentic question papers from MPC Autonomous College
-                by course, semester, subject and academic year. An open archive built for students.
+              <p className="mt-3 text-xl font-bold text-[#2563EB] sm:text-2xl">
+                Previous-year question papers from MPC Autonomous College, Baripada
+              </p>
+              <p className="mt-4 max-w-xl text-base text-[#4B5563] sm:text-lg leading-relaxed">
+                Find question papers by course, semester, subject, year, and exam type. Built to make previous-year papers accessible to every student.
               </p>
 
               {/* Hero Action Buttons */}
@@ -264,7 +267,7 @@ export default function Home() {
                 Latest Additions
               </div>
               <h2 className="text-3xl font-extrabold tracking-tight text-[#081C2C]">
-                Recently Added
+                Latest Question Papers
               </h2>
               <p className="mt-1 text-sm text-[#667085]">
                 Fresh papers catalogued from recent semester examinations.
@@ -371,6 +374,48 @@ export default function Home() {
         </section>
       )}
 
+      {/* 12. ABOUT: People-First Semantic Section */}
+      <section className="py-14 sm:py-16 border-t border-[#D9DEE5] bg-[#F7F7F4]">
+        <Container className="max-w-7xl">
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
+            <div className="md:col-span-8">
+              <div className="font-mono text-xs font-bold uppercase tracking-wider text-[#2563EB] mb-2">
+                About the Archive
+              </div>
+              <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#081C2C]">
+                About MPC Questions
+              </h2>
+              <p className="mt-3 text-sm sm:text-base text-[#4B5563] leading-relaxed">
+                MPC Questions is an independent, student-built archive created to help students of Maharaja Purna Chandra (Autonomous) College, Baripada find previous-year examination papers quickly. Papers are contributed by students, reviewed for legibility, and organized by degree course, semester, subject, exam type, and year.
+              </p>
+              <div className="mt-5 flex items-center gap-4 text-xs font-bold">
+                <Link
+                  to="/about"
+                  className="inline-flex items-center gap-1.5 text-[#2563EB] hover:text-[#1D4ED8]"
+                >
+                  <span>Learn more about this project</span>
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </Link>
+                <span className="text-[#D9DEE5]">|</span>
+                <Link
+                  to="/courses"
+                  className="text-[#667085] hover:text-[#081C2C]"
+                >
+                  Browse all academic courses
+                </Link>
+              </div>
+            </div>
+            <div className="md:col-span-4 rounded-2xl border border-[#D9DEE5] bg-white p-5 text-xs text-[#667085] space-y-2">
+              <div className="font-bold text-[#081C2C]">Campus Location</div>
+              <p>Takhatpur, Baripada, Mayurbhanj, Odisha 757003</p>
+              <div className="pt-2 border-t border-[#D9DEE5] font-mono text-[11px]">
+                Maharaja Purna Chandra Autonomous College (Est. 1948)
+              </div>
+            </div>
+          </div>
+        </Container>
+      </section>
+
       {/* 13. UPLOAD CTA: Section with visual paper workflow */}
       <section className="py-16 sm:py-20 border-t border-[#D9DEE5] bg-white">
         <Container className="max-w-7xl">
@@ -403,7 +448,7 @@ export default function Home() {
                     </span>
                   </h2>
                   <p className="mt-4 text-base sm:text-[17px] text-[#4B5563] leading-relaxed max-w-xl">
-                    Help another MPC student by adding it to the archive. Upload your paper in under 60 seconds; submissions are automatically processed, optimized, and published to the public repository.
+                    Have a paper that is missing from the archive? Upload a clear copy and help another MPC student find it.
                   </p>
                 </div>
 

@@ -16,7 +16,7 @@ export default function QuestionPapersDirectory() {
   const pageTitle = paramSubject
     ? `${paramYear ? `${paramYear} ` : ""}${paramSubject.toUpperCase()} Question Papers | MPC Questions`
     : paramYear
-    ? `${paramYear} Question Papers — MPC Autonomous College, Baripada`
+    ? `${paramYear} Question Papers | MPC Autonomous College, Baripada`
     : "Previous Year Question Papers Catalog | MPC Questions";
 
   const pageDescription = paramSubject

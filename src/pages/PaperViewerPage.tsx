@@ -86,33 +86,47 @@ export default function PaperViewerPage() {
   }, [historyQuery.data, p?.id]);
 
   usePageMeta(
-    p ? `${p.subject} (${p.year} ${p.examType})` : "Question Paper",
-    p ? `${p.subject} — ${p.course} Semester ${p.semester} ${p.year} examination paper for MPC Autonomous College.` : undefined,
+    p ? `${p.paperName || p.subject} Question Paper, ${p.course} Semester ${p.semester}, ${p.year} | MPC Questions` : "Question Paper",
+    p ? `Download the ${p.year} ${p.examType} ${p.paperName || p.subject} question paper for ${p.course} Semester ${p.semester} at MPC Autonomous College, Baripada.` : undefined,
   );
 
   const pages = useMemo(() => (p ? p.pages.map((u) => resolvePageSrc(u, p)) : []), [p]);
 
   const jsonLd = useMemo(() => {
     if (!p) return null;
+    const paperName = p.paperName || p.subject;
     return {
       "@context": "https://schema.org",
-      "@type": "CreativeWork",
-      name: p.title,
-      headline: `${p.year} ${p.subject} Question Paper — ${p.course} Semester ${p.semester}`,
-      educationalLevel: `${p.course} Semester ${p.semester}`,
-      about: p.subject,
-      provider: {
-        "@type": "EducationalOrganization",
-        name: "MPC Autonomous College, Baripada",
-        url: "https://mpcquestions.com",
-      },
-      datePublished: p.uploadedAt,
-      hasPart: (questionsQuery.data || []).map((q) => ({
-        "@type": "Question",
-        name: `Question ${q.questionNumber}`,
-        text: q.questionText,
-        eduQuestionType: "Examination Question",
-      })),
+      "@graph": [
+        {
+          "@type": "CreativeWork",
+          name: p.title,
+          headline: `${paperName} Question Paper, ${p.course} Semester ${p.semester}, ${p.year}`,
+          educationalLevel: `${p.course} Semester ${p.semester}`,
+          about: paperName,
+          provider: {
+            "@type": "EducationalOrganization",
+            name: "MPC Autonomous College, Baripada",
+            url: "https://mpcquestions.com",
+          },
+          datePublished: p.uploadedAt,
+          hasPart: (questionsQuery.data || []).map((q) => ({
+            "@type": "Question",
+            name: `Question ${q.questionNumber}`,
+            text: q.questionText,
+            eduQuestionType: "Examination Question",
+          })),
+        },
+        {
+          "@type": "BreadcrumbList",
+          itemListElement: [
+            { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://mpcquestions.com/" },
+            { "@type": "ListItem", "position": 2, "name": "Question Papers", "item": "https://mpcquestions.com/questions" },
+            { "@type": "ListItem", "position": 3, "name": p.course, "item": `https://mpcquestions.com/courses/${p.courseId || ""}` },
+            { "@type": "ListItem", "position": 4, "name": `${p.year} ${paperName}`, "item": `https://mpcquestions.com/questions/${p.id}` }
+          ]
+        }
+      ]
     };
   }, [p, questionsQuery.data]);
 
@@ -131,12 +145,13 @@ export default function PaperViewerPage() {
 
   const onShare = async () => {
     if (!p) return;
+    const paperName = p.paperName || p.subject;
     const url = getCanonicalUrl(`/questions/${p.id}`);
     try {
       if (navigator.share) {
         await navigator.share({
-          title: `${p.subject} — ${p.year} (${p.course} Sem ${p.semester})`,
-          text: `View ${p.subject} (${p.year} ${p.examType}) question paper on MPC Questions`,
+          title: `${paperName} Question Paper, ${p.course} Sem ${p.semester}, ${p.year}`,
+          text: `View ${paperName} (${p.year} ${p.examType}) question paper on MPC Questions`,
           url,
         });
       } else {

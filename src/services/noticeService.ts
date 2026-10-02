@@ -1,5 +1,5 @@
 /**
- * MPC Questions — Important Notice / Announcement Service
+ * MPC Questions - Important Notice / Announcement Service
  * Manages notice data lifecycle in Supabase and assets in Cloudflare R2.
  */
 

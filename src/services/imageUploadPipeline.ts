@@ -1,5 +1,5 @@
 /**
- * MPC Questions — Question Paper Image Upload Pipeline
+ * MPC Questions - Question Paper Image Upload Pipeline
  *
  * Implements the required eager upload flow:
  *
@@ -138,7 +138,7 @@ export async function processAndUploadSinglePage(
     let finalSize = item.file.size;
 
     if (item.isAlreadyWebp) {
-      // Image is already WebP — NO conversion
+      // Image is already WebP - NO conversion
       update({
         status: "uploading",
         statusMessage: "WebP format verified. Uploading to R2...",
@@ -157,7 +157,7 @@ export async function processAndUploadSinglePage(
         // Dimensions fallback
       }
     } else {
-      // Non-WebP image (JPG, PNG, JPEG) — Convert to WebP
+      // Non-WebP image (JPG, PNG, JPEG) - Convert to WebP
       update({
         status: "converting",
         statusMessage: "Converting to high-clarity WebP...",

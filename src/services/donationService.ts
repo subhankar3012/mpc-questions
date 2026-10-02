@@ -32,7 +32,7 @@ export const DEFAULT_DIALOGUES: string[] = [
   "Back ରୁ ବଞ୍ଚିବା ପାଇଁ PYQ ଦରକାର… ଆଉ website କୁ ଚଲାଇ ରଖିବା ପାଇଁ ଟିକେ support । 😌",
   "ପଢ଼ା ପରେ ହେବ, ପ୍ରଥମେ PYQ download କର । MPCian priorities । 😂",
   "₹20 ରେ କ’ଣ ହେବ? ଗୋଟେ roll ବି ପୂରା ହେବନି… କିନ୍ତୁ MPC Questions ର server bill ରେ contribution ହେଇଯିବ । 😭",
-  "MPCian ହେଲେ ବୁଝିବ—exam ଆଗରୁ PYQ ମିଳିବା ମାନେ half tension ଗଲା । ❤️",
+  "MPCian ହେଲେ ବୁଝିବ, exam ଆଗରୁ PYQ ମିଳିବା ମାନେ half tension ଗଲା । ❤️",
   "Question paper ଦେଖି ‘ଏଇଟା ତ class ରେ ପଢ଼ାଇଥିଲେ!’ କହିବା ପାଇଁ ଏଇ archive ତିଆରି ହୋଇଛି । 😂",
   "Semester ଭରି attendance manage ହେଲା, ଏବେ PYQ ବି manage ହେଇଯାଉ । 😭",
   "Internal ରେ ଯାହା ହେଲା ହେଲା… End Semester ପାଇଁ PYQ download କର ଭାଇ । 🫡",

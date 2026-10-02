@@ -25,7 +25,7 @@ export default function YearsDirectory() {
   const currentPapers = currentYearNum ? yearsMap.get(currentYearNum) || [] : [];
 
   const pageTitle = currentYearNum
-    ? `${currentYearNum} Question Papers — MPC Autonomous College, Baripada`
+    ? `${currentYearNum} Question Papers | MPC Autonomous College, Baripada`
     : "Examination Years Archive | MPC Questions";
 
   const pageDescription = currentYearNum

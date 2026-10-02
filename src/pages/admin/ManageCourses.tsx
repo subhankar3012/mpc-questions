@@ -424,7 +424,7 @@ export default function ManageCourses() {
         onConfirm={handleDelete}
         title="Delete Course Programme"
         description="If question papers exist for this course, it will be safely deactivated or removed. This action cannot be undone."
-        itemName={deleting ? `${deleting.shortName} — ${deleting.name}` : ""}
+        itemName={deleting ? `${deleting.shortName}: ${deleting.name}` : ""}
         confirmationKeyword="DELETE"
         confirmButtonText="Delete Course"
         busy={busy}

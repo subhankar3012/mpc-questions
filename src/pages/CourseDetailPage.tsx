@@ -33,13 +33,26 @@ export default function CourseDetailPage() {
   const allCoursesQuery = useQuery(getCourses);
   const siblingCourses = (allCoursesQuery.data ?? []).filter((c) => c.id !== courseSlug && c.slug !== courseSlug);
 
-  // Dynamic Page SEO Metadata
+  // Dynamic Page SEO Metadata (Rule 8)
   usePageMeta(
-    course ? `${course.name} (${course.code}) Question Papers` : "Programme Curriculum",
+    course ? `${course.code} Question Papers | MPC Autonomous College, Baripada` : "Course Question Papers",
     course
-      ? `Previous year examination question papers, syllabus, and semester archives for ${course.name} (${course.code}) at MPC Autonomous College, Baripada.`
+      ? `Browse ${course.code} (${course.name}) question papers by semester, subject, year, and exam type at MPC Autonomous College, Baripada.`
       : "Browse academic course papers and semester archives."
   );
+
+  const breadcrumbJsonLd = useMemo(() => {
+    if (!course) return null;
+    return {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://mpcquestions.com/" },
+        { "@type": "ListItem", "position": 2, "name": "Courses", "item": "https://mpcquestions.com/courses" },
+        { "@type": "ListItem", "position": 3, "name": `${course.code} Question Papers`, "item": `https://mpcquestions.com/courses/${course.slug || course.id}` }
+      ]
+    };
+  }, [course]);
 
   // Filter papers by selected semester and search term
   const filteredPapers = useMemo(() => {
@@ -118,6 +131,12 @@ export default function CourseDetailPage() {
 
   return (
     <Page>
+      {breadcrumbJsonLd && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
+        />
+      )}
       {/* Editorial Programme Header */}
       <section className="border-b border-[#D9DEE5] bg-[#F7F7F4] py-8 sm:py-12 bg-archive-grid">
         <Container className="max-w-7xl">
@@ -160,18 +179,20 @@ export default function CourseDetailPage() {
                 <span className="text-[#2563EB]">●</span>
                 <span>MPC ARCHIVE</span>
                 <span className="text-[#CBD5E1]">|</span>
-                <span className="text-[#667085]">OFFICIAL CURRICULUM</span>
+                <span className="text-[#667085]">ACADEMIC CURRICULUM</span>
               </div>
 
-              {/* Course Title & Code */}
+              {/* Course Title & Code (Rule 8) */}
               <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-[#081C2C]">
-                {course.name} <span className="text-[#2563EB]">({course.code})</span>
+                {course.code} Question Papers
               </h1>
+              <p className="text-base sm:text-lg font-semibold text-[#2563EB] mt-1">
+                {course.name}
+              </p>
 
-              {/* Subtitle / Department */}
+              {/* Subtitle / Department (Rule 8) */}
               <p className="mt-2 text-sm sm:text-base text-[#4B5563] leading-relaxed max-w-2xl">
-                Official autonomous question paper archive, semester examination sets, and verified syllabus records
-                for {course.name} at Maharaja Purna Chandra (Autonomous) College, Baripada.
+                Browse {course.code} question papers by semester, subject, year, and exam type for MPC Autonomous College, Baripada.
               </p>
 
               {/* Badges / Metrics */}

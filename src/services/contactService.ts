@@ -1,5 +1,5 @@
 /**
- * MPC Questions — Contact & Feedback Submissions Service
+ * MPC Questions - Contact & Feedback Submissions Service
  * Manages public contact inquiries, copyright takedown requests,
  * blurry paper reports, admin status updates, and auto-replies.
  */

@@ -1,5 +1,5 @@
 /**
- * MPC Questions — Documentation Service
+ * MPC Questions - Documentation Service
  * Manages documentation sections, documents, blocks, and assets.
  */
 
@@ -881,7 +881,7 @@ export async function createDoc(data: {
     content: data.content,
     status: data.status || "published",
     sort_order: data.sort_order ?? 0,
-    seo_title: data.seo_title?.trim() || `${data.title.trim()} — MPC Questions Docs`,
+    seo_title: data.seo_title?.trim() || `${data.title.trim()} | MPC Questions Docs`,
     seo_description: data.seo_description?.trim() || data.description?.trim() || null,
     og_image_url: data.og_image_url?.trim() || null,
     created_by: user.user?.id || null,

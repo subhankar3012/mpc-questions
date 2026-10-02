@@ -94,7 +94,7 @@ export function NoticeModal({
           {/* Preview Banner if in admin preview */}
           {isPreview && (
             <div className="bg-[#2563EB] text-white px-4 py-1 text-center font-mono text-[10px] font-bold uppercase tracking-wider">
-              Admin Live Preview Mode — Not Saved Yet
+              Admin Live Preview Mode: Not Saved Yet
             </div>
           )}
 

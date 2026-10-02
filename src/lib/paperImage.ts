@@ -64,7 +64,7 @@ export function renderMockPage(url: string, meta: PageMeta): string {
     y = 120;
     text(W / 2, collegeName, 'text-anchor="middle" font-size="24" font-weight="700" letter-spacing="1"');
     y += 34;
-    text(W / 2, `${meta.examType.toUpperCase()} EXAMINATION — ${meta.year}`, 'text-anchor="middle" font-size="18" font-weight="600"');
+    text(W / 2, `${meta.examType.toUpperCase()} EXAMINATION, ${meta.year}`, 'text-anchor="middle" font-size="18" font-weight="600"');
     y += 30;
     text(W / 2, `${meta.course} • Semester ${meta.semester}`, 'text-anchor="middle" font-size="17"');
     y += 34;

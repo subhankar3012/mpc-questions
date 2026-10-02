@@ -393,7 +393,7 @@ export default function ManageDonations() {
                       {c.donor_name}
                     </td>
                     <td className="py-2.5 px-3 text-[#4B5563]">
-                      {c.donor_course || "—"}
+                      {c.donor_course || "-"}
                     </td>
                     <td className="py-2.5 px-3 font-mono font-bold text-emerald-700">
                       ₹{c.amount}

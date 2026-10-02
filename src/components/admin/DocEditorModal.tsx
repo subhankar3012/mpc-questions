@@ -638,8 +638,8 @@ export function DocEditorModal({
                               }
                               className="px-2.5 py-1.5 rounded-lg border border-line text-xs font-bold text-navy"
                             >
-                              <option value={2}>H2 — Major Section</option>
-                              <option value={3}>H3 — Subsection</option>
+                              <option value={2}>H2: Major Section</option>
+                              <option value={3}>H3: Subsection</option>
                             </select>
                             <input
                               type="text"
@@ -966,7 +966,7 @@ export function DocEditorModal({
 
                       {block.type === "divider" && (
                         <div className="py-2 text-center text-xs text-ink-muted font-mono">
-                          ———— Horizontal Section Divider ————
+                          ---- Horizontal Section Divider ----
                         </div>
                       )}
                     </div>

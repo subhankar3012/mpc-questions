@@ -176,7 +176,7 @@ export default function ManageSubjects() {
           <option value="">All Programmes ({papers.length} Subjects)</option>
           {courses.map((c) => (
             <option key={c.id} value={c.slug || c.id}>
-              {c.code || c.name} — {c.name}
+              {c.code || c.name}: {c.name}
             </option>
           ))}
         </select>

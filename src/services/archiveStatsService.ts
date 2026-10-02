@@ -72,7 +72,7 @@ export async function getArchiveStats(): Promise<ArchiveStats> {
 
     let yearRange = "";
     if (earliestYear && latestYear) {
-      yearRange = earliestYear === latestYear ? String(earliestYear) : `${earliestYear} — ${latestYear}`;
+      yearRange = earliestYear === latestYear ? String(earliestYear) : `${earliestYear} to ${latestYear}`;
     }
 
     const examTypesFormatted = examTypes.length > 0 ? examTypes.join(" & ") : "Regular & Back";
