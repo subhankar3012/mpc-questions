@@ -277,3 +277,37 @@ export type ActivityItem = {
   text: string;
   at: string;
 };
+
+export interface PaperQuestion {
+  id: string;
+  paperId: string;
+  questionNumber: string;
+  subQuestion?: string | null;
+  questionText: string;
+  marks?: number | null;
+  pageNumber?: number;
+  topic?: string | null;
+  tags?: string[];
+  ocrVerified?: boolean;
+  createdAt?: string;
+  updatedAt?: string;
+  // Contextual joined metadata
+  paperTitle?: string;
+  year?: number;
+  examType?: string;
+  courseName?: string;
+  paperName?: string;
+  paperSlug?: string;
+}
+
+export interface PaperImageOcr {
+  id: string;
+  pageNumber: number;
+  storageKey: string;
+  publicUrl: string;
+  ocrText?: string | null;
+  ocrStatus?: string;
+  ocrEngine?: string;
+  ocrConfidence?: number;
+}
+

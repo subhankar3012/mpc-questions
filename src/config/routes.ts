@@ -39,6 +39,13 @@ export const routes = {
   contact: () => "/contact",
   search: () => "/search",
   docs: () => "/docs",
+  questionPapers: (year?: number | string, subject?: string) => {
+    if (year && subject) return `/question-papers/${year}/${subject}`;
+    if (year) return `/question-papers/${year}`;
+    return "/question-papers";
+  },
+  subjects: (slug?: string) => (slug ? `/subjects/${slug}` : "/subjects"),
+  years: (year?: number | string) => (year ? `/years/${year}` : "/years"),
 
   // Admin Portal Routes
   admin: {

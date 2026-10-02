@@ -30,6 +30,9 @@ import NotFound from "@/pages/NotFound";
 import PaperViewerPage from "@/pages/PaperViewerPage";
 import Privacy from "@/pages/Privacy";
 import QuestionBank from "@/pages/QuestionBank";
+import QuestionPapersDirectory from "@/pages/QuestionPapersDirectory";
+import SubjectsDirectory from "@/pages/SubjectsDirectory";
+import YearsDirectory from "@/pages/YearsDirectory";
 import Search from "@/pages/Search";
 import Terms from "@/pages/Terms";
 import Upload from "@/pages/Upload";
@@ -46,6 +49,13 @@ export default function App() {
               <Route path="questions" element={<QuestionBank />} />
               <Route path="questions/:id" element={<PaperViewerPage />} />
               <Route path="paper/:id" element={<PaperViewerPage />} />
+              <Route path="question-papers" element={<QuestionPapersDirectory />} />
+              <Route path="question-papers/:year" element={<QuestionPapersDirectory />} />
+              <Route path="question-papers/:year/:subject" element={<QuestionPapersDirectory />} />
+              <Route path="subjects" element={<SubjectsDirectory />} />
+              <Route path="subjects/:slug" element={<SubjectsDirectory />} />
+              <Route path="years" element={<YearsDirectory />} />
+              <Route path="years/:year" element={<YearsDirectory />} />
               <Route path="courses" element={<Courses />} />
               <Route path="courses/:courseSlug" element={<CourseDetailPage />} />
               <Route path="search" element={<Search />} />

@@ -13,6 +13,9 @@ import { Logo } from "./Logo";
 
 const exploreLinks = [
   { to: "/questions", label: "Question Bank" },
+  { to: "/question-papers", label: "Question Papers Index" },
+  { to: "/subjects", label: "Subjects & Topics" },
+  { to: "/years", label: "Examination Years" },
   { to: "/courses", label: "Courses & Syllabus" },
   { to: "/upload", label: "Contribute Paper" },
   { to: "/docs", label: "Documentation" },

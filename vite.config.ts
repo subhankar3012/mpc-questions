@@ -15,7 +15,7 @@ export default defineConfig({
     host: true,
     port: 5173,
   },
-  plugins: [react(), tailwindcss(), viteSingleFile()],
+  plugins: [react(), tailwindcss()],
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "src"),

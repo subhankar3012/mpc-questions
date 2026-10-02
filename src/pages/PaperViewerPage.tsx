@@ -16,6 +16,8 @@ import { resolvePageSrc } from "@/lib/paperImage";
 import { ApiError, downloadPaper, getQuestion, getQuestions } from "@/services/api";
 import { recordRecentlyViewed } from "@/services/userLibraryService";
 import { getCanonicalUrl } from "@/config/routes";
+import { ExtractedQuestionsSection } from "@/components/ExtractedQuestionsSection";
+import { getPaperQuestions, getQuestionHistory } from "@/services/extractedQuestionService";
 import { cn } from "@/utils/cn";
 
 export default function PaperViewerPage() {
@@ -44,6 +46,44 @@ export default function PaperViewerPage() {
         : Promise.resolve([]),
     [p?.courseId, p?.subjectId],
   );
+
+  // Fetch extracted questions
+  const questionsQuery = useQuery(
+    () => (p ? getPaperQuestions(p.id) : Promise.resolve([])),
+    [p?.id]
+  );
+
+  // Fetch question history across years
+  const historyQuery = useQuery(
+    () => (p ? getQuestionHistory(p.subjectShort || p.subject, p.id) : Promise.resolve([])),
+    [p?.subjectShort, p?.subject, p?.id]
+  );
+
+  const historyMap = useMemo(() => {
+    const map = new Map<string, { appearancesCount: number; otherPapers: { id: string; title: string; year: number; examType: string }[] }>();
+    if (!historyQuery.data) return map;
+
+    historyQuery.data.forEach((item) => {
+      const otherPapersMap = new Map<string, { id: string; title: string; year: number; examType: string }>();
+      item.questions.forEach((q) => {
+        if (q.paperId !== p?.id && q.year && q.examType) {
+          otherPapersMap.set(q.paperId, {
+            id: q.paperId,
+            title: q.paperTitle || `${q.year} ${q.examType}`,
+            year: q.year,
+            examType: q.examType,
+          });
+        }
+      });
+
+      map.set(item.topic.toLowerCase(), {
+        appearancesCount: item.appearancesCount,
+        otherPapers: Array.from(otherPapersMap.values()),
+      });
+    });
+
+    return map;
+  }, [historyQuery.data, p?.id]);
 
   usePageMeta(
     p ? `${p.subject} (${p.year} ${p.examType})` : "Question Paper",
@@ -128,8 +168,38 @@ export default function PaperViewerPage() {
 
   const otherYears = (siblingsQuery.data ?? []).filter((x) => x.id !== p.id);
 
+  const jsonLd = useMemo(() => {
+    if (!p) return null;
+    return {
+      "@context": "https://schema.org",
+      "@type": "CreativeWork",
+      name: p.title,
+      headline: `${p.year} ${p.subject} Question Paper — ${p.course} Semester ${p.semester}`,
+      educationalLevel: `${p.course} Semester ${p.semester}`,
+      about: p.subject,
+      provider: {
+        "@type": "EducationalOrganization",
+        name: "MPC Autonomous College, Baripada",
+        url: "https://mpcquestions.com",
+      },
+      datePublished: p.uploadedAt,
+      hasPart: (questionsQuery.data || []).map((q) => ({
+        "@type": "Question",
+        name: `Question ${q.questionNumber}`,
+        text: q.questionText,
+        eduQuestionType: "Examination Question",
+      })),
+    };
+  }, [p, questionsQuery.data]);
+
   return (
     <Page>
+      {jsonLd && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        />
+      )}
       {/* 14. Document Header: Academic Archive Header */}
       <div className="border-b border-[#D9DEE5] bg-[#F7F7F4] py-8 sm:py-10 bg-archive-grid">
         <Container className="max-w-6xl">
@@ -325,6 +395,15 @@ export default function PaperViewerPage() {
               title={`${p.subject} (${p.year} ${p.examType})`}
               onDownload={onDownload}
               downloading={downloading}
+            />
+          </div>
+
+          {/* Extracted Questions & Examination Text */}
+          <div className="mt-8">
+            <ExtractedQuestionsSection
+              questions={questionsQuery.data || []}
+              paperTitle={p.title}
+              historyMap={historyMap}
             />
           </div>
 
