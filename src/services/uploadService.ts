@@ -199,6 +199,7 @@ export async function submitUpload(payload: UploadPayload): Promise<{ id: string
     height?: number;
     originalFilename: string;
   }[] = [];
+  let paperStatus: "approved" | "pending" = "pending";
 
   try {
     const validSemesterId = payload.semesterId && isUuid(payload.semesterId) ? payload.semesterId : null;
@@ -213,7 +214,7 @@ export async function submitUpload(payload: UploadPayload): Promise<{ id: string
         .maybeSingle();
       isAdminUser = Boolean(adminRow);
     }
-    const paperStatus = isAdminUser ? "approved" : "pending";
+    paperStatus = isAdminUser ? "approved" : "pending";
 
     const qpInsertObj: any = {
       id: qpId,
