@@ -202,8 +202,18 @@ export async function submitUpload(payload: UploadPayload): Promise<{ id: string
 
   try {
     const validSemesterId = payload.semesterId && isUuid(payload.semesterId) ? payload.semesterId : null;
-    const { data: { session } } = await supabase.auth.getSession();
-    const paperStatus = session ? "approved" : "pending";
+    const { data: authData } = await supabase.auth.getUser();
+    let isAdminUser = false;
+    if (authData?.user) {
+      const { data: adminRow } = await supabase
+        .from("admin_users")
+        .select("id")
+        .eq("id", authData.user.id)
+        .eq("is_active", true)
+        .maybeSingle();
+      isAdminUser = Boolean(adminRow);
+    }
+    const paperStatus = isAdminUser ? "approved" : "pending";
 
     const qpInsertObj: any = {
       id: qpId,
@@ -220,16 +230,13 @@ export async function submitUpload(payload: UploadPayload): Promise<{ id: string
       status: paperStatus,
     };
 
-    const { data: qpRow, error: qpErr } = await supabase
+    const { error: qpErr } = await supabase
       .from("question_papers")
-      .insert(qpInsertObj)
-      .select("id, title")
-      .single();
+      .insert(qpInsertObj);
 
-    if (qpErr || !qpRow) {
-      throw new ApiError("server", `Failed to archive question paper: ${qpErr?.message || "Unknown error"}`);
+    if (qpErr) {
+      throw new ApiError("server", `Failed to archive question paper: ${qpErr.message || "Unknown error"}`);
     }
-    qpId = qpRow.id;
 
     // B. Handle pages: either already uploaded eagerly or process now
     if (hasReadyPages && payload.readyPages) {

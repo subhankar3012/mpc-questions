@@ -3,6 +3,7 @@ import {
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
+  Eye,
   FileImage,
   Loader2,
   Plus,
@@ -25,6 +26,7 @@ type Props = {
   onRemovePage: (index: number) => void;
   onMovePage: (from: number, to: number) => void;
   onRetryPage?: (index: number) => void;
+  onPreviewPage?: (index: number) => void;
   error?: string;
   isProcessing?: boolean;
 };
@@ -35,6 +37,7 @@ export function UploadDropzone({
   onRemovePage,
   onMovePage,
   onRetryPage,
+  onPreviewPage,
   error,
   isProcessing = false,
 }: Props) {
@@ -226,14 +229,18 @@ export function UploadDropzone({
                   <X className="h-3.5 w-3.5" />
                 </button>
 
-                {/* Image Preview Thumbnail */}
-                <div className="relative aspect-[3/4] w-full bg-slate-200 overflow-hidden">
+                {/* Image Preview Thumbnail with Click to Inspect */}
+                <div
+                  onClick={() => onPreviewPage?.(idx)}
+                  className="relative aspect-[3/4] w-full bg-slate-200 overflow-hidden cursor-pointer group/thumb"
+                  title="Click to inspect page image"
+                >
                   {page.previewUrl ? (
                     <img
                       src={page.previewUrl}
                       alt={`Page ${idx + 1}`}
                       className={cn(
-                        "h-full w-full object-cover transition-opacity duration-150",
+                        "h-full w-full object-cover transition-opacity duration-150 group-hover/thumb:scale-105 transition-transform duration-200",
                         page.status === "ready" ? "opacity-100" : "opacity-75"
                       )}
                     />
@@ -242,6 +249,14 @@ export function UploadDropzone({
                       <FileImage className="h-8 w-8" />
                     </div>
                   )}
+
+                  {/* Hover Quick-Inspect Badge */}
+                  <div className="absolute inset-0 bg-black/40 opacity-0 group-hover/thumb:opacity-100 flex flex-col items-center justify-center gap-1 text-white transition-opacity duration-150">
+                    <div className="rounded-full bg-black/60 p-2 shadow">
+                      <Eye className="h-4 w-4" />
+                    </div>
+                    <span className="font-mono text-[10px] font-bold uppercase tracking-wider">View Page</span>
+                  </div>
 
                   {/* Real-time Status Overlay */}
                   <div className="absolute inset-x-0 bottom-0 p-1.5 bg-gradient-to-t from-black/80 via-black/40 to-transparent">

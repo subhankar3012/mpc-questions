@@ -21,6 +21,8 @@ import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { BrandLogo } from "@/components/BrandLogo";
 import { Container, Page } from "@/components/Layout";
 import { SelectDropdown, type DropdownOption } from "@/components/SelectDropdown";
+import { ImagePreviewModal } from "@/components/ImagePreviewModal";
+import { SubmissionPreviewModal } from "@/components/SubmissionPreviewModal";
 import { UploadDropzone } from "@/components/UploadDropzone";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { useQuery } from "@/hooks/useQuery";
@@ -178,6 +180,9 @@ export default function Upload() {
   const [failMsg, setFailMsg] = useState("");
   const [createdPaperId, setCreatedPaperId] = useState("");
   const [uploadedTitle, setUploadedTitle] = useState("");
+  const [activeInspectIndex, setActiveInspectIndex] = useState<number | null>(null);
+  const [showPreviewModal, setShowPreviewModal] = useState(false);
+  const [submitProgressText, setSubmitProgressText] = useState("");
 
   const handleTurnstileSuccess = useCallback((token: string) => {
     setTurnstileToken(token);
@@ -338,7 +343,10 @@ export default function Upload() {
 
   const onSubmit = async (ev: FormEvent) => {
     ev.preventDefault();
-    if (!validate()) return;
+    if (!validate()) {
+      window.scrollTo({ top: 300, behavior: "smooth" });
+      return;
+    }
     if (duplicateWarning.exists) return;
 
     if (!turnstileToken) {
@@ -358,13 +366,20 @@ export default function Upload() {
       return;
     }
 
+    // Open the submission preview modal so user can review all details and pages before final submit
+    setShowPreviewModal(true);
+  };
+
+  const handleFinalSubmit = async () => {
     setStatus("submitting");
+    setSubmitProgressText("Verifying security check...");
 
     // Server-side Turnstile verification
     const verifyRes = await verifyTurnstileToken(turnstileToken, "upload");
     if (!verifyRes.success) {
       setFailMsg(verifyRes.error || "Security verification failed. Please try again.");
       setStatus("error");
+      setShowPreviewModal(false);
       return;
     }
 
@@ -374,14 +389,16 @@ export default function Upload() {
     );
 
     if (hasPending) {
+      setSubmitProgressText("Optimizing pages and uploading to Cloudflare R2...");
       try {
         const promises = managedPages.map((p) => promisesRef.current.get(p.id) || Promise.resolve(p));
         await Promise.all(promises);
       } catch (waitErr: any) {
         setFailMsg(
-          `Background processing error: ${waitErr.message || "Failed to finalize page processing"}. The paper was NOT published.`
+          `Background processing error: ${waitErr.message || "Failed to finalize page processing"}. The paper was not published.`
         );
         setStatus("error");
+        setShowPreviewModal(false);
         return;
       }
     }
@@ -391,9 +408,10 @@ export default function Upload() {
     if (postErrorPage) {
       const errIdx = managedPages.indexOf(postErrorPage);
       setFailMsg(
-        `Page ${errIdx + 1} (${postErrorPage.originalName}) failed to upload: ${postErrorPage.errorMessage || "Unknown error"}. The paper was NOT published.`
+        `Page ${errIdx + 1} (${postErrorPage.originalName}) failed to upload: ${postErrorPage.errorMessage || "Unknown error"}. The paper was not published.`
       );
       setStatus("error");
+      setShowPreviewModal(false);
       return;
     }
 
@@ -401,8 +419,11 @@ export default function Upload() {
     if (unreadyPage) {
       setFailMsg("Some pages have not completed uploading to Cloudflare R2. Please wait a moment and try again.");
       setStatus("error");
+      setShowPreviewModal(false);
       return;
     }
+
+    setSubmitProgressText("Archiving question paper to MPC repository...");
 
     // All pages are verified READY in Cloudflare R2! Finalize question paper
     try {
@@ -437,6 +458,7 @@ export default function Upload() {
       setCreatedPaperId(res.id);
       setUploadedTitle(res.title);
       setStatus("success");
+      setShowPreviewModal(false);
       window.scrollTo({ top: 0, behavior: "smooth" });
     } catch (err) {
       const e = err as ApiError;
@@ -448,6 +470,7 @@ export default function Upload() {
             : e.message || "Failed to submit paper. Please try again."
       );
       setStatus("error");
+      setShowPreviewModal(false);
     }
   };
 
@@ -659,6 +682,7 @@ export default function Upload() {
               onRemovePage={handleRemovePage}
               onMovePage={handleMovePage}
               onRetryPage={handleRetryPage}
+              onPreviewPage={(idx) => setActiveInspectIndex(idx)}
               error={errors.files}
               isProcessing={status === "submitting"}
             />
@@ -1054,12 +1078,51 @@ export default function Upload() {
                     ? managedPages.some((p) => p.status !== "ready")
                       ? "PROCESSING & UPLOADING TO R2..."
                       : "SUBMITTING QUESTION PAPER..."
-                    : "SUBMIT QUESTION PAPER"}
+                    : "REVIEW & SUBMIT QUESTION PAPER"}
                 </span>
               </button>
             </div>
           </div>
         </form>
+
+        {/* 7. SUBMISSION PREVIEW MODAL */}
+        <SubmissionPreviewModal
+          open={showPreviewModal}
+          onClose={() => setShowPreviewModal(false)}
+          onConfirm={handleFinalSubmit}
+          isSubmitting={status === "submitting"}
+          submitProgressText={submitProgressText}
+          pages={managedPages}
+          onInspectPage={(idx) => setActiveInspectIndex(idx)}
+          data={{
+            courseName:
+              (coursesQuery.data ?? []).find((c) => c.slug === course || c.id === course)?.name ||
+              course.toUpperCase(),
+            courseCode:
+              (coursesQuery.data ?? []).find((c) => c.slug === course || c.id === course)?.shortName ||
+              (coursesQuery.data ?? []).find((c) => c.slug === course || c.id === course)?.code ||
+              course.toUpperCase(),
+            semester: semester || "1",
+            paperName: paperName.trim(),
+            paperCode: paperCode.trim() || undefined,
+            year,
+            examType,
+            title: title.trim(),
+            uploadedByName: uploadedByName.trim(),
+            note: note.trim() || undefined,
+          }}
+        />
+
+        {/* 8. HIGH RESOLUTION IMAGE INSPECTOR MODAL */}
+        <ImagePreviewModal
+          open={activeInspectIndex !== null}
+          onClose={() => setActiveInspectIndex(null)}
+          images={managedPages.map((p) => ({
+            url: p.previewUrl || "",
+            title: p.originalName,
+          }))}
+          initialIndex={activeInspectIndex ?? 0}
+        />
       </Container>
     </Page>
   );
