@@ -356,31 +356,75 @@ export default function Home() {
         </section>
       )}
 
-      {/* 13. UPLOAD CTA: Section with visual paper workflow stack */}
+      {/* 13. UPLOAD CTA: Section with visual paper workflow */}
       <section className="py-16 sm:py-20 border-t border-[#D9DEE5] bg-white">
         <Container className="max-w-7xl">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center rounded-3xl border border-[#D9DEE5] bg-[#F7F7F4] p-8 sm:p-12 shadow-paper">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-12 items-center rounded-3xl border border-[#D9DEE5] bg-[#F7F7F4] p-8 sm:p-12 shadow-paper">
             {/* Left Description */}
-            <div className="lg:col-span-7">
-              <div className="inline-flex items-center gap-1.5 rounded bg-blue-50 px-2.5 py-1 text-xs font-mono font-bold text-[#2563EB] uppercase tracking-wider mb-3">
-                Student Contribution Workflow
+            <div className="lg:col-span-7 space-y-6">
+              <div>
+                <div className="inline-flex items-center gap-2 rounded-full border border-blue-200 bg-blue-50 px-3 py-1 text-xs font-mono font-bold text-[#2563EB] uppercase tracking-wider mb-3">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#2563EB]"></span>
+                  Student Contribution Workflow
+                </div>
+                <h2 className="text-3xl sm:text-4xl lg:text-[40px] font-extrabold tracking-tight text-[#081C2C] leading-tight">
+                  Missing a question paper?
+                </h2>
+                <p className="mt-3 text-base text-[#4B5563] leading-relaxed max-w-xl">
+                  Help your batchmates and juniors by adding it to the MPC archive. Anyone can contribute in under 60 seconds — no sign-up or student account required.
+                </p>
               </div>
-              <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-[#081C2C]">
-                Missing a paper?
-              </h2>
-              <p className="mt-3 text-base text-[#4B5563] leading-relaxed max-w-lg">
-                Help another MPC student by adding it to the archive. Upload your paper
-                in under 60 seconds; submissions are automatically processed, optimized, and published to the public repository.
-              </p>
 
-              <div className="mt-8 flex flex-wrap gap-4">
+              {/* 3 Key Trust Pillars */}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+                <div className="rounded-xl border border-[#D9DEE5] bg-white p-3.5 shadow-2xs">
+                  <div className="flex items-center gap-2 text-xs font-mono font-bold text-[#081C2C]">
+                    <span className="grid h-5 w-5 place-items-center rounded bg-blue-50 text-[#2563EB] text-[11px]">✓</span>
+                    <span>No Login</span>
+                  </div>
+                  <p className="mt-1 text-[11px] text-[#667085] leading-snug">
+                    Zero friction. Upload directly from your phone.
+                  </p>
+                </div>
+
+                <div className="rounded-xl border border-[#D9DEE5] bg-white p-3.5 shadow-2xs">
+                  <div className="flex items-center gap-2 text-xs font-mono font-bold text-[#081C2C]">
+                    <span className="grid h-5 w-5 place-items-center rounded bg-amber-50 text-amber-700 text-[11px]">✓</span>
+                    <span>Fast WebP</span>
+                  </div>
+                  <p className="mt-1 text-[11px] text-[#667085] leading-snug">
+                    Auto-optimized to load quick on mobile data.
+                  </p>
+                </div>
+
+                <div className="rounded-xl border border-[#D9DEE5] bg-white p-3.5 shadow-2xs">
+                  <div className="flex items-center gap-2 text-xs font-mono font-bold text-[#081C2C]">
+                    <span className="grid h-5 w-5 place-items-center rounded bg-emerald-50 text-emerald-700 text-[11px]">✓</span>
+                    <span>100% Free</span>
+                  </div>
+                  <p className="mt-1 text-[11px] text-[#667085] leading-snug">
+                    Open archive preserved for upcoming semesters.
+                  </p>
+                </div>
+              </div>
+
+              {/* Action Buttons */}
+              <div className="pt-2 flex flex-wrap items-center gap-4">
                 <Link
                   to="/upload"
-                  className="group inline-flex items-center gap-2.5 rounded-xl bg-[#2563EB] px-6 py-3.5 text-sm font-bold text-white shadow-paper hover:bg-[#1D4ED8] transition-colors"
+                  className="group inline-flex items-center gap-2.5 rounded-xl bg-[#2563EB] px-6 py-3.5 text-sm font-bold text-white shadow-paper hover:bg-[#1D4ED8] transition-all hover:shadow-paper-elevated"
                 >
                   <FileUp className="h-4 w-4" />
                   <span>Upload Question Paper</span>
                   <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                </Link>
+
+                <Link
+                  to="/docs/uploading-papers/how-to-upload-a-question-paper"
+                  className="inline-flex items-center gap-2 rounded-xl border border-[#D9DEE5] bg-white px-5 py-3.5 text-sm font-bold text-[#081C2C] shadow-2xs hover:bg-[#F1F3F5] hover:text-[#2563EB] transition-colors"
+                >
+                  <BookOpen className="h-4 w-4 text-[#667085]" />
+                  <span>Upload Guidelines</span>
                 </Link>
               </div>
             </div>

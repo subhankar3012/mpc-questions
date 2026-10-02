@@ -102,9 +102,9 @@ export default function Donate() {
     <Page>
       {/* Compact Responsive Header */}
       <section className="border-b border-[#D9DEE5] bg-[#F7F7F4] py-6 sm:py-10 bg-archive-grid">
-        <Container className="max-w-4xl text-center">
-          {/* Breadcrumb Navigation & Back to Home */}
-          <div className="flex flex-wrap items-center justify-between gap-4 mb-4">
+        <Container className="max-w-7xl">
+          {/* Breadcrumb Navigation & Back to Home — Spans full width of container */}
+          <div className="flex items-center justify-between gap-4 mb-6">
             <nav className="flex items-center gap-2 text-xs font-mono font-semibold text-[#667085]" aria-label="Breadcrumb">
               <Link to="/" className="inline-flex items-center gap-1.5 hover:text-[#2563EB] transition-colors">
                 <Home className="h-3.5 w-3.5" />
@@ -125,24 +125,26 @@ export default function Donate() {
             </button>
           </div>
 
-          <div className="inline-flex items-center gap-2 rounded-full border border-amber-300 bg-amber-50 px-3.5 py-1 font-mono text-[10px] sm:text-xs font-bold text-amber-900 shadow-2xs mb-2 sm:mb-3">
-            <BrandLogo variant="symbol" className="h-4 w-4 object-contain" />
-            <span>COMMUNITY-POWERED ARCHIVE</span>
-            <span className="text-amber-300">|</span>
-            <span>100% FREE FOR STUDENTS</span>
-          </div>
+          <div className="max-w-4xl mx-auto text-center">
+            <div className="inline-flex items-center gap-2 rounded-full border border-amber-300 bg-amber-50 px-3.5 py-1 font-mono text-[10px] sm:text-xs font-bold text-amber-900 shadow-2xs mb-2 sm:mb-3">
+              <BrandLogo variant="symbol" className="h-4 w-4 object-contain" />
+              <span>COMMUNITY-POWERED ARCHIVE</span>
+              <span className="text-amber-300">|</span>
+              <span>100% FREE FOR STUDENTS</span>
+            </div>
 
-          <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-[#081C2C]">
-            {settings?.headline || "Help Keep MPC Questions Running"}
-          </h1>
-          <p className="mt-1.5 text-xs sm:text-sm text-[#4B5563] max-w-xl mx-auto leading-relaxed">
-            {settings?.tagline ||
-              "MPC Questions is an independent, non-profit repository for students of MPC Autonomous College, Baripada. Zero ads, zero paywalls. Your small contribution covers Cloudflare R2 image storage and server costs."}
-          </p>
+            <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-[#081C2C]">
+              {settings?.headline || "Help Keep MPC Questions Running"}
+            </h1>
+            <p className="mt-1.5 text-xs sm:text-sm text-[#4B5563] max-w-xl mx-auto leading-relaxed">
+              {settings?.tagline ||
+                "MPC Questions is an independent, non-profit repository for students of MPC Autonomous College, Baripada. Zero ads, zero paywalls. Your small contribution covers Cloudflare R2 image storage and server costs."}
+            </p>
 
-          {/* Odia / Student dialogue right near top CTA */}
-          <div className="mt-3 sm:mt-4 max-w-xl mx-auto">
-            <DonationDialogue />
+            {/* Odia / Student dialogue right near top CTA */}
+            <div className="mt-3 sm:mt-4 max-w-xl mx-auto">
+              <DonationDialogue />
+            </div>
           </div>
         </Container>
       </section>

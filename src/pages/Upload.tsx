@@ -565,9 +565,9 @@ export default function Upload() {
     <Page>
       {/* Editorial Header */}
       <section className="border-b border-[#D9DEE5] bg-[#F7F7F4] py-8 sm:py-12 bg-archive-grid">
-        <Container className="max-w-3xl">
-          {/* Breadcrumb Navigation & Back to Home */}
-          <div className="flex flex-wrap items-center justify-between gap-4 mb-4">
+        <Container className="max-w-7xl">
+          {/* Breadcrumb Navigation & Back to Home — Spans full width of container */}
+          <div className="flex items-center justify-between gap-4 mb-6">
             <nav className="flex items-center gap-2 text-xs font-mono font-semibold text-[#667085]" aria-label="Breadcrumb">
               <Link to="/" className="inline-flex items-center gap-1.5 hover:text-[#2563EB] transition-colors">
                 <Home className="h-3.5 w-3.5" />
@@ -588,19 +588,21 @@ export default function Upload() {
             </button>
           </div>
 
-          <div className="inline-flex items-center gap-2 rounded-xl border border-[#D9DEE5] bg-white px-3 py-1 font-mono text-xs font-bold text-[#081C2C] shadow-2xs mb-3">
-            <BrandLogo variant="symbol" className="h-4 w-4 object-contain" />
-            <span>MPC ARCHIVE</span>
-            <span className="text-[#CBD5E1]">|</span>
-            <span className="text-[#667085]">COMMUNITY UPLOAD</span>
-          </div>
+          <div className="max-w-3xl">
+            <div className="inline-flex items-center gap-2 rounded-xl border border-[#D9DEE5] bg-white px-3 py-1 font-mono text-xs font-bold text-[#081C2C] shadow-2xs mb-3">
+              <BrandLogo variant="symbol" className="h-4 w-4 object-contain" />
+              <span>MPC ARCHIVE</span>
+              <span className="text-[#CBD5E1]">|</span>
+              <span className="text-[#667085]">COMMUNITY UPLOAD</span>
+            </div>
 
-          <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-[#081C2C]">
-            Upload a Question Paper
-          </h1>
-          <p className="mt-2 text-base text-[#4B5563] sm:text-lg leading-relaxed">
-            Upload clear previous-year question papers for MPC Autonomous College. Papers publish directly to the archive for all students to access.
-          </p>
+            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-[#081C2C]">
+              Upload a Question Paper
+            </h1>
+            <p className="mt-2 text-base text-[#4B5563] sm:text-lg leading-relaxed">
+              Upload clear previous-year question papers for MPC Autonomous College. Papers publish directly to the archive for all students to access.
+            </p>
+          </div>
         </Container>
       </section>
 

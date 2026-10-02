@@ -55,25 +55,49 @@ export default function Contact() {
   if (status === "sent") {
     return (
       <Page>
-        <Container className="max-w-md py-12 sm:py-16 text-center">
-          <div className="rounded-2xl border border-line bg-surface p-8 shadow-subtle">
-            <div className="mx-auto mb-3.5 grid h-12 w-12 place-items-center rounded-2xl bg-emerald-50 text-emerald-600">
-              <CheckCircle2 className="h-6 w-6" />
-            </div>
-            <h1 className="text-xl font-bold text-navy">Message Received</h1>
-            <p className="mt-1.5 text-xs text-ink-muted leading-relaxed">
-              Thank you for reaching out. The student moderation team will review your message shortly.
-            </p>
+        <Container className="max-w-7xl py-8 sm:py-12">
+          {/* Breadcrumb Navigation & Back to Home */}
+          <div className="flex items-center justify-between gap-4 mb-8">
+            <nav className="flex items-center gap-2 text-xs font-mono font-semibold text-[#667085]" aria-label="Breadcrumb">
+              <Link to="/" className="inline-flex items-center gap-1.5 hover:text-[#2563EB] transition-colors">
+                <Home className="h-3.5 w-3.5" />
+                <span>HOME</span>
+              </Link>
+              <span>/</span>
+              <span className="text-[#081C2C] font-bold">CONTACT & FEEDBACK</span>
+            </nav>
+
             <button
               type="button"
-              onClick={() => {
-                setStatus("idle");
-                setForm({ name: "", email: "", reason: "missing", message: "" });
-              }}
-              className="mt-6 rounded-lg bg-academic-blue px-4 py-2 text-xs font-semibold text-white shadow-xs"
+              onClick={() => navigate("/")}
+              className="group inline-flex items-center gap-1.5 rounded-lg border border-[#D9DEE5] bg-white px-3 py-1.5 font-mono text-xs font-bold text-[#081C2C] shadow-2xs hover:bg-[#F1F3F5] hover:text-[#2563EB] transition-all cursor-pointer"
+              title="Go back to Home"
             >
-              Send Another Note
+              <ArrowLeft className="h-3.5 w-3.5 transition-transform group-hover:-translate-x-0.5" />
+              <span>BACK TO HOME</span>
             </button>
+          </div>
+
+          <div className="max-w-md mx-auto text-center">
+            <div className="rounded-2xl border border-line bg-surface p-8 shadow-subtle">
+              <div className="mx-auto mb-3.5 grid h-12 w-12 place-items-center rounded-2xl bg-emerald-50 text-emerald-600">
+                <CheckCircle2 className="h-6 w-6" />
+              </div>
+              <h1 className="text-xl font-bold text-navy">Message Received</h1>
+              <p className="mt-1.5 text-xs text-ink-muted leading-relaxed">
+                Thank you for reaching out. The student moderation team will review your message shortly.
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  setStatus("idle");
+                  setForm({ name: "", email: "", reason: "missing", message: "" });
+                }}
+                className="mt-6 rounded-lg bg-academic-blue px-4 py-2 text-xs font-semibold text-white shadow-xs cursor-pointer"
+              >
+                Send Another Note
+              </button>
+            </div>
           </div>
         </Container>
       </Page>
@@ -82,9 +106,9 @@ export default function Contact() {
 
   return (
     <Page>
-      <Container className="max-w-xl py-8 sm:py-12">
-        {/* Breadcrumb Navigation & Back to Home */}
-        <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
+      <Container className="max-w-7xl py-8 sm:py-12">
+        {/* Breadcrumb Navigation & Back to Home — Spans full width of container */}
+        <div className="flex items-center justify-between gap-4 mb-8">
           <nav className="flex items-center gap-2 text-xs font-mono font-semibold text-[#667085]" aria-label="Breadcrumb">
             <Link to="/" className="inline-flex items-center gap-1.5 hover:text-[#2563EB] transition-colors">
               <Home className="h-3.5 w-3.5" />
@@ -104,6 +128,8 @@ export default function Contact() {
             <span>BACK TO HOME</span>
           </button>
         </div>
+
+        <div className="max-w-xl mx-auto">
 
         <header className="mb-8">
           <div className="inline-flex items-center gap-1.5 rounded bg-blue-50 px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider text-academic-blue mb-2">
@@ -179,6 +205,7 @@ export default function Contact() {
             <span>{status === "sending" ? "Sending..." : "Submit Message"}</span>
           </button>
         </form>
+        </div>
       </Container>
     </Page>
   );
