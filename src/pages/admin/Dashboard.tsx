@@ -1,4 +1,5 @@
 import {
+  ArrowRight,
   Award,
   BookOpen,
   Building2,
@@ -16,6 +17,7 @@ import {
   Inbox,
   Layers,
   Lock,
+  MessageSquare,
   Plus,
   RefreshCw,
   Search,
@@ -47,6 +49,7 @@ import {
   reviewUpload,
 } from "@/services/api";
 import { getAuditLogs, type AdminAuditLogItem } from "@/services/auditService";
+import { getContactMetrics } from "@/services/contactService";
 import type { PendingUpload, QuestionPaper } from "@/types";
 import { AdminHeading } from "./AdminLayout";
 
@@ -69,6 +72,12 @@ export default function Dashboard() {
   const [courseFilter, setCourseFilter] = useState("all");
   const [auditLogs, setAuditLogs] = useState<AdminAuditLogItem[]>([]);
   const [auditLoading, setAuditLoading] = useState(true);
+  const [inquiryMetrics, setInquiryMetrics] = useState<{
+    total: number;
+    unread: number;
+    takedowns: number;
+    blurry: number;
+  } | null>(null);
 
   const stats = statsQuery.data;
   const pendingList = pendingQuery.data ?? [];
@@ -86,6 +95,13 @@ export default function Dashboard() {
       .catch(() => {
         if (mounted) setAuditLoading(false);
       });
+
+    getContactMetrics()
+      .then((m) => {
+        if (mounted) setInquiryMetrics(m);
+      })
+      .catch(() => {});
+
     return () => {
       mounted = false;
     };
@@ -176,6 +192,37 @@ export default function Dashboard() {
           </Link>
         </div>
       </div>
+
+      {/* Contact & Feedback Inquiries Alert Banner */}
+      {inquiryMetrics && (inquiryMetrics.unread > 0 || inquiryMetrics.takedowns > 0) && (
+        <div className="rounded-2xl border border-blue-200 bg-blue-50/70 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-2xs">
+          <div className="flex items-center gap-3">
+            <div className="grid h-10 w-10 place-items-center rounded-xl bg-blue-100 text-[#2563EB] shrink-0">
+              <MessageSquare className="h-5 w-5" />
+            </div>
+            <div>
+              <div className="text-xs font-bold text-[#081C2C] flex items-center gap-2">
+                <span>{inquiryMetrics.unread} Unread Contact & Feedback Notes</span>
+                {inquiryMetrics.takedowns > 0 && (
+                  <span className="rounded-full bg-red-100 text-red-800 px-2 py-0.5 text-[10px] font-mono font-bold">
+                    {inquiryMetrics.takedowns} Takedown / Copyright
+                  </span>
+                )}
+              </div>
+              <p className="text-xs text-[#4B5563] mt-0.5">
+                Students and institutional contacts have submitted inquiries requiring moderator review or reply.
+              </p>
+            </div>
+          </div>
+          <Link
+            to={routes.admin.contacts()}
+            className="inline-flex items-center gap-1.5 rounded-xl bg-[#2563EB] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#1D4ED8] transition-colors shrink-0 shadow-xs cursor-pointer"
+          >
+            <span>Review & Reply</span>
+            <ArrowRight className="h-3.5 w-3.5" />
+          </Link>
+        </div>
+      )}
 
       {/* 4 High-Density Key Metric Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">

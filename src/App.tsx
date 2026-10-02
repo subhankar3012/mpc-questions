@@ -7,6 +7,7 @@ import AdminLayout from "@/pages/admin/AdminLayout";
 import Dashboard from "@/pages/admin/Dashboard";
 import ManageCategories from "@/pages/admin/ManageCategories";
 import ManageColleges from "@/pages/admin/ManageColleges";
+import ManageContacts from "@/pages/admin/ManageContacts";
 import ManageCourses from "@/pages/admin/ManageCourses";
 import ManageDocs from "@/pages/admin/ManageDocs";
 import ManageDonations from "@/pages/admin/ManageDonations";
@@ -90,6 +91,7 @@ export default function App() {
               <Route path="papers" element={<ManageSubjects />} />
               <Route path="exam-types" element={<ManageExamTypes />} />
               <Route path="donations" element={<ManageDonations />} />
+              <Route path="contacts" element={<ManageContacts />} />
               <Route path="reports" element={<ManageReports />} />
               <Route path="security" element={<SecuritySettings />} />
               <Route path="settings" element={<SystemSettings />} />

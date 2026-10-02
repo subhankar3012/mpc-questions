@@ -13,11 +13,6 @@ export * from "./imageUploadPipeline";
 export * from "./adminAcademicService";
 export * from "./smartSearchService";
 export * from "./archiveStatsService";
-
-/** POST /api/contact */
-export const submitContact = async (_p: ContactPayload): Promise<{ ok: true }> => {
-  await new Promise((resolve) => setTimeout(resolve, 400));
-  return { ok: true };
-};
+export * from "./contactService";
 
 export const resetDemoData = () => store.reset();

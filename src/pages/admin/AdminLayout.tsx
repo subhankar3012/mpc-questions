@@ -24,6 +24,7 @@ import {
   LogOut,
   Megaphone,
   Menu,
+  MessageSquare,
   QrCode,
   Search,
   Settings,
@@ -51,6 +52,7 @@ import {
 import { useAdminSession } from "@/hooks/useAdminSession";
 import { logAdminAction } from "@/services/auditService";
 import { checkMfaRequirement, verifyMfaChallenge } from "@/services/mfaService";
+import { getContactMetrics } from "@/services/contactService";
 
 interface NavSection {
   id?: string;
@@ -72,6 +74,7 @@ export default function AdminLayout() {
   const toast = useToast();
   useSyncExternalStore(store.subscribe, store.version);
   const pendingCount = store.get().uploads.filter((u) => u.status === "pending").length;
+  const [unreadInquiriesCount, setUnreadInquiriesCount] = useState(0);
 
   // Supabase Authentication state
   const [session, setSession] = useState<any>(null);
@@ -205,6 +208,14 @@ export default function AdminLayout() {
     window.scrollTo(0, 0);
     setMobileMenuOpen(false);
   }, [pathname]);
+
+  useEffect(() => {
+    if (session?.user) {
+      getContactMetrics()
+        .then((m) => setUnreadInquiriesCount(m.unread))
+        .catch(() => {});
+    }
+  }, [session, pathname]);
 
   useEffect(() => {
     document.title = "Admin Portal — MPC Questions";
@@ -404,6 +415,13 @@ export default function AdminLayout() {
       title: "Operations & Support",
       collapsible: true,
       links: [
+        {
+          to: routes.admin.contacts(),
+          label: "Contact & Feedback",
+          icon: MessageSquare,
+          badgeCount: unreadInquiriesCount,
+          badgeVariant: "blue",
+        },
         { to: routes.admin.reports(), label: "Paper Reports", icon: Flag },
         { to: routes.admin.donations(), label: "Donations & UPI", icon: QrCode },
         { to: routes.admin.settings(), label: "System Settings", icon: Settings },
