@@ -8,7 +8,14 @@ import {
   RotateCcw,
   Sparkles,
 } from "lucide-react";
-import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type FormEvent,
+} from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { BrandLogo } from "@/components/BrandLogo";
 import { Container, Page } from "@/components/Layout";
@@ -168,6 +175,15 @@ export default function Upload() {
   const [failMsg, setFailMsg] = useState("");
   const [createdPaperId, setCreatedPaperId] = useState("");
   const [uploadedTitle, setUploadedTitle] = useState("");
+
+  const handleTurnstileSuccess = useCallback((token: string) => {
+    setTurnstileToken(token);
+    setStatus((prev) => (prev === "error" ? "idle" : prev));
+  }, []);
+
+  const handleTurnstileExpire = useCallback(() => {
+    setTurnstileToken("");
+  }, []);
 
   // Data Queries
   const courseTypesQuery = useQuery(getCourseTypes);
@@ -994,11 +1010,8 @@ export default function Upload() {
 
             <TurnstileWidget
               action="upload"
-              onSuccess={(token) => {
-                setTurnstileToken(token);
-                if (status === "error") setStatus("idle");
-              }}
-              onExpire={() => setTurnstileToken("")}
+              onSuccess={handleTurnstileSuccess}
+              onExpire={handleTurnstileExpire}
             />
 
             {status === "error" && (

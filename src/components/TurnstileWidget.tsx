@@ -1,4 +1,4 @@
-import { ShieldCheck, RefreshCw } from "lucide-react";
+import { ShieldCheck } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 interface TurnstileWidgetProps {
@@ -22,6 +22,7 @@ declare global {
           action?: string;
           theme?: "light" | "dark" | "auto";
           size?: "normal" | "compact" | "flexible";
+          "refresh-expired"?: "auto" | "manual" | "never";
         }
       ) => string;
       reset: (widgetId?: string) => void;
@@ -43,24 +44,27 @@ export function TurnstileWidget({
 }: TurnstileWidgetProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const widgetIdRef = useRef<string | null>(null);
-  const [isLoaded, setIsLoaded] = useState(false);
   const [loadError, setLoadError] = useState(false);
 
+  // Keep latest callback references in refs so parent state re-renders never destroy and restart Turnstile
+  const onSuccessRef = useRef(onSuccess);
+  onSuccessRef.current = onSuccess;
+
+  const onErrorRef = useRef(onError);
+  onErrorRef.current = onError;
+
+  const onExpireRef = useRef(onExpire);
+  onExpireRef.current = onExpire;
+
   useEffect(() => {
-    let scriptEl = document.querySelector(
-      'script[src*="challenges.cloudflare.com/turnstile"]'
-    ) as HTMLScriptElement | null;
+    let timer: any = null;
+    let isCancelled = false;
 
     const renderWidget = () => {
-      if (!window.turnstile || !containerRef.current) return;
+      if (isCancelled || !window.turnstile || !containerRef.current) return;
 
-      // If already rendered in this container, remove first
-      if (widgetIdRef.current) {
-        try {
-          window.turnstile.remove(widgetIdRef.current);
-        } catch {}
-        widgetIdRef.current = null;
-      }
+      // If already rendered in this container, do not re-render
+      if (widgetIdRef.current) return;
 
       try {
         const id = window.turnstile.render(containerRef.current, {
@@ -68,22 +72,32 @@ export function TurnstileWidget({
           action,
           theme: "light",
           size: "normal",
+          "refresh-expired": "auto",
           callback: (token: string) => {
-            onSuccess(token);
+            if (!isCancelled) {
+              onSuccessRef.current?.(token);
+            }
           },
           "error-callback": (err: any) => {
-            if (onError) onError(err);
+            if (!isCancelled) {
+              onErrorRef.current?.(err);
+            }
           },
           "expired-callback": () => {
-            if (onExpire) onExpire();
+            if (!isCancelled) {
+              onExpireRef.current?.();
+            }
           },
         });
         widgetIdRef.current = id;
-        setIsLoaded(true);
       } catch (err) {
         console.warn("[Turnstile] Render error:", err);
       }
     };
+
+    let scriptEl = document.querySelector(
+      'script[src*="challenges.cloudflare.com/turnstile"]'
+    ) as HTMLScriptElement | null;
 
     if (window.turnstile) {
       renderWidget();
@@ -94,24 +108,33 @@ export function TurnstileWidget({
         scriptEl.async = true;
         scriptEl.defer = true;
         scriptEl.onload = () => {
-          setTimeout(renderWidget, 50);
+          if (!isCancelled) {
+            setTimeout(renderWidget, 50);
+          }
         };
         scriptEl.onerror = () => {
-          setLoadError(true);
+          if (!isCancelled) {
+            setLoadError(true);
+          }
         };
         document.head.appendChild(scriptEl);
       } else {
-        const timer = setInterval(() => {
+        timer = setInterval(() => {
           if (window.turnstile) {
-            clearInterval(timer);
+            if (timer) clearInterval(timer);
+            timer = null;
             renderWidget();
           }
         }, 100);
-        return () => clearInterval(timer);
       }
     }
 
     return () => {
+      isCancelled = true;
+      if (timer) {
+        clearInterval(timer);
+        timer = null;
+      }
       if (widgetIdRef.current && window.turnstile) {
         try {
           window.turnstile.remove(widgetIdRef.current);
@@ -119,7 +142,7 @@ export function TurnstileWidget({
         widgetIdRef.current = null;
       }
     };
-  }, [action, onSuccess, onError, onExpire]);
+  }, [action]);
 
   return (
     <div className={`turnstile-container flex flex-col items-center justify-center my-3 ${className}`}>
