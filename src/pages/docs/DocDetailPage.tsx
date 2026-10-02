@@ -55,6 +55,16 @@ export default function DocDetailPage() {
         const res = await getPublicDocBySlug(sectionSlug, docSlug);
         if (!isMounted) return;
 
+        // Canonicalize URL if requested slug was a legacy alias or redirect
+        if (
+          res.doc &&
+          res.section &&
+          (res.section.slug !== sectionSlug || res.doc.slug !== docSlug)
+        ) {
+          navigate(`/docs/${res.section.slug}/${res.doc.slug}`, { replace: true });
+          return;
+        }
+
         setDoc(res.doc);
         setSection(res.section);
         setPrevDoc(res.prevDoc);

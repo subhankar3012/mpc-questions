@@ -1,5 +1,6 @@
 import {
   AlertCircle,
+  AlertTriangle,
   ArrowLeft,
   ArrowRight,
   CheckCircle2,
@@ -23,6 +24,7 @@ import { SelectDropdown, type DropdownOption } from "@/components/SelectDropdown
 import { UploadDropzone } from "@/components/UploadDropzone";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { useQuery } from "@/hooks/useQuery";
+import { useSiteSettings } from "@/hooks/useSiteSettings";
 import { generateUuid } from "@/lib/uuid";
 import { formatQuestionPaperTitle } from "@/lib/format";
 import {
@@ -69,6 +71,7 @@ export default function Upload() {
   );
   const [params] = useSearchParams();
   const navigate = useNavigate();
+  const { settings } = useSiteSettings();
 
   // 1. Canonical UUID Pipeline Session & Managed Pages
   const [paperSessionId, setPaperSessionId] = useState<string>(() => generateUuid());
@@ -623,6 +626,23 @@ export default function Upload() {
       </section>
 
       <Container className="max-w-3xl py-8 sm:py-12">
+        {settings.maintenanceMode && (
+          <div className="mb-8 rounded-2xl border border-amber-300 bg-amber-50 p-5 text-xs text-amber-950 flex items-start gap-3.5 shadow-xs">
+            <AlertTriangle className="h-5 w-5 text-amber-600 shrink-0 mt-0.5" />
+            <div className="space-y-1">
+              <h3 className="font-bold uppercase tracking-wider text-amber-950 font-mono text-xs">
+                Uploads Paused During Scheduled Maintenance
+              </h3>
+              <p className="text-amber-900 leading-relaxed text-xs">
+                {settings.maintenanceMessage}
+              </p>
+              <p className="text-[11px] text-amber-800 font-medium">
+                You can still browse, search, and download existing question papers in the archive while maintenance is underway.
+              </p>
+            </div>
+          </div>
+        )}
+
         <form onSubmit={onSubmit} className="space-y-8">
           {/* SECTION 1: UPLOAD QUESTION PAPER */}
           <div className="rounded-2xl border border-[#D9DEE5] bg-white p-5 sm:p-7 shadow-paper">
@@ -1023,12 +1043,14 @@ export default function Upload() {
             <div>
               <button
                 type="submit"
-                disabled={status === "submitting" || duplicateWarning.exists || !turnstileToken}
+                disabled={status === "submitting" || duplicateWarning.exists || !turnstileToken || settings.maintenanceMode}
                 className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#081C2C] px-6 font-mono text-xs font-bold uppercase tracking-wider text-white shadow-paper hover:bg-[#2563EB] transition-all duration-150 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
               >
                 <FileUp className="h-4 w-4" />
                 <span>
-                  {status === "submitting"
+                  {settings.maintenanceMode
+                    ? "UPLOADS PAUSED (MAINTENANCE)"
+                    : status === "submitting"
                     ? managedPages.some((p) => p.status !== "ready")
                       ? "PROCESSING & UPLOADING TO R2..."
                       : "SUBMITTING QUESTION PAPER..."

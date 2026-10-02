@@ -6,6 +6,7 @@ import { formatQuestionPaperTitle } from "@/lib/format";
 import type { ActivityItem, PendingUpload, QuestionPaper, UploadPayload } from "@/types";
 import { ApiError, R2_PUBLIC_BASE } from "./questionPaperService";
 import { checkDuplicateQuestionPaper, createPaperTag, linkPaperToCourse } from "./paperTagService";
+import { getSiteSettings } from "./siteSettingsService";
 import { store } from "./store";
 
 export const ACCEPTED_TYPES = ["image/jpeg", "image/png", "image/webp", "image/jpg"];
@@ -31,6 +32,23 @@ const activity = (type: ActivityItem["type"], text: string): ActivityItem => ({
  * Immediately publishes to public archive with status = 'approved'
  */
 export async function submitUpload(payload: UploadPayload): Promise<{ id: string; title: string }> {
+  // Check maintenance mode for public student uploads
+  try {
+    const { data: authUser } = await supabase.auth.getUser();
+    if (!authUser?.user) {
+      const siteSettings = await getSiteSettings();
+      if (siteSettings.maintenanceMode) {
+        throw new ApiError(
+          "invalid",
+          siteSettings.maintenanceMessage ||
+            "Student uploads are temporarily paused due to scheduled maintenance. Please try again later."
+        );
+      }
+    }
+  } catch (err) {
+    if (err instanceof ApiError) throw err;
+  }
+
   const hasReadyPages = Array.isArray(payload.readyPages) && payload.readyPages.length > 0;
   const files = payload.files && payload.files.length > 0 ? payload.files : [];
 
