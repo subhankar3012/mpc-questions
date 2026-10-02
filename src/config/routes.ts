@@ -6,7 +6,7 @@
 export const SITE_URL =
   typeof window !== "undefined" && window.location.origin
     ? window.location.origin
-    : "https://mpc-questions.pages.dev";
+    : "https://mpcquestions.com";
 
 // Obfuscated non-guessable Admin Route Segment
 export const ADMIN_PATH_SEGMENT = (
