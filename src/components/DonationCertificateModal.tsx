@@ -16,6 +16,8 @@ import {
 } from "@/services/donationService";
 import { TurnstileWidget } from "@/components/TurnstileWidget";
 import { verifyTurnstileToken } from "@/lib/turnstile";
+import { HumanErrorAlert } from "@/components/HumanErrorAlert";
+import { normalizeError, type NormalizedError } from "@/lib/errorHandler";
 
 interface Props {
   isOpen: boolean;
@@ -36,7 +38,7 @@ export function DonationCertificateModal({
   const [step, setStep] = useState<"form" | "certificate">("form");
   const [busy, setBusy] = useState(false);
   const [downloading, setDownloading] = useState(false);
-  const [error, setError] = useState("");
+  const [error, setError] = useState<NormalizedError | null>(null);
   const [turnstileToken, setTurnstileToken] = useState("");
 
   // Form State
@@ -55,20 +57,29 @@ export function DonationCertificateModal({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setError("");
+    setError(null);
 
     if (!donorName.trim()) {
-      setError("Please enter your name.");
+      setError(
+        normalizeError(new Error("Please enter your name."), "donation")
+      );
       return;
     }
 
     if (!amount || amount <= 0) {
-      setError("Please enter a valid contribution amount.");
+      setError(
+        normalizeError(new Error("Please enter a valid contribution amount."), "donation")
+      );
       return;
     }
 
     if (!turnstileToken) {
-      setError("Please complete the security check before generating your certificate.");
+      setError(
+        normalizeError(
+          new Error("Please complete the security check before generating your certificate."),
+          "donation"
+        )
+      );
       return;
     }
 
@@ -77,7 +88,12 @@ export function DonationCertificateModal({
     // Verify Turnstile server-side
     const verifyRes = await verifyTurnstileToken(turnstileToken, "donation");
     if (!verifyRes.success) {
-      setError(verifyRes.error || "Security verification failed. Please try again.");
+      setError(
+        normalizeError(
+          new Error(verifyRes.error || "Security verification failed. Please try again."),
+          "donation"
+        )
+      );
       setBusy(false);
       return;
     }
@@ -98,7 +114,7 @@ export function DonationCertificateModal({
       setStep("certificate");
       toast("Certificate generated successfully! 🎓", "success");
     } catch (err: any) {
-      setError(err?.message || "Failed to generate certificate. Please try again.");
+      setError(normalizeError(err, "donation"));
     } finally {
       setBusy(false);
     }
@@ -244,9 +260,11 @@ export function DonationCertificateModal({
             </div>
 
             {error && (
-              <div className="rounded-xl border border-red-200 bg-red-50 p-3 text-xs text-red-700 font-medium">
-                {error}
-              </div>
+              <HumanErrorAlert
+                error={error}
+                compact
+                onDismiss={() => setError(null)}
+              />
             )}
 
             {/* Form */}
@@ -319,7 +337,7 @@ export function DonationCertificateModal({
                 action="donation"
                 onSuccess={(token) => {
                   setTurnstileToken(token);
-                  setError("");
+                  setError(null);
                 }}
                 onExpire={() => setTurnstileToken("")}
               />

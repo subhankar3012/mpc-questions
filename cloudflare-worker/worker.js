@@ -1,5 +1,5 @@
 /**
- * MPC Questions — Production Hardened Cloudflare Worker
+ * MPC Questions: Production Hardened Cloudflare Worker
  * Handles secure WebP/image uploads, Turnstile validation, rate limiting, and health monitoring.
  *
  * Environment Bindings:
@@ -23,6 +23,21 @@ const ALLOWED_ORIGINS = [
 
 const MAX_IMAGE_SIZE_BYTES = 10 * 1024 * 1024; // 10MB
 const MAX_PAGES_PER_PAPER = 12;
+
+function jsonError(cors, status, code, message) {
+  return new Response(
+    JSON.stringify({
+      success: false,
+      code,
+      error: message,
+      message,
+    }),
+    {
+      status,
+      headers: { ...cors, "Content-Type": "application/json" },
+    }
+  );
+}
 
 // In-memory rate limiting fallback if KV is unavailable
 const memoryRateLimits = new Map();
@@ -251,12 +266,11 @@ export default {
 
         const rl = await checkRateLimit(env, clientIp, `turnstile:${action}`, limit, windowSec);
         if (!rl.allowed) {
-          return new Response(
-            JSON.stringify({
-              success: false,
-              error: `Rate limit exceeded. Please wait ${Math.ceil(rl.resetIn / 60)} minutes before trying again.`,
-            }),
-            { status: 429, headers: { ...cors, "Content-Type": "application/json" } }
+          return jsonError(
+            cors,
+            429,
+            "RATE_LIMITED",
+            `Rate limit exceeded. Please wait ${Math.ceil(rl.resetIn / 60)} minutes before trying again.`
           );
         }
 
@@ -264,13 +278,11 @@ export default {
         const result = await verifyTurnstileToken(secretKey, token, clientIp);
 
         if (!result.success) {
-          return new Response(
-            JSON.stringify({
-              success: false,
-              error: "Human verification failed. Please complete the security check.",
-              errorCodes: result.errorCodes,
-            }),
-            { status: 400, headers: { ...cors, "Content-Type": "application/json" } }
+          return jsonError(
+            cors,
+            400,
+            "VALIDATION_ERROR",
+            "Human verification failed. Please complete the security check."
           );
         }
 
@@ -283,10 +295,7 @@ export default {
           { status: 200, headers: { ...cors, "Content-Type": "application/json" } }
         );
       } catch (err) {
-        return new Response(JSON.stringify({ success: false, error: "Verification server error." }), {
-          status: 500,
-          headers: { ...cors, "Content-Type": "application/json" },
-        });
+        return jsonError(cors, 500, "INTERNAL_ERROR", "Verification server error.");
       }
     }
 
@@ -335,10 +344,7 @@ export default {
     }
 
     if (!isAuthorized) {
-      return new Response(JSON.stringify({ error: "Unauthorized: Invalid upload or security token." }), {
-        status: 401,
-        headers: { ...cors, "Content-Type": "application/json" },
-      });
+      return jsonError(cors, 401, "UNAUTHORIZED", "Unauthorized: Security verification required.");
     }
 
     // 6. Handle Upload: POST /upload
@@ -347,11 +353,11 @@ export default {
         // Enforce upload rate limit: 12 upload requests per 10 minutes per IP
         const rl = await checkRateLimit(env, clientIp, "upload_files", 12, 600);
         if (!rl.allowed) {
-          return new Response(
-            JSON.stringify({
-              error: `Upload rate limit exceeded. Please wait ${Math.ceil(rl.resetIn / 60)} minutes before uploading more pages.`,
-            }),
-            { status: 429, headers: { ...cors, "Content-Type": "application/json" } }
+          return jsonError(
+            cors,
+            429,
+            "RATE_LIMITED",
+            `Upload rate limit exceeded. Please wait ${Math.ceil(rl.resetIn / 60)} minutes before uploading more pages.`
           );
         }
 
@@ -368,10 +374,12 @@ export default {
           paperId.includes("\\") ||
           !/^[a-zA-Z0-9_-]+$/.test(paperId)
         ) {
-          return new Response(JSON.stringify({ error: "Invalid paper ID format: Path traversal or invalid characters detected." }), {
-            status: 400,
-            headers: { ...cors, "Content-Type": "application/json" },
-          });
+          return jsonError(
+            cors,
+            400,
+            "VALIDATION_ERROR",
+            "Invalid paper ID format: Path traversal or invalid characters detected."
+          );
         }
 
         let storageKey = "";
@@ -385,78 +393,65 @@ export default {
             (paperId === "settings" && customStorageKey.startsWith("question-papers/settings/"));
 
           if (customStorageKey.includes("..") || !isAllowedPrefix) {
-            return new Response(
-              JSON.stringify({
-                error: `Invalid custom storage key: must start with question-papers/${paperId}/, notices/${paperId}/, or docs/${paperId}/`,
-              }),
-              { status: 400, headers: { ...cors, "Content-Type": "application/json" } }
+            return jsonError(
+              cors,
+              400,
+              "VALIDATION_ERROR",
+              `Invalid custom storage key: must start with question-papers/${paperId}/, notices/${paperId}/, or docs/${paperId}/`
             );
           }
           storageKey = customStorageKey;
         } else if (pageNumberHeader) {
           const pageNumber = parseInt(pageNumberHeader, 10);
           if (isNaN(pageNumber) || pageNumber < 1 || pageNumber > MAX_PAGES_PER_PAPER) {
-            return new Response(
-              JSON.stringify({ error: `Invalid page number (1-${MAX_PAGES_PER_PAPER} allowed per paper)` }),
-              {
-                status: 400,
-                headers: { ...cors, "Content-Type": "application/json" },
-              }
+            return jsonError(
+              cors,
+              400,
+              "PAGE_LIMIT_EXCEEDED",
+              `Invalid page number (1-${MAX_PAGES_PER_PAPER} allowed per paper)`
             );
           }
           const padded = String(pageNumber).padStart(2, "0");
           storageKey = `question-papers/${paperId}/page-${padded}.webp`;
         } else {
-          return new Response(
-            JSON.stringify({ error: "Missing X-Page-Number or X-Storage-Key header" }),
-            { status: 400, headers: { ...cors, "Content-Type": "application/json" } }
-          );
+          return jsonError(cors, 400, "VALIDATION_ERROR", "Missing X-Page-Number or X-Storage-Key header.");
         }
 
         // Read and validate body size
         const bodyBuffer = await request.arrayBuffer();
         if (bodyBuffer.byteLength === 0) {
-          return new Response(JSON.stringify({ error: "Empty upload body." }), {
-            status: 400,
-            headers: { ...cors, "Content-Type": "application/json" },
-          });
+          return jsonError(cors, 400, "FILE_INVALID", "Empty upload body.");
         }
         if (bodyBuffer.byteLength > MAX_IMAGE_SIZE_BYTES) {
-          return new Response(
-            JSON.stringify({
-              error: `Image exceeds maximum allowed size of 10MB (${bodyBuffer.byteLength} bytes).`,
-            }),
-            { status: 413, headers: { ...cors, "Content-Type": "application/json" } }
+          return jsonError(
+            cors,
+            413,
+            "FILE_TOO_LARGE",
+            `File is too large: Image exceeds maximum allowed size of 10MB.`
           );
         }
 
         // Validate File Magic Bytes: strictly allow WebP, PNG, JPEG. Reject SVG, EXE, JS, HTML.
         const magic = validateImageMagicBytes(bodyBuffer);
         if (!magic.valid) {
-          return new Response(
-            JSON.stringify({
-              error: "Rejected invalid file: File signature does not match supported image formats (WebP, JPEG, PNG). SVG and executable files are prohibited.",
-            }),
-            { status: 400, headers: { ...cors, "Content-Type": "application/json" } }
+          return jsonError(
+            cors,
+            400,
+            "FILE_INVALID",
+            "Unsupported file: Please upload a JPG, PNG, or WebP image."
           );
         }
 
         // For question papers, ensure WebP
         const isSettings = paperId === "settings";
         if (!isSettings && magic.format !== "webp" && !storageKey.endsWith(".webp")) {
-          return new Response(
-            JSON.stringify({ error: "Question paper pages must be formatted as WebP images." }),
-            { status: 400, headers: { ...cors, "Content-Type": "application/json" } }
-          );
+          return jsonError(cors, 400, "FILE_INVALID", "Question paper pages must be formatted as WebP images.");
         }
 
         // Write to Cloudflare R2
         const bucket = env.MPC_PAPERS || env.BUCKET;
         if (!bucket) {
-          return new Response(JSON.stringify({ error: "Storage bucket binding not found." }), {
-            status: 500,
-            headers: { ...cors, "Content-Type": "application/json" },
-          });
+          return jsonError(cors, 500, "SERVICE_UNAVAILABLE", "Storage bucket binding not found.");
         }
 
         await bucket.put(storageKey, bodyBuffer, {
@@ -483,10 +478,7 @@ export default {
           }
         );
       } catch (err) {
-        return new Response(JSON.stringify({ error: "Storage write failed." }), {
-          status: 500,
-          headers: { ...cors, "Content-Type": "application/json" },
-        });
+        return jsonError(cors, 500, "UPLOAD_FAILED", "We couldn't finish uploading your question paper. Please try again.");
       }
     }
 
@@ -501,10 +493,7 @@ export default {
           paperId.includes("\\") ||
           !/^[a-zA-Z0-9_-]+$/.test(paperId)
         ) {
-          return new Response(JSON.stringify({ error: "Valid X-Paper-Id required for cleanup." }), {
-            status: 400,
-            headers: { ...cors, "Content-Type": "application/json" },
-          });
+          return jsonError(cors, 400, "VALIDATION_ERROR", "Valid X-Paper-Id required for cleanup.");
         }
 
         const prefix = paperId.startsWith("notices/")
@@ -519,10 +508,7 @@ export default {
 
         const bucket = env.MPC_PAPERS || env.BUCKET;
         if (!bucket) {
-          return new Response(JSON.stringify({ error: "Storage bucket binding not found." }), {
-            status: 500,
-            headers: { ...cors, "Content-Type": "application/json" },
-          });
+          return jsonError(cors, 500, "SERVICE_UNAVAILABLE", "Storage bucket binding not found.");
         }
 
         const listed = await bucket.list({ prefix });
@@ -545,17 +531,11 @@ export default {
           }
         );
       } catch (err) {
-        return new Response(JSON.stringify({ error: "Storage deletion failed." }), {
-          status: 500,
-          headers: { ...cors, "Content-Type": "application/json" },
-        });
+        return jsonError(cors, 500, "INTERNAL_ERROR", "Storage cleanup could not be completed.");
       }
     }
 
-    return new Response(JSON.stringify({ error: "Method not allowed" }), {
-      status: 405,
-      headers: { ...cors, "Content-Type": "application/json" },
-    });
+    return jsonError(cors, 405, "NOT_ALLOWED", "Method not allowed.");
   },
 
   // 2. Cron Trigger Handler (Fires Hourly)

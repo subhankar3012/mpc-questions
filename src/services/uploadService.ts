@@ -236,7 +236,8 @@ export async function submitUpload(payload: UploadPayload): Promise<{ id: string
       .insert(qpInsertObj);
 
     if (qpErr) {
-      throw new ApiError("server", `Failed to archive question paper: ${qpErr.message || "Unknown error"}`);
+      console.error("[UploadService] question_papers insert error:", qpErr);
+      throw new ApiError("server", "Failed to archive question paper.");
     }
 
     // B. Handle pages: either already uploaded eagerly or process now
@@ -283,15 +284,16 @@ export async function submitUpload(payload: UploadPayload): Promise<{ id: string
 
     const { error: imgErr } = await supabase.from("paper_images").insert(imageInserts);
     if (imgErr) {
+      console.error("[UploadService] paper_images insert error:", imgErr);
       // Metadata insert failed - rollback R2 files + DB row
       try { await deleteR2Paper(qpId); } catch { /* best-effort */ }
       await supabase.from("question_papers").delete().eq("id", qpId);
-      throw new ApiError("server", `Failed to save image metadata: ${imgErr.message}`);
+      throw new ApiError("server", "Failed to save paper images.");
     }
   } catch (err: any) {
     console.error("[UploadService] Database insertion error:", err);
     if (err instanceof ApiError) throw err;
-    throw new ApiError("server", err.message || "Failed to save paper to database.");
+    throw new ApiError("server", "Failed to save paper to repository.");
   }
 
   // 9. Update client store for immediate reactivity

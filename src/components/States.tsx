@@ -3,6 +3,7 @@ import { AlertCircle, FileQuestion, RefreshCw, RotateCcw, Upload, WifiOff } from
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { ApiError } from "@/services/api";
+import { normalizeError, type NormalizedError } from "@/lib/errorHandler";
 import { cn } from "@/utils/cn";
 
 /**
@@ -66,51 +67,65 @@ export function EmptyState({
 }
 
 /**
- * Section 23: Professional Error State
- * "Something went wrong"
- * "We couldn't load the question papers right now."
- * [Try Again]
+ * Section 23: Professional Human-Safe Error State
+ * Maps all technical errors through the centralized normalization system.
+ * Zero raw database or exception messages visible to users.
  */
 export function ErrorState({
   error,
+  context = "general",
+  title: customTitle,
+  message: customMessage,
   onRetry,
   className,
 }: {
-  error?: Error | null;
+  error?: Error | null | unknown | NormalizedError;
+  context?: import("@/lib/errorHandler").ErrorContext;
+  title?: string;
+  message?: string;
   onRetry?: () => void;
   className?: string;
 }) {
-  const isNetwork = error instanceof ApiError && error.kind === "network";
+  const normalized: NormalizedError =
+    error && typeof error === "object" && "referenceId" in error && "title" in error
+      ? (error as NormalizedError)
+      : normalizeError(error, context);
+
+  const displayTitle = customTitle || normalized.title;
+  const displayMessage = customMessage || normalized.message;
+  const isNetwork = normalized.category === "NETWORK_ERROR";
 
   return (
     <div
       role="alert"
       className={cn(
         "rounded-2xl border border-line bg-surface p-8 text-center shadow-xs",
-        className,
+        className
       )}
     >
       <div className="mx-auto mb-3.5 grid h-12 w-12 place-items-center rounded-xl bg-danger-soft text-danger">
         {isNetwork ? <WifiOff className="h-6 w-6" /> : <AlertCircle className="h-6 w-6" />}
       </div>
 
-      <h3 className="text-base font-bold text-navy">
-        {isNetwork ? "Connection issue" : "Something went wrong"}
-      </h3>
+      <h3 className="text-base font-bold text-navy">{displayTitle}</h3>
       <p className="mt-1 text-xs text-ink-muted max-w-sm mx-auto leading-relaxed">
-        {isNetwork
-          ? "We couldn't connect to the repository. Please check your network connection."
-          : "We couldn't load the question papers right now."}
+        {displayMessage}
       </p>
 
-      {onRetry && (
+      {normalized.referenceId && (normalized.category === "INTERNAL_ERROR" || normalized.category === "SERVICE_UNAVAILABLE") && (
+        <p className="mt-2 font-mono text-[10px] text-ink-muted/80">
+          Reference: <span className="font-semibold text-ink-muted">{normalized.referenceId}</span>
+        </p>
+      )}
+
+      {onRetry && normalized.canRetry && (
         <button
           type="button"
           onClick={onRetry}
-          className="mt-5 inline-flex items-center gap-1.5 rounded-lg bg-academic-blue px-4 py-2 text-xs font-semibold text-white shadow-xs hover:bg-academic-blue-dark transition-colors"
+          className="mt-5 inline-flex items-center gap-1.5 rounded-lg bg-academic-blue px-4 py-2 text-xs font-semibold text-white shadow-xs hover:bg-academic-blue-dark transition-colors cursor-pointer"
         >
           <RefreshCw className="h-3.5 w-3.5" />
-          <span>Try Again</span>
+          <span>{normalized.actionLabel || "Try Again"}</span>
         </button>
       )}
     </div>

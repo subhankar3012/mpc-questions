@@ -18,6 +18,7 @@ import { recordRecentlyViewed } from "@/services/userLibraryService";
 import { getCanonicalUrl } from "@/config/routes";
 import { ExtractedQuestionsSection } from "@/components/ExtractedQuestionsSection";
 import { getPaperQuestions, getQuestionHistory } from "@/services/extractedQuestionService";
+import { normalizeError } from "@/lib/errorHandler";
 import { cn } from "@/utils/cn";
 
 export default function PaperViewerPage() {
@@ -136,8 +137,9 @@ export default function PaperViewerPage() {
     try {
       await downloadPaper(p);
       toast("Paper downloaded successfully");
-    } catch {
-      toast("Download failed. Please try again.", "error");
+    } catch (err) {
+      const normalized = normalizeError(err, "download");
+      toast(normalized.message, "error");
     } finally {
       setDownloading(false);
     }
@@ -169,29 +171,41 @@ export default function PaperViewerPage() {
   };
 
   if (paper.error) {
-    const notFound = paper.error instanceof ApiError && paper.error.kind === "not_found";
+    const normalized = normalizeError(paper.error, "question_paper_load");
+    const isNotFound = normalized.category === "NOT_FOUND";
     return (
       <Container className="max-w-xl py-16 text-center">
-        {notFound ? (
+        {isNotFound ? (
           <div className="rounded-2xl border border-[#D9DEE5] bg-white p-8 shadow-paper">
             <div className="mx-auto mb-3 grid h-12 w-12 place-items-center rounded-lg bg-[#F7F7F4] text-[#667085]">
               <FileText className="h-6 w-6" />
             </div>
-            <h1 className="text-xl font-bold text-[#081C2C]">Question Paper Not Found</h1>
+            <h1 className="text-xl font-bold text-[#081C2C]">{normalized.title}</h1>
             <p className="mt-1 text-xs text-[#667085] leading-relaxed">
-              The requested paper might have been moved or does not exist in the current repository.
+              {normalized.message}
             </p>
             <div className="mt-5 flex justify-center gap-3">
               <Link
                 to="/questions"
                 className="inline-flex items-center gap-1.5 rounded-lg bg-[#081C2C] px-4 py-2 font-mono text-xs font-bold text-white shadow-2xs hover:bg-[#2563EB] transition-colors"
               >
-                Browse Question Bank
+                Back to Questions
               </Link>
             </div>
           </div>
         ) : (
-          <ErrorState error={paper.error} onRetry={paper.retry} />
+          <div className="space-y-4">
+            <ErrorState error={normalized} context="question_paper_load" onRetry={paper.retry} />
+            <div className="flex justify-center">
+              <Link
+                to="/questions"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-[#D9DEE5] bg-white px-4 py-2 font-mono text-xs font-bold text-[#081C2C] hover:bg-[#F1F3F5] transition-colors shadow-2xs"
+              >
+                <ArrowLeft className="h-3.5 w-3.5 text-[#667085]" />
+                <span>Back to Questions</span>
+              </Link>
+            </div>
+          </div>
         )}
       </Container>
     );

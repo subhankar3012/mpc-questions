@@ -607,7 +607,8 @@ export async function replacePaperPages(
 
   const { error: insErr } = await supabase.from("paper_images").insert(imageRows);
   if (insErr) {
-    throw new ApiError("server", `Failed to save new paper images: ${insErr.message}`);
+    console.error("[QuestionPaperService] paper_images insert error:", insErr);
+    throw new ApiError("server", "Failed to save question paper images.");
   }
 
   // 3. Update store.ts

@@ -3,10 +3,11 @@ import { useMemo, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { Container, Page } from "@/components/Layout";
 import { PaperList, PaperRow } from "@/components/PaperRow";
-import { CourseCardSkeleton } from "@/components/States";
+import { CourseCardSkeleton, ErrorState } from "@/components/States";
 import { routes } from "@/config/routes";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { useQuery } from "@/hooks/useQuery";
+import { normalizeError } from "@/lib/errorHandler";
 import { getCourse, getCourses, getQuestions } from "@/services/api";
 import { cn } from "@/utils/cn";
 
@@ -100,7 +101,31 @@ export default function CourseDetailPage() {
     );
   }
 
-  if (courseQuery.error || !course) {
+  if (courseQuery.error) {
+    const normalized = normalizeError(courseQuery.error, "course_load");
+    return (
+      <Page>
+        <Container className="max-w-xl py-16 text-center space-y-4">
+          <ErrorState
+            error={normalized}
+            context="course_load"
+            onRetry={courseQuery.retry}
+          />
+          <div className="flex justify-center">
+            <Link
+              to={routes.courses()}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#D9DEE5] bg-white px-4 py-2 font-mono text-xs font-bold text-[#081C2C] hover:bg-[#F1F3F5] transition-colors shadow-2xs"
+            >
+              <ArrowLeft className="h-3.5 w-3.5 text-[#667085]" />
+              <span>Browse All Programmes</span>
+            </Link>
+          </div>
+        </Container>
+      </Page>
+    );
+  }
+
+  if (!course) {
     return (
       <Page>
         <Container className="max-w-xl py-16 text-center">
@@ -118,7 +143,7 @@ export default function CourseDetailPage() {
                 className="inline-flex items-center gap-1.5 rounded-xl bg-[#081C2C] px-4 py-2 font-mono text-xs font-bold text-white hover:bg-[#2563EB] transition-colors shadow-2xs"
               >
                 <ArrowLeft className="h-3.5 w-3.5" />
-                Browse All Programmes
+                <span>Browse All Programmes</span>
               </Link>
             </div>
           </div>

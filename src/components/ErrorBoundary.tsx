@@ -1,5 +1,6 @@
 import { Component, type ErrorInfo, type ReactNode } from "react";
 import { AlertCircle, RotateCcw, Home } from "lucide-react";
+import { normalizeError, type NormalizedError } from "@/lib/errorHandler";
 
 interface Props {
   children: ReactNode;
@@ -8,26 +9,39 @@ interface Props {
 
 interface State {
   hasError: boolean;
-  error: Error | null;
+  normalizedError: NormalizedError | null;
 }
 
+/**
+ * React Error Boundary
+ * Catches unhandled render-time exceptions anywhere in the component tree.
+ * Guarantees that users NEVER see a white screen, stack trace, or raw technical error.
+ */
 export class ErrorBoundary extends Component<Props, State> {
   public state: State = {
     hasError: false,
-    error: null,
+    normalizedError: null,
   };
 
   public static getDerivedStateFromError(error: Error): State {
-    return { hasError: true, error };
+    const normalized = normalizeError(error, "general");
+    return {
+      hasError: true,
+      normalizedError: normalized,
+    };
   }
 
   public componentDidCatch(error: Error, errorInfo: ErrorInfo) {
-    console.error("ErrorBoundary caught an error:", error, errorInfo);
+    // Technical diagnostics are logged safely through errorHandler without exposing to UI
+    if (typeof console !== "undefined") {
+      console.error("[ErrorBoundary caught exception]:", error, errorInfo?.componentStack);
+    }
   }
 
   private handleReset = () => {
-    this.setState({ hasError: false, error: null });
-    window.location.href = "/";
+    this.setState({ hasError: false, normalizedError: null });
+    // Soft reload to reset component tree state
+    window.location.reload();
   };
 
   public render() {
@@ -36,36 +50,45 @@ export class ErrorBoundary extends Component<Props, State> {
         return this.props.fallback;
       }
 
+      const err = this.state.normalizedError;
+      const title = "Something went wrong";
+      const message = "We couldn't display this page correctly. Please try again.";
+      const referenceId = err?.referenceId || "MPC-ERR-GEN01";
+
       return (
-        <div className="flex min-h-[60vh] items-center justify-center p-6 bg-paper">
-          <div className="w-full max-w-md rounded-md border border-line bg-white p-6 shadow-xs text-center">
-            <div className="mx-auto mb-3.5 grid h-10 w-10 place-items-center rounded bg-danger-soft text-danger">
-              <AlertCircle className="h-5 w-5" />
+        <div className="flex min-h-[65vh] items-center justify-center p-6 bg-[#F7F7F4]">
+          <div className="w-full max-w-md rounded-2xl border border-[#D9DEE5] bg-white p-7 sm:p-8 shadow-paper text-center">
+            <div className="mx-auto mb-4 grid h-12 w-12 place-items-center rounded-xl bg-rose-50 text-rose-600">
+              <AlertCircle className="h-6 w-6" aria-hidden="true" />
             </div>
-            <h2 className="text-base font-bold text-ink">An unexpected error occurred</h2>
-            <p className="mt-1.5 text-xs text-muted leading-relaxed">
-              We encountered a display issue. Try refreshing or return to the home page.
+
+            <h2 className="text-lg font-bold tracking-tight text-[#081C2C]">{title}</h2>
+            <p className="mt-2 text-xs text-[#667085] leading-relaxed">
+              {message}
             </p>
 
-            {this.state.error && (
-              <pre className="mt-3.5 max-h-28 overflow-auto rounded bg-[#f4f4f5] p-2.5 text-left text-[11px] font-mono text-ink-soft border border-line">
-                {this.state.error.message}
-              </pre>
-            )}
+            <div className="mt-4 rounded-lg bg-[#F8FAFC] py-2 px-3 border border-[#E2E8F0]">
+              <span className="font-mono text-[11px] text-[#64748B]">
+                Reference: <span className="font-semibold text-[#1E293B]">{referenceId}</span>
+              </span>
+            </div>
 
-            <div className="mt-5 flex items-center justify-center gap-2.5">
+            <div className="mt-6 flex flex-wrap items-center justify-center gap-2.5">
               <button
+                type="button"
                 onClick={this.handleReset}
-                className="inline-flex items-center gap-1.5 rounded-md bg-brand px-3.5 py-2 text-xs font-semibold text-white hover:bg-brand-dark transition-colors shadow-2xs cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#081C2C] px-4 py-2 font-mono text-xs font-bold text-white hover:bg-[#2563EB] transition-colors shadow-2xs cursor-pointer"
               >
-                <RotateCcw className="h-3.5 w-3.5" /> Reload Page
+                <RotateCcw className="h-3.5 w-3.5" />
+                <span>Try Again</span>
               </button>
+
               <a
                 href="/"
-                onClick={() => this.setState({ hasError: false, error: null })}
-                className="inline-flex items-center gap-1.5 rounded-md border border-line bg-white px-3.5 py-2 text-xs font-medium text-ink hover:bg-black/5 transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-[#D9DEE5] bg-white px-4 py-2 font-mono text-xs font-bold text-[#081C2C] hover:bg-[#F1F3F5] transition-colors cursor-pointer"
               >
-                <Home className="h-3.5 w-3.5" /> Back Home
+                <Home className="h-3.5 w-3.5 text-[#667085]" />
+                <span>Go Home</span>
               </a>
             </div>
           </div>

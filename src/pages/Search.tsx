@@ -17,9 +17,10 @@ import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { BrandLogo } from "@/components/BrandLogo";
 import { Container, Page } from "@/components/Layout";
 import { PaperList } from "@/components/PaperRow";
-import { PaperRowSkeleton } from "@/components/States";
+import { ErrorState, PaperRowSkeleton } from "@/components/States";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { useQuery } from "@/hooks/useQuery";
+import { normalizeError, type NormalizedError } from "@/lib/errorHandler";
 import {
   executeSmartSearch,
   getCourses,
@@ -73,6 +74,7 @@ export default function Search() {
   const [totalCount, setTotalCount] = useState<number>(0);
   const [loading, setLoading] = useState(false);
   const [hasSearched, setHasSearched] = useState(false);
+  const [searchError, setSearchError] = useState<NormalizedError | null>(null);
 
   // Filter metadata
   const coursesQuery = useQuery(getCourses);
@@ -152,6 +154,7 @@ export default function Search() {
     })
       .then((res) => {
         if (!isCancelled) {
+          setSearchError(null);
           setPapers(res.papers);
           setTotalCount(res.total);
           if (res.didYouMean) {
@@ -163,7 +166,8 @@ export default function Search() {
       })
       .catch((err) => {
         if (!isCancelled) {
-          console.error("Search error:", err);
+          const normalized = normalizeError(err, "search");
+          setSearchError(normalized);
           setPapers([]);
           setTotalCount(0);
           setHasSearched(true);
@@ -561,7 +565,18 @@ export default function Search() {
         </div>
 
         {/* RESULTS BODY */}
-        {loading ? (
+        {searchError ? (
+          <div className="py-6">
+            <ErrorState
+              error={searchError}
+              context="search"
+              onRetry={() => {
+                setSearchError(null);
+                setSearchTerm((prev) => prev);
+              }}
+            />
+          </div>
+        ) : loading ? (
           <div className="space-y-3">
             <PaperRowSkeleton count={5} />
           </div>

@@ -21,9 +21,11 @@ import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { BrandLogo } from "@/components/BrandLogo";
 import { Container, Page } from "@/components/Layout";
 import { SelectDropdown, type DropdownOption } from "@/components/SelectDropdown";
+import { HumanErrorAlert } from "@/components/HumanErrorAlert";
 import { ImagePreviewModal } from "@/components/ImagePreviewModal";
 import { SubmissionPreviewModal } from "@/components/SubmissionPreviewModal";
 import { UploadDropzone } from "@/components/UploadDropzone";
+import { normalizeError, type NormalizedError } from "@/lib/errorHandler";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { useQuery } from "@/hooks/useQuery";
 import { useSiteSettings } from "@/hooks/useSiteSettings";
@@ -177,7 +179,7 @@ export default function Upload() {
   // Form Submission Status
   const [errors, setErrors] = useState<Errors>({});
   const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
-  const [failMsg, setFailMsg] = useState("");
+  const [normalizedError, setNormalizedError] = useState<NormalizedError | null>(null);
   const [createdPaperId, setCreatedPaperId] = useState("");
   const [uploadedTitle, setUploadedTitle] = useState("");
   const [activeInspectIndex, setActiveInspectIndex] = useState<number | null>(null);
@@ -187,10 +189,12 @@ export default function Upload() {
   const handleTurnstileSuccess = useCallback((token: string) => {
     setTurnstileToken(token);
     setStatus((prev) => (prev === "error" ? "idle" : prev));
+    setNormalizedError(null);
   }, []);
 
   const handleTurnstileExpire = useCallback(() => {
     setTurnstileToken("");
+    setNormalizedError(null);
   }, []);
 
   // Data Queries
@@ -350,7 +354,12 @@ export default function Upload() {
     if (duplicateWarning.exists) return;
 
     if (!turnstileToken) {
-      setFailMsg("Please complete the security check before submitting the question paper.");
+      setNormalizedError(
+        normalizeError(
+          new Error("Please complete the security check before submitting the question paper."),
+          "upload"
+        )
+      );
       setStatus("error");
       return;
     }
@@ -358,9 +367,14 @@ export default function Upload() {
     // Check every selected page: If any page failed conversion or upload, do NOT publish!
     const errorPage = managedPages.find((p) => p.status === "error");
     if (errorPage) {
-      const errIdx = managedPages.indexOf(errorPage);
-      setFailMsg(
-        `Page ${errIdx + 1} (${errorPage.originalName}) failed to process/upload: ${errorPage.errorMessage || "Unknown error"}. Please retry or remove this page before publishing.`
+      setNormalizedError(
+        normalizeError(
+          new Error(
+            errorPage.errorMessage ||
+              "Unsupported file or image processing issue. Please upload a JPG, PNG, or WebP image."
+          ),
+          "upload"
+        )
       );
       setStatus("error");
       return;
@@ -377,7 +391,12 @@ export default function Upload() {
     // Server-side Turnstile verification
     const verifyRes = await verifyTurnstileToken(turnstileToken, "upload");
     if (!verifyRes.success) {
-      setFailMsg(verifyRes.error || "Security verification failed. Please try again.");
+      setNormalizedError(
+        normalizeError(
+          new Error(verifyRes.error || "Security verification failed. Please try again."),
+          "upload"
+        )
+      );
       setStatus("error");
       setShowPreviewModal(false);
       return;
@@ -394,9 +413,7 @@ export default function Upload() {
         const promises = managedPages.map((p) => promisesRef.current.get(p.id) || Promise.resolve(p));
         await Promise.all(promises);
       } catch (waitErr: any) {
-        setFailMsg(
-          `Background processing error: ${waitErr.message || "Failed to finalize page processing"}. The paper was not published.`
-        );
+        setNormalizedError(normalizeError(waitErr, "upload"));
         setStatus("error");
         setShowPreviewModal(false);
         return;
@@ -406,9 +423,11 @@ export default function Upload() {
     // Re-check after awaiting: All pages must be READY
     const postErrorPage = managedPages.find((p) => p.status === "error");
     if (postErrorPage) {
-      const errIdx = managedPages.indexOf(postErrorPage);
-      setFailMsg(
-        `Page ${errIdx + 1} (${postErrorPage.originalName}) failed to upload: ${postErrorPage.errorMessage || "Unknown error"}. The paper was not published.`
+      setNormalizedError(
+        normalizeError(
+          new Error("A page image failed to upload to storage. Please retry or re-select the image."),
+          "upload"
+        )
       );
       setStatus("error");
       setShowPreviewModal(false);
@@ -417,7 +436,12 @@ export default function Upload() {
 
     const unreadyPage = managedPages.find((p) => p.status !== "ready" || !p.storageKey);
     if (unreadyPage) {
-      setFailMsg("Some pages have not completed uploading to Cloudflare R2. Please wait a moment and try again.");
+      setNormalizedError(
+        normalizeError(
+          new Error("Some pages have not completed uploading to Cloudflare R2. Please wait a moment and try again."),
+          "upload"
+        )
+      );
       setStatus("error");
       setShowPreviewModal(false);
       return;
@@ -461,16 +485,11 @@ export default function Upload() {
       setShowPreviewModal(false);
       window.scrollTo({ top: 0, behavior: "smooth" });
     } catch (err) {
-      const e = err as ApiError;
-      setFailMsg(
-        e.kind === "invalid"
-          ? e.message
-          : e.kind === "network"
-            ? "Network connection error. Please check your internet connection."
-            : e.message || "Failed to submit paper. Please try again."
-      );
+      const normalized = normalizeError(err, "upload");
+      setNormalizedError(normalized);
       setStatus("error");
       setShowPreviewModal(false);
+      window.scrollTo({ top: 350, behavior: "smooth" });
     }
   };
 
@@ -1058,10 +1077,15 @@ export default function Upload() {
               onExpire={handleTurnstileExpire}
             />
 
-            {status === "error" && (
-              <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-xs text-red-600 font-mono">
-                {failMsg}
-              </div>
+            {status === "error" && normalizedError && (
+              <HumanErrorAlert
+                error={normalizedError}
+                onRetry={normalizedError.canRetry ? handleFinalSubmit : undefined}
+                onDismiss={() => {
+                  setNormalizedError(null);
+                  setStatus("idle");
+                }}
+              />
             )}
 
             <div>

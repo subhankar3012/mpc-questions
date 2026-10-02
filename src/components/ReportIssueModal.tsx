@@ -4,6 +4,8 @@ import { submitIssueReport, ISSUE_TYPES } from "@/services/issueReportService";
 import { useToast } from "@/components/Toast";
 import { TurnstileWidget } from "@/components/TurnstileWidget";
 import { verifyTurnstileToken } from "@/lib/turnstile";
+import { HumanErrorAlert } from "@/components/HumanErrorAlert";
+import { normalizeError, type NormalizedError } from "@/lib/errorHandler";
 
 interface Props {
   isOpen: boolean;
@@ -28,17 +30,22 @@ export function ReportIssueModal({
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
   const [submitted, setSubmitted] = useState(false);
-  const [error, setError] = useState("");
+  const [error, setError] = useState<NormalizedError | null>(null);
   const [turnstileToken, setTurnstileToken] = useState("");
 
   if (!isOpen) return null;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setError("");
+    setError(null);
 
     if (!turnstileToken) {
-      setError("Please complete the security check before submitting a report.");
+      setError(
+        normalizeError(
+          new Error("Please complete the security check before submitting a report."),
+          "report"
+        )
+      );
       return;
     }
 
@@ -46,7 +53,12 @@ export function ReportIssueModal({
 
     const verifyRes = await verifyTurnstileToken(turnstileToken, "report");
     if (!verifyRes.success) {
-      setError(verifyRes.error || "Security verification failed. Please try again.");
+      setError(
+        normalizeError(
+          new Error(verifyRes.error || "Security verification failed. Please try again."),
+          "report"
+        )
+      );
       setBusy(false);
       return;
     }
@@ -62,7 +74,7 @@ export function ReportIssueModal({
       setSubmitted(true);
       toast("Issue reported. Thank you for helping keep the archive accurate! 🙏");
     } catch (err: any) {
-      setError(err?.message || "Failed to submit issue report. Please try again.");
+      setError(normalizeError(err, "report"));
     } finally {
       setBusy(false);
     }
@@ -71,7 +83,7 @@ export function ReportIssueModal({
   const handleReset = () => {
     setSubmitted(false);
     setMessage("");
-    setError("");
+    setError(null);
     onClose();
   };
 
@@ -124,10 +136,11 @@ export function ReportIssueModal({
           ) : (
             <form onSubmit={handleSubmit} className="space-y-4">
               {error && (
-                <div className="rounded-xl border border-red-200 bg-red-50 p-3 text-xs text-red-700 font-medium flex items-start gap-2">
-                  <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
-                  <span>{error}</span>
-                </div>
+                <HumanErrorAlert
+                  error={error}
+                  compact
+                  onDismiss={() => setError(null)}
+                />
               )}
 
               {/* Issue Type */}
@@ -182,7 +195,7 @@ export function ReportIssueModal({
                 action="report"
                 onSuccess={(token) => {
                   setTurnstileToken(token);
-                  setError("");
+                  setError(null);
                 }}
                 onExpire={() => setTurnstileToken("")}
               />
