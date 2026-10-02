@@ -41,22 +41,31 @@ export async function submitIssueReport(payload: IssueReportPayload): Promise<{ 
   if (!payload.questionPaperId) {
     throw new Error("Question paper ID is required.");
   }
+  if (!isUuid(payload.questionPaperId)) {
+    throw new Error("Invalid question paper reference.");
+  }
   if (!payload.issueType) {
     throw new Error("Please select an issue type.");
   }
 
+  // Validate and sanitize issue type
+  const cleanIssueType = (payload.issueType || "").trim().slice(0, 50);
+  if (!cleanIssueType) {
+    throw new Error("Please select a valid issue type.");
+  }
+
+  // Sanitize and limit message to 500 characters
+  const cleanMessage = payload.message ? payload.message.trim().slice(0, 500) : null;
+
   const insertObj: Record<string, any> = {
-    issue_type: payload.issueType,
-    message: payload.message?.trim() || null,
+    question_paper_id: payload.questionPaperId,
+    issue_type: cleanIssueType,
+    message: cleanMessage,
     status: "pending",
   };
 
-  if (isUuid(payload.questionPaperId)) {
-    insertObj.question_paper_id = payload.questionPaperId;
-  }
-
-  if (typeof payload.pageNumber === "number" && payload.pageNumber > 0) {
-    insertObj.page_number = payload.pageNumber;
+  if (typeof payload.pageNumber === "number" && payload.pageNumber > 0 && payload.pageNumber <= 50) {
+    insertObj.page_number = Math.floor(payload.pageNumber);
   }
 
   const { error } = await supabase.from("question_paper_reports").insert(insertObj);

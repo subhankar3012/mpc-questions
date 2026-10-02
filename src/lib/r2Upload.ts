@@ -32,7 +32,8 @@ export async function uploadPageToR2(
   paperId: string,
   pageNumber: number,
   blob: Blob,
-  customKey?: string
+  customKey?: string,
+  turnstileToken?: string
 ): Promise<R2UploadResult> {
   const headers: Record<string, string> = {
     "Content-Type": "image/webp",
@@ -43,6 +44,10 @@ export async function uploadPageToR2(
 
   if (customKey) {
     headers["X-Storage-Key"] = customKey;
+  }
+
+  if (turnstileToken) {
+    headers["X-Turnstile-Token"] = turnstileToken;
   }
 
   const res = await fetch(`${WORKER_URL}/upload`, {
