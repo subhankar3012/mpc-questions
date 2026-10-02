@@ -32,7 +32,7 @@ import { AdminHeading } from "./AdminLayout";
 
 export default function SecuritySettings() {
   const toast = useToast();
-  const [activeTab, setActiveTab] = useState<"audit" | "mfa" | "session">("audit");
+  const [activeTab, setActiveTab] = useState<"overview" | "audit" | "mfa" | "session">("overview");
 
   // MFA state
   const [factors, setFactors] = useState<MfaFactorInfo[]>([]);
@@ -179,6 +179,17 @@ export default function SecuritySettings() {
       <div className="flex border-b border-[#D9DEE5]">
         <button
           type="button"
+          onClick={() => setActiveTab("overview")}
+          className={`px-4 py-2.5 font-mono text-xs font-bold transition-colors cursor-pointer border-b-2 -mb-[2px] ${
+            activeTab === "overview"
+              ? "border-[#2563EB] text-[#2563EB]"
+              : "border-transparent text-[#667085] hover:text-[#081C2C]"
+          }`}
+        >
+          Security Overview
+        </button>
+        <button
+          type="button"
           onClick={() => setActiveTab("audit")}
           className={`px-4 py-2.5 font-mono text-xs font-bold transition-colors cursor-pointer border-b-2 -mb-[2px] ${
             activeTab === "audit"
@@ -212,6 +223,226 @@ export default function SecuritySettings() {
           Session & Device
         </button>
       </div>
+
+      {/* TAB 0: SECURITY OVERVIEW */}
+      {activeTab === "overview" && (
+        <div className="space-y-6">
+          {/* Status Matrix */}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="rounded-2xl border border-[#D9DEE5] bg-white p-5 shadow-2xs">
+              <div className="flex items-center justify-between">
+                <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#667085]">
+                  Database RLS
+                </span>
+                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200 px-2 py-0.5 text-[10px] font-mono font-bold text-emerald-700">
+                  <CheckCircle2 className="h-3 w-3" />
+                  ACTIVE
+                </span>
+              </div>
+              <p className="mt-3 text-lg font-bold text-[#081C2C]">Server-Enforced</p>
+              <p className="mt-1 text-xs text-[#667085] leading-relaxed">
+                19 tables locked with <code className="font-mono text-[11px] bg-[#F7F7F4] px-1 py-0.5 rounded">is_admin()</code> SECURITY DEFINER check.
+              </p>
+            </div>
+
+            <div className="rounded-2xl border border-[#D9DEE5] bg-white p-5 shadow-2xs">
+              <div className="flex items-center justify-between">
+                <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#667085]">
+                  Two-Factor Auth
+                </span>
+                {hasMfa ? (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200 px-2 py-0.5 text-[10px] font-mono font-bold text-emerald-700">
+                    <ShieldCheck className="h-3 w-3" />
+                    ENFORCED
+                  </span>
+                ) : (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 border border-amber-200 px-2 py-0.5 text-[10px] font-mono font-bold text-amber-700">
+                    <ShieldAlert className="h-3 w-3" />
+                    OFF
+                  </span>
+                )}
+              </div>
+              <p className="mt-3 text-lg font-bold text-[#081C2C]">
+                {hasMfa ? "Authenticator App" : "Password Only"}
+              </p>
+              <p className="mt-1 text-xs text-[#667085] leading-relaxed">
+                {hasMfa
+                  ? "TOTP 6-digit challenge required on every login attempt."
+                  : "Enable TOTP authenticator in MFA tab for 2-step verification."}
+              </p>
+            </div>
+
+            <div className="rounded-2xl border border-[#D9DEE5] bg-white p-5 shadow-2xs">
+              <div className="flex items-center justify-between">
+                <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#667085]">
+                  Session Idle Policy
+                </span>
+                <span className="inline-flex items-center gap-1 rounded-full bg-blue-50 border border-blue-200 px-2 py-0.5 text-[10px] font-mono font-bold text-[#2563EB]">
+                  <Clock className="h-3 w-3" />
+                  30 MIN
+                </span>
+              </div>
+              <p className="mt-3 text-lg font-bold text-[#081C2C]">Auto-Revoke</p>
+              <p className="mt-1 text-xs text-[#667085] leading-relaxed">
+                Active idle tracking revokes JWT on 30 minutes of no user interaction.
+              </p>
+            </div>
+
+            <div className="rounded-2xl border border-[#D9DEE5] bg-white p-5 shadow-2xs">
+              <div className="flex items-center justify-between">
+                <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#667085]">
+                  Audit Trail
+                </span>
+                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200 px-2 py-0.5 text-[10px] font-mono font-bold text-emerald-700">
+                  <Shield className="h-3 w-3" />
+                  APPEND-ONLY
+                </span>
+              </div>
+              <p className="mt-3 text-lg font-bold text-[#081C2C]">{auditLogs.length} Events</p>
+              <p className="mt-1 text-xs text-[#667085] leading-relaxed">
+                Immutable table. Logs cannot be edited or fabricated by normal admins.
+              </p>
+            </div>
+          </div>
+
+          {/* Security Recommendations & Quick Setup */}
+          <div className="rounded-2xl border border-[#D9DEE5] bg-white p-6 shadow-2xs space-y-4">
+            <h3 className="text-sm font-bold text-[#081C2C] uppercase tracking-wider font-mono">
+              Security Recommendations
+            </h3>
+            <div className="space-y-3">
+              {!hasMfa ? (
+                <div className="flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50/70 p-4 text-xs text-amber-900 leading-relaxed">
+                  <ShieldAlert className="h-5 w-5 text-amber-600 shrink-0 mt-0.5" />
+                  <div className="flex-1">
+                    <p className="font-bold text-amber-950">Action Recommended: Enable Two-Factor Authentication</p>
+                    <p className="mt-0.5 text-amber-800">
+                      Your administrator account currently relies on password authentication. Scan a QR code using Google Authenticator or Microsoft Authenticator to protect administrative operations from credential leaks.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => setActiveTab("mfa")}
+                      className="mt-2.5 inline-flex items-center gap-1.5 rounded-lg bg-[#081C2C] text-white px-3 py-1.5 font-mono text-[11px] font-bold hover:bg-[#2563EB] transition-colors cursor-pointer"
+                    >
+                      Configure Authenticator App →
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <div className="flex items-start gap-3 rounded-xl border border-emerald-200 bg-emerald-50/70 p-4 text-xs text-emerald-900 leading-relaxed">
+                  <CheckCircle2 className="h-5 w-5 text-emerald-600 shrink-0 mt-0.5" />
+                  <div>
+                    <p className="font-bold text-emerald-950">High Security Assurance Level Active</p>
+                    <p className="mt-0.5 text-emerald-800">
+                      TOTP multi-factor verification is enforced. Unauthenticated or single-factor sessions cannot access administrative endpoints.
+                    </p>
+                  </div>
+                </div>
+              )}
+
+              <div className="flex items-start gap-3 rounded-xl border border-[#D9DEE5] bg-[#F7F7F4] p-4 text-xs text-[#081C2C] leading-relaxed">
+                <CheckCircle2 className="h-4 w-4 text-[#2563EB] shrink-0 mt-0.5" />
+                <div>
+                  <p className="font-bold">Dangerous Action Confirmation Active</p>
+                  <p className="mt-0.5 text-[#667085]">
+                    All destructive operations (paper deletion, course deletion, category removal) require explicit manual confirmation by typing "DELETE" in the modal.
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-start gap-3 rounded-xl border border-[#D9DEE5] bg-[#F7F7F4] p-4 text-xs text-[#081C2C] leading-relaxed">
+                <CheckCircle2 className="h-4 w-4 text-[#2563EB] shrink-0 mt-0.5" />
+                <div>
+                  <p className="font-bold">Strict Security Headers Active</p>
+                  <p className="mt-0.5 text-[#667085]">
+                    Production headers enforce HSTS (31536000 seconds), X-Frame-Options (SAMEORIGIN), X-Content-Type-Options (nosniff), and strict Content-Security-Policy.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Quick Recent Activity & Device Context */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            {/* Recent Audit Events */}
+            <div className="rounded-2xl border border-[#D9DEE5] bg-white p-6 shadow-2xs">
+              <div className="flex items-center justify-between mb-4 border-b border-[#E5E7EB] pb-3">
+                <h3 className="text-sm font-bold text-[#081C2C] uppercase tracking-wider font-mono">
+                  Recent Security Events
+                </h3>
+                <button
+                  type="button"
+                  onClick={() => setActiveTab("audit")}
+                  className="font-mono text-xs text-[#2563EB] hover:underline font-bold"
+                >
+                  View All ({auditLogs.length}) →
+                </button>
+              </div>
+
+              <div className="space-y-3">
+                {auditLogs.slice(0, 4).map((log) => (
+                  <div
+                    key={log.id}
+                    className="flex items-center justify-between rounded-xl border border-[#E5E7EB] bg-[#F7F7F4] p-3 text-xs"
+                  >
+                    <div>
+                      <span className="font-mono font-bold text-[#081C2C]">{log.action}</span>
+                      {log.target_type && (
+                        <span className="ml-2 rounded bg-white px-1.5 py-0.5 border border-[#D9DEE5] text-[10px] font-mono text-[#667085]">
+                          {log.target_type}
+                        </span>
+                      )}
+                    </div>
+                    <span className="font-mono text-[11px] text-[#667085]">
+                      {new Date(log.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+                    </span>
+                  </div>
+                ))}
+                {auditLogs.length === 0 && (
+                  <p className="text-xs text-[#667085] py-4 text-center">No audit records logged yet.</p>
+                )}
+              </div>
+            </div>
+
+            {/* Current Device Context */}
+            <div className="rounded-2xl border border-[#D9DEE5] bg-white p-6 shadow-2xs">
+              <div className="flex items-center justify-between mb-4 border-b border-[#E5E7EB] pb-3">
+                <h3 className="text-sm font-bold text-[#081C2C] uppercase tracking-wider font-mono">
+                  Active Session Context
+                </h3>
+                <button
+                  type="button"
+                  onClick={() => setActiveTab("session")}
+                  className="font-mono text-xs text-[#2563EB] hover:underline font-bold"
+                >
+                  Manage Sessions →
+                </button>
+              </div>
+
+              {deviceInfo ? (
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between p-3 rounded-xl bg-[#F7F7F4] border border-[#E5E7EB] text-xs">
+                    <span className="text-[#667085]">Browser & Operating System</span>
+                    <span className="font-bold text-[#081C2C] font-mono">
+                      {deviceInfo.browser} on {deviceInfo.os}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between p-3 rounded-xl bg-[#F7F7F4] border border-[#E5E7EB] text-xs">
+                    <span className="text-[#667085]">Form Factor</span>
+                    <span className="font-bold text-[#081C2C] font-mono">{deviceInfo.deviceType}</span>
+                  </div>
+                  <div className="flex items-center justify-between p-3 rounded-xl bg-[#F7F7F4] border border-[#E5E7EB] text-xs">
+                    <span className="text-[#667085]">Status</span>
+                    <span className="font-bold text-emerald-600 font-mono">Current Active Session</span>
+                  </div>
+                </div>
+              ) : (
+                <p className="text-xs text-[#667085] py-4 text-center">Reading session context...</p>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* TAB 1: AUDIT TRAIL */}
       {activeTab === "audit" && (

@@ -97,8 +97,20 @@ export default function AdminLayout() {
         return;
       }
 
-      if (s.user.email?.toLowerCase() !== "subhankardas1534@gmail.com") {
-        console.warn("[AdminAuth] Unauthorized account session rejected.");
+      // Server-side authoritative admin check via SECURITY DEFINER RPC
+      try {
+        const { data: isAdmin, error: rpcError } = await supabase.rpc("is_admin", { lookup_uid: s.user.id });
+        if (rpcError || !isAdmin) {
+          console.warn("[AdminAuth] Unauthorized account rejected by server-side is_admin check.", rpcError);
+          await supabase.auth.signOut();
+          setSession(null);
+          setPendingSession(null);
+          setMfaStep(false);
+          setAuthLoading(false);
+          return;
+        }
+      } catch (authErr) {
+        console.error("[AdminAuth] Failed to verify admin authorization with database:", authErr);
         await supabase.auth.signOut();
         setSession(null);
         setPendingSession(null);
@@ -192,11 +204,12 @@ export default function AdminLayout() {
           setLoginError(`${error.message || "Invalid credentials."} (${fail.remainingAttempts} attempts remaining)`);
         }
       } else if (data.session) {
-        // Enforce strict maintainer email authorization
-        if (email !== "subhankardas1534@gmail.com") {
+        // Authoritative server-side admin check via RPC
+        const { data: isAdmin, error: rpcError } = await supabase.rpc("is_admin", { lookup_uid: data.session.user.id });
+        if (rpcError || !isAdmin) {
           await logAdminAction({
             action: "AUTH_LOGIN_UNAUTHORIZED",
-            metadata: { email },
+            metadata: { email, reason: "Account not in admin_users or inactive" },
           });
           await supabase.auth.signOut();
           setSession(null);
