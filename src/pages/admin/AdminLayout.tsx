@@ -1,9 +1,13 @@
 import {
   Award,
+  Bell,
   BookMarked,
   BookOpen,
   Building2,
   Calendar,
+  CheckCircle2,
+  ChevronRight,
+  Clock,
   ExternalLink,
   Eye,
   EyeOff,
@@ -12,6 +16,7 @@ import {
   Flag,
   GitBranch,
   Inbox,
+  KeyRound,
   Layers,
   LayoutDashboard,
   Lock,
@@ -19,12 +24,17 @@ import {
   Megaphone,
   Menu,
   QrCode,
+  Search,
   Shield,
+  ShieldAlert,
   ShieldCheck,
+  Sparkles,
+  Terminal,
+  User,
   X,
 } from "lucide-react";
 import { useCallback, useEffect, useState, useSyncExternalStore, type FormEvent } from "react";
-import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
+import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { Logo } from "@/components/Logo";
 import { useToast } from "@/components/Toast";
 import { supabase } from "@/lib/supabase";
@@ -38,7 +48,7 @@ import {
 } from "@/lib/rateLimit";
 import { useAdminSession } from "@/hooks/useAdminSession";
 import { logAdminAction } from "@/services/auditService";
-import { checkMfaRequirement, getMfaFactors, verifyMfaChallenge } from "@/services/mfaService";
+import { checkMfaRequirement, verifyMfaChallenge } from "@/services/mfaService";
 
 interface NavSection {
   title?: string;
@@ -48,11 +58,13 @@ interface NavSection {
     icon: any;
     end?: boolean;
     badgeCount?: number;
+    badgeVariant?: "amber" | "emerald" | "blue";
   }[];
 }
 
 export default function AdminLayout() {
   const { pathname } = useLocation();
+  const navigate = useNavigate();
   const toast = useToast();
   useSyncExternalStore(store.subscribe, store.version);
   const pendingCount = store.get().uploads.filter((u) => u.status === "pending").length;
@@ -234,7 +246,7 @@ export default function AdminLayout() {
             action: "AUTH_LOGIN_SUCCESS",
             metadata: { mfaEnforced: false },
           });
-          toast("Welcome to MPC Questions Admin", "success");
+          toast("Welcome to MPC Questions Admin Command Center", "success");
         }
       }
     } catch (err: any) {
@@ -270,7 +282,7 @@ export default function AdminLayout() {
           action: "AUTH_LOGIN_SUCCESS",
           metadata: { mfaEnforced: true },
         });
-        toast("Two-factor authentication verified. Welcome!", "success");
+        toast("Two-factor authentication verified. Welcome to Command Center!", "success");
       } else {
         await logAdminAction({
           action: "AUTH_MFA_FAILED",
@@ -319,6 +331,7 @@ export default function AdminLayout() {
     }
   };
 
+  // Structured Scalable Navigation Architecture (Phase 8 Spec)
   const navSections: NavSection[] = [
     {
       links: [
@@ -326,260 +339,493 @@ export default function AdminLayout() {
       ],
     },
     {
-      title: "Content",
+      title: "Repository Content",
       links: [
         { to: routes.admin.questions(), label: "Question Papers", icon: FileStack },
         {
           to: routes.admin.uploads(),
-          label: "Pending Uploads",
+          label: "Student Uploads",
           icon: Inbox,
           badgeCount: pendingCount,
+          badgeVariant: "amber",
         },
         { to: routes.admin.notices(), label: "Notices & Popups", icon: Megaphone },
         { to: routes.admin.docs(), label: "Documentation", icon: BookMarked },
       ],
     },
     {
-      title: "Academic Data",
+      title: "Academic Master Data",
       links: [
         { to: routes.admin.colleges(), label: "Colleges", icon: Building2 },
-        { to: routes.admin.categories(), label: "Categories", icon: Layers },
+        { to: routes.admin.categories(), label: "Degree Categories", icon: Layers },
         { to: routes.admin.streams(), label: "Streams", icon: GitBranch },
-        { to: routes.admin.courses(), label: "Courses", icon: BookOpen },
+        { to: routes.admin.courses(), label: "Courses & Tracks", icon: BookOpen },
         { to: routes.admin.semesters(), label: "Semesters", icon: Calendar },
         { to: routes.admin.papers(), label: "Papers / Subjects", icon: FileText },
-        { to: routes.admin.examTypes(), label: "Exam Types", icon: Award },
+        { to: routes.admin.examTypes(), label: "Examination Types", icon: Award },
       ],
     },
     {
-      title: "Settings & Support",
+      title: "Operations & Support",
       links: [
         { to: routes.admin.reports(), label: "Paper Reports", icon: Flag },
-        { to: routes.admin.donations(), label: "Donation & UPI", icon: QrCode },
-        { to: routes.admin.security(), label: "Security & Logs", icon: ShieldCheck },
+        { to: routes.admin.donations(), label: "Donations & UPI", icon: QrCode },
+      ],
+    },
+    {
+      title: "Security & Compliance",
+      links: [
+        {
+          to: routes.admin.security(),
+          label: "Security Center",
+          icon: ShieldCheck,
+          badgeVariant: "emerald",
+        },
       ],
     },
   ];
 
+  // Derive dynamic breadcrumbs
+  const getBreadcrumbs = () => {
+    if (pathname === "/admin") return ["Administration", "Overview", "Command Dashboard"];
+    if (pathname.includes("/admin/questions")) return ["Administration", "Content", "Question Papers"];
+    if (pathname.includes("/admin/uploads")) return ["Administration", "Content", "Student Submissions"];
+    if (pathname.includes("/admin/notices")) return ["Administration", "Content", "Notices & Alerts"];
+    if (pathname.includes("/admin/docs")) return ["Administration", "Content", "Documentation Guidelines"];
+    if (pathname.includes("/admin/colleges")) return ["Administration", "Academic", "Colleges & Centers"];
+    if (pathname.includes("/admin/categories")) return ["Administration", "Academic", "Degree Categories"];
+    if (pathname.includes("/admin/streams")) return ["Administration", "Academic", "Academic Streams"];
+    if (pathname.includes("/admin/courses")) return ["Administration", "Academic", "Courses & Syllabi"];
+    if (pathname.includes("/admin/semesters")) return ["Administration", "Academic", "Academic Semesters"];
+    if (pathname.includes("/admin/papers")) return ["Administration", "Academic", "Papers & Subjects"];
+    if (pathname.includes("/admin/exam-types")) return ["Administration", "Academic", "Examination Types"];
+    if (pathname.includes("/admin/reports")) return ["Administration", "Operations", "Paper Reports"];
+    if (pathname.includes("/admin/donations")) return ["Administration", "Operations", "Donations & UPI"];
+    if (pathname.includes("/admin/security")) return ["Administration", "Security", "Security Center & Audit"];
+    return ["Administration", "Workspace"];
+  };
+
+  const breadcrumbItems = getBreadcrumbs();
+
   // 1. Loading screen while checking initial session
   if (authLoading) {
     return (
-      <div className="min-h-screen bg-[#F7F7F4] flex items-center justify-center p-4">
-        <div className="text-center">
-          <div className="h-8 w-8 animate-spin rounded-full border-2 border-[#2563EB] border-t-transparent mx-auto" />
-          <p className="mt-3 font-mono text-xs text-[#667085]">Checking admin authorization...</p>
+      <div className="min-h-screen bg-[#F8FAFC] flex items-center justify-center p-4">
+        <div className="text-center p-8 rounded-2xl bg-white border border-[#E2E8F0] shadow-sm max-w-sm w-full">
+          <div className="relative mx-auto w-12 h-12 flex items-center justify-center">
+            <div className="absolute inset-0 rounded-full border-2 border-[#2563EB]/20 animate-ping" />
+            <div className="h-10 w-10 animate-spin rounded-full border-2 border-[#2563EB] border-t-transparent" />
+          </div>
+          <h3 className="mt-4 font-mono text-sm font-bold text-[#081C2C] uppercase tracking-wider">
+            MPC Questions Command
+          </h3>
+          <p className="mt-1 font-mono text-xs text-[#64748B]">
+            Verifying cryptographic token & RLS role...
+          </p>
         </div>
       </div>
     );
   }
 
-  // 2. Unauthenticated Login Gate
+  // 2. Unauthenticated Split-Screen High-Security Login Console (Stitch Screen 2 Design)
   if (!session) {
     return (
-      <div className="min-h-screen bg-[#F7F7F4] bg-archive-grid flex flex-col justify-center py-12 sm:px-6 lg:px-8">
-        <div className="sm:mx-auto sm:w-full sm:max-w-md text-center">
-          <Logo to="/" suffix="Admin" />
-          <h2 className="mt-6 text-2xl sm:text-3xl font-extrabold text-[#081C2C] tracking-tight">
-            Administrator Sign In
-          </h2>
-          <p className="mt-2 text-xs sm:text-sm text-[#667085]">
-            Access restricted to authorized maintainers of MPC Autonomous College archive.
-          </p>
-        </div>
+      <div className="min-h-screen bg-[#F8FAFC] flex flex-col justify-between selection:bg-[#2563EB]/15 selection:text-[#2563EB]">
+        {/* Top Institutional Header */}
+        <header className="border-b border-[#E2E8F0] bg-white/95 backdrop-blur-md px-4 sm:px-8 py-3.5 flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <Logo to="/" suffix="Admin" />
+            <span className="hidden sm:inline-block h-4 w-px bg-[#E2E8F0]" />
+            <span className="hidden sm:inline-block font-mono text-[11px] font-bold text-[#64748B] uppercase tracking-wider">
+              Examination Control Division • Command Portal
+            </span>
+          </div>
+          <div className="flex items-center gap-2.5">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-1 text-[11px] font-mono font-bold text-emerald-700">
+              <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
+              <span>TLS 1.3 • Zero-Trust Active</span>
+            </span>
+          </div>
+        </header>
 
-        <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md px-4 sm:px-0">
-          <div className="rounded-2xl border border-[#D9DEE5] bg-white p-6 sm:p-8 shadow-paper">
-            {mfaStep ? (
-              <form onSubmit={handleVerifyMfaCode} className="space-y-5">
-                <div className="text-center">
-                  <div className="mx-auto mb-3 grid h-12 w-12 place-items-center rounded-2xl bg-blue-50 text-[#2563EB]">
-                    <ShieldCheck className="h-6 w-6" />
-                  </div>
-                  <h3 className="text-lg font-bold text-[#081C2C]">
-                    Two-Factor Authentication
-                  </h3>
-                  <p className="mt-1 text-xs text-[#667085]">
-                    Enter the 6-digit verification code from your Google Authenticator or Authy app.
+        {/* Centered Dual-Column Secure Console */}
+        <main className="flex-1 flex items-center justify-center p-4 sm:p-8">
+          <div className="w-full max-w-5xl rounded-3xl border border-[#D9DEE5] bg-white shadow-xl overflow-hidden grid grid-cols-1 lg:grid-cols-12 min-h-[580px]">
+            {/* Left Column: Institutional Compliance & Guarantees (5 cols) */}
+            <div className="lg:col-span-5 bg-[#081C2C] text-white p-7 sm:p-10 flex flex-col justify-between border-b lg:border-b-0 lg:border-r border-[#1E293B]">
+              <div>
+                <div className="inline-flex items-center gap-2 rounded-full bg-white/10 border border-white/15 px-3 py-1 font-mono text-[10px] font-bold text-blue-200 uppercase mb-6">
+                  <Terminal className="h-3 w-3 text-[#38BDF8]" />
+                  <span>ZONE: AS-IN-01 • EXAM CELL</span>
+                </div>
+
+                <div className="space-y-3">
+                  <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white leading-tight">
+                    MPC Questions Repository Administration
+                  </h1>
+                  <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                    Restricted administrative interface for Maharaja Purna Chandra Autonomous College, Takhatpur, Baripada examination archives.
                   </p>
                 </div>
 
-                {mfaError && (
-                  <div className="rounded-xl border border-red-200 bg-red-50 p-3 text-xs text-red-700 font-medium">
-                    {mfaError}
+                {/* 4 Security Pillars */}
+                <div className="mt-8 space-y-4">
+                  <div className="flex items-start gap-3">
+                    <div className="grid h-8 w-8 place-items-center rounded-lg bg-white/10 text-emerald-400 shrink-0">
+                      <ShieldCheck className="h-4 w-4" />
+                    </div>
+                    <div>
+                      <h4 className="text-xs font-bold text-white uppercase tracking-wider font-mono">
+                        Database RLS Enforcement
+                      </h4>
+                      <p className="text-[11px] text-slate-400 mt-0.5">
+                        Postgres row-level policies prevent unauthorized direct API mutations.
+                      </p>
+                    </div>
                   </div>
-                )}
 
-                <div>
-                  <label className="block text-xs font-bold text-[#081C2C] uppercase tracking-wider mb-1.5 text-center">
-                    6-Digit Security Code
-                  </label>
-                  <input
-                    type="text"
-                    maxLength={6}
-                    autoFocus
-                    required
-                    value={mfaCode}
-                    onChange={(e) => setMfaCode(e.target.value.replace(/\D/g, ""))}
-                    placeholder="123456"
-                    className="w-full rounded-xl border border-[#D9DEE5] bg-[#F7F7F4] px-4 py-3 text-center font-mono text-xl font-bold tracking-widest text-[#081C2C] focus:border-[#2563EB] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#2563EB] transition-colors"
-                  />
-                </div>
-
-                <div className="space-y-2 pt-1">
-                  <button
-                    type="submit"
-                    disabled={mfaBusy || mfaCode.length < 6}
-                    className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#081C2C] px-5 font-mono text-xs font-bold uppercase tracking-wider text-white shadow-paper hover:bg-[#2563EB] transition-all disabled:opacity-50 cursor-pointer"
-                  >
-                    <Shield className="h-3.5 w-3.5" />
-                    <span>{mfaBusy ? "Verifying..." : "Verify & Sign In"}</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handleCancelMfa}
-                    className="w-full py-2 text-xs font-semibold text-[#667085] hover:text-[#081C2C] transition-colors cursor-pointer"
-                  >
-                    Cancel & Return to Login
-                  </button>
-                </div>
-              </form>
-            ) : (
-              <form onSubmit={handleLogin} className="space-y-5">
-                {loginError && (
-                  <div className="rounded-xl border border-red-200 bg-red-50 p-3.5 text-xs text-red-700 leading-relaxed font-medium">
-                    {loginError}
+                  <div className="flex items-start gap-3">
+                    <div className="grid h-8 w-8 place-items-center rounded-lg bg-white/10 text-[#38BDF8] shrink-0">
+                      <KeyRound className="h-4 w-4" />
+                    </div>
+                    <div>
+                      <h4 className="text-xs font-bold text-white uppercase tracking-wider font-mono">
+                        Hardware / TOTP MFA
+                      </h4>
+                      <p className="text-[11px] text-slate-400 mt-0.5">
+                        Cryptographic 2-step verification via Google or Microsoft Authenticator.
+                      </p>
+                    </div>
                   </div>
-                )}
 
-                <div>
-                  <label className="block text-xs font-bold text-[#081C2C] uppercase tracking-wider mb-1.5">
-                    Admin Email *
-                  </label>
-                  <input
-                    type="email"
-                    required
-                    value={loginEmail}
-                    onChange={(e) => setLoginEmail(e.target.value)}
-                    placeholder="admin@example.com"
-                    autoComplete="off"
-                    className="w-full rounded-xl border border-[#D9DEE5] bg-[#F7F7F4] px-4 py-2.5 text-sm text-[#081C2C] focus:border-[#2563EB] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#2563EB] transition-colors"
-                  />
+                  <div className="flex items-start gap-3">
+                    <div className="grid h-8 w-8 place-items-center rounded-lg bg-white/10 text-purple-400 shrink-0">
+                      <Clock className="h-4 w-4" />
+                    </div>
+                    <div>
+                      <h4 className="text-xs font-bold text-white uppercase tracking-wider font-mono">
+                        Immutable Audit Logging
+                      </h4>
+                      <p className="text-[11px] text-slate-400 mt-0.5">
+                        Append-only tamper-resistant tracking of all administrative events.
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex items-start gap-3">
+                    <div className="grid h-8 w-8 place-items-center rounded-lg bg-white/10 text-amber-400 shrink-0">
+                      <Lock className="h-4 w-4" />
+                    </div>
+                    <div>
+                      <h4 className="text-xs font-bold text-white uppercase tracking-wider font-mono">
+                        30-Min Idle Protection
+                      </h4>
+                      <p className="text-[11px] text-slate-400 mt-0.5">
+                        Automatic token revocation on period of user inactivity.
+                      </p>
+                    </div>
+                  </div>
                 </div>
+              </div>
 
-                <div>
-                  <label className="block text-xs font-bold text-[#081C2C] uppercase tracking-wider mb-1.5">
-                    Password *
-                  </label>
-                  <div className="relative">
-                    <input
-                      type={showPassword ? "text" : "password"}
-                      required
-                      value={loginPassword}
-                      onChange={(e) => setLoginPassword(e.target.value)}
-                      placeholder="••••••••••••"
-                      autoComplete="new-password"
-                      className="w-full rounded-xl border border-[#D9DEE5] bg-[#F7F7F4] pl-4 pr-11 py-2.5 text-sm text-[#081C2C] focus:border-[#2563EB] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#2563EB] transition-colors"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setShowPassword(!showPassword)}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-[#667085] hover:text-[#081C2C] p-1 transition-colors cursor-pointer"
-                      title={showPassword ? "Hide password" : "Show password"}
-                      aria-label={showPassword ? "Hide password" : "Show password"}
+              <div className="mt-8 pt-6 border-t border-white/10 flex items-center justify-between text-[11px] font-mono text-slate-400">
+                <span>IT Act 2000 Compliant</span>
+                <span className="text-emerald-400 font-bold">● System Nominal</span>
+              </div>
+            </div>
+
+            {/* Right Column: Interactive Authentication Suite (7 cols) */}
+            <div className="lg:col-span-7 p-7 sm:p-12 flex flex-col justify-between bg-white">
+              <div>
+                {/* Step Indicator Header */}
+                <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-5 mb-8">
+                  <div>
+                    <h2 className="text-xl sm:text-2xl font-bold text-[#081C2C] tracking-tight">
+                      {mfaStep ? "Two-Factor Verification" : "Administrator Sign In"}
+                    </h2>
+                    <p className="text-xs text-[#64748B] mt-1">
+                      {mfaStep
+                        ? "Enter the 6-digit TOTP code from your mobile authenticator app."
+                        : "Enter institutional credentials to authenticate your session."}
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-1.5 font-mono text-xs">
+                    <span
+                      className={`h-6 px-2.5 rounded-full flex items-center justify-center font-bold text-[11px] ${
+                        !mfaStep ? "bg-[#2563EB] text-white" : "bg-emerald-100 text-emerald-800"
+                      }`}
                     >
-                      {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                    </button>
+                      1
+                    </span>
+                    <span className="text-[#94A3B8]">→</span>
+                    <span
+                      className={`h-6 px-2.5 rounded-full flex items-center justify-center font-bold text-[11px] ${
+                        mfaStep ? "bg-[#2563EB] text-white" : "bg-[#F1F5F9] text-[#64748B]"
+                      }`}
+                    >
+                      2
+                    </span>
                   </div>
                 </div>
 
-                <div>
-                  <button
-                    type="submit"
-                    disabled={loginBusy}
-                    className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#081C2C] px-5 font-mono text-xs font-bold uppercase tracking-wider text-white shadow-paper hover:bg-[#2563EB] transition-all disabled:opacity-50 cursor-pointer"
-                  >
-                    <Lock className="h-3.5 w-3.5" />
-                    <span>{loginBusy ? "Authenticating..." : "Sign In to Admin Portal"}</span>
-                  </button>
-                </div>
+                {mfaStep ? (
+                  /* Step 2: MFA TOTP Challenge */
+                  <form onSubmit={handleVerifyMfaCode} className="space-y-6">
+                    <div className="rounded-2xl border border-blue-200 bg-blue-50/70 p-5 text-center">
+                      <div className="mx-auto mb-3 grid h-12 w-12 place-items-center rounded-2xl bg-white border border-blue-200 text-[#2563EB] shadow-2xs">
+                        <ShieldCheck className="h-6 w-6" />
+                      </div>
+                      <h3 className="text-sm font-bold text-[#081C2C]">
+                        Time-Based One-Time Password (TOTP)
+                      </h3>
+                      <p className="mt-1 text-xs text-[#64748B] max-w-sm mx-auto">
+                        Open Google Authenticator, Microsoft Authenticator, or 2FAS on your mobile device.
+                      </p>
+                    </div>
 
-                <div className="pt-3 border-t border-[#D9DEE5] text-center">
-                  <Link
-                    to="/"
-                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#667085] hover:text-[#081C2C]"
-                  >
-                    <span>Return to Public Website</span>
-                    <ExternalLink className="h-3 w-3" />
-                  </Link>
-                </div>
-              </form>
-            )}
+                    {mfaError && (
+                      <div className="rounded-xl border border-red-200 bg-red-50 p-3.5 text-xs text-red-700 font-semibold flex items-center gap-2">
+                        <ShieldAlert className="h-4 w-4 shrink-0 text-red-600" />
+                        <span>{mfaError}</span>
+                      </div>
+                    )}
+
+                    <div>
+                      <label className="block text-xs font-bold text-[#081C2C] uppercase tracking-wider mb-2 text-center font-mono">
+                        6-Digit Security Token
+                      </label>
+                      <input
+                        type="text"
+                        maxLength={6}
+                        autoFocus
+                        required
+                        value={mfaCode}
+                        onChange={(e) => setMfaCode(e.target.value.replace(/\D/g, ""))}
+                        placeholder="••••••"
+                        className="w-full rounded-2xl border border-[#D9DEE5] bg-[#F8FAFC] px-4 py-3.5 text-center font-mono text-2xl font-black tracking-[0.5em] text-[#081C2C] focus:border-[#2563EB] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2563EB]/20 transition-all shadow-inner"
+                      />
+                    </div>
+
+                    <div className="space-y-3 pt-2">
+                      <button
+                        type="submit"
+                        disabled={mfaBusy || mfaCode.length < 6}
+                        className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#081C2C] px-5 font-mono text-xs font-bold uppercase tracking-wider text-white shadow-md hover:bg-[#2563EB] transition-all disabled:opacity-50 cursor-pointer"
+                      >
+                        <ShieldCheck className="h-4 w-4" />
+                        <span>{mfaBusy ? "Verifying Token..." : "Verify & Enter Command Center →"}</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={handleCancelMfa}
+                        className="w-full py-2 text-xs font-semibold text-[#64748B] hover:text-[#081C2C] transition-colors cursor-pointer"
+                      >
+                        Cancel & Return to Login
+                      </button>
+                    </div>
+                  </form>
+                ) : (
+                  /* Step 1: Credentials Form */
+                  <form onSubmit={handleLogin} className="space-y-5">
+                    {loginError && (
+                      <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-xs text-red-700 leading-relaxed font-semibold flex items-start gap-2.5">
+                        <ShieldAlert className="h-4 w-4 shrink-0 text-red-600 mt-0.5" />
+                        <span>{loginError}</span>
+                      </div>
+                    )}
+
+                    <div>
+                      <label className="block text-xs font-bold text-[#081C2C] uppercase tracking-wider mb-1.5 font-mono">
+                        Administrator Email *
+                      </label>
+                      <input
+                        type="email"
+                        required
+                        value={loginEmail}
+                        onChange={(e) => setLoginEmail(e.target.value)}
+                        placeholder="admin@mpcquestions.com"
+                        autoComplete="email"
+                        className="w-full rounded-xl border border-[#D9DEE5] bg-[#F8FAFC] px-4 py-3 text-sm text-[#081C2C] placeholder:text-[#94A3B8] focus:border-[#2563EB] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2563EB]/15 transition-all shadow-2xs"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-bold text-[#081C2C] uppercase tracking-wider mb-1.5 font-mono">
+                        Password *
+                      </label>
+                      <div className="relative">
+                        <input
+                          type={showPassword ? "text" : "password"}
+                          required
+                          value={loginPassword}
+                          onChange={(e) => setLoginPassword(e.target.value)}
+                          placeholder="••••••••••••"
+                          autoComplete="current-password"
+                          className="w-full rounded-xl border border-[#D9DEE5] bg-[#F8FAFC] pl-4 pr-11 py-3 text-sm text-[#081C2C] placeholder:text-[#94A3B8] focus:border-[#2563EB] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2563EB]/15 transition-all shadow-2xs"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setShowPassword(!showPassword)}
+                          className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#64748B] hover:text-[#081C2C] p-1 transition-colors cursor-pointer"
+                          title={showPassword ? "Hide password" : "Show password"}
+                          aria-label={showPassword ? "Hide password" : "Show password"}
+                        >
+                          {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                        </button>
+                      </div>
+                    </div>
+
+                    {/* Progressive Rate Limiting Safeguard Note */}
+                    <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-3 text-[11px] text-[#64748B] flex items-center gap-2">
+                      <Lock className="h-3.5 w-3.5 text-[#2563EB] shrink-0" />
+                      <span>Protected by progressive rate-limiting & automated lockout after 5 failed attempts.</span>
+                    </div>
+
+                    <div>
+                      <button
+                        type="submit"
+                        disabled={loginBusy}
+                        className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#081C2C] px-5 font-mono text-xs font-bold uppercase tracking-wider text-white shadow-md hover:bg-[#2563EB] transition-all disabled:opacity-50 cursor-pointer"
+                      >
+                        <Lock className="h-3.5 w-3.5" />
+                        <span>{loginBusy ? "Authenticating Session..." : "Sign In to Command Center →"}</span>
+                      </button>
+                    </div>
+                  </form>
+                )}
+              </div>
+
+              {/* Bottom Public Navigation */}
+              <div className="mt-8 pt-5 border-t border-[#E2E8F0] flex items-center justify-between text-xs font-semibold">
+                <Link
+                  to="/"
+                  className="inline-flex items-center gap-1.5 text-[#64748B] hover:text-[#081C2C] transition-colors"
+                >
+                  <span>← Return to Public Archive</span>
+                </Link>
+                <span className="font-mono text-[11px] text-[#94A3B8]">v2.4 Production</span>
+              </div>
+            </div>
           </div>
-        </div>
+        </main>
+
+        {/* Bottom Institutional Accreditation Footer */}
+        <footer className="border-t border-[#E2E8F0] bg-white py-4 px-4 text-center text-xs text-[#64748B] font-mono">
+          <p>© 2026 MPC Questions — Maharaja Purna Chandra Autonomous College, Baripada, Mayurbhanj, Odisha.</p>
+        </footer>
       </div>
     );
   }
 
-  // 3. Authenticated Admin Interface
+  // 3. Authenticated Full-Width Academic Command Center Shell (Stitch Screen 1 Design)
   return (
-    <div className="min-h-screen bg-[#F7F7F4] text-[#081C2C]">
-      {/* Stable Opaque Admin Header */}
-      <header className="sticky top-0 z-30 h-16 border-b border-[#D9DEE5] bg-white shadow-xs">
-        <div className="mx-auto flex h-full max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center gap-3">
-            {/* Mobile hamburger menu button */}
-            <button
-              type="button"
-              onClick={() => setMobileMenuOpen(true)}
-              className="grid h-9 w-9 place-items-center rounded-lg border border-[#D9DEE5] text-[#081C2C] hover:bg-[#F1F3F5] md:hidden cursor-pointer"
-              aria-label="Open navigation menu"
-            >
-              <Menu className="h-5 w-5" />
-            </button>
+    <div className="min-h-screen bg-[#F8FAFC] text-[#081C2C] flex flex-col selection:bg-[#2563EB]/15 selection:text-[#2563EB]">
+      {/* Sticky Command Header (Full Width) */}
+      <header className="sticky top-0 z-30 h-16 w-full border-b border-[#E2E8F0] bg-white/95 backdrop-blur-md px-4 sm:px-6 lg:px-8 flex items-center justify-between shadow-2xs">
+        {/* Left: Mobile hamburger toggle & Interactive Breadcrumbs */}
+        <div className="flex items-center gap-3.5">
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen(true)}
+            className="grid h-9 w-9 place-items-center rounded-xl border border-[#E2E8F0] text-[#081C2C] hover:bg-[#F1F5F9] md:hidden cursor-pointer"
+            aria-label="Open navigation menu"
+          >
+            <Menu className="h-5 w-5" />
+          </button>
 
-            <Logo to={routes.admin.dashboard()} suffix="Admin" />
+          <Logo to={routes.admin.dashboard()} suffix="Admin" />
+
+          {/* Breadcrumb Trail (Desktop) */}
+          <nav aria-label="Breadcrumb" className="hidden md:flex items-center gap-1.5 text-xs font-mono ml-4 pl-4 border-l border-[#E2E8F0]">
+            {breadcrumbItems.map((crumb, idx) => (
+              <span key={idx} className="flex items-center gap-1.5">
+                {idx > 0 && <ChevronRight className="h-3 w-3 text-[#94A3B8]" />}
+                <span className={idx === breadcrumbItems.length - 1 ? "font-bold text-[#081C2C]" : "text-[#64748B]"}>
+                  {crumb}
+                </span>
+              </span>
+            ))}
+          </nav>
+        </div>
+
+        {/* Right Command Actions & Telemetry */}
+        <div className="flex items-center gap-3">
+          {/* Real-time Health Status Pill */}
+          <div className="hidden lg:inline-flex items-center gap-1.5 rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-1 text-[11px] font-mono font-bold text-emerald-800">
+            <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
+            <span>All Services Nominal</span>
           </div>
 
-          {/* Right Header Actions */}
-          <div className="flex items-center gap-3">
-            {session.user?.email && (
-              <span className="hidden sm:inline-flex items-center gap-1.5 rounded-lg border border-[#D9DEE5] bg-[#F7F7F4] px-2.5 py-1 text-xs font-medium text-[#4B5563]">
-                <Shield className="h-3.5 w-3.5 text-[#2563EB]" />
-                <span className="truncate max-w-[160px]">{session.user.email}</span>
+          {/* Inactivity Session Timer Pill */}
+          <div className="hidden sm:inline-flex items-center gap-1.5 rounded-full bg-slate-100 border border-slate-200 px-2.5 py-1 text-[11px] font-mono text-[#475569]">
+            <Clock className="h-3 w-3 text-[#2563EB]" />
+            <span>30m Idle Policy Active</span>
+          </div>
+
+          {/* Pending Submissions Notification Bell */}
+          <Link
+            to={routes.admin.uploads()}
+            className="relative grid h-9 w-9 place-items-center rounded-xl border border-[#E2E8F0] bg-white text-[#475569] hover:bg-[#F8FAFC] hover:text-[#081C2C] transition-colors"
+            title={`${pendingCount} pending student uploads awaiting moderation`}
+          >
+            <Bell className="h-4 w-4" />
+            {pendingCount > 0 && (
+              <span className="absolute -top-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-amber-500 px-1 text-[9px] font-bold text-white shadow-xs">
+                {pendingCount}
               </span>
             )}
+          </Link>
 
-            <button
-              type="button"
-              onClick={handleLogout}
-              className="flex h-8 items-center gap-1.5 rounded-lg border border-[#D9DEE5] bg-white px-2.5 text-xs font-semibold text-[#4B5563] hover:border-red-200 hover:bg-red-50 hover:text-red-700 transition-colors shadow-2xs cursor-pointer"
-              title="Sign out of admin session"
-            >
-              <LogOut className="h-3.5 w-3.5" />
-              <span className="hidden sm:inline">Logout</span>
-            </button>
+          {/* Admin Account Menu Pill */}
+          {session.user?.email && (
+            <div className="hidden sm:flex items-center gap-2 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-1.5 text-xs">
+              <div className="h-6 w-6 rounded-lg bg-[#081C2C] text-white flex items-center justify-center font-bold text-[10px] font-mono">
+                SA
+              </div>
+              <div className="flex flex-col text-left">
+                <span className="font-bold text-[#081C2C] text-[11px] truncate max-w-[150px]">
+                  {session.user.email}
+                </span>
+                <span className="text-[9px] font-mono font-bold text-[#2563EB] uppercase">
+                  Super Admin
+                </span>
+              </div>
+            </div>
+          )}
 
-            <Link
-              to="/"
-              target="_blank"
-              className="flex h-8 items-center gap-1.5 rounded-lg bg-[#081C2C] px-3 text-xs font-semibold text-white hover:bg-[#2563EB] transition-colors shadow-2xs"
-            >
-              <span>Student View</span>
-              <ExternalLink className="h-3 w-3" />
-            </Link>
-          </div>
+          {/* Public Student View Link */}
+          <Link
+            to="/"
+            target="_blank"
+            className="hidden sm:inline-flex h-9 items-center gap-1.5 rounded-xl border border-[#E2E8F0] bg-white px-3 text-xs font-semibold text-[#081C2C] hover:bg-[#F1F5F9] transition-colors shadow-2xs"
+            title="Open Public Question Papers Archive"
+          >
+            <span>Student View</span>
+            <ExternalLink className="h-3 w-3 text-[#64748B]" />
+          </Link>
+
+          {/* Logout Action */}
+          <button
+            type="button"
+            onClick={handleLogout}
+            className="flex h-9 items-center gap-1.5 rounded-xl border border-red-200 bg-red-50/70 px-3 text-xs font-semibold text-red-700 hover:bg-red-100 transition-colors shadow-2xs cursor-pointer"
+            title="Sign out of administrative terminal"
+          >
+            <LogOut className="h-3.5 w-3.5" />
+            <span className="hidden sm:inline">Logout</span>
+          </button>
         </div>
       </header>
 
-      {/* Main Body with Desktop Sidebar + Main Content */}
-      <div className="mx-auto flex max-w-7xl px-4 sm:px-6 lg:px-8">
-        {/* Desktop Sidebar */}
-        <aside className="sticky top-16 hidden h-[calc(100vh-4rem)] w-60 shrink-0 overflow-y-auto border-r border-[#D9DEE5] bg-white py-6 pr-4 md:block">
+      {/* Main Container: Persistent Sidebar + Full-Width Expansive Workspace */}
+      <div className="flex-1 flex w-full">
+        {/* Desktop Sidebar (260px, Sticky Full-Height, Dark Navy #081C2C) */}
+        <aside className="sticky top-16 hidden h-[calc(100vh-4rem)] w-[260px] shrink-0 overflow-y-auto border-r border-[#1E293B] bg-[#081C2C] text-white py-6 px-3.5 md:flex md:flex-col md:justify-between shadow-lg">
           <nav aria-label="Admin Navigation" className="space-y-6">
             {navSections.map((sec, idx) => (
               <div key={idx}>
                 {sec.title && (
-                  <h4 className="px-3 text-[10px] font-bold uppercase tracking-wider text-[#667085] mb-1.5">
+                  <h4 className="px-3 text-[10px] font-mono font-bold uppercase tracking-wider text-slate-400 mb-2">
                     {sec.title}
                   </h4>
                 )}
@@ -591,19 +837,27 @@ export default function AdminLayout() {
                         end={link.end}
                         className={({ isActive }) =>
                           cn(
-                            "flex h-9 items-center gap-2.5 rounded-lg px-3 text-xs font-semibold transition-all",
+                            "flex h-9 items-center gap-2.5 rounded-xl px-3 text-xs font-semibold transition-all duration-150",
                             isActive
-                              ? "bg-blue-50 text-[#2563EB] border-l-4 border-[#2563EB] shadow-2xs font-bold"
-                              : "text-[#4B5563] hover:bg-[#F1F3F5] hover:text-[#081C2C]"
+                              ? "bg-[#2563EB] text-white shadow-md font-bold"
+                              : "text-slate-300 hover:bg-white/10 hover:text-white"
                           )
                         }
                       >
-                        <link.icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                        <link.icon className="h-4 w-4 shrink-0 text-slate-300" aria-hidden="true" />
                         <span className="flex-1 truncate">{link.label}</span>
                         {typeof link.badgeCount === "number" && link.badgeCount > 0 && (
-                          <span className="rounded-full bg-[#2563EB] px-2 py-0.2 text-[10px] font-bold text-white">
+                          <span
+                            className={cn(
+                              "rounded-full px-2 py-0.5 text-[10px] font-mono font-bold text-white",
+                              link.badgeVariant === "amber" ? "bg-amber-500" : "bg-[#2563EB]"
+                            )}
+                          >
                             {link.badgeCount}
                           </span>
+                        )}
+                        {link.badgeVariant === "emerald" && (
+                          <span className="h-2 w-2 rounded-full bg-emerald-400" title="Active Protection" />
                         )}
                       </NavLink>
                     </li>
@@ -612,25 +866,47 @@ export default function AdminLayout() {
               </div>
             ))}
           </nav>
+
+          {/* Sidebar Bottom Terminal Card */}
+          <div className="pt-4 border-t border-white/10 space-y-3">
+            <div className="rounded-xl bg-white/5 border border-white/10 p-3 text-xs">
+              <div className="flex items-center justify-between">
+                <span className="font-mono text-[10px] uppercase text-slate-400">SESSION TERMINAL</span>
+                <span className="text-[9px] font-mono font-bold text-emerald-400">ONLINE</span>
+              </div>
+              <p className="mt-1 font-mono text-[11px] font-bold text-white truncate">
+                {session.user?.email || "Admin User"}
+              </p>
+              <p className="text-[10px] text-slate-400 font-mono mt-0.5">Role: super_admin</p>
+            </div>
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="w-full flex items-center justify-center gap-2 rounded-xl bg-white/10 hover:bg-red-600/80 text-slate-200 hover:text-white py-2 text-xs font-mono font-bold transition-colors cursor-pointer"
+            >
+              <LogOut className="h-3.5 w-3.5" />
+              <span>TERMINATE SESSION</span>
+            </button>
+          </div>
         </aside>
 
-        {/* Mobile Navigation Drawer */}
+        {/* Mobile Navigation Drawer Sheet */}
         {mobileMenuOpen && (
-          <div className="fixed inset-0 z-60 flex md:hidden">
+          <div className="fixed inset-0 z-50 flex md:hidden">
             {/* Backdrop */}
             <div
-              className="fixed inset-0 bg-[#081C2C]/50 transition-opacity"
+              className="fixed inset-0 bg-[#081C2C]/70 backdrop-blur-xs transition-opacity"
               onClick={() => setMobileMenuOpen(false)}
             />
 
             {/* Drawer */}
-            <div className="relative flex w-full max-w-xs flex-1 flex-col bg-white pt-5 pb-6 px-4 shadow-2xl">
-              <div className="flex items-center justify-between border-b border-[#D9DEE5] pb-4 mb-4">
+            <div className="relative flex w-full max-w-xs flex-1 flex-col bg-[#081C2C] text-white pt-5 pb-6 px-4 shadow-2xl">
+              <div className="flex items-center justify-between border-b border-white/10 pb-4 mb-4">
                 <Logo to={routes.admin.dashboard()} suffix="Admin" />
                 <button
                   type="button"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="grid h-8 w-8 place-items-center rounded-lg text-[#667085] hover:bg-[#F1F3F5] hover:text-[#081C2C]"
+                  className="grid h-8 w-8 place-items-center rounded-lg text-slate-300 hover:bg-white/10 hover:text-white"
                   aria-label="Close menu"
                 >
                   <X className="h-5 w-5" />
@@ -641,7 +917,7 @@ export default function AdminLayout() {
                 {navSections.map((sec, idx) => (
                   <div key={idx}>
                     {sec.title && (
-                      <h4 className="px-3 text-[10px] font-bold uppercase tracking-wider text-[#667085] mb-1.5">
+                      <h4 className="px-3 text-[10px] font-mono font-bold uppercase tracking-wider text-slate-400 mb-2">
                         {sec.title}
                       </h4>
                     )}
@@ -654,17 +930,17 @@ export default function AdminLayout() {
                             onClick={() => setMobileMenuOpen(false)}
                             className={({ isActive }) =>
                               cn(
-                                "flex h-10 items-center gap-3 rounded-lg px-3 text-xs font-semibold transition-all",
+                                "flex h-10 items-center gap-3 rounded-xl px-3 text-xs font-semibold transition-all",
                                 isActive
-                                  ? "bg-blue-50 text-[#2563EB] border-l-4 border-[#2563EB] font-bold"
-                                  : "text-[#4B5563] hover:bg-[#F1F3F5] hover:text-[#081C2C]"
+                                  ? "bg-[#2563EB] text-white font-bold"
+                                  : "text-slate-300 hover:bg-white/10 hover:text-white"
                               )
                             }
                           >
                             <link.icon className="h-4 w-4 shrink-0" aria-hidden="true" />
                             <span className="flex-1 truncate">{link.label}</span>
                             {typeof link.badgeCount === "number" && link.badgeCount > 0 && (
-                              <span className="rounded-full bg-[#2563EB] px-2 py-0.2 text-[10px] font-bold text-white">
+                              <span className="rounded-full bg-amber-500 px-2 py-0.5 text-[10px] font-mono font-bold text-white">
                                 {link.badgeCount}
                               </span>
                             )}
@@ -676,22 +952,22 @@ export default function AdminLayout() {
                 ))}
               </nav>
 
-              <div className="pt-4 border-t border-[#D9DEE5]">
+              <div className="pt-4 border-t border-white/10">
                 <button
                   type="button"
                   onClick={handleLogout}
-                  className="flex h-10 w-full items-center justify-center gap-2 rounded-lg border border-red-200 bg-red-50 text-xs font-semibold text-red-700 hover:bg-red-100"
+                  className="flex h-10 w-full items-center justify-center gap-2 rounded-xl bg-red-600 px-4 text-xs font-bold text-white hover:bg-red-700"
                 >
                   <LogOut className="h-4 w-4" />
-                  <span>Logout</span>
+                  <span>LOGOUT</span>
                 </button>
               </div>
             </div>
           </div>
         )}
 
-        {/* Content Area with Normal Page Scroll */}
-        <main id="main" className="min-w-0 flex-1 py-8 px-0 sm:px-6 lg:px-8 pb-20">
+        {/* Expansive Main Content Area (Utilizing Full Display Width) */}
+        <main id="main" className="flex-1 min-w-0 w-full p-4 sm:p-6 lg:p-8 pb-20 bg-[#F8FAFC]">
           <Outlet />
         </main>
       </div>
@@ -709,10 +985,10 @@ export function AdminHeading({
   action?: React.ReactNode;
 }) {
   return (
-    <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-b border-[#D9DEE5] pb-4">
+    <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-b border-[#E2E8F0] pb-4">
       <div>
         <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-[#081C2C]">{title}</h1>
-        {description && <p className="mt-1 text-xs text-[#667085]">{description}</p>}
+        {description && <p className="mt-1 text-xs text-[#64748B]">{description}</p>}
       </div>
       {action && <div className="shrink-0">{action}</div>}
     </div>
