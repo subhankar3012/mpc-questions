@@ -4,6 +4,7 @@ import {
   ArrowLeft,
   ArrowRight,
   CheckCircle2,
+  Clock,
   FileUp,
   Home,
   RotateCcw,
@@ -22,6 +23,7 @@ import { BrandLogo } from "@/components/BrandLogo";
 import { Container, Page } from "@/components/Layout";
 import { SelectDropdown, type DropdownOption } from "@/components/SelectDropdown";
 import { HumanErrorAlert } from "@/components/HumanErrorAlert";
+import { cn } from "@/utils/cn";
 import { ImagePreviewModal } from "@/components/ImagePreviewModal";
 import { SubmissionPreviewModal } from "@/components/SubmissionPreviewModal";
 import { UploadDropzone } from "@/components/UploadDropzone";
@@ -32,7 +34,6 @@ import { useSiteSettings } from "@/hooks/useSiteSettings";
 import { generateUuid } from "@/lib/uuid";
 import { formatQuestionPaperTitle } from "@/lib/format";
 import {
-  ApiError,
   checkDuplicateQuestionPaper,
   findSimilarPaper,
   getCourses,
@@ -182,6 +183,7 @@ export default function Upload() {
   const [normalizedError, setNormalizedError] = useState<NormalizedError | null>(null);
   const [createdPaperId, setCreatedPaperId] = useState("");
   const [uploadedTitle, setUploadedTitle] = useState("");
+  const [uploadedStatus, setUploadedStatus] = useState<"approved" | "pending">("approved");
   const [activeInspectIndex, setActiveInspectIndex] = useState<number | null>(null);
   const [showPreviewModal, setShowPreviewModal] = useState(false);
   const [submitProgressText, setSubmitProgressText] = useState("");
@@ -481,6 +483,7 @@ export default function Upload() {
 
       setCreatedPaperId(res.id);
       setUploadedTitle(res.title);
+      setUploadedStatus(res.status || "approved");
       setStatus("success");
       setShowPreviewModal(false);
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -544,38 +547,73 @@ export default function Upload() {
     label: et,
   }));
 
-  // Success view: Direct live publication
+  // Success view: Direct live publication OR Pending moderation view
   if (status === "success") {
+    const isLive = uploadedStatus === "approved";
+
     return (
       <Page>
         <Container className="max-w-xl py-12 sm:py-16 text-center">
           <div className="rounded-2xl border border-[#D9DEE5] bg-white p-8 shadow-paper">
-            <div className="mx-auto mb-4 grid h-14 w-14 place-items-center rounded-2xl bg-emerald-50 text-emerald-600 shadow-2xs">
-              <CheckCircle2 className="h-8 w-8" />
-            </div>
+            {isLive ? (
+              <>
+                <div className="mx-auto mb-4 grid h-14 w-14 place-items-center rounded-2xl bg-emerald-50 text-emerald-600 shadow-2xs">
+                  <CheckCircle2 className="h-8 w-8" />
+                </div>
 
-            <div className="inline-flex items-center gap-2 rounded-md border border-emerald-200 bg-emerald-50/50 px-2.5 py-0.5 font-mono text-[11px] font-bold text-emerald-800 mb-3">
-              <span>●</span>
-              <span>DIRECTLY PUBLISHED</span>
-              <span className="text-emerald-300">|</span>
-              <span>LIVE IN ARCHIVE</span>
-            </div>
+                <div className="inline-flex items-center gap-2 rounded-md border border-emerald-200 bg-emerald-50/50 px-2.5 py-0.5 font-mono text-[11px] font-bold text-emerald-800 mb-3">
+                  <span>●</span>
+                  <span>DIRECTLY PUBLISHED</span>
+                  <span className="text-emerald-300">|</span>
+                  <span>LIVE IN ARCHIVE</span>
+                </div>
 
-            <h1 className="text-2xl font-bold tracking-tight text-[#081C2C]">
-              Question Paper Published Live!
-            </h1>
-            <p className="mt-2 text-sm text-[#4B5563] leading-relaxed max-w-md mx-auto">
-              Thank you for contributing! Your question paper has been archived and is now instantly discoverable in the public question bank.
-            </p>
+                <h1 className="text-2xl font-bold tracking-tight text-[#081C2C]">
+                  Question Paper Published Live!
+                </h1>
+                <p className="mt-2 text-sm text-[#4B5563] leading-relaxed max-w-md mx-auto">
+                  Thank you for contributing! Your question paper has been archived and is now instantly discoverable in the public question bank.
+                </p>
+              </>
+            ) : (
+              <>
+                <div className="mx-auto mb-4 grid h-14 w-14 place-items-center rounded-2xl bg-amber-50 text-amber-600 shadow-2xs">
+                  <Clock className="h-8 w-8" />
+                </div>
+
+                <div className="inline-flex items-center gap-2 rounded-md border border-amber-200 bg-amber-50/50 px-2.5 py-0.5 font-mono text-[11px] font-bold text-amber-800 mb-3">
+                  <span>●</span>
+                  <span>PENDING APPROVAL</span>
+                  <span className="text-amber-300">|</span>
+                  <span>AWAITING REVIEW</span>
+                </div>
+
+                <h1 className="text-2xl font-bold tracking-tight text-[#081C2C]">
+                  Pending for Approval
+                </h1>
+                <p className="mt-2 text-sm text-[#4B5563] leading-relaxed max-w-md mx-auto">
+                  Thank you for contributing. Your question paper has been received and queued for review before being published.
+                </p>
+
+                <div className="mt-4 rounded-xl border border-amber-200/80 bg-amber-50/50 p-3 text-xs text-amber-900 text-left leading-relaxed">
+                  Our moderators verify page readability, semester matching, and subject code accuracy. Once approved, your submission will appear in the public question bank.
+                </div>
+              </>
+            )}
 
             {uploadedTitle && (
-              <div className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50/40 p-3 font-mono text-xs font-semibold text-emerald-900">
+              <div className={cn(
+                "mt-4 rounded-xl border p-3 font-mono text-xs font-semibold",
+                isLive
+                  ? "border-emerald-200 bg-emerald-50/40 text-emerald-900"
+                  : "border-slate-200 bg-slate-50 text-slate-800"
+              )}>
                 {uploadedTitle}
               </div>
             )}
 
             <div className="mt-7 flex flex-wrap justify-center gap-3">
-              {createdPaperId && (
+              {isLive && createdPaperId && (
                 <Link
                   to={`/questions/${createdPaperId}`}
                   className="inline-flex items-center gap-1.5 rounded-lg bg-[#081C2C] px-4 py-2.5 text-xs font-semibold text-white shadow-2xs hover:bg-[#2563EB] transition-colors"

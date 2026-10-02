@@ -31,7 +31,7 @@ const activity = (type: ActivityItem["type"], text: string): ActivityItem => ({
  * Converts all images to optimized WebP server/client side
  * Immediately publishes to public archive with status = 'approved'
  */
-export async function submitUpload(payload: UploadPayload): Promise<{ id: string; title: string }> {
+export async function submitUpload(payload: UploadPayload): Promise<{ id: string; title: string; status: "approved" | "pending" }> {
   // Check maintenance mode for public student uploads
   try {
     const { data: authUser } = await supabase.auth.getUser();
@@ -214,7 +214,10 @@ export async function submitUpload(payload: UploadPayload): Promise<{ id: string
         .maybeSingle();
       isAdminUser = Boolean(adminRow);
     }
-    paperStatus = isAdminUser ? "approved" : "pending";
+
+    const siteSettings = await getSiteSettings();
+    const shouldAutoApprove = isAdminUser || siteSettings.autoApproveUploads;
+    paperStatus = shouldAutoApprove ? "approved" : "pending";
 
     const qpInsertObj: any = {
       id: qpId,
@@ -336,7 +339,7 @@ export async function submitUpload(payload: UploadPayload): Promise<{ id: string
     ];
   });
 
-  return { id: qpId, title: finalTitle };
+  return { id: qpId, title: finalTitle, status: paperStatus };
 }
 
 /**
@@ -353,6 +356,7 @@ export async function getPendingUploads(): Promise<PendingUpload[]> {
         exam_type,
         title,
         status,
+        note,
         created_at,
         uploaded_by_name,
         courses ( id, short_name, slug ),
@@ -395,7 +399,10 @@ export async function getPendingUploads(): Promise<PendingUpload[]> {
  */
 export async function reviewUpload(id: string, status: "approved" | "rejected"): Promise<QuestionPaper | null> {
   try {
-    await supabase.from("question_papers").update({ status }).eq("id", id);
+    const { error } = await supabase.from("question_papers").update({ status }).eq("id", id);
+    if (error) {
+      console.error("[UploadService] reviewUpload error:", error);
+    }
   } catch {
     /* fallback */
   }
@@ -411,4 +418,33 @@ export async function reviewUpload(id: string, status: "approved" | "rejected"):
   });
 
   return result;
+}
+
+/**
+ * Bulk approve all pending uploads
+ */
+export async function approveAllPendingUploads(ids: string[]): Promise<number> {
+  if (!ids || ids.length === 0) return 0;
+  try {
+    const { error } = await supabase
+      .from("question_papers")
+      .update({ status: "approved" })
+      .in("id", ids);
+
+    if (error) {
+      console.error("[UploadService] approveAllPendingUploads error:", error);
+      throw error;
+    }
+  } catch (err) {
+    console.error("[UploadService] approveAllPendingUploads failed:", err);
+    throw new ApiError("server", "Failed to approve all pending uploads.");
+  }
+
+  store.update((db) => {
+    const idSet = new Set(ids);
+    db.uploads = db.uploads.map((x) => (idSet.has(x.id) ? { ...x, status: "approved" } : x));
+    db.papers = db.papers.map((p) => (idSet.has(p.id) ? { ...p, status: "approved" } : p));
+  });
+
+  return ids.length;
 }

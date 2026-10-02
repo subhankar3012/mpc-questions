@@ -191,6 +191,51 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://mpcquestions.com/questions/b911bf59-4905-4c1f-bdca-7a01a9c7366a</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://mpcquestions.com/questions/e0ba2557-31b9-406e-8fe9-3de0f76f47be</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://mpcquestions.com/question-papers/2025/theory-of-computation</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://mpcquestions.com/questions/248b8423-2353-4744-8535-0cf79565cf2e</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://mpcquestions.com/questions/9c6995fd-2e0c-423b-b384-d3e9ad45dad4</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://mpcquestions.com/questions/ffd845db-9f5d-4563-9203-8f94a1c87b30</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://mpcquestions.com/questions/7897ee81-7219-4efb-b1c9-05686655c276</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://mpcquestions.com/questions/00000000-0000-0000-0000-000000000099</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://mpcquestions.com/question-papers/2024/data-structures</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://mpcquestions.com/question-papers/2026</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
@@ -207,6 +252,16 @@
   </url>
   <url>
     <loc>https://mpcquestions.com/years/2025</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://mpcquestions.com/question-papers/2024</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://mpcquestions.com/years/2024</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>

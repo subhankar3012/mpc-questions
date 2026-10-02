@@ -26,6 +26,7 @@ import {
   Menu,
   MessageSquare,
   QrCode,
+  RotateCw,
   Search,
   Settings,
   Shield,
@@ -102,6 +103,32 @@ export default function AdminLayout() {
   }, [toast]);
 
   useAdminSession(Boolean(session?.user), handleSessionExpired, 30);
+
+  // Global Admin Refresh handler
+  const [globalRefreshing, setGlobalRefreshing] = useState(false);
+  const handleGlobalRefresh = useCallback(async () => {
+    setGlobalRefreshing(true);
+    try {
+      window.dispatchEvent(new CustomEvent("mpc:admin-refresh"));
+      const { data } = await supabase
+        .from("question_papers")
+        .select("id")
+        .eq("status", "pending");
+      if (data) {
+        store.update((db) => {
+          db.uploads = data.map((d) => ({
+            id: d.id,
+            status: "pending",
+          })) as any;
+        });
+      }
+      toast("Admin data refreshed", "info");
+    } catch {
+      /* ignore */
+    } finally {
+      setTimeout(() => setGlobalRefreshing(false), 600);
+    }
+  }, [toast]);
 
   // Mobile drawer state
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -842,6 +869,18 @@ export default function AdminLayout() {
             <Clock className="h-3 w-3 text-[#2563EB]" />
             <span>30m Idle Policy Active</span>
           </div>
+
+          {/* Admin Refresh Button */}
+          <button
+            type="button"
+            onClick={handleGlobalRefresh}
+            disabled={globalRefreshing}
+            className="grid h-9 w-9 place-items-center rounded-xl border border-[#E2E8F0] bg-white text-[#475569] hover:bg-[#F8FAFC] hover:text-[#081C2C] transition-colors cursor-pointer disabled:opacity-50"
+            title="Refresh repository data"
+            aria-label="Refresh repository data"
+          >
+            <RotateCw className={cn("h-4 w-4 transition-transform", globalRefreshing && "animate-spin text-[#2563EB]")} />
+          </button>
 
           {/* Pending Submissions Notification Bell */}
           <Link
