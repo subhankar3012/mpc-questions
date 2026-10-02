@@ -1,4 +1,11 @@
-import { ArrowRight, BookOpen, FileUp } from "lucide-react";
+import {
+  ArrowRight,
+  BookOpen,
+  FileUp,
+  ShieldCheck,
+  Sparkles,
+  Zap,
+} from "lucide-react";
 import { Link } from "react-router-dom";
 import { BrandLogo } from "@/components/BrandLogo";
 import { Container, Page } from "@/components/Layout";
@@ -359,79 +366,109 @@ export default function Home() {
       {/* 13. UPLOAD CTA: Section with visual paper workflow */}
       <section className="py-16 sm:py-20 border-t border-[#D9DEE5] bg-white">
         <Container className="max-w-7xl">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-12 items-center rounded-3xl border border-[#D9DEE5] bg-[#F7F7F4] p-8 sm:p-12 shadow-paper">
-            {/* Left Description */}
-            <div className="lg:col-span-7 space-y-6">
-              <div>
-                <div className="inline-flex items-center gap-2 rounded-full border border-blue-200 bg-blue-50 px-3 py-1 text-xs font-mono font-bold text-[#2563EB] uppercase tracking-wider mb-3">
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#2563EB]"></span>
-                  Student Contribution Workflow
-                </div>
-                <h2 className="text-3xl sm:text-4xl lg:text-[40px] font-extrabold tracking-tight text-[#081C2C] leading-tight">
-                  Missing a question paper?
-                </h2>
-                <p className="mt-3 text-base text-[#4B5563] leading-relaxed max-w-xl">
-                  Help your batchmates and juniors by adding it to the MPC archive. Anyone can contribute in under 60 seconds — no sign-up or student account required.
-                </p>
-              </div>
-
-              {/* 3 Key Trust Pillars */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
-                <div className="rounded-xl border border-[#D9DEE5] bg-white p-3.5 shadow-2xs">
-                  <div className="flex items-center gap-2 text-xs font-mono font-bold text-[#081C2C]">
-                    <span className="grid h-5 w-5 place-items-center rounded bg-blue-50 text-[#2563EB] text-[11px]">✓</span>
-                    <span>No Login</span>
+          <div className="relative overflow-hidden rounded-3xl border border-[#D9DEE5]/80 bg-[#FBFBFA] p-7 sm:p-10 lg:p-12 shadow-[0_12px_35px_rgba(15,23,42,0.04)]">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 xl:gap-12 items-center">
+              {/* Left Description */}
+              <div className="lg:col-span-7 space-y-6">
+                <div>
+                  <div className="inline-flex items-center gap-2 rounded-full border border-blue-200/80 bg-blue-50/70 px-3 py-1 font-mono text-[11px] font-bold text-[#2563EB] uppercase tracking-wider mb-4">
+                    <span className="h-1.5 w-1.5 rounded-full bg-[#2563EB]" />
+                    <span>Student Contribution Workflow</span>
                   </div>
-                  <p className="mt-1 text-[11px] text-[#667085] leading-snug">
-                    Zero friction. Upload directly from your phone.
+                  <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-[#081C2C] leading-[1.06]">
+                    Missing a <br className="hidden sm:inline" />
+                    <span className="text-[#2563EB] inline-flex items-center">
+                      question paper?
+                      <svg
+                        className="ml-1.5 -mt-3 sm:-mt-4 h-6 w-6 sm:h-7 sm:w-7 text-[#2563EB] shrink-0"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2.5"
+                        strokeLinecap="round"
+                        aria-hidden="true"
+                      >
+                        <path d="M14 5c2.5-1.5 4.5-1.5 6.5-1" />
+                        <path d="M15 11c3 .5 5 0 6.5-.5" />
+                        <path d="M14 17c2.5 1.5 4.5 2 6.5 2" />
+                      </svg>
+                    </span>
+                  </h2>
+                  <p className="mt-4 text-base sm:text-[17px] text-[#4B5563] leading-relaxed max-w-xl">
+                    Help another MPC student by adding it to the archive. Upload your paper in under 60 seconds; submissions are automatically processed, optimized, and published to the public repository.
                   </p>
                 </div>
 
-                <div className="rounded-xl border border-[#D9DEE5] bg-white p-3.5 shadow-2xs">
-                  <div className="flex items-center gap-2 text-xs font-mono font-bold text-[#081C2C]">
-                    <span className="grid h-5 w-5 place-items-center rounded bg-amber-50 text-amber-700 text-[11px]">✓</span>
-                    <span>Fast WebP</span>
+                {/* 3 Key Trust Pillars */}
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+                  <div className="rounded-2xl border border-[#E2E8F0] bg-white p-3.5 sm:p-4 shadow-[0_4px_16px_rgba(15,23,42,0.03)] hover:border-[#2563EB]/40 transition-colors">
+                    <div className="flex sm:flex-col lg:flex-row items-center sm:items-start lg:items-center gap-3">
+                      <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-blue-50 text-[#2563EB] border border-blue-100/60">
+                        <Zap className="h-4 w-4" />
+                      </div>
+                      <div>
+                        <h3 className="text-sm font-bold text-[#081C2C]">No Login</h3>
+                        <p className="text-xs text-[#667085] leading-snug mt-0.5">
+                          Upload directly from your phone.
+                        </p>
+                      </div>
+                    </div>
                   </div>
-                  <p className="mt-1 text-[11px] text-[#667085] leading-snug">
-                    Auto-optimized to load quick on mobile data.
-                  </p>
+
+                  <div className="rounded-2xl border border-[#E2E8F0] bg-white p-3.5 sm:p-4 shadow-[0_4px_16px_rgba(15,23,42,0.03)] hover:border-amber-400/40 transition-colors">
+                    <div className="flex sm:flex-col lg:flex-row items-center sm:items-start lg:items-center gap-3">
+                      <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-amber-50 text-amber-600 border border-amber-100/60">
+                        <Sparkles className="h-4 w-4" />
+                      </div>
+                      <div>
+                        <h3 className="text-sm font-bold text-[#081C2C]">Fast WebP</h3>
+                        <p className="text-xs text-[#667085] leading-snug mt-0.5">
+                          Auto-optimized for quick viewing.
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="rounded-2xl border border-[#E2E8F0] bg-white p-3.5 sm:p-4 shadow-[0_4px_16px_rgba(15,23,42,0.03)] hover:border-emerald-400/40 transition-colors">
+                    <div className="flex sm:flex-col lg:flex-row items-center sm:items-start lg:items-center gap-3">
+                      <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-emerald-50 text-emerald-600 border border-emerald-100/60">
+                        <ShieldCheck className="h-4 w-4" />
+                      </div>
+                      <div>
+                        <h3 className="text-sm font-bold text-[#081C2C]">100% Free</h3>
+                        <p className="text-xs text-[#667085] leading-snug mt-0.5">
+                          Open archive for MPC students.
+                        </p>
+                      </div>
+                    </div>
+                  </div>
                 </div>
 
-                <div className="rounded-xl border border-[#D9DEE5] bg-white p-3.5 shadow-2xs">
-                  <div className="flex items-center gap-2 text-xs font-mono font-bold text-[#081C2C]">
-                    <span className="grid h-5 w-5 place-items-center rounded bg-emerald-50 text-emerald-700 text-[11px]">✓</span>
-                    <span>100% Free</span>
-                  </div>
-                  <p className="mt-1 text-[11px] text-[#667085] leading-snug">
-                    Open archive preserved for upcoming semesters.
-                  </p>
+                {/* Action Buttons */}
+                <div className="pt-2 flex flex-wrap items-center gap-3.5">
+                  <Link
+                    to="/upload"
+                    className="group inline-flex items-center gap-2.5 rounded-xl bg-[#2563EB] px-6 py-3.5 text-sm font-bold text-white shadow-[0_4px_14px_rgba(37,99,235,0.25)] hover:bg-[#1D4ED8] hover:shadow-[0_6px_20px_rgba(37,99,235,0.35)] hover:-translate-y-0.5 transition-all duration-200"
+                  >
+                    <FileUp className="h-4 w-4" />
+                    <span>Upload Question Paper</span>
+                    <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
+                  </Link>
+
+                  <Link
+                    to="/docs/uploading-papers/how-to-upload-a-question-paper"
+                    className="inline-flex items-center gap-2 rounded-xl border border-[#D9DEE5] bg-white px-5 py-3.5 text-sm font-bold text-[#081C2C] shadow-2xs hover:bg-[#F8FAFC] hover:border-[#081C2C]/30 hover:-translate-y-0.5 transition-all duration-200"
+                  >
+                    <BookOpen className="h-4 w-4 text-[#667085]" />
+                    <span>Upload Guidelines</span>
+                  </Link>
                 </div>
               </div>
 
-              {/* Action Buttons */}
-              <div className="pt-2 flex flex-wrap items-center gap-4">
-                <Link
-                  to="/upload"
-                  className="group inline-flex items-center gap-2.5 rounded-xl bg-[#2563EB] px-6 py-3.5 text-sm font-bold text-white shadow-paper hover:bg-[#1D4ED8] transition-all hover:shadow-paper-elevated"
-                >
-                  <FileUp className="h-4 w-4" />
-                  <span>Upload Question Paper</span>
-                  <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-                </Link>
-
-                <Link
-                  to="/docs/uploading-papers/how-to-upload-a-question-paper"
-                  className="inline-flex items-center gap-2 rounded-xl border border-[#D9DEE5] bg-white px-5 py-3.5 text-sm font-bold text-[#081C2C] shadow-2xs hover:bg-[#F1F3F5] hover:text-[#2563EB] transition-colors"
-                >
-                  <BookOpen className="h-4 w-4 text-[#667085]" />
-                  <span>Upload Guidelines</span>
-                </Link>
+              {/* Right: Section 13 Paper Sheets Visual (Upload -> Process -> Archive) */}
+              <div className="lg:col-span-5">
+                <UploadWorkflowVisual />
               </div>
-            </div>
-
-            {/* Right: Section 13 Paper Sheets Visual (Upload -> Process -> Archive) */}
-            <div className="lg:col-span-5">
-              <UploadWorkflowVisual />
             </div>
           </div>
         </Container>
