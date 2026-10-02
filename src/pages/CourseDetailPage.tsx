@@ -1,8 +1,8 @@
-import { ArrowLeft, BookOpen, Calendar, FileText, Home, Layers, Search, UploadCloud } from "lucide-react";
+import { ArrowLeft, ArrowRight, BookOpen, Calendar, FileText, Home, Layers, Search, UploadCloud, X } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { Container, Page } from "@/components/Layout";
-import { PaperRow } from "@/components/PaperRow";
+import { PaperList, PaperRow } from "@/components/PaperRow";
 import { CourseCardSkeleton } from "@/components/States";
 import { routes } from "@/config/routes";
 import { usePageMeta } from "@/hooks/usePageMeta";
@@ -254,21 +254,22 @@ export default function CourseDetailPage() {
 
             {/* In-Course Search Input */}
             <div className="relative">
-              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#667085]" />
+              <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#667085]" />
               <input
                 type="text"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                placeholder={`Search ${course.code} papers by subject name, code, or year...`}
-                className="w-full rounded-xl border border-[#D9DEE5] bg-white pl-10 pr-4 py-2.5 text-xs text-[#081C2C] placeholder:text-[#98A2B3] focus:border-[#2563EB] focus:outline-none focus:ring-1 focus:ring-[#2563EB]"
+                placeholder={`Search ${course.code} papers by subject name, paper code, or exam year...`}
+                className="h-11 w-full rounded-xl border border-[#D9DEE5] bg-white pl-10 pr-10 font-sans text-xs sm:text-sm text-[#081C2C] placeholder:text-[#98A2B3] shadow-paper focus:border-[#2563EB] focus:outline-none focus:ring-2 focus:ring-[#2563EB]/20 transition-all"
               />
               {searchTerm && (
                 <button
                   type="button"
                   onClick={() => setSearchTerm("")}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 font-mono text-[10px] text-[#667085] hover:text-[#081C2C]"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-[#667085] hover:text-[#081C2C] cursor-pointer"
+                  aria-label="Clear search"
                 >
-                  Clear
+                  <X className="h-4 w-4" />
                 </button>
               )}
             </div>
@@ -311,15 +312,14 @@ export default function CourseDetailPage() {
                   </span>
                   <Link
                     to={routes.questions({ course: course.id, semester: selectedSemester || undefined })}
-                    className="text-[#2563EB] hover:underline"
+                    className="font-bold text-[#2563EB] hover:underline inline-flex items-center gap-1"
                   >
-                    View in Question Bank →
+                    <span>View in Question Bank</span>
+                    <ArrowRight className="h-3 w-3" />
                   </Link>
                 </div>
 
-                {filteredPapers.map((paper) => (
-                  <PaperRow key={paper.id} paper={paper} showCollege={false} />
-                ))}
+                <PaperList papers={filteredPapers} showCollege={false} />
               </div>
             )}
           </div>
