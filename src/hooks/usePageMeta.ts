@@ -14,11 +14,11 @@ function setMeta(attr: "name" | "property", key: string, content: string) {
 }
 
 /** Sets document title, meta description, canonical link, and Open Graph tags per page. */
-export function usePageMeta(title: string, description?: string) {
+export function usePageMeta(title: string, description?: string, ogTitle?: string) {
   useEffect(() => {
     let full = "";
     if (!title || title.trim() === "") {
-      full = "MPC Questions: Previous Year Question Papers | MPC Autonomous College, Baripada";
+      full = "MPC Questions | Previous Year Papers | MPC Autonomous College";
     } else if (title.includes("|") || title.startsWith("MPC Questions:")) {
       full = title;
     } else {
@@ -26,16 +26,17 @@ export function usePageMeta(title: string, description?: string) {
     }
 
     document.title = full;
+    const ogFull = ogTitle || full;
     const desc =
       description ??
       "Find previous-year question papers from MPC Autonomous College, Baripada. Search by course, semester, subject, year, and exam type.";
 
     setMeta("name", "description", desc);
     setMeta("property", "og:site_name", SITE);
-    setMeta("property", "og:title", full);
+    setMeta("property", "og:title", ogFull);
     setMeta("property", "og:description", desc);
     setMeta("name", "twitter:card", "summary_large_image");
-    setMeta("name", "twitter:title", full);
+    setMeta("name", "twitter:title", ogFull);
     setMeta("name", "twitter:description", desc);
 
     const pathname = window.location.pathname || "/";

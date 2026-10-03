@@ -105,6 +105,7 @@ function extractAssetTags(indexHtml) {
 
 function renderHtmlPage({
   title,
+  ogTitle,
   description,
   canonicalUrl,
   ogImage = `${SITE_URL}/pwa-512x512.png`,
@@ -113,6 +114,7 @@ function renderHtmlPage({
   cssTag,
   scriptTag,
 }) {
+  const effectiveOgTitle = ogTitle || title;
   return `<!doctype html>
 <html lang="en">
   <head>
@@ -128,13 +130,13 @@ function renderHtmlPage({
     <meta property="og:type" content="website" />
     <meta property="og:url" content="${escapeHtml(canonicalUrl)}" />
     <meta property="og:site_name" content="MPC Questions" />
-    <meta property="og:title" content="${escapeHtml(title)}" />
+    <meta property="og:title" content="${escapeHtml(effectiveOgTitle)}" />
     <meta property="og:description" content="${escapeHtml(description)}" />
     <meta property="og:image" content="${escapeHtml(ogImage)}" />
 
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="${escapeHtml(title)}" />
+    <meta name="twitter:title" content="${escapeHtml(effectiveOgTitle)}" />
     <meta name="twitter:description" content="${escapeHtml(description)}" />
     <meta name="twitter:image" content="${escapeHtml(ogImage)}" />
 
@@ -756,7 +758,8 @@ async function main() {
   };
 
   const updatedIndexHtml = renderHtmlPage({
-    title: "MPC Questions: Previous Year Question Papers | MPC Autonomous College, Baripada",
+    title: "MPC Questions | Previous Year Papers | MPC Autonomous College",
+    ogTitle: "MPC Questions: Previous Year Question Papers | MPC Autonomous College, Baripada",
     description: "Find previous-year question papers from MPC Autonomous College, Baripada. Search by course, semester, subject, year, and exam type.",
     canonicalUrl: `${SITE_URL}/`,
     jsonLd: homeJsonLd,

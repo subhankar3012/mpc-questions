@@ -24,8 +24,9 @@ import {
 
 export default function Home() {
   usePageMeta(
-    "MPC Questions: Previous Year Question Papers | MPC Autonomous College, Baripada",
-    "Find previous-year question papers from MPC Autonomous College, Baripada. Search by course, semester, subject, year, and exam type."
+    "MPC Questions | Previous Year Papers | MPC Autonomous College",
+    "Find previous-year question papers from MPC Autonomous College, Baripada. Search by course, semester, subject, year, and exam type.",
+    "MPC Questions: Previous Year Question Papers | MPC Autonomous College, Baripada"
   );
 
   // Database-driven archive stats, programme groups, and recent additions
