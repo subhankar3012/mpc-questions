@@ -108,6 +108,10 @@ export default function PaperViewerPage() {
           provider: {
             "@type": "EducationalOrganization",
             name: "MPC Autonomous College, Baripada",
+          },
+          publisher: {
+            "@type": "Organization",
+            name: "MPC Questions",
             url: "https://mpcquestions.com",
           },
           datePublished: p.uploadedAt,
