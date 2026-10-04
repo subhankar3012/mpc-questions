@@ -180,6 +180,15 @@ export async function processAndUploadSinglePage(
     }
 
     // 3. Upload final WebP directly to Cloudflare R2 via Worker
+    update({
+      status: "uploading",
+      statusMessage: "Uploading WebP to Cloudflare R2...",
+      webpBlob: finalBlob,
+      webpSize: finalSize,
+      width: finalWidth,
+      height: finalHeight,
+    });
+
     const paddedPage = String(pageSlot).padStart(2, "0");
     const deterministicKey = `question-papers/${paperSessionId}/page-${paddedPage}.webp`;
 

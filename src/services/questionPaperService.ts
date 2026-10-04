@@ -26,6 +26,7 @@ export async function getQuestions(f: PaperFilters = {}): Promise<QuestionPaper[
       .from("question_papers")
       .select(`
         id,
+        college_id,
         course_id,
         paper_id,
         paper_code,
@@ -38,6 +39,7 @@ export async function getQuestions(f: PaperFilters = {}): Promise<QuestionPaper[
         status,
         created_at,
         uploaded_by_name,
+        colleges ( id, name, short_name, slug ),
         courses ( id, name, short_name, slug, course_type_id, subject_type_id ),
         papers ( id, name, code, slug, short_tag, normalized_name ),
         paper_images ( id, storage_key, page_number, file_size )
@@ -46,12 +48,15 @@ export async function getQuestions(f: PaperFilters = {}): Promise<QuestionPaper[
       .order("year", { ascending: false })
       .order("created_at", { ascending: false });
 
+    const effectiveCollegeId = f.collegeId || (f.college && isUuid(f.college) ? f.college : undefined);
+    if (effectiveCollegeId) query = query.eq("college_id", effectiveCollegeId);
     if (f.year) query = query.eq("year", f.year);
+    if (f.semester) query = query.eq("semester", f.semester);
     if (f.examType) query = query.ilike("exam_type", f.examType);
 
     const { data, error } = await query;
     if (!error && data && data.length > 0) {
-      const mapped: QuestionPaper[] = data.map((row: any) => {
+      const mapped: (QuestionPaper & { courseTypeId?: string; subjectTypeId?: string; courseIdRaw?: string })[] = data.map((row: any) => {
         const sortedImages = (row.paper_images || []).sort(
           (a: any, b: any) => a.page_number - b.page_number
         );
@@ -69,8 +74,11 @@ export async function getQuestions(f: PaperFilters = {}): Promise<QuestionPaper[
         return {
           id: row.id,
           courseId: courseSlug,
+          courseIdRaw: row.course_id,
           course: courseShort,
           courseName: row.courses?.name,
+          courseTypeId: row.courses?.course_type_id,
+          subjectTypeId: row.courses?.subject_type_id,
           paperId: row.papers?.id || row.paper_id,
           paperName: paperName,
           paperCode: paperCode,
@@ -90,13 +98,17 @@ export async function getQuestions(f: PaperFilters = {}): Promise<QuestionPaper[
           subject: paperName,
           subjectShort: shortTag || paperName,
           subjectId: row.papers?.id || row.paper_id,
-          collegeId: "mpc",
-          college: "MPC",
+          collegeId: row.college_id,
+          college: row.colleges?.short_name || row.colleges?.name || "MPC",
         };
       });
 
       return mapped.filter((p) => {
-        if (f.course && p.courseId !== f.course && p.course.toLowerCase() !== f.course.toLowerCase()) return false;
+        if (f.college && p.collegeId !== f.college && p.college.toLowerCase() !== f.college.toLowerCase()) return false;
+        if (f.courseType && p.courseTypeId !== f.courseType) return false;
+        if (f.subjectType && p.subjectTypeId !== f.subjectType) return false;
+        if (f.course && p.courseId !== f.course && p.course.toLowerCase() !== f.course.toLowerCase() && p.courseIdRaw !== f.course) return false;
+        if (f.semester && p.semester !== f.semester) return false;
         if (f.tag && p.shortTag?.toLowerCase() !== f.tag.toLowerCase() && p.paperName.toLowerCase() !== f.tag.toLowerCase()) return false;
         if (f.subject && p.subjectId !== f.subject && !p.subject.toLowerCase().includes(f.subject.toLowerCase())) return false;
         if (f.paperName && !p.paperName.toLowerCase().includes(f.paperName.toLowerCase())) return false;
@@ -113,7 +125,9 @@ export async function getQuestions(f: PaperFilters = {}): Promise<QuestionPaper[
   return store
     .get()
     .papers.filter((p) => {
+      if (f.college && p.collegeId !== f.college && p.college.toLowerCase() !== f.college.toLowerCase()) return false;
       if (f.course && p.courseId !== f.course && p.course.toLowerCase() !== f.course.toLowerCase()) return false;
+      if (f.semester && p.semester !== f.semester) return false;
       if (f.subject && p.subjectId !== f.subject && !p.subject.toLowerCase().includes(f.subject.toLowerCase())) return false;
       if (f.examType && p.examType.toLowerCase() !== f.examType.toLowerCase()) return false;
       if (f.year && p.year !== f.year) return false;
@@ -125,12 +139,13 @@ export async function getQuestions(f: PaperFilters = {}): Promise<QuestionPaper[
 /**
  * Fetch recent papers for homepage & activity feeds ordered by upload/creation timestamp
  */
-export async function getRecentQuestions(limit = 6): Promise<QuestionPaper[]> {
+export async function getRecentQuestions(limit = 6, collegeId?: string): Promise<QuestionPaper[]> {
   try {
-    const { data, error } = await supabase
+    let query = supabase
       .from("question_papers")
       .select(`
         id,
+        college_id,
         course_id,
         paper_id,
         paper_code,
@@ -143,11 +158,18 @@ export async function getRecentQuestions(limit = 6): Promise<QuestionPaper[]> {
         status,
         created_at,
         uploaded_by_name,
+        colleges ( id, name, short_name, slug ),
         courses ( id, name, short_name, slug, course_type_id, subject_type_id ),
         papers ( id, name, code, slug, short_tag, normalized_name ),
         paper_images ( id, storage_key, page_number, file_size )
       `)
-      .eq("status", "approved")
+      .eq("status", "approved");
+
+    if (collegeId) {
+      query = query.eq("college_id", collegeId);
+    }
+
+    const { data, error } = await query
       .order("created_at", { ascending: false })
       .limit(limit);
 
@@ -190,8 +212,8 @@ export async function getRecentQuestions(limit = 6): Promise<QuestionPaper[]> {
           subject: paperName,
           subjectShort: shortTag || paperName,
           subjectId: row.papers?.id || row.paper_id,
-          collegeId: "mpc",
-          college: "MPC Autonomous College",
+          collegeId: row.college_id,
+          college: row.colleges?.short_name || row.colleges?.name || "MPC Autonomous College",
         };
       });
     }
@@ -199,7 +221,7 @@ export async function getRecentQuestions(limit = 6): Promise<QuestionPaper[]> {
     console.warn("[QuestionPaperService] Error fetching recent questions:", err);
   }
 
-  const all = await getQuestions();
+  const all = await getQuestions(collegeId ? { collegeId } : {});
   return [...all].sort((a, b) => b.uploadedAt.localeCompare(a.uploadedAt)).slice(0, limit);
 }
 
@@ -213,6 +235,7 @@ export async function getQuestion(id: string): Promise<QuestionPaper> {
         .from("question_papers")
         .select(`
           id,
+          college_id,
           course_id,
           paper_id,
           paper_code,
@@ -225,6 +248,7 @@ export async function getQuestion(id: string): Promise<QuestionPaper> {
           status,
           created_at,
           uploaded_by_name,
+          colleges ( id, name, short_name, slug ),
           courses ( id, name, short_name, slug, course_type_id, subject_type_id ),
           papers ( id, name, code, slug, short_tag, normalized_name ),
           paper_images ( id, storage_key, page_number, file_size )
@@ -271,8 +295,8 @@ export async function getQuestion(id: string): Promise<QuestionPaper> {
         subject: paperName,
         subjectShort: shortTag || paperName,
         subjectId: row.papers?.id || row.paper_id,
-        collegeId: "mpc",
-        college: "MPC",
+        collegeId: row.college_id,
+        college: row.colleges?.short_name || row.colleges?.name || "MPC",
       };
     }
   } catch (err) {
@@ -283,6 +307,31 @@ export async function getQuestion(id: string): Promise<QuestionPaper> {
   const p = store.get().papers.find((x) => x.id === id);
   if (!p) throw new ApiError("not_found", "Paper unavailable.");
   return p;
+}
+
+/**
+ * Fetch question papers for a specific paper tag / subject, optionally scoped to college
+ */
+export async function getQuestionPapersByPaper(params: {
+  paperId: string;
+  collegeId?: string;
+}): Promise<QuestionPaper[]> {
+  const filters: PaperFilters = {};
+  if (params.collegeId) filters.collegeId = params.collegeId;
+  const all = await getQuestions(filters);
+  return all.filter((p) => p.paperId === params.paperId || p.subjectId === params.paperId);
+}
+
+/**
+ * Fetch question papers for a specific course, optionally scoped to college
+ */
+export async function getQuestionPapersByCourse(params: {
+  courseId: string;
+  collegeId?: string;
+}): Promise<QuestionPaper[]> {
+  const filters: PaperFilters = { course: params.courseId };
+  if (params.collegeId) filters.collegeId = params.collegeId;
+  return getQuestions(filters);
 }
 
 /**

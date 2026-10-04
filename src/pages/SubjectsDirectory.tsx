@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { Link, useParams } from "react-router-dom";
-import { BookOpen, Calendar, ChevronRight, FileText, GraduationCap, Home, Tag } from "lucide-react";
+import { BookOpen, ChevronRight, Home, Tag } from "lucide-react";
 import { Container, Page } from "@/components/Layout";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { useQuery } from "@/hooks/useQuery";

@@ -1,0 +1,285 @@
+import {
+  ArrowLeft,
+  ArrowRight,
+  BookOpen,
+  Building2,
+  GraduationCap,
+  Home,
+  Layers,
+  Search,
+} from "lucide-react";
+import { useMemo, useState } from "react";
+import { Link, useNavigate, useParams } from "react-router-dom";
+import { Container, Page } from "@/components/Layout";
+import { CourseCardSkeleton, ErrorState } from "@/components/States";
+import { routes } from "@/config/routes";
+import { usePageMeta } from "@/hooks/usePageMeta";
+import { useQuery } from "@/hooks/useQuery";
+import { normalizeError } from "@/lib/errorHandler";
+import { getPublicDegreeTypeDetails } from "@/services/api";
+
+export default function DegreeTypePage() {
+  const { collegeSlug = "", degreeSlug = "" } = useParams<{
+    collegeSlug: string;
+    degreeSlug: string;
+  }>();
+  const navigate = useNavigate();
+  const [courseFilter, setCourseFilter] = useState("");
+
+  const detailsQuery = useQuery(
+    () => getPublicDegreeTypeDetails({ collegeSlug, degreeSlug }),
+    [collegeSlug, degreeSlug]
+  );
+  const data = detailsQuery.data;
+  const college = data?.college;
+  const degree = data?.degree;
+  const streams = data?.streams ?? [];
+  const courses = data?.courses ?? [];
+
+  usePageMeta(
+    degree && college
+      ? `${degree.name} Programmes | ${college.name} | MPC Questions`
+      : "Degree Programmes | MPC Questions",
+    degree && college
+      ? `Browse ${degree.name} academic streams and course question papers at ${college.name}.`
+      : "Explore degree programmes and courses."
+  );
+
+  const filteredCourses = useMemo(() => {
+    if (!courseFilter.trim()) return courses;
+    const q = courseFilter.toLowerCase().trim();
+    return courses.filter(
+      (c) =>
+        c.name.toLowerCase().includes(q) ||
+        (c.code && c.code.toLowerCase().includes(q)) ||
+        (c.slug && c.slug.toLowerCase().includes(q)) ||
+        (c.mode && c.mode.toLowerCase().includes(q))
+    );
+  }, [courses, courseFilter]);
+
+  if (detailsQuery.loading) {
+    return (
+      <Page>
+        <Container className="max-w-7xl py-12">
+          <div className="space-y-6">
+            <div className="h-6 w-36 bg-gray-200 rounded animate-pulse" />
+            <div className="h-10 w-96 bg-gray-200 rounded animate-pulse" />
+            <div className="grid gap-4 mt-8 md:grid-cols-3">
+              {Array.from({ length: 3 }).map((_, i) => (
+                <CourseCardSkeleton key={i} />
+              ))}
+            </div>
+          </div>
+        </Container>
+      </Page>
+    );
+  }
+
+  if (detailsQuery.error || !data || !college || !degree) {
+    return (
+      <Page>
+        <Container className="max-w-xl py-16 text-center">
+          <div className="rounded-2xl border border-[#D9DEE5] bg-white p-8 shadow-paper">
+            <div className="mx-auto mb-3 grid h-12 w-12 place-items-center rounded-lg bg-[#F7F7F4] text-[#667085]">
+              <GraduationCap className="h-6 w-6" />
+            </div>
+            <h1 className="text-xl font-bold text-[#081C2C]">Degree Type Not Found</h1>
+            <p className="mt-2 text-xs text-[#667085] leading-relaxed">
+              We couldn&apos;t find this degree category for {collegeSlug}. It may not be enabled or the link may be incorrect.
+            </p>
+            <div className="mt-6 flex justify-center gap-3">
+              <Link
+                to={routes.college(collegeSlug)}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#081C2C] px-4 py-2 font-mono text-xs font-bold text-white hover:bg-[#2563EB] transition-colors shadow-2xs"
+              >
+                <ArrowLeft className="h-3.5 w-3.5" />
+                <span>Back to College</span>
+              </Link>
+            </div>
+          </div>
+        </Container>
+      </Page>
+    );
+  }
+
+  return (
+    <Page>
+      {/* Editorial Header */}
+      <section className="border-b border-[#D9DEE5] bg-[#F7F7F4] py-10 sm:py-14 bg-archive-grid">
+        <Container className="max-w-7xl">
+          {/* Breadcrumb Navigation */}
+          <div className="flex items-center justify-between gap-4 mb-6">
+            <nav className="flex items-center gap-2 text-xs font-mono font-semibold text-[#667085]" aria-label="Breadcrumb">
+              <Link to={routes.home()} className="inline-flex items-center gap-1.5 hover:text-[#2563EB] transition-colors">
+                <Home className="h-3.5 w-3.5" />
+                <span>HOME</span>
+              </Link>
+              <span>/</span>
+              <Link to={routes.colleges()} className="hover:text-[#2563EB] transition-colors">
+                COLLEGES
+              </Link>
+              <span>/</span>
+              <Link to={routes.college(college.slug || college.id)} className="hover:text-[#2563EB] transition-colors uppercase">
+                {college.shortName}
+              </Link>
+              <span>/</span>
+              <span className="text-[#081C2C] font-bold uppercase">{degree.name}</span>
+            </nav>
+
+            <button
+              type="button"
+              onClick={() => navigate(routes.college(college.slug || college.id))}
+              className="group inline-flex items-center gap-1.5 rounded-lg border border-[#D9DEE5] bg-white px-3 py-1.5 font-mono text-xs font-bold text-[#081C2C] shadow-2xs hover:bg-[#F1F3F5] hover:text-[#2563EB] transition-all cursor-pointer"
+              title="Return to College Landing"
+            >
+              <ArrowLeft className="h-3.5 w-3.5 transition-transform group-hover:-translate-x-0.5" />
+              <span>COLLEGE HOME</span>
+            </button>
+          </div>
+
+          <div className="max-w-3xl">
+            <div className="inline-flex items-center gap-2 rounded-md border border-[#D9DEE5] bg-white px-3 py-1 font-mono text-xs font-bold text-[#081C2C] shadow-2xs mb-4">
+              <span className="text-[#2563EB]">●</span>
+              <span>{college.shortName}</span>
+              <span className="text-[#CBD5E1]">|</span>
+              <span className="text-[#667085]">{degree.name} DEGREE CURRICULUM</span>
+            </div>
+
+            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-[#081C2C]">
+              {degree.name} Programmes
+            </h1>
+
+            <p className="mt-3 text-base text-[#4B5563] sm:text-lg leading-relaxed">
+              Explore academic streams, branches, and degree courses under {degree.name} at {college.name}.
+            </p>
+
+            <div className="mt-4 flex flex-wrap items-center gap-3 font-mono text-xs text-[#667085]">
+              <span className="font-bold text-[#081C2C]">{streams.length} Academic Streams</span>
+              <span>·</span>
+              <span className="font-bold text-[#2563EB]">{courses.length} Degree Courses</span>
+            </div>
+          </div>
+        </Container>
+      </section>
+
+      {/* Available Academic Streams Section */}
+      <Container className="max-w-7xl py-10 sm:py-14">
+        <div className="mb-8 border-b border-[#D9DEE5] pb-4">
+          <h2 className="text-2xl font-extrabold tracking-tight text-[#081C2C]">
+            Academic Streams / Categories
+          </h2>
+          <p className="mt-1 text-xs sm:text-sm text-[#667085]">
+            Select an academic stream to view courses belonging to that branch.
+          </p>
+        </div>
+
+        {streams.length === 0 ? (
+          <div className="rounded-2xl border border-[#D9DEE5] bg-white p-8 text-center text-sm text-[#667085]">
+            <p>No specific streams configured for this degree type.</p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            {streams.map((stream) => {
+              const streamTarget = routes.collegeStream(
+                college.slug || college.id,
+                degree.slug || degree.id,
+                stream.slug || stream.id
+              );
+
+              return (
+                <Link
+                  key={stream.id}
+                  to={streamTarget}
+                  className="group rounded-2xl border border-[#D9DEE5] bg-white p-5 shadow-paper hover:border-[#2563EB] transition-all flex flex-col justify-between"
+                >
+                  <div>
+                    <span className="inline-block rounded bg-blue-50 text-[#2563EB] px-2 py-0.5 font-mono text-[11px] font-bold mb-2">
+                      STREAM
+                    </span>
+                    <h3 className="text-lg font-bold text-[#081C2C] group-hover:text-[#2563EB] transition-colors">
+                      {stream.name}
+                    </h3>
+                    <p className="mt-1 font-mono text-xs text-[#667085]">
+                      {stream.courseCount} {stream.courseCount === 1 ? "Course" : "Courses"}
+                    </p>
+                  </div>
+
+                  <div className="mt-4 pt-3 border-t border-[#F1F3F5] flex items-center justify-between text-xs font-mono font-bold text-[#2563EB]">
+                    <span>VIEW STREAM</span>
+                    <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
+        )}
+
+        {/* All Courses Under This Degree */}
+        <div className="mt-14 border-t border-[#D9DEE5] pt-10">
+          <div className="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 className="text-2xl font-extrabold tracking-tight text-[#081C2C]">
+                {degree.name} Courses ({filteredCourses.length})
+              </h2>
+              <p className="mt-1 text-xs sm:text-sm text-[#667085]">
+                Complete listing of {degree.name} programmes at {college.name}.
+              </p>
+            </div>
+
+            {/* In-Degree Course Search */}
+            <div className="relative max-w-xs w-full">
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#667085]" />
+              <input
+                type="text"
+                value={courseFilter}
+                onChange={(e) => setCourseFilter(e.target.value)}
+                placeholder="Filter courses..."
+                className="h-9 w-full rounded-lg border border-[#D9DEE5] bg-white pl-9 pr-3 font-sans text-xs text-[#081C2C] placeholder:text-[#98A2B3] focus:border-[#2563EB] focus:outline-none"
+              />
+            </div>
+          </div>
+
+          {filteredCourses.length === 0 ? (
+            <div className="rounded-2xl border border-[#D9DEE5] bg-white p-8 text-center text-sm text-[#667085]">
+              <p>No courses match your filter.</p>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {filteredCourses.map((c) => {
+                const courseTarget = routes.collegeCourse(college.slug || college.id, c.slug || c.id);
+                return (
+                  <Link
+                    key={c.id}
+                    to={courseTarget}
+                    className="group rounded-xl border border-[#D9DEE5] bg-white p-4 shadow-2xs hover:border-[#2563EB] transition-all flex items-center justify-between"
+                  >
+                    <div>
+                      <div className="flex items-center gap-2 mb-1">
+                        <span className="font-mono text-xs font-bold text-[#2563EB]">
+                          {c.code}
+                        </span>
+                        {c.mode && (
+                          <span className="font-mono text-[10px] text-[#667085] bg-[#F1F3F5] px-1.5 py-0.5 rounded">
+                            {c.mode}
+                          </span>
+                        )}
+                      </div>
+                      <h3 className="text-sm font-bold text-[#081C2C] group-hover:text-[#2563EB] transition-colors">
+                        {c.name}
+                      </h3>
+                      <p className="font-mono text-[11px] text-[#667085] mt-0.5">
+                        {c.semesters} Semesters
+                      </p>
+                    </div>
+
+                    <ArrowRight className="h-4 w-4 text-[#98A2B3] group-hover:text-[#2563EB] group-hover:translate-x-0.5 transition-all shrink-0 ml-4" />
+                  </Link>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      </Container>
+    </Page>
+  );
+}

@@ -3,7 +3,11 @@ import {
   CheckCircle2,
   Clock,
   Copy,
+  Eye,
+  EyeOff,
+  KeyRound,
   Laptop,
+  Lock,
   LogOut,
   QrCode,
   RefreshCw,
@@ -13,8 +17,9 @@ import {
   ShieldCheck,
   Smartphone,
   Trash2,
+  XCircle,
 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { Modal } from "@/components/Modal";
 import { useToast } from "@/components/Toast";
 import { parseUserAgent } from "@/hooks/useAdminSession";
@@ -28,11 +33,16 @@ import {
   type MfaEnrollmentResponse,
   type MfaFactorInfo,
 } from "@/services/mfaService";
+import {
+  changeAdminPassword,
+  validatePasswordPolicy,
+  type PasswordPolicyCheck,
+} from "@/services/adminAuthService";
 import { AdminHeading } from "./AdminLayout";
 
 export default function SecuritySettings() {
   const toast = useToast();
-  const [activeTab, setActiveTab] = useState<"overview" | "audit" | "mfa" | "session">("overview");
+  const [activeTab, setActiveTab] = useState<"overview" | "audit" | "mfa" | "session" | "password">("overview");
 
   // MFA state
   const [factors, setFactors] = useState<MfaFactorInfo[]>([]);
@@ -51,6 +61,66 @@ export default function SecuritySettings() {
 
   // Current session info
   const [deviceInfo, setDeviceInfo] = useState<any>(null);
+
+  // Change Password state
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmNewPassword, setConfirmNewPassword] = useState("");
+  const [showCurrentPassword, setShowCurrentPassword] = useState(false);
+  const [showNewPassword, setShowNewPassword] = useState(false);
+  const [showConfirmNewPassword, setShowConfirmNewPassword] = useState(false);
+  const [passwordBusy, setPasswordBusy] = useState(false);
+  const [passwordError, setPasswordError] = useState("");
+  const [passwordSuccess, setPasswordSuccess] = useState("");
+
+  const passwordPolicy = validatePasswordPolicy(newPassword);
+  const passwordsMatch = newPassword.length > 0 && newPassword === confirmNewPassword;
+  const isDifferentPassword = newPassword.length > 0 && currentPassword.length > 0 && newPassword !== currentPassword;
+
+  const handleChangePassword = async (e: FormEvent) => {
+    e.preventDefault();
+    setPasswordError("");
+    setPasswordSuccess("");
+
+    if (!currentPassword) {
+      setPasswordError("Please enter your current administrator password.");
+      return;
+    }
+
+    if (!passwordPolicy.isValid) {
+      setPasswordError(passwordPolicy.errors[0] || "New password does not satisfy administrative policy.");
+      return;
+    }
+
+    if (!passwordsMatch) {
+      setPasswordError("New password and confirm password do not match.");
+      return;
+    }
+
+    if (!isDifferentPassword) {
+      setPasswordError("New password cannot be identical to your current password.");
+      return;
+    }
+
+    setPasswordBusy(true);
+
+    try {
+      const res = await changeAdminPassword(currentPassword, newPassword, confirmNewPassword);
+      if (res.success) {
+        setPasswordSuccess(res.message);
+        toast(res.message, "success");
+        setCurrentPassword("");
+        setNewPassword("");
+        setConfirmNewPassword("");
+      } else {
+        setPasswordError(res.message);
+      }
+    } catch (err: any) {
+      setPasswordError(err.message || "Failed to update password.");
+    } finally {
+      setPasswordBusy(false);
+    }
+  };
 
   const loadMfa = async () => {
     setMfaLoading(true);
@@ -221,6 +291,18 @@ export default function SecuritySettings() {
           }`}
         >
           Session & Device
+        </button>
+        <button
+          type="button"
+          onClick={() => setActiveTab("password")}
+          className={`px-4 py-2.5 font-mono text-xs font-bold transition-colors cursor-pointer border-b-2 -mb-[2px] flex items-center gap-1.5 ${
+            activeTab === "password"
+              ? "border-[#2563EB] text-[#2563EB]"
+              : "border-transparent text-[#667085] hover:text-[#081C2C]"
+          }`}
+        >
+          <KeyRound className="h-3.5 w-3.5" />
+          <span>Password & Credentials</span>
         </button>
       </div>
 
@@ -654,6 +736,224 @@ export default function SecuritySettings() {
                 <span>Sign Out All Other Sessions</span>
               </button>
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* TAB 4: PASSWORD & CREDENTIALS */}
+      {activeTab === "password" && (
+        <div className="space-y-6">
+          <div className="rounded-2xl border border-[#D9DEE5] bg-white p-6 shadow-2xs">
+            <div className="flex items-center gap-3 border-b border-[#E5E7EB] pb-4 mb-6">
+              <div className="grid h-10 w-10 place-items-center rounded-xl bg-blue-50 text-[#2563EB] border border-blue-200">
+                <KeyRound className="h-5 w-5" />
+              </div>
+              <div>
+                <h3 className="text-base font-bold text-[#081C2C]">Change Administrator Password</h3>
+                <p className="text-xs text-[#667085]">
+                  Update your primary administrative login passphrase with mandatory identity re-authentication.
+                </p>
+              </div>
+            </div>
+
+            {passwordError && (
+              <div className="mb-6 rounded-xl border border-red-200 bg-red-50 p-4 text-xs text-red-700 leading-relaxed font-semibold flex items-start gap-2.5">
+                <ShieldAlert className="h-4 w-4 shrink-0 text-red-600 mt-0.5" />
+                <span>{passwordError}</span>
+              </div>
+            )}
+
+            {passwordSuccess && (
+              <div className="mb-6 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-xs text-emerald-800 leading-relaxed font-semibold flex items-start gap-2.5">
+                <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600 mt-0.5" />
+                <span>{passwordSuccess}</span>
+              </div>
+            )}
+
+            <form onSubmit={handleChangePassword} className="space-y-5 max-w-xl">
+              {/* Current Password Field */}
+              <div>
+                <label className="block text-xs font-bold text-[#081C2C] uppercase tracking-wider mb-1.5 font-mono">
+                  Current Password *
+                </label>
+                <div className="relative">
+                  <input
+                    type={showCurrentPassword ? "text" : "password"}
+                    required
+                    value={currentPassword}
+                    onChange={(e) => setCurrentPassword(e.target.value)}
+                    placeholder="••••••••••••••••"
+                    autoComplete="current-password"
+                    className="w-full rounded-xl border border-[#D9DEE5] bg-[#F8FAFC] pl-4 pr-11 py-3 text-sm text-[#081C2C] placeholder:text-[#94A3B8] focus:border-[#2563EB] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2563EB]/15 transition-all shadow-2xs font-mono"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowCurrentPassword(!showCurrentPassword)}
+                    className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#64748B] hover:text-[#081C2C] p-1 transition-colors cursor-pointer"
+                    title={showCurrentPassword ? "Hide password" : "Show password"}
+                  >
+                    {showCurrentPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  </button>
+                </div>
+                <p className="mt-1 text-[11px] text-[#64748B]">
+                  Required for identity re-authentication before password mutation.
+                </p>
+              </div>
+
+              {/* New Password Field */}
+              <div>
+                <label className="block text-xs font-bold text-[#081C2C] uppercase tracking-wider mb-1.5 font-mono">
+                  New Password *
+                </label>
+                <div className="relative">
+                  <input
+                    type={showNewPassword ? "text" : "password"}
+                    required
+                    value={newPassword}
+                    onChange={(e) => setNewPassword(e.target.value)}
+                    placeholder="••••••••••••••••"
+                    autoComplete="new-password"
+                    className="w-full rounded-xl border border-[#D9DEE5] bg-[#F8FAFC] pl-4 pr-11 py-3 text-sm text-[#081C2C] placeholder:text-[#94A3B8] focus:border-[#2563EB] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2563EB]/15 transition-all shadow-2xs font-mono"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowNewPassword(!showNewPassword)}
+                    className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#64748B] hover:text-[#081C2C] p-1 transition-colors cursor-pointer"
+                    title={showNewPassword ? "Hide password" : "Show password"}
+                  >
+                    {showNewPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  </button>
+                </div>
+              </div>
+
+              {/* Confirm New Password Field */}
+              <div>
+                <label className="block text-xs font-bold text-[#081C2C] uppercase tracking-wider mb-1.5 font-mono">
+                  Confirm New Password *
+                </label>
+                <div className="relative">
+                  <input
+                    type={showConfirmNewPassword ? "text" : "password"}
+                    required
+                    value={confirmNewPassword}
+                    onChange={(e) => setConfirmNewPassword(e.target.value)}
+                    placeholder="••••••••••••••••"
+                    autoComplete="new-password"
+                    className="w-full rounded-xl border border-[#D9DEE5] bg-[#F8FAFC] pl-4 pr-11 py-3 text-sm text-[#081C2C] placeholder:text-[#94A3B8] focus:border-[#2563EB] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2563EB]/15 transition-all shadow-2xs font-mono"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowConfirmNewPassword(!showConfirmNewPassword)}
+                    className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#64748B] hover:text-[#081C2C] p-1 transition-colors cursor-pointer"
+                    title={showConfirmNewPassword ? "Hide password" : "Show password"}
+                  >
+                    {showConfirmNewPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  </button>
+                </div>
+              </div>
+
+              {/* Real-time Checklist */}
+              <div className="rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] p-4 space-y-2.5">
+                <span className="block font-mono text-[11px] font-bold uppercase tracking-wider text-[#64748B]">
+                  Administrative Password Policy Checklist
+                </span>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                  <div className="flex items-center gap-2">
+                    {passwordPolicy.hasMinLength ? (
+                      <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
+                    ) : (
+                      <XCircle className="h-3.5 w-3.5 text-[#94A3B8] shrink-0" />
+                    )}
+                    <span className={passwordPolicy.hasMinLength ? "text-emerald-700 font-medium" : "text-[#64748B]"}>
+                      At least 12 characters ({newPassword.length}/12)
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    {passwordPolicy.hasUppercase ? (
+                      <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
+                    ) : (
+                      <XCircle className="h-3.5 w-3.5 text-[#94A3B8] shrink-0" />
+                    )}
+                    <span className={passwordPolicy.hasUppercase ? "text-emerald-700 font-medium" : "text-[#64748B]"}>
+                      Uppercase letter (A-Z)
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    {passwordPolicy.hasLowercase ? (
+                      <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
+                    ) : (
+                      <XCircle className="h-3.5 w-3.5 text-[#94A3B8] shrink-0" />
+                    )}
+                    <span className={passwordPolicy.hasLowercase ? "text-emerald-700 font-medium" : "text-[#64748B]"}>
+                      Lowercase letter (a-z)
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    {passwordPolicy.hasNumber ? (
+                      <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
+                    ) : (
+                      <XCircle className="h-3.5 w-3.5 text-[#94A3B8] shrink-0" />
+                    )}
+                    <span className={passwordPolicy.hasNumber ? "text-emerald-700 font-medium" : "text-[#64748B]"}>
+                      Number (0-9)
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    {passwordPolicy.hasSpecialChar ? (
+                      <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
+                    ) : (
+                      <XCircle className="h-3.5 w-3.5 text-[#94A3B8] shrink-0" />
+                    )}
+                    <span className={passwordPolicy.hasSpecialChar ? "text-emerald-700 font-medium" : "text-[#64748B]"}>
+                      Special character (!@#$...)
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    {isDifferentPassword ? (
+                      <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
+                    ) : (
+                      <XCircle className="h-3.5 w-3.5 text-[#94A3B8] shrink-0" />
+                    )}
+                    <span className={isDifferentPassword ? "text-emerald-700 font-medium" : "text-[#64748B]"}>
+                      Different from current
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-2 sm:col-span-2">
+                    {passwordsMatch ? (
+                      <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
+                    ) : (
+                      <XCircle className="h-3.5 w-3.5 text-[#94A3B8] shrink-0" />
+                    )}
+                    <span className={passwordsMatch ? "text-emerald-700 font-medium" : "text-[#64748B]"}>
+                      Passwords match
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Protective Notice */}
+              <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-3 text-[11px] text-[#64748B] flex items-center gap-2">
+                <Lock className="h-3.5 w-3.5 text-[#2563EB] shrink-0" />
+                <span>Updating your password automatically revokes active sessions on all other devices.</span>
+              </div>
+
+              <div className="pt-2">
+                <button
+                  type="submit"
+                  disabled={
+                    passwordBusy ||
+                    !currentPassword ||
+                    !passwordPolicy.isValid ||
+                    !passwordsMatch ||
+                    !isDifferentPassword
+                  }
+                  className="flex h-11 items-center justify-center gap-2 rounded-xl bg-[#081C2C] px-6 font-mono text-xs font-bold uppercase tracking-wider text-white shadow-md hover:bg-[#2563EB] transition-all disabled:opacity-40 cursor-pointer"
+                >
+                  <KeyRound className="h-3.5 w-3.5" />
+                  <span>{passwordBusy ? "Updating Credentials..." : "Update Password & Revoke Other Sessions →"}</span>
+                </button>
+              </div>
+            </form>
           </div>
         </div>
       )}

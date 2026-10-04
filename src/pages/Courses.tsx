@@ -2,6 +2,7 @@ import { ArrowLeft, ArrowRight, Home, Search, X } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { Container, Page } from "@/components/Layout";
+import { CollegeSelector } from "@/components/CollegeSelector";
 import { ErrorState } from "@/components/States";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { useQuery } from "@/hooks/useQuery";
@@ -18,7 +19,7 @@ interface CategoryMeta {
 }
 
 const CATEGORIES: CategoryMeta[] = [
-  { key: "all", label: "All Programmes", badge: "Archive Index", description: "Complete academic degree offerings at MPC Autonomous College, Baripada." },
+  { key: "all", label: "All Programmes", badge: "Archive Index", description: "Complete academic degree offerings across college departments." },
   { key: "ug", label: "Undergraduate (UG)", badge: "UG Degrees", description: "Bachelor degree programs across Arts, Science, Commerce, and Self-Financing." },
   { key: "pg", label: "Postgraduate (PG)", badge: "Master Degrees", description: "Postgraduate master degree curricula across Arts, Science, Commerce, and SFC / PPP." },
   { key: "professional", label: "Self-Financing / SFC", badge: "SFC / PPP Mode", description: "Specialized professional, vocational, and self-financing curricula (UG & PG)." },
@@ -58,15 +59,26 @@ function getCourseCategory(c: Course): CategoryKey[] {
 export default function Courses() {
   usePageMeta(
     "Courses | MPC Questions",
-    "Explore academic degree programmes and courses at MPC Autonomous College, Baripada. Access archived examination question papers for BCA, MCA, B.Sc, B.Com, and BA programmes."
+    "Explore academic degree programmes and courses across colleges. Access archived examination question papers for BCA, MCA, B.Sc, B.Com, and BA programmes."
   );
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const [courseSearch, setCourseSearch] = useState("");
   const currentCategory = (searchParams.get("category") as CategoryKey) || "all";
+  const selectedCollege = searchParams.get("college") || "";
 
-  const coursesQuery = useQuery(getCourses);
-  const papersQuery = useQuery(() => getQuestions());
+  const coursesQuery = useQuery(() => getCourses(selectedCollege || undefined), [selectedCollege]);
+  const papersQuery = useQuery(() => getQuestions({ college: selectedCollege || undefined }), [selectedCollege]);
+
+  const handleCollegeChange = (nextCollegeId: string) => {
+    const next = new URLSearchParams(searchParams);
+    if (nextCollegeId) {
+      next.set("college", nextCollegeId);
+    } else {
+      next.delete("college");
+    }
+    setSearchParams(next, { replace: true });
+  };
 
   const papers = papersQuery.data ?? [];
   const courseCounts = useMemo(() => {
@@ -140,19 +152,33 @@ export default function Courses() {
               Programmes & Courses
             </h1>
             <p className="mt-3 text-base text-[#4B5563] sm:text-lg leading-relaxed">
-              Explore autonomous curricula, semester papers, and verified examination records for
-              all departments at MPC Autonomous College, Baripada.
+              Explore autonomous curricula, semester papers, and verified examination records across
+              college programmes and departments.
             </p>
+          </div>
 
-            {/* Search Input for Programmes */}
-            <div className="relative mt-6">
-              <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-[#667085]" />
+          {/* Filter Controls: College Selector + Search Input */}
+          <div className="mt-6 flex flex-col sm:flex-row items-stretch gap-3 w-full">
+            <div className="w-full sm:w-72 lg:w-80 shrink-0">
+              <CollegeSelector
+                value={selectedCollege}
+                onChange={handleCollegeChange}
+                includeAllOption={true}
+                allOptionLabel="All Colleges"
+                placeholder="Filter by college..."
+                label="Select College"
+                className="[&>button]:h-[52px]"
+              />
+            </div>
+
+            <div className="relative flex-1 min-w-0 w-full">
+              <Search className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4.5 w-4.5 text-[#667085]" />
               <input
                 type="text"
                 value={courseSearch}
                 onChange={(e) => setCourseSearch(e.target.value)}
-                placeholder="Search programmes by name (e.g. Computer Science, Botany, Physics) or code (BCA, MCA, MBA)..."
-                className="h-12 w-full rounded-xl border border-[#D9DEE5] bg-white pl-11 pr-10 font-sans text-sm text-[#081C2C] placeholder:text-[#98A2B3] shadow-paper focus:border-[#2563EB] focus:outline-none focus:ring-2 focus:ring-[#2563EB]/20 transition-all"
+                placeholder="Search programmes by name (e.g. Computer Science, Botany) or code (BCA, MCA)..."
+                className="h-[52px] w-full rounded-lg border border-[#D9DEE5] bg-white pl-10 pr-10 font-sans text-sm text-[#081C2C] placeholder:text-[#98A2B3] shadow-xs focus:border-[#2563EB] focus:outline-none focus:ring-2 focus:ring-[#2563EB]/20 transition-all"
               />
               {courseSearch && (
                 <button
@@ -165,35 +191,35 @@ export default function Courses() {
                 </button>
               )}
             </div>
+          </div>
 
-            {/* Category tabs */}
-            <div className="mt-6 flex flex-wrap gap-2">
-              {CATEGORIES.map((cat) => {
-                const isActive = currentCategory === cat.key;
-                return (
-                  <button
-                    key={cat.key}
-                    type="button"
-                    onClick={() => {
-                      const next = new URLSearchParams(searchParams);
-                      if (cat.key === "all") {
-                        next.delete("category");
-                      } else {
-                        next.set("category", cat.key);
-                      }
-                      setSearchParams(next, { replace: true });
-                    }}
-                    className={`rounded-lg px-3.5 py-2 font-mono text-xs font-bold transition-all ${
-                      isActive
-                        ? "bg-[#081C2C] text-white shadow-paper"
-                        : "border border-[#D9DEE5] bg-white text-[#4B5563] hover:border-[#081C2C] hover:text-[#081C2C] shadow-2xs cursor-pointer"
-                    }`}
-                  >
-                    {cat.label}
-                  </button>
-                );
-              })}
-            </div>
+          {/* Category tabs */}
+          <div className="mt-6 flex flex-wrap gap-2 w-full">
+            {CATEGORIES.map((cat) => {
+              const isActive = currentCategory === cat.key;
+              return (
+                <button
+                  key={cat.key}
+                  type="button"
+                  onClick={() => {
+                    const next = new URLSearchParams(searchParams);
+                    if (cat.key === "all") {
+                      next.delete("category");
+                    } else {
+                      next.set("category", cat.key);
+                    }
+                    setSearchParams(next, { replace: true });
+                  }}
+                  className={`rounded-lg px-3.5 py-2 font-sans text-xs font-semibold transition-all ${
+                    isActive
+                      ? "bg-[#081C2C] text-white shadow-paper"
+                      : "border border-[#D9DEE5] bg-white text-[#4B5563] hover:border-[#081C2C] hover:text-[#081C2C] shadow-2xs cursor-pointer"
+                  }`}
+                >
+                  {cat.label}
+                </button>
+              );
+            })}
           </div>
         </Container>
       </section>

@@ -2,11 +2,13 @@ import { AnimatePresence, motion } from "framer-motion";
 import { Filter, RotateCcw, SlidersHorizontal, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { SelectDropdown, type DropdownOption } from "@/components/SelectDropdown";
-import type { College, Course, Subject } from "@/types";
+import type { College, Course, CourseType, Subject, SubjectType } from "@/types";
 import { cn } from "@/utils/cn";
 
 export type FilterValues = {
   college: string;
+  courseType: string;
+  subjectType: string;
   course: string;
   semester: string;
   subject: string;
@@ -16,6 +18,8 @@ export type FilterValues = {
 
 export const EMPTY_FILTERS: FilterValues = {
   college: "",
+  courseType: "",
+  subjectType: "",
   course: "",
   semester: "",
   subject: "",
@@ -27,6 +31,8 @@ type Props = {
   values: FilterValues;
   onChange: (next: FilterValues) => void;
   colleges: College[];
+  degreeTypes?: CourseType[];
+  streams?: SubjectType[];
   courses: Course[];
   subjects: Subject[];
   examTypes: string[];
@@ -37,6 +43,8 @@ export function FilterBar({
   values,
   onChange,
   colleges,
+  degreeTypes = [],
+  streams = [],
   courses,
   subjects,
   examTypes,
@@ -76,8 +84,26 @@ export function FilterBar({
     ...colleges.map((c) => ({
       value: c.id,
       label: c.name,
-      sublabel: c.location,
-      badge: c.code,
+      sublabel: c.location || undefined,
+      badge: c.code || c.shortName || undefined,
+    })),
+  ];
+
+  const degreeTypeOptions: DropdownOption[] = [
+    { value: "", label: "All Degrees" },
+    ...degreeTypes.map((dt) => ({
+      value: dt.id,
+      label: dt.name,
+      badge: dt.slug?.toUpperCase(),
+    })),
+  ];
+
+  const streamOptions: DropdownOption[] = [
+    { value: "", label: "All Streams" },
+    ...streams.map((st) => ({
+      value: st.id,
+      label: st.name,
+      badge: st.slug,
     })),
   ];
 
@@ -85,8 +111,8 @@ export function FilterBar({
     { value: "", label: "All Courses" },
     ...courses.map((c) => ({
       value: c.id,
-      label: `${c.code}: ${c.name}`,
-      badge: `${c.semesters} Sem`,
+      label: `${c.code || c.shortName || ""}: ${c.name}`,
+      badge: `${c.semesters || 6} Sem`,
     })),
   ];
 
@@ -100,7 +126,7 @@ export function FilterBar({
   ];
 
   const subjectOptions: DropdownOption[] = [
-    { value: "", label: localValues.course ? "All Subjects / Tags" : "All Subjects / Tags" },
+    { value: "", label: "All Subjects / Tags" },
     ...subjects.map((s) => ({
       value: s.id,
       label: s.shortName && s.shortName !== s.name ? `${s.name} (#${s.shortName})` : s.name,
@@ -126,24 +152,75 @@ export function FilterBar({
   ];
 
   const renderDropdowns = () => (
-    <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
+    <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-4 xl:grid-cols-8">
+      {/* 1. College */}
       <SelectDropdown
         label="College"
         value={localValues.college}
         options={collegeOptions}
-        onChange={(v) => handleSetLocal({ college: v, course: "", subject: "" })}
+        onChange={(v) =>
+          handleSetLocal({
+            college: v,
+            courseType: "",
+            subjectType: "",
+            course: "",
+            semester: "",
+            subject: "",
+          })
+        }
         clearable
       />
 
+      {/* 2. Degree Type */}
+      <SelectDropdown
+        label="Degree Type"
+        value={localValues.courseType}
+        options={degreeTypeOptions}
+        onChange={(v) =>
+          handleSetLocal({
+            courseType: v,
+            subjectType: "",
+            course: "",
+            semester: "",
+            subject: "",
+          })
+        }
+        clearable
+      />
+
+      {/* 3. Stream */}
+      <SelectDropdown
+        label="Stream / Category"
+        value={localValues.subjectType}
+        options={streamOptions}
+        onChange={(v) =>
+          handleSetLocal({
+            subjectType: v,
+            course: "",
+            semester: "",
+            subject: "",
+          })
+        }
+        clearable
+      />
+
+      {/* 4. Course */}
       <SelectDropdown
         label="Course"
         value={localValues.course}
         options={courseOptions}
-        onChange={(v) => handleSetLocal({ course: v, semester: "", subject: "" })}
+        onChange={(v) =>
+          handleSetLocal({
+            course: v,
+            semester: "",
+            subject: "",
+          })
+        }
         clearable
         searchable
       />
 
+      {/* 5. Semester */}
       <SelectDropdown
         label="Semester"
         value={localValues.semester}
@@ -153,8 +230,9 @@ export function FilterBar({
         clearable
       />
 
+      {/* 6. Subject */}
       <SelectDropdown
-        label="Subject"
+        label="Subject / Paper"
         value={localValues.subject}
         options={subjectOptions}
         onChange={(v) => handleSetLocal({ subject: v })}
@@ -163,6 +241,7 @@ export function FilterBar({
         searchable
       />
 
+      {/* 7. Year */}
       <SelectDropdown
         label="Year"
         value={localValues.year}
@@ -171,6 +250,7 @@ export function FilterBar({
         clearable
       />
 
+      {/* 8. Exam Type */}
       <SelectDropdown
         label="Exam Type"
         value={localValues.examType}
@@ -247,7 +327,7 @@ export function FilterBar({
         </div>
       </div>
 
-      {/* Mobile Bottom Sheet (Section 14) */}
+      {/* Mobile Bottom Sheet */}
       <AnimatePresence>
         {mobileSheet && (
           <div className="fixed inset-0 z-50 flex items-end justify-center lg:hidden">

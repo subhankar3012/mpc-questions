@@ -541,7 +541,7 @@ export async function deletePaperTag(paperId: string): Promise<void> {
 /**
  * Real administrative statistics from database
  */
-export async function getAdminStats(): Promise<{
+export async function getAdminStats(collegeId?: string): Promise<{
   totalPapers: number;
   pendingUploads: number;
   colleges: number;
@@ -550,19 +550,55 @@ export async function getAdminStats(): Promise<{
   totalPages: number;
 }> {
   try {
+    let papersQuery = supabase
+      .from("question_papers")
+      .select("id", { count: "exact", head: true })
+      .eq("status", "approved");
+
+    let pendingQuery = supabase
+      .from("question_papers")
+      .select("id", { count: "exact", head: true })
+      .eq("status", "pending");
+
+    let collegesQuery = supabase
+      .from("colleges")
+      .select("id", { count: "exact", head: true })
+      .eq("is_active", true);
+
+    let coursesQuery = supabase
+      .from("courses")
+      .select("id", { count: "exact", head: true })
+      .eq("is_active", true);
+
+    let tagsQuery = supabase
+      .from("papers")
+      .select("id", { count: "exact", head: true })
+      .eq("is_active", true);
+
+    let imagesQuery = supabase
+      .from("paper_images")
+      .select("id", { count: "exact", head: true });
+
+    if (collegeId) {
+      papersQuery = papersQuery.eq("college_id", collegeId);
+      pendingQuery = pendingQuery.eq("college_id", collegeId);
+      coursesQuery = coursesQuery.eq("college_id", collegeId);
+      collegesQuery = collegesQuery.eq("id", collegeId);
+    }
+
     const [papersRes, pendingRes, collegesRes, coursesRes, tagsRes, imagesRes] = await Promise.all([
-      supabase.from("question_papers").select("id", { count: "exact", head: true }).eq("status", "approved"),
-      supabase.from("question_papers").select("id", { count: "exact", head: true }).eq("status", "pending"),
-      supabase.from("colleges").select("id", { count: "exact", head: true }).eq("is_active", true),
-      supabase.from("courses").select("id", { count: "exact", head: true }).eq("is_active", true),
-      supabase.from("papers").select("id", { count: "exact", head: true }).eq("is_active", true),
-      supabase.from("paper_images").select("id", { count: "exact", head: true }),
+      papersQuery,
+      pendingQuery,
+      collegesQuery,
+      coursesQuery,
+      tagsQuery,
+      imagesQuery,
     ]);
 
     return {
       totalPapers: papersRes.count ?? 0,
       pendingUploads: pendingRes.count ?? 0,
-      colleges: collegesRes.count ?? 0,
+      colleges: collegeId ? (collegesRes.count ?? 1) : (collegesRes.count ?? 0),
       courses: coursesRes.count ?? 0,
       subjects: tagsRes.count ?? 0,
       totalPages: imagesRes.count ?? 0,

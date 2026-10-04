@@ -45,7 +45,7 @@ export async function getPaperQuestions(paperId: string): Promise<PaperQuestion[
  */
 export async function getQuestionHistory(
   paperSlugOrName: string,
-  currentPaperId?: string
+  _currentPaperId?: string
 ): Promise<{ topic: string; questions: PaperQuestion[]; appearancesCount: number; years: number[] }[]> {
   try {
     const { data, error } = await supabase

@@ -1,10 +1,7 @@
 import {
-  AlertTriangle,
   Clock,
-  ExternalLink,
   Mail,
   RefreshCw,
-  Shield,
   ShieldCheck,
   Terminal,
 } from "lucide-react";

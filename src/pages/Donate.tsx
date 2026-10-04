@@ -54,7 +54,7 @@ export default function Donate() {
   const toast = useToast();
   const navigate = useNavigate();
   const [settings, setSettings] = useState<DonationSettings | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [, setLoading] = useState(true);
   const [selectedAmount, setSelectedAmount] = useState<number | "custom">(100);
   const [customAmount, setCustomAmount] = useState("");
   const [copied, setCopied] = useState(false);

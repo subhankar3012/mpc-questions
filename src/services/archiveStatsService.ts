@@ -28,21 +28,33 @@ export interface ProgrammeGroup {
  * Fetch centralized, database-driven archive statistics directly from Supabase.
  * Uses lightweight COUNT and metadata queries.
  */
-export async function getArchiveStats(): Promise<ArchiveStats> {
+export async function getArchiveStats(collegeId?: string): Promise<ArchiveStats> {
   try {
+    let papersCountQuery = supabase
+      .from("question_papers")
+      .select("*", { count: "exact", head: true })
+      .eq("status", "approved");
+
+    let coursesCountQuery = supabase
+      .from("courses")
+      .select("*", { count: "exact", head: true })
+      .eq("is_active", true);
+
+    let sessionsQuery = supabase
+      .from("question_papers")
+      .select("year, exam_type")
+      .eq("status", "approved");
+
+    if (collegeId) {
+      papersCountQuery = papersCountQuery.eq("college_id", collegeId);
+      coursesCountQuery = coursesCountQuery.eq("college_id", collegeId);
+      sessionsQuery = sessionsQuery.eq("college_id", collegeId);
+    }
+
     const [papersCountRes, coursesCountRes, sessionsRes] = await Promise.all([
-      supabase
-        .from("question_papers")
-        .select("*", { count: "exact", head: true })
-        .eq("status", "approved"),
-      supabase
-        .from("courses")
-        .select("*", { count: "exact", head: true })
-        .eq("is_active", true),
-      supabase
-        .from("question_papers")
-        .select("year, exam_type")
-        .eq("status", "approved"),
+      papersCountQuery,
+      coursesCountQuery,
+      sessionsQuery,
     ]);
 
     const totalPapers = papersCountRes.count ?? 0;

@@ -1,11 +1,10 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { BookOpen, Calendar, ChevronRight, Download, FileText, Filter, GraduationCap, Home, Search, Sparkles } from "lucide-react";
+import { BookOpen, ChevronRight, FileText, Home, Search } from "lucide-react";
 import { Container, Page } from "@/components/Layout";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { useQuery } from "@/hooks/useQuery";
 import { getQuestions } from "@/services/api";
-import type { QuestionPaper } from "@/types";
 
 export default function QuestionPapersDirectory() {
   const { year: paramYear, subject: paramSubject } = useParams();

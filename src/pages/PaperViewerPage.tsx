@@ -13,7 +13,7 @@ import { usePageMeta } from "@/hooks/usePageMeta";
 import { useQuery } from "@/hooks/useQuery";
 import { useUserLibrary } from "@/hooks/useUserLibrary";
 import { resolvePageSrc } from "@/lib/paperImage";
-import { ApiError, downloadPaper, getQuestion, getQuestions } from "@/services/api";
+import { downloadPaper, getQuestion, getQuestions } from "@/services/api";
 import { recordRecentlyViewed } from "@/services/userLibraryService";
 import { getCanonicalUrl } from "@/config/routes";
 import { ExtractedQuestionsSection } from "@/components/ExtractedQuestionsSection";
@@ -244,13 +244,21 @@ export default function PaperViewerPage() {
                 <span>HOME</span>
               </Link>
               <span>/</span>
+              {p.college && (
+                <>
+                  <Link to={`/questions?college=${p.collegeId || ""}`} className="hover:text-[#2563EB] transition-colors">
+                    {p.college}
+                  </Link>
+                  <span>/</span>
+                </>
+              )}
               <Link to="/questions" className="hover:text-[#2563EB] transition-colors">
                 QUESTION BANK
               </Link>
               {p.course && (
                 <>
                   <span>/</span>
-                  <Link to={`/questions?course=${p.courseId}`} className="hover:text-[#2563EB] transition-colors">
+                  <Link to={`/questions?course=${p.courseId}&college=${p.collegeId || ""}`} className="hover:text-[#2563EB] transition-colors">
                     {p.course}
                   </Link>
                 </>
@@ -289,12 +297,12 @@ export default function PaperViewerPage() {
 
           <div className="flex flex-col md:flex-row md:items-start justify-between gap-6">
             <div>
-              {/* Top Tag: QUESTION PAPER / 2025 / BCA */}
+              {/* Top Tag: QUESTION PAPER / COLLEGE / YEAR / COURSE */}
               <div className="inline-flex items-center gap-2 rounded-xl border border-[#D9DEE5] bg-white px-3 py-1 font-mono text-xs font-bold text-[#081C2C] shadow-2xs mb-3">
                 <BrandLogo variant="symbol" className="h-4 w-4 object-contain" />
-                <span>QUESTION PAPER / {p.year} / {p.course}</span>
+                <span>QUESTION PAPER / {p.college || "MPC"} / {p.year} / {p.course}</span>
                 <span className="text-[#CBD5E1]">|</span>
-                <span className="text-[#667085]">BARIPADA ARCHIVE</span>
+                <span className="text-[#667085]">ARCHIVE</span>
               </div>
 
               {/* Question Paper Title */}
@@ -304,6 +312,11 @@ export default function PaperViewerPage() {
 
               {/* Separate metadata */}
               <div className="mt-4 flex flex-wrap items-center gap-2 sm:gap-2.5 text-xs">
+                <div className="inline-flex items-center gap-1.5 rounded-lg border border-[#D9DEE5] bg-white px-2.5 py-1 font-mono text-[#081C2C] shadow-2xs">
+                  <span className="text-[#667085]">College:</span>
+                  <span className="font-bold">{p.college || "MPC Autonomous College"}</span>
+                </div>
+
                 <div className="inline-flex items-center gap-1.5 rounded-lg border border-[#D9DEE5] bg-white px-2.5 py-1 font-mono text-[#081C2C] shadow-2xs">
                   <span className="text-[#667085]">Paper:</span>
                   <span className="font-bold">{p.paperName || p.subject}</span>

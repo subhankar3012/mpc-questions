@@ -21,6 +21,7 @@ const archiveLinks = [
 ];
 
 const academicLinks = [
+  { to: "/colleges", label: "Colleges Directory" },
   { to: "/courses", label: "Courses & Syllabus" },
   { to: "/docs", label: "Documentation & Guides" },
   { to: "/upload", label: "Contribute Paper" },

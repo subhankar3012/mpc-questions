@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/Button";
 import { Modal } from "@/components/Modal";
+import { CollegeSelector } from "@/components/CollegeSelector";
 import { PaperViewer } from "@/components/PaperViewer";
 import { ErrorState, PaperRowSkeleton } from "@/components/States";
 import { useToast } from "@/components/Toast";
@@ -29,6 +30,7 @@ export default function PendingUploads() {
   const examTypesQuery = useQuery(getExamTypes);
   const toast = useToast();
 
+  const [selectedCollege, setSelectedCollege] = useState("");
   const [preview, setPreview] = useState<PendingUpload | null>(null);
   const [editing, setEditing] = useState<PendingUpload | null>(null);
   const [editForm, setEditForm] = useState({
@@ -59,6 +61,10 @@ export default function PendingUploads() {
   }, [uploads]);
 
   const list = uploads.data ?? [];
+  const filteredList = useMemo(() => {
+    if (!selectedCollege) return list;
+    return list.filter((u) => u.collegeId === selectedCollege);
+  }, [list, selectedCollege]);
   const courses = coursesQuery.data ?? [];
   const examTypes = examTypesQuery.data ?? ["Regular", "Back", "Mid Semester", "Improvement"];
 
@@ -280,15 +286,36 @@ export default function PendingUploads() {
         )}
       </AnimatePresence>
 
+      {/* College Scope Filter */}
+      <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
+        <div className="w-full sm:w-64">
+          <CollegeSelector
+            value={selectedCollege}
+            onChange={(val) => setSelectedCollege(val)}
+            includeAllOption={true}
+            allOptionLabel="All Colleges"
+            label="College Scope"
+            placeholder="All Colleges"
+          />
+        </div>
+        <div className="font-mono text-xs text-[#667085]">
+          Showing {filteredList.length} of {list.length} pending submissions
+        </div>
+      </div>
+
       {uploads.error ? (
         <ErrorState error={uploads.error} onRetry={uploads.retry} />
       ) : uploads.loading ? (
         <PaperRowSkeleton count={5} />
-      ) : list.length === 0 ? (
+      ) : filteredList.length === 0 ? (
         <div className="rounded-md border border-line bg-white py-12 text-center text-xs text-muted">
           <Inbox className="mx-auto h-6 w-6 text-muted mb-2" aria-hidden />
           <p className="font-semibold text-ink">All caught up</p>
-          <p className="text-muted mt-0.5">No uploads waiting for review.</p>
+          <p className="text-muted mt-0.5">
+            {selectedCollege
+              ? "No pending submissions for the selected college."
+              : "No uploads waiting for review."}
+          </p>
         </div>
       ) : (
         <div className="overflow-hidden rounded-md border border-line bg-white shadow-2xs">
@@ -305,7 +332,7 @@ export default function PendingUploads() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-line">
-                {list.map((u) => (
+                {filteredList.map((u) => (
                   <tr key={u.id} className="hover:bg-[#faf9f6]">
                     <td className="px-4 py-3 font-semibold text-ink">{u.college || "MPC"}</td>
                     <td className="px-4 py-3">

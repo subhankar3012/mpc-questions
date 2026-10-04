@@ -30,6 +30,7 @@ export type ErrorCategory =
 export type ErrorContext =
   | "question_paper_load"
   | "course_load"
+  | "college_load"
   | "search"
   | "upload"
   | "download"
@@ -459,6 +460,32 @@ function buildSafeUserMessage(
       actionLabel: "Try Again",
       secondaryActionLabel: "Browse All Programmes",
       secondaryActionUrl: "/courses",
+      statusCode,
+    };
+  }
+
+  if (context === "college_load") {
+    if (category === "NOT_FOUND") {
+      return {
+        category,
+        title: "College not found",
+        message: "We couldn't find this college or institution in the archive directory.",
+        referenceId,
+        canRetry: false,
+        actionLabel: "View All Colleges",
+        secondaryActionUrl: "/colleges",
+        statusCode: 404,
+      };
+    }
+    return {
+      category: "SERVICE_UNAVAILABLE",
+      title: "Colleges directory unavailable",
+      message: "Something went wrong while loading college details. Please try again.",
+      referenceId,
+      canRetry: true,
+      actionLabel: "Try Again",
+      secondaryActionLabel: "View All Colleges",
+      secondaryActionUrl: "/colleges",
       statusCode,
     };
   }

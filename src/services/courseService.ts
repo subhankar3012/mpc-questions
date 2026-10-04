@@ -74,10 +74,28 @@ export async function getSubjectTypes(): Promise<SubjectType[]> {
   ];
 }
 
+export interface CourseQueryOptions {
+  collegeId?: string;
+  courseTypeId?: string;
+  subjectTypeId?: string;
+  search?: string;
+  isActive?: boolean;
+}
+
 /**
- * Fetch Courses with optional filtering
+ * Fetch Courses with optional college, degree, stream and keyword filtering.
+ * Backward-compatible with previous getCourses(collegeId?: string) signature.
  */
-export const getCourses = async (collegeId?: string): Promise<Course[]> => {
+export const getCourses = async (
+  optionsOrCollegeId?: string | CourseQueryOptions
+): Promise<Course[]> => {
+  const options: CourseQueryOptions =
+    typeof optionsOrCollegeId === "string"
+      ? { collegeId: optionsOrCollegeId }
+      : optionsOrCollegeId || {};
+
+  const { collegeId, courseTypeId, subjectTypeId, search, isActive = true } = options;
+
   try {
     let query = supabase
       .from("courses")
@@ -94,28 +112,69 @@ export const getCourses = async (collegeId?: string): Promise<Course[]> => {
         description,
         duration_semesters,
         is_active,
-        colleges ( name, short_name )
-      `)
-      .eq("is_active", true)
-      .order("sort_order");
+        colleges ( id, name, short_name, slug ),
+        course_types ( id, name, slug ),
+        subject_types ( id, name, slug )
+      `);
 
-    const { data, error } = await query;
+    if (isActive) {
+      query = query.eq("is_active", true);
+    }
+    if (collegeId) {
+      query = query.eq("college_id", collegeId);
+    }
+    if (courseTypeId) {
+      query = query.eq("course_type_id", courseTypeId);
+    }
+    if (subjectTypeId) {
+      query = query.eq("subject_type_id", subjectTypeId);
+    }
+    if (search && search.trim()) {
+      const q = search.trim();
+      query = query.or(`name.ilike.%${q}%,short_name.ilike.%${q}%,slug.ilike.%${q}%`);
+    }
+
+    const { data, error } = await query.order("sort_order");
     if (!error && data && data.length > 0) {
-      return data.map((c: any) => ({
-        id: c.slug || c.id,
-        code: c.short_name || c.slug?.toUpperCase() || "COURSE",
-        name: c.name,
-        semesters: c.duration_semesters || 6,
-        durationSemesters: c.duration_semesters || 6,
-        collegeId: c.college_id,
-        college: c.colleges?.short_name || "MPC",
-        courseTypeId: c.course_type_id,
-        subjectTypeId: c.subject_type_id,
-        mode: c.mode || "Regular",
-        sortOrder: c.sort_order || 0,
-        slug: c.slug,
-        isActive: c.is_active,
-      }));
+      return data.map((c: any) => {
+        const collegeObj = Array.isArray(c.colleges) ? c.colleges[0] : c.colleges;
+        const ctObj = Array.isArray(c.course_types) ? c.course_types[0] : c.course_types;
+        const stObj = Array.isArray(c.subject_types) ? c.subject_types[0] : c.subject_types;
+
+        return {
+          id: c.slug || c.id,
+          code: c.short_name || c.slug?.toUpperCase() || "COURSE",
+          name: c.name,
+          semesters: c.duration_semesters || 6,
+          durationSemesters: c.duration_semesters || 6,
+          collegeId: c.college_id,
+          college: collegeObj?.short_name || collegeObj?.name || "MPC",
+          courseTypeId: c.course_type_id,
+          subjectTypeId: c.subject_type_id,
+          mode: c.mode || "Regular",
+          sortOrder: c.sort_order || 0,
+          slug: c.slug,
+          isActive: c.is_active,
+          courseType: ctObj
+            ? {
+                id: ctObj.id,
+                name: ctObj.name,
+                slug: ctObj.slug,
+                sortOrder: ctObj.sort_order || 0,
+                isActive: ctObj.is_active ?? true,
+              }
+            : undefined,
+          subjectType: stObj
+            ? {
+                id: stObj.id,
+                name: stObj.name,
+                slug: stObj.slug,
+                sortOrder: stObj.sort_order || 0,
+                isActive: stObj.is_active ?? true,
+              }
+            : undefined,
+        };
+      });
     }
   } catch (err) {
     console.warn("[CourseService] Supabase courses fallback to local store:", err);
@@ -131,26 +190,31 @@ export const getCourses = async (collegeId?: string): Promise<Course[]> => {
 /**
  * Fetch Semesters for a specific course
  */
-export async function getSemesters(courseIdOrSlug: string): Promise<Semester[]> {
+export async function getSemesters(courseIdOrSlug: string, collegeId?: string): Promise<Semester[]> {
   if (!courseIdOrSlug) return [];
   try {
     let query = supabase
       .from("courses")
-      .select("id, duration_semesters");
+      .select("id, duration_semesters, college_id");
 
     const cleanId = sanitizeSlugOrCode(courseIdOrSlug);
     query = isUuid(courseIdOrSlug)
       ? query.eq("id", courseIdOrSlug)
       : query.or(`slug.ilike.${cleanId},short_name.ilike.${cleanId}`);
 
+    if (collegeId) {
+      query = query.eq("college_id", collegeId);
+    }
+
     const { data: courseData } = await query.maybeSingle();
 
     if (courseData) {
       const { data, error } = await supabase
         .from("semesters")
-        .select("id, course_id, semester_number, name, sort_order, is_active")
+        .select("id, course_id, semester_number, name, sort_order, is_active, is_archived")
         .eq("course_id", courseData.id)
         .eq("is_active", true)
+        .eq("is_archived", false)
         .order("semester_number");
 
       if (!error && data && data.length > 0) {
@@ -161,6 +225,7 @@ export async function getSemesters(courseIdOrSlug: string): Promise<Semester[]> 
           name: s.name || `Semester ${s.semester_number}`,
           sortOrder: s.sort_order,
           isActive: s.is_active,
+          isArchived: s.is_archived ?? false,
         }));
       }
 
@@ -172,6 +237,7 @@ export async function getSemesters(courseIdOrSlug: string): Promise<Semester[]> 
         name: `Semester ${i + 1}`,
         sortOrder: i + 1,
         isActive: true,
+        isArchived: false,
       }));
     }
   } catch (err) {
@@ -187,10 +253,14 @@ export async function getSemesters(courseIdOrSlug: string): Promise<Semester[]> 
     name: `Semester ${i + 1}`,
     sortOrder: i + 1,
     isActive: true,
+    isArchived: false,
   }));
 }
 
-export const getCourse = async (id: string): Promise<Course> => {
+/**
+ * Fetch a single course by id or slug, with optional college scoping
+ */
+export const getCourse = async (id: string, collegeId?: string): Promise<Course> => {
   try {
     let query = supabase
       .from("courses")
@@ -204,27 +274,57 @@ export const getCourse = async (id: string): Promise<Course> => {
         slug,
         mode,
         duration_semesters,
-        colleges ( short_name )
+        colleges ( id, name, short_name, slug ),
+        course_types ( id, name, slug ),
+        subject_types ( id, name, slug )
       `);
 
     const cleanId = sanitizeSlugOrCode(id);
     query = isUuid(id)
       ? query.eq("id", id)
       : query.or(`slug.ilike.${cleanId},short_name.ilike.${cleanId}`);
+
+    if (collegeId) {
+      query = query.eq("college_id", collegeId);
+    }
+
     const { data, error } = await query.maybeSingle();
 
     if (!error && data) {
+      const row: any = data;
+      const collegeObj = Array.isArray(row.colleges) ? row.colleges[0] : row.colleges;
+      const ctObj = Array.isArray(row.course_types) ? row.course_types[0] : row.course_types;
+      const stObj = Array.isArray(row.subject_types) ? row.subject_types[0] : row.subject_types;
+
       return {
-        id: data.slug || data.id,
-        code: data.short_name || data.slug?.toUpperCase() || "COURSE",
-        name: data.name,
-        slug: data.slug,
-        mode: data.mode || "Regular",
-        courseTypeId: data.course_type_id,
-        subjectTypeId: data.subject_type_id,
-        semesters: data.duration_semesters || 6,
-        collegeId: data.college_id,
-        college: data.colleges?.short_name || "MPC",
+        id: row.slug || row.id,
+        code: row.short_name || row.slug?.toUpperCase() || "COURSE",
+        name: row.name,
+        slug: row.slug,
+        mode: row.mode || "Regular",
+        courseTypeId: row.course_type_id,
+        subjectTypeId: row.subject_type_id,
+        semesters: row.duration_semesters || 6,
+        collegeId: row.college_id,
+        college: collegeObj?.short_name || collegeObj?.name || "MPC",
+        courseType: ctObj
+          ? {
+              id: ctObj.id,
+              name: ctObj.name,
+              slug: ctObj.slug,
+              sortOrder: ctObj.sort_order || 0,
+              isActive: ctObj.is_active ?? true,
+            }
+          : undefined,
+        subjectType: stObj
+          ? {
+              id: stObj.id,
+              name: stObj.name,
+              slug: stObj.slug,
+              sortOrder: stObj.sort_order || 0,
+              isActive: stObj.is_active ?? true,
+            }
+          : undefined,
       };
     }
   } catch (err) {
@@ -236,14 +336,32 @@ export const getCourse = async (id: string): Promise<Course> => {
   return delay(c);
 };
 
-export async function addCourse(code: string, name: string, semesters: number, collegeId = "mpc"): Promise<Course> {
+/**
+ * Scoped lookup by College ID + Course Slug
+ */
+export const getCourseBySlug = async (params: {
+  collegeId: string;
+  slug: string;
+}): Promise<Course> => {
+  return getCourse(params.slug, params.collegeId);
+};
+
+export async function addCourse(
+  code: string,
+  name: string,
+  semesters: number,
+  collegeId: string
+): Promise<Course> {
+  if (!collegeId || !collegeId.trim()) {
+    throw new Error("College is required for this operation.");
+  }
   await delay(null, 100);
   const course: Course = {
     id: slugify(code),
     code: code.toUpperCase().trim(),
     name: name.trim(),
     semesters,
-    collegeId,
+    collegeId: collegeId.trim(),
   };
   store.update((db) => {
     db.courses = [...db.courses, course];

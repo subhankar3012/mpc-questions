@@ -1,6 +1,7 @@
 import { Calendar, Pencil, Plus, Trash2 } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Modal } from "@/components/Modal";
+import { CollegeSelector } from "@/components/CollegeSelector";
 import { DangerousActionModal } from "@/components/admin/DangerousActionModal";
 import { Skeleton } from "@/components/States";
 import { useToast } from "@/components/Toast";
@@ -18,9 +19,13 @@ import { AdminHeading } from "./AdminLayout";
 
 export default function ManageSemesters() {
   const toast = useToast();
+  const [selectedCollege, setSelectedCollege] = useState("");
   const [selectedCourse, setSelectedCourse] = useState("");
 
-  const coursesQuery = useQuery(getAdminCourses);
+  const coursesQuery = useQuery(
+    () => getAdminCourses(selectedCollege || undefined),
+    [selectedCollege]
+  );
   const semestersQuery = useQuery(
     () => getAdminSemesters(selectedCourse || undefined),
     [selectedCourse]
@@ -35,14 +40,21 @@ export default function ManageSemesters() {
   const [busy, setBusy] = useState(false);
 
   // Form fields
+  const [modalCollege, setModalCollege] = useState("");
   const [courseId, setCourseId] = useState("");
   const [semesterNumber, setSemesterNumber] = useState<number>(1);
   const [name, setName] = useState("");
   const [sortOrder, setSortOrder] = useState<number>(1);
   const [isActive, setIsActive] = useState(true);
 
+  const modalCoursesQuery = useQuery(
+    () => (modalCollege ? getAdminCourses(modalCollege) : Promise.resolve([])),
+    [modalCollege]
+  );
+
   const openCreate = () => {
-    setCourseId(selectedCourse || courses[0]?.id || "");
+    setModalCollege(selectedCollege || "");
+    setCourseId(selectedCourse || "");
     setSemesterNumber(1);
     setName("Semester 1");
     setSortOrder(1);
@@ -52,6 +64,8 @@ export default function ManageSemesters() {
 
   const openEdit = (s: AdminSemester) => {
     setEditing(s);
+    const matchedCourse = courses.find((c) => c.id === s.courseId);
+    setModalCollege(matchedCourse?.collegeId || selectedCollege || "");
     setCourseId(s.courseId);
     setSemesterNumber(s.semesterNumber);
     setName(s.name);
@@ -149,23 +163,41 @@ export default function ManageSemesters() {
         }
       />
 
-      {/* Filter by course */}
-      <div className="mb-5 flex flex-wrap items-center gap-3">
-        <label className="text-xs font-bold text-[#081C2C] uppercase tracking-wider">
-          Filter by Course:
-        </label>
-        <select
-          value={selectedCourse}
-          onChange={(e) => setSelectedCourse(e.target.value)}
-          className="rounded-lg border border-[#D9DEE5] bg-white px-3 py-1.5 text-xs text-[#081C2C] focus:border-[#2563EB] focus:outline-none focus:ring-1 focus:ring-[#2563EB]"
-        >
-          <option value="">All Courses ({semesters.length} Semesters)</option>
-          {courses.map((c) => (
-            <option key={c.id} value={c.id}>
-              {c.shortName}: {c.name}
+      {/* Cascading Filter: College -> Course */}
+      <div className="mb-5 flex flex-wrap items-end gap-3">
+        <div className="w-full sm:w-64">
+          <CollegeSelector
+            value={selectedCollege}
+            onChange={(val) => {
+              setSelectedCollege(val);
+              setSelectedCourse("");
+            }}
+            includeAllOption={true}
+            allOptionLabel="All Colleges"
+            label="College Scope"
+            placeholder="All Colleges"
+          />
+        </div>
+
+        <div className="w-full sm:w-64">
+          <label className="block font-mono text-[11px] font-bold uppercase tracking-wider text-[#081C2C] mb-1.5">
+            Course Scope
+          </label>
+          <select
+            value={selectedCourse}
+            onChange={(e) => setSelectedCourse(e.target.value)}
+            className="h-10.5 w-full rounded-xl border border-[#D9DEE5] bg-white px-3 py-2 text-xs text-[#081C2C] focus:border-[#2563EB] focus:outline-none focus:ring-1 focus:ring-[#2563EB]"
+          >
+            <option value="">
+              {selectedCollege ? "All Courses in Selected College" : "All Courses"} ({semesters.length} Semesters)
             </option>
-          ))}
-        </select>
+            {courses.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.shortName}: {c.name}
+              </option>
+            ))}
+          </select>
+        </div>
       </div>
 
       {semestersQuery.loading ? (
@@ -248,16 +280,30 @@ export default function ManageSemesters() {
       >
         <form onSubmit={handleSave} className="space-y-4 pt-2">
           <div>
+            <CollegeSelector
+              value={modalCollege}
+              onChange={(val) => {
+                setModalCollege(val);
+                setCourseId("");
+              }}
+              required={true}
+              label="Associated College *"
+              placeholder="Select college..."
+            />
+          </div>
+
+          <div>
             <label className="block text-xs font-bold text-[#081C2C] uppercase tracking-wider mb-1.5">
               Associated Course *
             </label>
             <select
               value={courseId}
               onChange={(e) => setCourseId(e.target.value)}
-              className="w-full rounded-lg border border-[#D9DEE5] bg-white px-3 py-2 text-sm text-[#081C2C] focus:border-[#2563EB] focus:outline-none focus:ring-1 focus:ring-[#2563EB]"
+              disabled={!modalCollege}
+              className="w-full rounded-lg border border-[#D9DEE5] bg-white px-3 py-2 text-sm text-[#081C2C] focus:border-[#2563EB] focus:outline-none focus:ring-1 focus:ring-[#2563EB] disabled:bg-gray-100 disabled:cursor-not-allowed"
             >
-              <option value="">Select course...</option>
-              {courses.map((c) => (
+              <option value="">{modalCollege ? "Select course..." : "Select college first..."}</option>
+              {(modalCollege ? (modalCoursesQuery.data ?? []) : courses).map((c) => (
                 <option key={c.id} value={c.id}>
                   {c.shortName}: {c.name}
                 </option>

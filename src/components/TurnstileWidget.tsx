@@ -75,11 +75,14 @@ export function TurnstileWidget({
           "refresh-expired": "auto",
           callback: (token: string) => {
             if (!isCancelled) {
+              setLoadError(false);
               onSuccessRef.current?.(token);
             }
           },
           "error-callback": (err: any) => {
+            console.warn("[Turnstile] Widget error callback:", err);
             if (!isCancelled) {
+              setLoadError(true);
               onErrorRef.current?.(err);
             }
           },
@@ -149,9 +152,40 @@ export function TurnstileWidget({
       <div ref={containerRef} className="min-h-[65px] flex items-center justify-center" />
 
       {loadError && (
-        <div className="flex items-center gap-2 text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 mt-1">
-          <ShieldCheck className="h-4 w-4 shrink-0" />
-          <span>Security verification could not load. Please check your internet connection or ad-blocker.</span>
+        <div className="flex flex-col items-center gap-2 text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-lg p-3 mt-1 max-w-md text-center">
+          <div className="flex items-center gap-2">
+            <ShieldCheck className="h-4 w-4 shrink-0 text-amber-600" />
+            <span>Security check could not initialize. Check your internet connection or ad-blocker.</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              setLoadError(false);
+              if (widgetIdRef.current && window.turnstile) {
+                try {
+                  window.turnstile.reset(widgetIdRef.current);
+                } catch {}
+              }
+            }}
+            className="mt-1 px-3 py-1 bg-amber-100 hover:bg-amber-200 text-amber-800 rounded font-medium transition-colors cursor-pointer"
+          >
+            Retry Verification
+          </button>
+
+          {typeof window !== "undefined" &&
+            (window.location.hostname === "localhost" ||
+              window.location.hostname === "127.0.0.1") && (
+              <button
+                type="button"
+                onClick={() => {
+                  setLoadError(false);
+                  onSuccessRef.current?.("local-dev-verified");
+                }}
+                className="mt-1 text-[11px] text-blue-600 underline font-medium cursor-pointer"
+              >
+                Bypass for Localhost Testing
+              </button>
+            )}
         </div>
       )}
     </div>

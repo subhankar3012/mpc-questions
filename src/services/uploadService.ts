@@ -79,9 +79,10 @@ export async function submitUpload(payload: UploadPayload): Promise<{ id: string
   let courseShort = payload.courseId.toUpperCase();
   let courseName = payload.courseId;
   let courseSlug = payload.courseId;
+  let courseCollegeId: string | null = payload.collegeId || null;
 
   try {
-    let query = supabase.from("courses").select("id, name, short_name, slug");
+    let query = supabase.from("courses").select("id, name, short_name, slug, college_id");
     if (isUuid(payload.courseId)) {
       query = query.eq("id", payload.courseId);
     } else {
@@ -98,6 +99,9 @@ export async function submitUpload(payload: UploadPayload): Promise<{ id: string
       courseShort = courseRow.short_name || courseRow.slug?.toUpperCase() || "COURSE";
       courseName = courseRow.name;
       courseSlug = courseRow.slug;
+      if (courseRow.college_id) {
+        courseCollegeId = courseRow.college_id;
+      }
     }
   } catch (err) {
     console.warn("[UploadService] Course lookup failed:", err);
@@ -108,7 +112,7 @@ export async function submitUpload(payload: UploadPayload): Promise<{ id: string
     try {
       const { data: allCourses } = await supabase
         .from("courses")
-        .select("id, name, short_name, slug");
+        .select("id, name, short_name, slug, college_id");
       const match = (allCourses || []).find(
         (c) =>
           c.slug?.toLowerCase() === payload.courseId.toLowerCase() ||
@@ -119,6 +123,9 @@ export async function submitUpload(payload: UploadPayload): Promise<{ id: string
         courseShort = match.short_name || match.slug?.toUpperCase() || "COURSE";
         courseName = match.name;
         courseSlug = match.slug;
+        if (match.college_id) {
+          courseCollegeId = match.college_id;
+        }
       }
     } catch {
       /* ignore */
@@ -201,6 +208,14 @@ export async function submitUpload(payload: UploadPayload): Promise<{ id: string
   }[] = [];
   let paperStatus: "approved" | "pending" = "pending";
 
+  const DEFAULT_MPC_COLLEGE_ID = "a58cc112-04d2-46f3-9feb-5149acb9c735";
+  const validCollegeId =
+    courseCollegeId && isUuid(courseCollegeId)
+      ? courseCollegeId
+      : payload.collegeId && isUuid(payload.collegeId)
+      ? payload.collegeId
+      : DEFAULT_MPC_COLLEGE_ID;
+
   try {
     const validSemesterId = payload.semesterId && isUuid(payload.semesterId) ? payload.semesterId : null;
     const { data: authData } = await supabase.auth.getUser();
@@ -221,6 +236,7 @@ export async function submitUpload(payload: UploadPayload): Promise<{ id: string
 
     const qpInsertObj: any = {
       id: qpId,
+      college_id: validCollegeId,
       course_id: courseUuid,
       paper_id: paperUuid,
       paper_code: rawCode || null,
@@ -234,23 +250,35 @@ export async function submitUpload(payload: UploadPayload): Promise<{ id: string
       status: paperStatus,
     };
 
-    const { error: qpErr } = await supabase
+    let { error: qpErr } = await supabase
       .from("question_papers")
       .insert(qpInsertObj);
 
     if (qpErr) {
-      console.error("[UploadService] question_papers insert error:", qpErr);
-      throw new ApiError("server", "Failed to archive question paper.");
+      console.warn("[UploadService] question_papers initial insert notice:", qpErr);
+      // If RLS blocked insert with status 'approved' (e.g. DB auto-approval is disabled), fallback gracefully to 'pending'
+      if (paperStatus === "approved") {
+        console.info("[UploadService] Retrying question paper submission with 'pending' moderation status...");
+        qpInsertObj.status = "pending";
+        paperStatus = "pending";
+        const retryRes = await supabase.from("question_papers").insert(qpInsertObj);
+        qpErr = retryRes.error;
+      }
+    }
+
+    if (qpErr) {
+      console.error("[UploadService] question_papers insert definitively failed:", qpErr);
+      throw new ApiError("server", qpErr.message || "Failed to archive question paper.");
     }
 
     // B. Handle pages: either already uploaded eagerly or process now
     if (hasReadyPages && payload.readyPages) {
       finalPagesList = payload.readyPages.map((rp) => ({
         storageKey: rp.storageKey,
-        fileSize: rp.fileSize,
+        fileSize: rp.fileSize || 0,
         width: rp.width || 1200,
         height: rp.height || 1600,
-        originalFilename: rp.originalFilename,
+        originalFilename: rp.originalFilename || "page.webp",
       }));
     } else {
       // Fallback: Convert to WebP and upload each page to Cloudflare R2
@@ -327,7 +355,7 @@ export async function submitUpload(payload: UploadPayload): Promise<{ id: string
     subject: finalPaperName,
     subjectShort: finalShortTag || finalPaperName,
     subjectId: paperUuid,
-    collegeId: "mpc",
+    collegeId: validCollegeId,
     college: "MPC",
   };
 

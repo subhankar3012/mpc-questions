@@ -2,8 +2,6 @@ import {
   ArrowLeft,
   ArrowRight,
   BookOpen,
-  Check,
-  ChevronDown,
   Filter,
   Home,
   RotateCcw,
@@ -16,6 +14,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { BrandLogo } from "@/components/BrandLogo";
 import { Container, Page } from "@/components/Layout";
+import { CollegeSelector } from "@/components/CollegeSelector";
 import { PaperList } from "@/components/PaperRow";
 import { ErrorState, PaperRowSkeleton } from "@/components/States";
 import { usePageMeta } from "@/hooks/usePageMeta";
@@ -23,6 +22,7 @@ import { useQuery } from "@/hooks/useQuery";
 import { normalizeError, type NormalizedError } from "@/lib/errorHandler";
 import {
   executeSmartSearch,
+  getColleges,
   getCourses,
   getExamTypes,
   getSmartSuggestions,
@@ -49,6 +49,7 @@ export default function Search() {
 
   // URL state
   const rawQ = params.get("q") ?? "";
+  const rawCollege = params.get("college") ?? "";
   const rawCourse = params.get("course") ?? "";
   const rawSem = params.get("sem") ?? "";
   const rawYear = params.get("year") ?? "";
@@ -56,6 +57,7 @@ export default function Search() {
 
   // Local state
   const [searchTerm, setSearchTerm] = useState(rawQ);
+  const [selectedCollege, setSelectedCollege] = useState(rawCollege);
   const [selectedCourse, setSelectedCourse] = useState(rawCourse);
   const [selectedSem, setSelectedSem] = useState(rawSem);
   const [selectedYear, setSelectedYear] = useState(rawYear);
@@ -65,7 +67,6 @@ export default function Search() {
   const [suggestions, setSuggestions] = useState<SmartSuggestion[]>([]);
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [didYouMean, setDidYouMean] = useState<string | undefined>();
-  const [activeSuggestionIdx, setActiveSuggestionIdx] = useState(-1);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const suggestionsBoxRef = useRef<HTMLDivElement>(null);
 
@@ -73,27 +74,28 @@ export default function Search() {
   const [papers, setPapers] = useState<QuestionPaper[]>([]);
   const [totalCount, setTotalCount] = useState<number>(0);
   const [loading, setLoading] = useState(false);
-  const [hasSearched, setHasSearched] = useState(false);
   const [searchError, setSearchError] = useState<NormalizedError | null>(null);
 
   // Filter metadata
+  const collegesQuery = useQuery(getColleges);
   const coursesQuery = useQuery(getCourses);
   const yearsQuery = useQuery(getYears);
   const examTypesQuery = useQuery(getExamTypes);
 
   usePageMeta(
     rawQ ? `Search: "${rawQ}"` : "Search Question Bank",
-    "Smart search across MPC Autonomous College question papers with typo tolerance, paper tags, and academic filters."
+    "Smart search across participating college question papers with typo tolerance, paper tags, and academic filters."
   );
 
   // Sync internal state when URL changes externally
   useEffect(() => {
     setSearchTerm(rawQ);
+    setSelectedCollege(rawCollege);
     setSelectedCourse(rawCourse);
     setSelectedSem(rawSem);
     setSelectedYear(rawYear);
     setSelectedExam(rawExam);
-  }, [rawQ, rawCourse, rawSem, rawYear, rawExam]);
+  }, [rawQ, rawCollege, rawCourse, rawSem, rawYear, rawExam]);
 
   // Update URL helper
   const updateUrl = (updates: Record<string, string | undefined>) => {
@@ -146,6 +148,7 @@ export default function Search() {
 
     executeSmartSearch({
       query: searchTerm.trim(),
+      collegeId: selectedCollege || undefined,
       course: selectedCourse || undefined,
       semester: semNum,
       year: yearNum,
@@ -160,7 +163,6 @@ export default function Search() {
           if (res.didYouMean) {
             setDidYouMean(res.didYouMean);
           }
-          setHasSearched(true);
           setLoading(false);
         }
       })
@@ -170,7 +172,6 @@ export default function Search() {
           setSearchError(normalized);
           setPapers([]);
           setTotalCount(0);
-          setHasSearched(true);
           setLoading(false);
         }
       });
@@ -178,7 +179,7 @@ export default function Search() {
     return () => {
       isCancelled = true;
     };
-  }, [searchTerm, selectedCourse, selectedSem, selectedYear, selectedExam]);
+  }, [searchTerm, selectedCollege, selectedCourse, selectedSem, selectedYear, selectedExam]);
 
   // Close suggestions when clicking outside
   useEffect(() => {
@@ -216,6 +217,7 @@ export default function Search() {
 
   const handleResetFilters = () => {
     setSearchTerm("");
+    setSelectedCollege("");
     setSelectedCourse("");
     setSelectedSem("");
     setSelectedYear("");
@@ -224,7 +226,7 @@ export default function Search() {
   };
 
   const hasActiveFilters = Boolean(
-    searchTerm.trim() || selectedCourse || selectedSem || selectedYear || selectedExam
+    searchTerm.trim() || selectedCollege || selectedCourse || selectedSem || selectedYear || selectedExam
   );
 
   return (
@@ -446,8 +448,25 @@ export default function Search() {
             )}
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-            {/* 1. Programme / Course */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-3">
+            {/* 1. College */}
+            <div>
+              <CollegeSelector
+                value={selectedCollege}
+                onChange={(val, matchedCol) => {
+                  const slugOrId = matchedCol?.slug || val;
+                  setSelectedCollege(slugOrId);
+                  setSelectedCourse("");
+                  updateUrl({ college: slugOrId || undefined, course: undefined });
+                }}
+                includeAllOption={true}
+                allOptionLabel="All Colleges"
+                label="College"
+                placeholder="All Colleges"
+              />
+            </div>
+
+            {/* 2. Programme / Course */}
             <div>
               <label className="block font-mono text-[11px] font-bold text-[#667085] uppercase tracking-wider mb-1">
                 Programme
@@ -461,11 +480,19 @@ export default function Search() {
                 className="w-full rounded-xl border border-[#D9DEE5] bg-[#F7F7F4] px-3 py-2 text-xs font-semibold text-[#081C2C] focus:border-[#2563EB] focus:bg-white focus:outline-none"
               >
                 <option value="">All Programmes</option>
-                {(coursesQuery.data ?? []).map((c) => (
-                  <option key={c.id} value={c.slug}>
-                    {c.code && c.code !== c.name ? `${c.code}: ${c.name}` : c.name}
-                  </option>
-                ))}
+                {(coursesQuery.data ?? [])
+                  .filter((c) => {
+                    if (!selectedCollege) return true;
+                    const matchedCol = collegesQuery.data?.find(
+                      (col) => col.slug === selectedCollege || col.id === selectedCollege
+                    );
+                    return c.collegeId === matchedCol?.id || c.collegeId === selectedCollege;
+                  })
+                  .map((c) => (
+                    <option key={c.id} value={c.slug}>
+                      {c.code && c.code !== c.name ? `${c.code}: ${c.name}` : c.name}
+                    </option>
+                  ))}
               </select>
             </div>
 
@@ -641,7 +668,7 @@ export default function Search() {
             </div>
           </div>
         ) : (
-          <PaperList papers={papers} showCollege={false} />
+          <PaperList papers={papers} showCollege={!selectedCollege} />
         )}
       </Container>
     </Page>

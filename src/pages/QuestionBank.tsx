@@ -1,7 +1,7 @@
 import { ArrowLeft, ArrowRight, ArrowUpDown, Bookmark, BookmarkCheck, Clock, Home, Search, Trash2, X } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { FilterBar, type FilterValues } from "@/components/FilterBar";
+import { FilterBar, EMPTY_FILTERS, type FilterValues } from "@/components/FilterBar";
 import { Container, Page } from "@/components/Layout";
 import { EmptyState, ErrorState, PaperRowSkeleton } from "@/components/States";
 import { useToast } from "@/components/Toast";
@@ -9,7 +9,19 @@ import { usePageMeta } from "@/hooks/usePageMeta";
 import { useQuery } from "@/hooks/useQuery";
 import { useUserLibrary } from "@/hooks/useUserLibrary";
 import { paperUrl } from "@/lib/format";
-import { getColleges, getCourses, getExamTypes, getQuestions, getSubjects, getYears } from "@/services/api";
+import {
+  getColleges,
+  getCourses,
+  getExamTypes,
+  getQuestions,
+  getSubjectTypes,
+  getSubjects,
+  getYears,
+} from "@/services/api";
+import {
+  getAcademicCategoriesForDegree,
+  getDegreeTypes,
+} from "@/services/academicStructureService";
 import type { QuestionPaper } from "@/types";
 import { cn } from "@/utils/cn";
 
@@ -48,6 +60,8 @@ export default function QuestionBank() {
 
   const values: FilterValues = {
     college: params.get("college") ?? "",
+    courseType: params.get("degree") || params.get("courseType") || "",
+    subjectType: params.get("stream") || params.get("subjectType") || "",
     course: params.get("course") ?? "",
     semester: params.get("semester") ?? "",
     subject: params.get("subject") ?? "",
@@ -56,7 +70,29 @@ export default function QuestionBank() {
   };
 
   const collegesQuery = useQuery(getColleges);
-  const coursesQuery = useQuery(() => getCourses(values.college || undefined), [values.college]);
+  const degreeTypesQuery = useQuery(
+    () => getDegreeTypes({ collegeId: values.college || undefined }),
+    [values.college]
+  );
+  const streamsQuery = useQuery(
+    () =>
+      values.college && values.courseType
+        ? getAcademicCategoriesForDegree({
+            collegeId: values.college,
+            courseTypeId: values.courseType,
+          })
+        : getSubjectTypes(),
+    [values.college, values.courseType]
+  );
+  const coursesQuery = useQuery(
+    () =>
+      getCourses({
+        collegeId: values.college || undefined,
+        courseTypeId: values.courseType || undefined,
+        subjectTypeId: values.subjectType || undefined,
+      }),
+    [values.college, values.courseType, values.subjectType]
+  );
   const subjectsQuery = useQuery(
     () =>
       values.course
@@ -75,13 +111,24 @@ export default function QuestionBank() {
     () =>
       getQuestions({
         college: values.college || undefined,
+        courseType: values.courseType || undefined,
+        subjectType: values.subjectType || undefined,
         course: values.course || undefined,
         semester: values.semester ? Number(values.semester) : undefined,
         subject: values.subject || undefined,
         year: values.year ? Number(values.year) : undefined,
         examType: values.examType || undefined,
       }),
-    [values.college, values.course, values.semester, values.subject, values.year, values.examType],
+    [
+      values.college,
+      values.courseType,
+      values.subjectType,
+      values.course,
+      values.semester,
+      values.subject,
+      values.year,
+      values.examType,
+    ],
   );
 
   usePageMeta(
@@ -92,6 +139,8 @@ export default function QuestionBank() {
   const handleFilterChange = (nextValues: FilterValues) => {
     const next = new URLSearchParams();
     if (nextValues.college) next.set("college", nextValues.college);
+    if (nextValues.courseType) next.set("degree", nextValues.courseType);
+    if (nextValues.subjectType) next.set("stream", nextValues.subjectType);
     if (nextValues.course) next.set("course", nextValues.course);
     if (nextValues.semester) next.set("semester", nextValues.semester);
     if (nextValues.subject) next.set("subject", nextValues.subject);
@@ -306,6 +355,8 @@ export default function QuestionBank() {
                 values={values}
                 onChange={handleFilterChange}
                 colleges={collegesQuery.data ?? []}
+                degreeTypes={degreeTypesQuery.data ?? []}
+                streams={streamsQuery.data ?? []}
                 courses={coursesQuery.data ?? []}
                 subjects={subjectsQuery.data ?? []}
                 examTypes={examTypesQuery.data ?? []}
@@ -336,7 +387,7 @@ export default function QuestionBank() {
                 >
                   <option value="newest">Newest First</option>
                   <option value="oldest">Oldest First</option>
-                  <option value="subject">Subject A–Z</option>
+                  <option value="subject">Subject A-Z</option>
                 </select>
               </div>
             </div>
@@ -356,7 +407,7 @@ export default function QuestionBank() {
                 actionTo="/upload"
                 onSecondaryAction={() => {
                   setSearchTerm("");
-                  handleFilterChange({ college: "", course: "", semester: "", subject: "", year: "", examType: "" });
+                  handleFilterChange(EMPTY_FILTERS);
                 }}
                 secondaryActionLabel="Clear All Filters"
               />
@@ -680,8 +731,10 @@ export default function QuestionBank() {
                           onClick={(e) => {
                             e.preventDefault();
                             e.stopPropagation();
-                            const nowSaved = toggleSave({
+                            const savedPaper: QuestionPaper = {
                               id: paper.id,
+                              paperId: paper.id,
+                              status: "approved",
                               title: paper.title,
                               paperName: paper.paperName || paper.title,
                               subject: paper.subject,
@@ -697,7 +750,8 @@ export default function QuestionBank() {
                               collegeId: "mpc",
                               uploadedAt: new Date(paper.timestamp).toISOString(),
                               pages: [],
-                            });
+                            };
+                            const nowSaved = toggleSave(savedPaper);
                             toast(nowSaved ? "Paper saved to bookmarks" : "Paper removed from bookmarks");
                           }}
                           className={cn(

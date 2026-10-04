@@ -110,6 +110,7 @@ function renderHtmlPage({
   ogImage = `${SITE_URL}/pwa-512x512.png`,
   robots = "index, follow",
   jsonLd,
+  metaRefresh,
   bodyContent,
   cssTag,
   scriptTag,
@@ -120,6 +121,7 @@ function renderHtmlPage({
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    ${metaRefresh ? `<meta http-equiv="refresh" content="${escapeHtml(metaRefresh)}" />` : ""}
     <title>${escapeHtml(title)}</title>
     <meta name="description" content="${escapeHtml(description)}" />
     <meta name="robots" content="${escapeHtml(robots)}" />
@@ -188,6 +190,7 @@ function renderSiteHeader() {
           <span class="font-extrabold text-[#081C2C] text-lg tracking-tight">MPC QUESTIONS</span>
         </a>
         <nav class="flex items-center gap-1.5 text-xs font-mono font-bold">
+          <a href="/colleges" class="px-3.5 py-1.5 rounded-lg text-[#4B5563] hover:text-[#081C2C] hover:bg-[#E5E9EF]/80 transition-all">COLLEGES</a>
           <a href="/questions" class="px-3.5 py-1.5 rounded-lg text-[#4B5563] hover:text-[#081C2C] hover:bg-[#E5E9EF]/80 transition-all">QUESTION BANK</a>
           <a href="/courses" class="px-3.5 py-1.5 rounded-lg text-[#4B5563] hover:text-[#081C2C] hover:bg-[#E5E9EF]/80 transition-all">COURSES</a>
           <a href="/upload" class="px-3.5 py-1.5 rounded-lg text-[#4B5563] hover:text-[#081C2C] hover:bg-[#E5E9EF]/80 transition-all">UPLOAD</a>
@@ -219,18 +222,29 @@ async function main() {
   const { cssTag, scriptTag } = extractAssetTags(baseIndexHtml);
 
   // 1. Fetch live public data
-  console.log("[SSG] Fetching public question papers and courses from Supabase...");
+  console.log("[SSG] Fetching public academic hierarchy from Supabase...");
+  const rawColleges = await fetchFromSupabase(
+    "colleges?select=id,name,short_name,slug,description,city,district,state,is_active&is_active=eq.true"
+  );
+  const rawCourseTypes = await fetchFromSupabase(
+    "course_types?select=id,name,slug,college_id,sort_order,is_active&is_active=eq.true"
+  );
+  const rawSubjectTypes = await fetchFromSupabase(
+    "subject_types?select=id,name,slug,college_id,course_type_id,sort_order,is_active&is_active=eq.true"
+  );
+  const rawCourses = await fetchFromSupabase(
+    "courses?select=id,college_id,course_type_id,subject_type_id,name,short_name,slug,description,duration_semesters,is_active,mode,sort_order&is_active=eq.true"
+  );
   const rawPapers = await fetchFromSupabase(
-    "question_papers?select=id,title,year,exam_type,semester,paper_code,created_at,uploaded_by_name,courses(id,name,short_name,slug),papers(id,name,slug,short_tag),paper_images(id,page_number,storage_key,ocr_text),paper_questions(id,question_number,sub_question,question_text,marks,page_number,topic,tags)&status=eq.approved"
+    "question_papers?select=id,college_id,course_id,paper_id,title,year,exam_type,semester,paper_code,created_at,uploaded_by_name,courses(id,name,short_name,slug),papers(id,name,slug,short_tag),paper_images(id,page_number,storage_key,ocr_text),paper_questions(id,question_number,sub_question,question_text,marks,page_number,topic,tags)&status=eq.approved"
   );
 
-  const rawCourses = await fetchFromSupabase("courses?select=id,name,short_name,slug,description,is_active&is_active=eq.true");
-
-  console.log(`[SSG] Loaded ${rawPapers.length} question papers, ${rawCourses.length} active courses.`);
+  console.log(`[SSG] Loaded ${rawColleges.length} colleges, ${rawCourseTypes.length} degree types, ${rawSubjectTypes.length} streams, ${rawCourses.length} active courses, ${rawPapers.length} question papers.`);
 
   // Base indexable sitemap URLs (Clean, canonical, without trailing slash except root)
   const sitemapUrls = [
     { loc: `${SITE_URL}/`, priority: "1.0", changefreq: "daily" },
+    { loc: `${SITE_URL}/colleges`, priority: "0.9", changefreq: "weekly" },
     { loc: `${SITE_URL}/questions`, priority: "0.9", changefreq: "daily" },
     { loc: `${SITE_URL}/courses`, priority: "0.8", changefreq: "weekly" },
     { loc: `${SITE_URL}/question-papers`, priority: "0.8", changefreq: "daily" },
@@ -577,84 +591,656 @@ async function main() {
   });
   writePage("courses", coursesCatalogHtml);
 
-  // 5. Generate Prerendered HTML for each /courses/:courseSlug
-  console.log(`[SSG] Prerendering ${rawCourses.length} course detail pages...`);
-  rawCourses.forEach(c => {
-    const coursePapers = rawPapers.filter(p => p.courses?.slug === c.slug || p.courses?.id === c.id || p.course_id === c.id);
-    const courseName = c.name;
-    const courseShort = c.short_name || c.name;
+  // 5. Generate Multi-College Prerendered Hierarchy
+  console.log("[SSG] Prerendering multi-college academic hierarchy...");
 
-    const courseJsonLd = {
-      "@context": "https://schema.org",
-      "@type": "BreadcrumbList",
-      "itemListElement": [
-        { "@type": "ListItem", "position": 1, "name": "Home", "item": `${SITE_URL}/` },
-        { "@type": "ListItem", "position": 2, "name": "Courses", "item": `${SITE_URL}/courses` },
-        { "@type": "ListItem", "position": 3, "name": `${courseShort} Question Papers`, "item": `${SITE_URL}/courses/${c.slug}` }
-      ]
-    };
+  // 5A. Prerender /colleges Directory
+  const collegesDirectoryHtml = renderHtmlPage({
+    title: "Participating Colleges & Institutes | MPC Questions",
+    description: "Browse participating colleges and institutes with verified previous-year question papers, degree programmes, and examination archives.",
+    canonicalUrl: `${SITE_URL}/colleges`,
+    bodyContent: `
+      ${renderSiteHeader()}
+      <main class="py-10 sm:py-14 max-w-6xl mx-auto px-4 sm:px-6">
+        <nav class="flex items-center gap-2 text-xs font-mono text-[#667085] mb-6" aria-label="Breadcrumb">
+          <a href="/" class="hover:text-[#2563EB]">HOME</a>
+          <span>/</span>
+          <span class="font-bold text-[#081C2C]">COLLEGES</span>
+        </nav>
+        <div class="border-b border-[#D9DEE5] pb-8 mb-8">
+          <span class="inline-block rounded-full bg-blue-50 border border-blue-200 px-3 py-1 font-mono text-xs font-bold text-[#2563EB] mb-3">
+            INSTITUTIONAL DIRECTORY
+          </span>
+          <h1 class="text-3xl sm:text-4xl font-extrabold text-[#081C2C] tracking-tight">
+            Participating Colleges & Institutes
+          </h1>
+          <p class="mt-2 text-base text-[#4B5563] max-w-3xl">
+            Select a college or university to access its curated question papers, degree tracks, and semester examinations.
+          </p>
+        </div>
 
-    const courseHtml = renderHtmlPage({
-      title: `${courseName} Question Papers | MPC Questions`,
-      description: `Browse authentic ${courseName} (${courseShort}) question papers by semester, subject, year, and exam type at MPC Autonomous College, Baripada.`,
-      canonicalUrl: `${SITE_URL}/courses/${c.slug}`,
-      jsonLd: courseJsonLd,
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          ${rawColleges.map(col => {
+            const colCourses = rawCourses.filter(c => c.college_id === col.id);
+            const colPapers = rawPapers.filter(p => p.college_id === col.id || p.courses?.college_id === col.id);
+            return `
+              <article class="bg-white rounded-2xl border border-[#D9DEE5] p-6 shadow-2xs hover:border-[#2563EB] transition-colors flex flex-col justify-between">
+                <div>
+                  <div class="flex items-center justify-between gap-2 mb-3">
+                    <span class="inline-block rounded bg-[#F1F3F5] px-2.5 py-1 text-xs font-mono font-bold text-[#081C2C]">
+                      ${escapeHtml(col.short_name || "COLLEGE")}
+                    </span>
+                    <span class="text-xs font-mono text-[#667085]">
+                      ${escapeHtml(col.city || "")}${col.city && col.state ? ", " : ""}${escapeHtml(col.state || "")}
+                    </span>
+                  </div>
+                  <h2 class="text-xl font-bold text-[#081C2C]">
+                    <a href="/colleges/${col.slug}" class="hover:text-[#2563EB]">${escapeHtml(col.name)}</a>
+                  </h2>
+                  <p class="mt-2 text-xs text-[#667085] leading-relaxed line-clamp-3">
+                    ${escapeHtml(col.description || `Question paper repository for ${col.name}.`)}
+                  </p>
+                </div>
+                <div class="mt-6 pt-4 border-t border-[#F1F3F5] flex items-center justify-between text-xs font-mono">
+                  <span class="text-[#667085]">${colCourses.length} courses • ${colPapers.length} papers</span>
+                  <a href="/colleges/${col.slug}" class="font-bold text-[#2563EB] hover:underline">
+                    EXPLORE →
+                  </a>
+                </div>
+              </article>
+            `;
+          }).join("")}
+        </div>
+      </main>
+      ${renderSiteFooter()}
+    `,
+    cssTag,
+    scriptTag,
+  });
+  writePage("colleges", collegesDirectoryHtml);
+  sitemapUrls.push({ loc: `${SITE_URL}/colleges`, priority: "0.9", changefreq: "weekly" });
+
+  // 5B. Prerender Academic Hierarchy for Each College
+  rawColleges.forEach(col => {
+    const colSlug = col.slug;
+    const colCourses = rawCourses.filter(c => c.college_id === col.id);
+    const colPapers = rawPapers.filter(p => p.college_id === col.id || p.courses?.college_id === col.id);
+
+    // Collect distinct degree types used by this college
+    const colDegreeTypeIds = new Set(colCourses.map(c => c.course_type_id).filter(Boolean));
+    const colDegrees = rawCourseTypes.filter(dt => colDegreeTypeIds.has(dt.id) || dt.college_id === col.id);
+
+    // 1. College Landing Page: /colleges/:collegeSlug
+    const collegeLandingHtml = renderHtmlPage({
+      title: `${col.name} | Question Paper Archive | MPC Questions`,
+      description: `Access authentic previous-year question papers, degree programmes, and semester examinations for ${col.name}.`,
+      canonicalUrl: `${SITE_URL}/colleges/${colSlug}`,
       bodyContent: `
         ${renderSiteHeader()}
         <main class="py-10 sm:py-14 max-w-6xl mx-auto px-4 sm:px-6">
           <nav class="flex items-center gap-2 text-xs font-mono text-[#667085] mb-6" aria-label="Breadcrumb">
             <a href="/" class="hover:text-[#2563EB]">HOME</a>
             <span>/</span>
-            <a href="/courses" class="hover:text-[#2563EB]">COURSES</a>
+            <a href="/colleges" class="hover:text-[#2563EB]">COLLEGES</a>
             <span>/</span>
-            <span class="font-bold text-[#081C2C] uppercase">${escapeHtml(courseShort)}</span>
+            <span class="font-bold text-[#081C2C]">${escapeHtml(col.short_name || col.name)}</span>
           </nav>
+
           <div class="border-b border-[#D9DEE5] pb-8 mb-8">
-            <span class="inline-block rounded-full bg-blue-50 border border-blue-200 px-3 py-1 font-mono text-xs font-bold text-[#2563EB] mb-3">
-              MPC AUTONOMOUS COLLEGE • ARCHIVE
-            </span>
+            <div class="flex flex-wrap items-center gap-2 mb-3">
+              <span class="rounded-full bg-blue-50 border border-blue-200 px-3 py-1 font-mono text-xs font-bold text-[#2563EB]">
+                ${escapeHtml(col.short_name || "COLLEGE")} ARCHIVE
+              </span>
+              ${col.city ? `<span class="rounded-full bg-[#F1F3F5] px-3 py-1 font-mono text-xs text-[#667085]">${escapeHtml(col.city)}, ${escapeHtml(col.state || "")}</span>` : ""}
+            </div>
             <h1 class="text-3xl sm:text-4xl font-extrabold text-[#081C2C] tracking-tight">
-              ${escapeHtml(courseName)} Question Papers
+              ${escapeHtml(col.name)}
             </h1>
             <p class="mt-2 text-base text-[#4B5563] max-w-3xl leading-relaxed">
-              ${escapeHtml(c.description || `Previous year question papers for ${courseName} (${courseShort}) at MPC Autonomous College, Baripada.`)}
+              ${escapeHtml(col.description || `Browse archived examination papers and syllabi for ${col.name}.`)}
             </p>
+            <div class="mt-6 flex flex-wrap gap-4 font-mono text-xs">
+              <span class="rounded-lg bg-white border border-[#D9DEE5] px-3 py-1.5 text-[#081C2C] font-bold">
+                ${colCourses.length} Degree Programmes
+              </span>
+              <span class="rounded-lg bg-white border border-[#D9DEE5] px-3 py-1.5 text-[#081C2C] font-bold">
+                ${colPapers.length} Question Papers Catalogued
+              </span>
+            </div>
           </div>
 
-          <h2 class="text-xl font-bold text-[#081C2C] mb-4">Available Papers (${coursePapers.length})</h2>
-          ${coursePapers.length === 0 ? `
-            <div class="bg-white rounded-2xl border border-[#D9DEE5] p-8 text-center text-sm text-[#667085]">
-              <p>No question papers catalogued for this course yet.</p>
-              <a href="/upload" class="inline-block mt-3 text-xs font-mono font-bold text-[#2563EB] underline">Upload a paper for this course →</a>
-            </div>
-          ` : `
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              ${coursePapers.map(p => `
-                <article class="bg-white rounded-2xl border border-[#D9DEE5] p-5 shadow-2xs flex flex-col justify-between">
-                  <div>
-                    <div class="text-xs font-mono text-[#667085] mb-2 flex justify-between">
-                      <span class="text-[#2563EB] font-bold">Semester ${p.semester || 1}</span>
-                      <span>${p.year} • ${escapeHtml(p.exam_type || "Regular")}</span>
-                    </div>
-                    <h3 class="text-base font-bold text-[#081C2C]">
-                      <a href="/questions/${p.id}" class="hover:text-[#2563EB]">${escapeHtml(p.title)}</a>
+          <!-- Degree Programmes Section -->
+          <div class="mb-10">
+            <h2 class="text-xl font-bold text-[#081C2C] mb-4">Academic Degree Categories</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              ${colDegrees.map(dt => {
+                const dtCourseCount = colCourses.filter(c => c.course_type_id === dt.id).length;
+                return `
+                  <article class="bg-white rounded-2xl border border-[#D9DEE5] p-5 shadow-2xs hover:border-[#2563EB] transition-colors">
+                    <span class="text-xs font-mono font-bold text-[#2563EB] uppercase tracking-wider">${escapeHtml(dt.name)} PROGRAMMES</span>
+                    <h3 class="text-lg font-bold text-[#081C2C] mt-1">
+                      <a href="/colleges/${colSlug}/degrees/${dt.slug}" class="hover:text-[#2563EB]">${escapeHtml(dt.name)} Degree</a>
                     </h3>
-                  </div>
-                  <div class="mt-4 pt-3 border-t border-[#F1F3F5] flex justify-end">
-                    <a href="/questions/${p.id}" class="text-xs font-mono font-bold text-[#2563EB] hover:underline">VIEW PAPER →</a>
-                  </div>
-                </article>
-              `).join("")}
+                    <p class="text-xs text-[#667085] mt-1 font-mono">${dtCourseCount} Course${dtCourseCount === 1 ? "" : "s"}</p>
+                    <div class="mt-4 pt-3 border-t border-[#F1F3F5]">
+                      <a href="/colleges/${colSlug}/degrees/${dt.slug}" class="text-xs font-mono font-bold text-[#2563EB] hover:underline">
+                        EXPLORE ${escapeHtml(dt.name)} →
+                      </a>
+                    </div>
+                  </article>
+                `;
+              }).join("")}
             </div>
-          `}
+          </div>
+
+          <!-- Featured Courses Section -->
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <h2 class="text-xl font-bold text-[#081C2C]">Featured Programmes</h2>
+              <a href="/colleges/${colSlug}/courses" class="text-xs font-mono font-bold text-[#2563EB] hover:underline">
+                VIEW ALL ${colCourses.length} COURSES →
+              </a>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              ${colCourses.slice(0, 6).map(c => {
+                const cPapers = colPapers.filter(p => p.course_id === c.id || p.courses?.slug === c.slug);
+                return `
+                  <article class="bg-white rounded-2xl border border-[#D9DEE5] p-5 shadow-2xs hover:border-[#2563EB] transition-colors flex flex-col justify-between">
+                    <div>
+                      <span class="text-xs font-mono font-bold text-[#667085] mb-1 block">${escapeHtml(c.short_name || c.code || "COURSE")}</span>
+                      <h3 class="text-base font-bold text-[#081C2C]">
+                        <a href="/colleges/${colSlug}/courses/${c.slug}" class="hover:text-[#2563EB]">${escapeHtml(c.name)}</a>
+                      </h3>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-[#F1F3F5] flex items-center justify-between text-xs font-mono">
+                      <span class="text-[#667085]">${cPapers.length} paper(s)</span>
+                      <a href="/colleges/${colSlug}/courses/${c.slug}" class="font-bold text-[#2563EB] hover:underline">
+                        SEMESTERS →
+                      </a>
+                    </div>
+                  </article>
+                `;
+              }).join("")}
+            </div>
+          </div>
         </main>
         ${renderSiteFooter()}
       `,
       cssTag,
       scriptTag,
     });
-    writePage(`courses/${c.slug}`, courseHtml);
-    sitemapUrls.push({ loc: `${SITE_URL}/courses/${c.slug}`, priority: "0.8", changefreq: "weekly" });
+    writePage(`colleges/${colSlug}`, collegeLandingHtml);
+    sitemapUrls.push({ loc: `${SITE_URL}/colleges/${colSlug}`, priority: "0.9", changefreq: "daily" });
+
+    // 2. College Courses Page: /colleges/:collegeSlug/courses
+    const collegeCoursesHtml = renderHtmlPage({
+      title: `Courses & Programmes | ${col.name} | MPC Questions`,
+      description: `Browse all ${colCourses.length} academic courses and programmes at ${col.name}.`,
+      canonicalUrl: `${SITE_URL}/colleges/${colSlug}/courses`,
+      bodyContent: `
+        ${renderSiteHeader()}
+        <main class="py-10 sm:py-14 max-w-6xl mx-auto px-4 sm:px-6">
+          <nav class="flex items-center gap-2 text-xs font-mono text-[#667085] mb-6" aria-label="Breadcrumb">
+            <a href="/" class="hover:text-[#2563EB]">HOME</a>
+            <span>/</span>
+            <a href="/colleges" class="hover:text-[#2563EB]">COLLEGES</a>
+            <span>/</span>
+            <a href="/colleges/${colSlug}" class="hover:text-[#2563EB]">${escapeHtml(col.short_name || col.name)}</a>
+            <span>/</span>
+            <span class="font-bold text-[#081C2C]">COURSES</span>
+          </nav>
+          <div class="border-b border-[#D9DEE5] pb-8 mb-8">
+            <h1 class="text-3xl sm:text-4xl font-extrabold text-[#081C2C] tracking-tight">
+              Programmes at ${escapeHtml(col.name)}
+            </h1>
+            <p class="mt-2 text-base text-[#4B5563] max-w-3xl">
+              Select your course to view question papers organized semester-wise.
+            </p>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            ${colCourses.map(c => {
+              const cPapers = colPapers.filter(p => p.course_id === c.id || p.courses?.slug === c.slug);
+              return `
+                <article class="bg-white rounded-2xl border border-[#D9DEE5] p-6 shadow-2xs hover:border-[#2563EB] transition-colors flex flex-col justify-between">
+                  <div>
+                    <span class="inline-block rounded bg-[#F1F3F5] px-2.5 py-1 text-xs font-mono font-bold text-[#081C2C] mb-3">
+                      ${escapeHtml(c.short_name || c.name)}
+                    </span>
+                    <h2 class="text-lg font-bold text-[#081C2C]">
+                      <a href="/colleges/${colSlug}/courses/${c.slug}" class="hover:text-[#2563EB]">${escapeHtml(c.name)}</a>
+                    </h2>
+                    <p class="mt-2 text-xs text-[#667085] leading-relaxed line-clamp-3">
+                      ${escapeHtml(c.description || `Examination archive for ${c.name} students.`)}
+                    </p>
+                  </div>
+                  <div class="mt-6 pt-4 border-t border-[#F1F3F5] flex items-center justify-between text-xs font-mono">
+                    <span class="text-[#667085]">${cPapers.length} paper(s)</span>
+                    <a href="/colleges/${colSlug}/courses/${c.slug}" class="font-bold text-[#2563EB] hover:underline">
+                      VIEW PAPERS →
+                    </a>
+                  </div>
+                </article>
+              `;
+            }).join("")}
+          </div>
+        </main>
+        ${renderSiteFooter()}
+      `,
+      cssTag,
+      scriptTag,
+    });
+    writePage(`colleges/${colSlug}/courses`, collegeCoursesHtml);
+    sitemapUrls.push({ loc: `${SITE_URL}/colleges/${colSlug}/courses`, priority: "0.8", changefreq: "weekly" });
+
+    // 3. For each Degree Type under this College
+    colDegrees.forEach(dt => {
+      const dtCourses = colCourses.filter(c => c.course_type_id === dt.id);
+      const dtStreamIds = new Set(dtCourses.map(c => c.subject_type_id).filter(Boolean));
+      const dtStreams = rawSubjectTypes.filter(st => dtStreamIds.has(st.id));
+
+      const degreeHtml = renderHtmlPage({
+        title: `${dt.name} Question Papers | ${col.name} | MPC Questions`,
+        description: `Browse ${dt.name} degree courses, streams, and archived examination question papers at ${col.name}.`,
+        canonicalUrl: `${SITE_URL}/colleges/${colSlug}/degrees/${dt.slug}`,
+        bodyContent: `
+          ${renderSiteHeader()}
+          <main class="py-10 sm:py-14 max-w-6xl mx-auto px-4 sm:px-6">
+            <nav class="flex items-center gap-2 text-xs font-mono text-[#667085] mb-6" aria-label="Breadcrumb">
+              <a href="/" class="hover:text-[#2563EB]">HOME</a>
+              <span>/</span>
+              <a href="/colleges" class="hover:text-[#2563EB]">COLLEGES</a>
+              <span>/</span>
+              <a href="/colleges/${colSlug}" class="hover:text-[#2563EB]">${escapeHtml(col.short_name || col.name)}</a>
+              <span>/</span>
+              <span class="font-bold text-[#081C2C] uppercase">${escapeHtml(dt.name)}</span>
+            </nav>
+            <div class="border-b border-[#D9DEE5] pb-8 mb-8">
+              <span class="inline-block rounded-full bg-blue-50 border border-blue-200 px-3 py-1 font-mono text-xs font-bold text-[#2563EB] mb-3">
+                DEGREE CATEGORY • ${escapeHtml(col.short_name || col.name)}
+              </span>
+              <h1 class="text-3xl sm:text-4xl font-extrabold text-[#081C2C] tracking-tight">
+                ${escapeHtml(dt.name)} Programmes
+              </h1>
+              <p class="mt-2 text-base text-[#4B5563] max-w-3xl">
+                Browse academic streams and courses under ${escapeHtml(dt.name)} at ${escapeHtml(col.name)}.
+              </p>
+            </div>
+
+            <!-- Streams list -->
+            ${dtStreams.length > 0 ? `
+              <div class="mb-10">
+                <h2 class="text-xl font-bold text-[#081C2C] mb-4">Academic Streams & Groups</h2>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                  ${dtStreams.map(st => {
+                    const stCourseCount = dtCourses.filter(c => c.subject_type_id === st.id).length;
+                    return `
+                      <article class="bg-white rounded-2xl border border-[#D9DEE5] p-5 shadow-2xs hover:border-[#2563EB] transition-colors">
+                        <span class="text-xs font-mono font-bold text-[#2563EB] uppercase">${escapeHtml(st.name)}</span>
+                        <h3 class="text-base font-bold text-[#081C2C] mt-1">
+                          <a href="/colleges/${colSlug}/degrees/${dt.slug}/streams/${st.slug}" class="hover:text-[#2563EB]">${escapeHtml(st.name)} Stream</a>
+                        </h3>
+                        <p class="text-xs text-[#667085] mt-1 font-mono">${stCourseCount} Programme${stCourseCount === 1 ? "" : "s"}</p>
+                        <div class="mt-3 pt-3 border-t border-[#F1F3F5]">
+                          <a href="/colleges/${colSlug}/degrees/${dt.slug}/streams/${st.slug}" class="text-xs font-mono font-bold text-[#2563EB] hover:underline">
+                            VIEW STREAM →
+                          </a>
+                        </div>
+                      </article>
+                    `;
+                  }).join("")}
+                </div>
+              </div>
+            ` : ""}
+
+            <!-- All Courses under Degree -->
+            <div>
+              <h2 class="text-xl font-bold text-[#081C2C] mb-4">All ${escapeHtml(dt.name)} Courses</h2>
+              <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                ${dtCourses.map(c => `
+                  <article class="bg-white rounded-2xl border border-[#D9DEE5] p-5 shadow-2xs hover:border-[#2563EB] transition-colors">
+                    <span class="text-xs font-mono font-bold text-[#667085] mb-1 block">${escapeHtml(c.short_name || c.code || "COURSE")}</span>
+                    <h3 class="text-base font-bold text-[#081C2C]">
+                      <a href="/colleges/${colSlug}/courses/${c.slug}" class="hover:text-[#2563EB]">${escapeHtml(c.name)}</a>
+                    </h3>
+                    <div class="mt-4 pt-3 border-t border-[#F1F3F5] flex justify-end">
+                      <a href="/colleges/${colSlug}/courses/${c.slug}" class="text-xs font-mono font-bold text-[#2563EB] hover:underline">
+                        SEMESTERS →
+                      </a>
+                    </div>
+                  </article>
+                `).join("")}
+              </div>
+            </div>
+          </main>
+          ${renderSiteFooter()}
+        `,
+        cssTag,
+        scriptTag,
+      });
+      writePage(`colleges/${colSlug}/degrees/${dt.slug}`, degreeHtml);
+      sitemapUrls.push({ loc: `${SITE_URL}/colleges/${colSlug}/degrees/${dt.slug}`, priority: "0.8", changefreq: "weekly" });
+
+      // 4. For each Stream under this Degree
+      dtStreams.forEach(st => {
+        const streamCourses = dtCourses.filter(c => c.subject_type_id === st.id);
+        const streamHtml = renderHtmlPage({
+          title: `${dt.name} ${st.name} | ${col.name} | MPC Questions`,
+          description: `Access ${st.name} programmes and question papers under ${dt.name} at ${col.name}.`,
+          canonicalUrl: `${SITE_URL}/colleges/${colSlug}/degrees/${dt.slug}/streams/${st.slug}`,
+          bodyContent: `
+            ${renderSiteHeader()}
+            <main class="py-10 sm:py-14 max-w-6xl mx-auto px-4 sm:px-6">
+              <nav class="flex items-center gap-2 text-xs font-mono text-[#667085] mb-6" aria-label="Breadcrumb">
+                <a href="/" class="hover:text-[#2563EB]">HOME</a>
+                <span>/</span>
+                <a href="/colleges" class="hover:text-[#2563EB]">COLLEGES</a>
+                <span>/</span>
+                <a href="/colleges/${colSlug}" class="hover:text-[#2563EB]">${escapeHtml(col.short_name || col.name)}</a>
+                <span>/</span>
+                <a href="/colleges/${colSlug}/degrees/${dt.slug}" class="hover:text-[#2563EB]">${escapeHtml(dt.name)}</a>
+                <span>/</span>
+                <span class="font-bold text-[#081C2C] uppercase">${escapeHtml(st.name)}</span>
+              </nav>
+              <div class="border-b border-[#D9DEE5] pb-8 mb-8">
+                <h1 class="text-3xl sm:text-4xl font-extrabold text-[#081C2C] tracking-tight">
+                  ${escapeHtml(dt.name)} ${escapeHtml(st.name)}
+                </h1>
+                <p class="mt-2 text-base text-[#4B5563] max-w-3xl">
+                  Programmes catalogued under ${escapeHtml(st.name)} stream at ${escapeHtml(col.name)}.
+                </p>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                ${streamCourses.map(c => `
+                  <article class="bg-white rounded-2xl border border-[#D9DEE5] p-5 shadow-2xs hover:border-[#2563EB] transition-colors">
+                    <span class="text-xs font-mono font-bold text-[#667085] mb-1 block">${escapeHtml(c.short_name || c.code || "COURSE")}</span>
+                    <h3 class="text-base font-bold text-[#081C2C]">
+                      <a href="/colleges/${colSlug}/courses/${c.slug}" class="hover:text-[#2563EB]">${escapeHtml(c.name)}</a>
+                    </h3>
+                    <div class="mt-4 pt-3 border-t border-[#F1F3F5] flex justify-end">
+                      <a href="/colleges/${colSlug}/courses/${c.slug}" class="text-xs font-mono font-bold text-[#2563EB] hover:underline">
+                        SEMESTERS →
+                      </a>
+                    </div>
+                  </article>
+                `).join("")}
+              </div>
+            </main>
+            ${renderSiteFooter()}
+          `,
+          cssTag,
+          scriptTag,
+        });
+        writePage(`colleges/${colSlug}/degrees/${dt.slug}/streams/${st.slug}`, streamHtml);
+        sitemapUrls.push({ loc: `${SITE_URL}/colleges/${colSlug}/degrees/${dt.slug}/streams/${st.slug}`, priority: "0.8", changefreq: "weekly" });
+      });
+    });
+
+    // 5. For each Course under this College
+    colCourses.forEach(c => {
+      const coursePapers = colPapers.filter(p => p.course_id === c.id || p.courses?.slug === c.slug || p.courses?.id === c.id);
+      const courseName = c.name;
+      const courseShort = c.short_name || c.name;
+      const duration = c.duration_semesters || 6;
+
+      // Canonical College Course Page: /colleges/:collegeSlug/courses/:courseSlug
+      const collegeCourseHtml = renderHtmlPage({
+        title: `${courseName} Question Papers | ${col.name} | MPC Questions`,
+        description: `Browse authentic ${courseName} (${courseShort}) question papers by semester, subject, year, and exam type at ${col.name}.`,
+        canonicalUrl: `${SITE_URL}/colleges/${colSlug}/courses/${c.slug}`,
+        bodyContent: `
+          ${renderSiteHeader()}
+          <main class="py-10 sm:py-14 max-w-6xl mx-auto px-4 sm:px-6">
+            <nav class="flex items-center gap-2 text-xs font-mono text-[#667085] mb-6" aria-label="Breadcrumb">
+              <a href="/" class="hover:text-[#2563EB]">HOME</a>
+              <span>/</span>
+              <a href="/colleges" class="hover:text-[#2563EB]">COLLEGES</a>
+              <span>/</span>
+              <a href="/colleges/${colSlug}" class="hover:text-[#2563EB]">${escapeHtml(col.short_name || col.name)}</a>
+              <span>/</span>
+              <a href="/colleges/${colSlug}/courses" class="hover:text-[#2563EB]">COURSES</a>
+              <span>/</span>
+              <span class="font-bold text-[#081C2C] uppercase">${escapeHtml(courseShort)}</span>
+            </nav>
+            <div class="border-b border-[#D9DEE5] pb-8 mb-8">
+              <span class="inline-block rounded-full bg-blue-50 border border-blue-200 px-3 py-1 font-mono text-xs font-bold text-[#2563EB] mb-3">
+                ${escapeHtml(col.short_name || "COLLEGE")} • ACADEMIC ARCHIVE
+              </span>
+              <h1 class="text-3xl sm:text-4xl font-extrabold text-[#081C2C] tracking-tight">
+                ${escapeHtml(courseName)} Question Papers
+              </h1>
+              <p class="mt-2 text-base text-[#4B5563] max-w-3xl leading-relaxed">
+                ${escapeHtml(c.description || `Previous year question papers for ${courseName} (${courseShort}) at ${col.name}.`)}
+              </p>
+            </div>
+
+            <!-- Semesters Navigation Grid -->
+            <h2 class="text-xl font-bold text-[#081C2C] mb-4">Semesters Breakdown</h2>
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 mb-8">
+              ${Array.from({ length: duration }, (_, i) => i + 1).map(semNum => {
+                const semPapers = coursePapers.filter(p => p.semester === semNum);
+                return `
+                  <a href="/colleges/${colSlug}/courses/${c.slug}/semester/${semNum}" class="bg-white rounded-xl border border-[#D9DEE5] p-3 text-center shadow-2xs hover:border-[#2563EB] hover:text-[#2563EB] transition-colors">
+                    <span class="block font-bold text-sm text-[#081C2C]">Semester ${semNum}</span>
+                    <span class="block text-xs font-mono text-[#667085] mt-1">${semPapers.length} paper(s)</span>
+                  </a>
+                `;
+              }).join("")}
+            </div>
+
+            <h2 class="text-xl font-bold text-[#081C2C] mb-4">Catalogued Papers (${coursePapers.length})</h2>
+            ${coursePapers.length === 0 ? `
+              <div class="bg-white rounded-2xl border border-[#D9DEE5] p-8 text-center text-sm text-[#667085]">
+                <p>No question papers catalogued for this course yet.</p>
+                <a href="/upload" class="inline-block mt-3 text-xs font-mono font-bold text-[#2563EB] underline">Upload a paper for this course →</a>
+              </div>
+            ` : `
+              <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                ${coursePapers.map(p => `
+                  <article class="bg-white rounded-2xl border border-[#D9DEE5] p-5 shadow-2xs flex flex-col justify-between">
+                    <div>
+                      <div class="text-xs font-mono text-[#667085] mb-2 flex justify-between">
+                        <span class="text-[#2563EB] font-bold">Semester ${p.semester || 1}</span>
+                        <span>${p.year} • ${escapeHtml(p.exam_type || "Regular")}</span>
+                      </div>
+                      <h3 class="text-base font-bold text-[#081C2C]">
+                        <a href="/questions/${p.id}" class="hover:text-[#2563EB]">${escapeHtml(p.title)}</a>
+                      </h3>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-[#F1F3F5] flex justify-end">
+                      <a href="/questions/${p.id}" class="text-xs font-mono font-bold text-[#2563EB] hover:underline">VIEW PAPER →</a>
+                    </div>
+                  </article>
+                `).join("")}
+              </div>
+            `}
+          </main>
+          ${renderSiteFooter()}
+        `,
+        cssTag,
+        scriptTag,
+      });
+      writePage(`colleges/${colSlug}/courses/${c.slug}`, collegeCourseHtml);
+      sitemapUrls.push({ loc: `${SITE_URL}/colleges/${colSlug}/courses/${c.slug}`, priority: "0.8", changefreq: "weekly" });
+
+      // Legacy Route Backwards Compatibility: /courses/:courseSlug -> client redirect + canonical to /colleges/:collegeSlug/courses/:courseSlug
+      const legacyCourseHtml = renderHtmlPage({
+        title: `${courseName} Question Papers | ${col.name} | MPC Questions`,
+        description: `Browse authentic ${courseName} question papers at ${col.name}.`,
+        canonicalUrl: `${SITE_URL}/colleges/${colSlug}/courses/${c.slug}`,
+        metaRefresh: `0; url=/colleges/${colSlug}/courses/${c.slug}`,
+        bodyContent: `
+          ${renderSiteHeader()}
+          <main class="py-16 text-center max-w-xl mx-auto px-4">
+            <h1 class="text-2xl font-bold text-[#081C2C]">Redirecting to canonical academic page...</h1>
+            <p class="text-sm text-[#667085] mt-2">
+              Viewing <a href="/colleges/${colSlug}/courses/${c.slug}" class="text-[#2563EB] underline font-bold">${escapeHtml(courseName)} at ${escapeHtml(col.name)}</a>
+            </p>
+          </main>
+          ${renderSiteFooter()}
+        `,
+        cssTag,
+        scriptTag,
+      });
+      writePage(`courses/${c.slug}`, legacyCourseHtml);
+
+      // 6. For each Semester (1..duration) of this Course
+      for (let semNum = 1; semNum <= duration; semNum++) {
+        const semPapers = coursePapers.filter(p => p.semester === semNum);
+        
+        // Distinct subjects in this semester
+        const semSubjectsMap = new Map();
+        semPapers.forEach(p => {
+          const pName = p.papers?.name || p.paper_code || "Subject";
+          const pSlug = p.papers?.slug || slugify(pName);
+          const list = semSubjectsMap.get(pSlug) || [];
+          list.push(p);
+          semSubjectsMap.set(pSlug, list);
+        });
+
+        const semHtml = renderHtmlPage({
+          title: `${courseName} Semester ${semNum} Question Papers | ${col.name} | MPC Questions`,
+          description: `Previous year question papers for ${courseName} (${courseShort}) Semester ${semNum} at ${col.name}.`,
+          canonicalUrl: `${SITE_URL}/colleges/${colSlug}/courses/${c.slug}/semester/${semNum}`,
+          bodyContent: `
+            ${renderSiteHeader()}
+            <main class="py-10 sm:py-14 max-w-6xl mx-auto px-4 sm:px-6">
+              <nav class="flex items-center gap-2 text-xs font-mono text-[#667085] mb-6" aria-label="Breadcrumb">
+                <a href="/" class="hover:text-[#2563EB]">HOME</a>
+                <span>/</span>
+                <a href="/colleges" class="hover:text-[#2563EB]">COLLEGES</a>
+                <span>/</span>
+                <a href="/colleges/${colSlug}" class="hover:text-[#2563EB]">${escapeHtml(col.short_name || col.name)}</a>
+                <span>/</span>
+                <a href="/colleges/${colSlug}/courses/${c.slug}" class="hover:text-[#2563EB]">${escapeHtml(courseShort)}</a>
+                <span>/</span>
+                <span class="font-bold text-[#081C2C]">SEMESTER ${semNum}</span>
+              </nav>
+              <div class="border-b border-[#D9DEE5] pb-8 mb-8">
+                <span class="inline-block rounded-full bg-blue-50 border border-blue-200 px-3 py-1 font-mono text-xs font-bold text-[#2563EB] mb-3">
+                  SEMESTER ${semNum} EXAMINATION PAPERS
+                </span>
+                <h1 class="text-3xl sm:text-4xl font-extrabold text-[#081C2C] tracking-tight">
+                  ${escapeHtml(courseName)} Semester ${semNum}
+                </h1>
+                <p class="mt-2 text-base text-[#4B5563] max-w-3xl">
+                  Subject-wise previous-year question papers for Semester ${semNum} students at ${escapeHtml(col.name)}.
+                </p>
+              </div>
+
+              ${semPapers.length === 0 ? `
+                <div class="bg-white rounded-2xl border border-[#D9DEE5] p-8 text-center text-sm text-[#667085]">
+                  <p>No question papers catalogued for Semester ${semNum} yet.</p>
+                  <a href="/upload" class="inline-block mt-3 text-xs font-mono font-bold text-[#2563EB] underline">Upload a Semester ${semNum} paper →</a>
+                </div>
+              ` : `
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                  ${semPapers.map(p => {
+                    const pName = p.papers?.name || "Subject";
+                    const pSlug = p.papers?.slug || slugify(pName);
+                    return `
+                      <article class="bg-white rounded-2xl border border-[#D9DEE5] p-5 shadow-2xs flex flex-col justify-between">
+                        <div>
+                          <div class="text-xs font-mono text-[#667085] mb-2 flex justify-between">
+                            <span class="text-[#2563EB] font-bold">${escapeHtml(p.paper_code || "Paper")}</span>
+                            <span>${p.year} • ${escapeHtml(p.exam_type || "Regular")}</span>
+                          </div>
+                          <h3 class="text-base font-bold text-[#081C2C]">
+                            <a href="/questions/${p.id}" class="hover:text-[#2563EB]">${escapeHtml(p.title)}</a>
+                          </h3>
+                        </div>
+                        <div class="mt-4 pt-3 border-t border-[#F1F3F5] flex items-center justify-between text-xs font-mono">
+                          <a href="/colleges/${colSlug}/courses/${c.slug}/semester/${semNum}/papers/${pSlug}" class="text-[#667085] hover:text-[#2563EB]">
+                            ALL YEARS
+                          </a>
+                          <a href="/questions/${p.id}" class="font-bold text-[#2563EB] hover:underline">
+                            VIEW PAPER →
+                          </a>
+                        </div>
+                      </article>
+                    `;
+                  }).join("")}
+                </div>
+              `}
+            </main>
+            ${renderSiteFooter()}
+          `,
+          cssTag,
+          scriptTag,
+        });
+        writePage(`colleges/${colSlug}/courses/${c.slug}/semester/${semNum}`, semHtml);
+        sitemapUrls.push({ loc: `${SITE_URL}/colleges/${colSlug}/courses/${c.slug}/semester/${semNum}`, priority: "0.8", changefreq: "weekly" });
+
+        // 7. For each distinct Subject in this Semester
+        semSubjectsMap.forEach((pList, pSlug) => {
+          const firstPaper = pList[0];
+          const paperName = firstPaper.papers?.name || firstPaper.paper_code || "Subject";
+          const paperCode = firstPaper.paper_code || "";
+
+          const subjectPaperHtml = renderHtmlPage({
+            title: `${paperName} | ${courseShort} Semester ${semNum} | ${col.name} | MPC Questions`,
+            description: `Download previous-year question papers for ${paperName} in ${courseName} Semester ${semNum} at ${col.name}.`,
+            canonicalUrl: `${SITE_URL}/colleges/${colSlug}/courses/${c.slug}/semester/${semNum}/papers/${pSlug}`,
+            bodyContent: `
+              ${renderSiteHeader()}
+              <main class="py-10 sm:py-14 max-w-6xl mx-auto px-4 sm:px-6">
+                <nav class="flex items-center gap-2 text-xs font-mono text-[#667085] mb-6" aria-label="Breadcrumb">
+                  <a href="/" class="hover:text-[#2563EB]">HOME</a>
+                  <span>/</span>
+                  <a href="/colleges" class="hover:text-[#2563EB]">COLLEGES</a>
+                  <span>/</span>
+                  <a href="/colleges/${colSlug}" class="hover:text-[#2563EB]">${escapeHtml(col.short_name || col.name)}</a>
+                  <span>/</span>
+                  <a href="/colleges/${colSlug}/courses/${c.slug}" class="hover:text-[#2563EB]">${escapeHtml(courseShort)}</a>
+                  <span>/</span>
+                  <a href="/colleges/${colSlug}/courses/${c.slug}/semester/${semNum}" class="hover:text-[#2563EB]">SEM ${semNum}</a>
+                  <span>/</span>
+                  <span class="font-bold text-[#081C2C] uppercase">${escapeHtml(paperName)}</span>
+                </nav>
+                <div class="border-b border-[#D9DEE5] pb-8 mb-8">
+                  <div class="flex items-center gap-2 mb-3">
+                    ${paperCode ? `<span class="rounded bg-blue-50 border border-blue-200 px-2.5 py-0.5 font-mono text-xs font-bold text-[#2563EB]">${escapeHtml(paperCode)}</span>` : ""}
+                    <span class="rounded bg-[#F1F3F5] px-2.5 py-0.5 font-mono text-xs text-[#667085]">${escapeHtml(courseShort)} Semester ${semNum}</span>
+                  </div>
+                  <h1 class="text-3xl sm:text-4xl font-extrabold text-[#081C2C] tracking-tight">
+                    ${escapeHtml(paperName)} Question Papers
+                  </h1>
+                  <p class="mt-2 text-base text-[#4B5563] max-w-3xl">
+                    Archived examination papers for ${escapeHtml(paperName)} at ${escapeHtml(col.name)}.
+                  </p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                  ${pList.map(p => `
+                    <article class="bg-white rounded-2xl border border-[#D9DEE5] p-5 shadow-2xs flex flex-col justify-between">
+                      <div>
+                        <div class="text-xs font-mono text-[#667085] mb-2 flex justify-between">
+                          <span class="text-[#2563EB] font-bold">Year ${p.year}</span>
+                          <span>${escapeHtml(p.exam_type || "Regular")}</span>
+                        </div>
+                        <h3 class="text-base font-bold text-[#081C2C]">
+                          <a href="/questions/${p.id}" class="hover:text-[#2563EB]">${escapeHtml(p.title)}</a>
+                        </h3>
+                      </div>
+                      <div class="mt-4 pt-3 border-t border-[#F1F3F5] flex justify-end">
+                        <a href="/questions/${p.id}" class="text-xs font-mono font-bold text-[#2563EB] hover:underline">
+                          VIEW PAPER →
+                        </a>
+                      </div>
+                    </article>
+                  `).join("")}
+                </div>
+              </main>
+              ${renderSiteFooter()}
+            `,
+            cssTag,
+            scriptTag,
+          });
+          writePage(`colleges/${colSlug}/courses/${c.slug}/semester/${semNum}/papers/${pSlug}`, subjectPaperHtml);
+          sitemapUrls.push({ loc: `${SITE_URL}/colleges/${colSlug}/courses/${c.slug}/semester/${semNum}/papers/${pSlug}`, priority: "0.8", changefreq: "weekly" });
+        });
+      }
+    });
   });
 
   // 6. Generate Prerendered HTML for /question-papers and /question-papers/:year
@@ -834,42 +1420,157 @@ async function main() {
   });
   writePage("years", yearsIndexHtml);
 
-  // 9. Generate Prerendered HTML for /docs
-  console.log("[SSG] Prerendering /docs knowledge base...");
+  // 9. Generate Prerendered HTML for /docs directory and all individual doc pages
+  console.log("[SSG] Prerendering /docs knowledge base and all documentation articles...");
+  let docsData = null;
+  const docsJsonPath = path.join(ROOT_DIR, "src", "data", "docsContent.json");
+  if (fs.existsSync(docsJsonPath)) {
+    try {
+      docsData = JSON.parse(fs.readFileSync(docsJsonPath, "utf-8"));
+    } catch (e) {
+      console.warn("[SSG] Failed to parse docsContent.json:", e.message);
+    }
+  }
+
+  const docSections = docsData?.sections || [];
+  const docEnhancements = docsData?.enhancements || {};
+
+  function renderDocBlocksToHtml(blocks) {
+    if (!Array.isArray(blocks) || blocks.length === 0) return "";
+    return blocks
+      .map((b) => {
+        switch (b.type) {
+          case "heading": {
+            const id = b.id || slugify(b.text);
+            if (b.level === 3) {
+              return `<h3 id="${escapeHtml(id)}" class="pt-4 text-base sm:text-lg font-bold text-[#081C2C]">${escapeHtml(b.text)}</h3>`;
+            }
+            return `<h2 id="${escapeHtml(id)}" class="pt-6 pb-2 text-xl sm:text-2xl font-extrabold text-[#081C2C] border-b border-[#E5E7EB]">${escapeHtml(b.text)}</h2>`;
+          }
+          case "paragraph": {
+            return `<div class="text-sm sm:text-[15px] text-[#374151] leading-relaxed my-3">${b.text}</div>`;
+          }
+          case "list": {
+            const Tag = b.listType === "ordered" ? "ol" : "ul";
+            const cls = b.listType === "ordered" ? "list-decimal" : "list-disc";
+            return `<${Tag} class="space-y-2 text-sm sm:text-[15px] text-[#374151] pl-6 my-3 ${cls}">${(b.items || [])
+              .map((it) => `<li class="leading-relaxed">${it}</li>`)
+              .join("")}</${Tag}>`;
+          }
+          case "checklist": {
+            return `<div class="space-y-2.5 rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] p-4 text-sm sm:text-[15px] my-4">${(b.items || [])
+              .map(
+                (it) =>
+                  `<div class="flex items-start gap-2.5"><span class="text-[#2563EB] font-bold">✓</span><span class="text-[#1F2937]">${it.text}</span></div>`
+              )
+              .join("")}</div>`;
+          }
+          case "quote": {
+            return `<blockquote class="my-5 rounded-xl border-l-4 border-[#2563EB] bg-[#F7F7F4] p-4 sm:p-5 italic text-[#1F2937]"><p class="text-sm sm:text-base leading-relaxed">"${escapeHtml(b.text)}"</p>${b.author ? `<footer class="mt-2 text-xs font-semibold not-italic text-[#667085]">(${escapeHtml(b.author)})</footer>` : ""}</blockquote>`;
+          }
+          case "callout": {
+            const border =
+              b.calloutType === "warning"
+                ? "border-amber-200 bg-amber-50/70 text-amber-900"
+                : b.calloutType === "tip"
+                ? "border-emerald-200 bg-emerald-50/70 text-emerald-900"
+                : "border-blue-200 bg-blue-50/70 text-blue-900";
+            return `<div class="my-4 rounded-xl border p-4 text-xs sm:text-sm ${border}"><div class="font-bold uppercase tracking-wider text-xs mb-1">${escapeHtml(b.title || "Note")}</div><div class="leading-relaxed">${b.text}</div></div>`;
+          }
+          case "related": {
+            if (!b.items || b.items.length === 0) return "";
+            return `<div class="mt-10 pt-6 border-t border-[#E5E7EB] space-y-3"><h4 class="text-xs font-bold uppercase tracking-wider text-[#667085]">Related Guides & Articles</h4><div class="grid grid-cols-1 sm:grid-cols-2 gap-3">${b.items
+              .map(
+                (it) =>
+                  `<a href="${it.path}" class="block p-4 rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] hover:border-[#2563EB] transition-colors"><span class="text-sm font-bold text-[#081C2C]">${escapeHtml(it.title)}</span><p class="mt-1 text-xs text-[#667085] line-clamp-2">${escapeHtml(it.description || "")}</p></a>`
+              )
+              .join("")}</div></div>`;
+          }
+          default:
+            return "";
+        }
+      })
+      .join("\n");
+  }
+
+  // 9a. /docs Root Directory Page
   const docsHtml = renderHtmlPage({
     title: "Documentation & Academic Guide | MPC Questions",
-    description: "Comprehensive guide to finding, downloading, uploading, and OCR transcribing previous-year question papers for MPC Autonomous College, Baripada.",
+    description: "Everything you need to know about finding, downloading, uploading, and using previous-year question papers on MPC Questions.",
     canonicalUrl: `${SITE_URL}/docs`,
     bodyContent: `
       ${renderSiteHeader()}
-      <main class="py-12 max-w-5xl mx-auto px-4 sm:px-6">
-        <h1 class="text-3xl font-extrabold text-[#081C2C] mb-4">Documentation & Archive Knowledge Base</h1>
-        <p class="text-base text-[#4B5563] leading-relaxed mb-8">
-          Welcome to the official documentation for MPC Questions. This archive provides authentic, free, and unrestricted access to examination papers of MPC Autonomous College, Baripada.
-        </p>
+      <main class="py-10 sm:py-14 max-w-5xl mx-auto px-4 sm:px-6">
+        <nav class="flex items-center gap-2 text-xs font-mono text-[#667085] mb-6" aria-label="Breadcrumb">
+          <a href="/" class="hover:text-[#2563EB]">HOME</a>
+          <span>/</span>
+          <span class="font-bold text-[#081C2C]">DOCS</span>
+        </nav>
+        <div class="max-w-3xl mb-12">
+          <span class="inline-block rounded-full bg-blue-50 border border-blue-200 px-3 py-1 font-mono text-xs font-bold text-[#2563EB] mb-3">
+            ARCHIVE KNOWLEDGE BASE
+          </span>
+          <h1 class="text-3xl sm:text-4xl font-extrabold text-[#081C2C] tracking-tight">
+            Documentation
+          </h1>
+          <p class="mt-3 text-base text-[#4B5563] leading-relaxed">
+            Everything you need to know about finding, uploading, and using previous-year question papers on MPC Questions.
+          </p>
 
-        <section class="space-y-6">
-          <article class="bg-white p-6 rounded-2xl border border-[#D9DEE5]">
-            <h2 class="text-xl font-bold text-[#081C2C]">1. How Question Papers Are Collected</h2>
-            <p class="mt-2 text-sm text-[#4B5563] leading-relaxed">
-              Examination question papers are contributed by students, alumni, and faculty members of MPC Autonomous College after semester examinations conclude. Submissions undergo validation to ensure correct semester, year, and subject attribution.
-            </p>
-          </article>
+          <div class="mt-6 flex flex-wrap items-center gap-2 text-xs font-semibold text-[#4B5563]">
+            <span class="text-[#6B7280] font-mono text-[11px]">Popular Guides:</span>
+            <a href="/docs/uploading-papers/how-to-upload-a-question-paper" class="inline-flex items-center gap-1.5 rounded-lg border border-[#E5E7EB] bg-white px-2.5 py-1 hover:border-[#2563EB] hover:text-[#2563EB]">
+              <span>How to Upload</span>
+            </a>
+            <a href="/docs/finding-question-papers/searching-question-papers" class="inline-flex items-center gap-1.5 rounded-lg border border-[#E5E7EB] bg-white px-2.5 py-1 hover:border-[#2563EB] hover:text-[#2563EB]">
+              <span>Searching Papers</span>
+            </a>
+            <a href="/docs/downloading-papers/zip-downloads" class="inline-flex items-center gap-1.5 rounded-lg border border-[#E5E7EB] bg-white px-2.5 py-1 hover:border-[#2563EB] hover:text-[#2563EB]">
+              <span>ZIP Downloads</span>
+            </a>
+            <a href="/docs/help-and-community/faq" class="inline-flex items-center gap-1.5 rounded-lg border border-[#E5E7EB] bg-white px-2.5 py-1 hover:border-[#2563EB] hover:text-[#2563EB]">
+              <span>FAQ</span>
+            </a>
+          </div>
+        </div>
 
-          <article class="bg-white p-6 rounded-2xl border border-[#D9DEE5]">
-            <h2 class="text-xl font-bold text-[#081C2C]">2. Multi-Page High-Definition Scans & Cloudflare R2</h2>
-            <p class="mt-2 text-sm text-[#4B5563] leading-relaxed">
-              All question papers are converted to high-clarity WebP format and served directly via Cloudflare R2 content delivery networks. Students can zoom, pan, view full-screen, or download all pages bundled in a high-speed ZIP file.
-            </p>
-          </article>
-
-          <article class="bg-white p-6 rounded-2xl border border-[#D9DEE5]">
-            <h2 class="text-xl font-bold text-[#081C2C]">3. OCR Text Extraction & AI Readability</h2>
-            <p class="mt-2 text-sm text-[#4B5563] leading-relaxed">
-              Each examination paper is transcribed using optical character recognition (OCR) and catalogued into structured question items. This enables full-text search, topic categorization, and allows accessibility tools and AI crawlers to parse questions directly from HTML text.
-            </p>
-          </article>
-        </section>
+        <div class="space-y-12 border-t border-[#D9DEE5] pt-10">
+          ${docSections
+            .map((sec) => {
+              const docsInSec = sec.docs || [];
+              if (docsInSec.length === 0) return "";
+              return `
+                <section class="scroll-mt-24">
+                  <div class="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1 border-b border-[#E5E7EB] pb-3 mb-4">
+                    <div>
+                      <h2 class="font-mono text-xs font-bold uppercase tracking-wider text-[#2563EB]">
+                        ${escapeHtml(sec.title)}
+                      </h2>
+                      ${sec.description ? `<p class="mt-1 text-xs sm:text-sm text-[#4B5563]">${escapeHtml(sec.description)}</p>` : ""}
+                    </div>
+                    <span class="font-mono text-[11px] text-[#9CA3AF] shrink-0">
+                      ${docsInSec.length} ${docsInSec.length === 1 ? "article" : "articles"}
+                    </span>
+                  </div>
+                  <div class="divide-y divide-[#F1F3F5]">
+                    ${docsInSec
+                      .map(
+                        (d) => `
+                        <article class="py-3 px-2 rounded-xl hover:bg-white transition-colors">
+                          <h3 class="text-sm sm:text-base font-bold text-[#081C2C]">
+                            <a href="/docs/${sec.slug}/${d.slug}" class="hover:text-[#2563EB] transition-colors">${escapeHtml(d.title)}</a>
+                          </h3>
+                          ${d.description ? `<p class="text-xs text-[#6B7280] mt-1">${escapeHtml(d.description)}</p>` : ""}
+                        </article>
+                      `
+                      )
+                      .join("")}
+                  </div>
+                </section>
+              `;
+            })
+            .join("")}
+        </div>
       </main>
       ${renderSiteFooter()}
     `,
@@ -877,6 +1578,129 @@ async function main() {
     scriptTag,
   });
   writePage("docs", docsHtml);
+
+  // 9b. All Individual /docs/:sectionSlug/:docSlug Pages
+  const flattenedDocs = [];
+  for (const s of docSections) {
+    for (const d of s.docs || []) {
+      flattenedDocs.push({ doc: d, section: s });
+    }
+  }
+
+  flattenedDocs.forEach(({ doc, section }, index) => {
+    const prev = index > 0 ? flattenedDocs[index - 1] : null;
+    const next = index < flattenedDocs.length - 1 ? flattenedDocs[index + 1] : null;
+    const blocks = docEnhancements[doc.slug] || [];
+    const articleHtml = renderDocBlocksToHtml(blocks);
+
+    const docDetailHtml = renderHtmlPage({
+      title: `${doc.title} | Documentation | MPC Questions`,
+      description: doc.description || `Comprehensive guide on ${doc.title} for MPC Questions.`,
+      canonicalUrl: `${SITE_URL}/docs/${section.slug}/${doc.slug}`,
+      bodyContent: `
+        ${renderSiteHeader()}
+        <main class="py-8 sm:py-12 max-w-6xl mx-auto px-4 sm:px-6">
+          <nav class="flex items-center gap-2 text-xs font-mono text-[#667085] mb-6" aria-label="Breadcrumb">
+            <a href="/" class="hover:text-[#2563EB]">HOME</a>
+            <span>/</span>
+            <a href="/docs" class="hover:text-[#2563EB]">DOCS</a>
+            <span>/</span>
+            <span class="text-[#2563EB] uppercase font-bold">${escapeHtml(section.title)}</span>
+          </nav>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+            <!-- Sidebar Navigation (Desktop) -->
+            <aside class="hidden lg:block lg:col-span-3 space-y-6">
+              <div class="p-4 rounded-2xl bg-white border border-[#D9DEE5] space-y-5">
+                <div class="font-mono text-xs font-bold uppercase tracking-wider text-[#081C2C]">
+                  Documentation Guides
+                </div>
+                ${docSections
+                  .map(
+                    (sec) => `
+                    <div class="space-y-1.5">
+                      <div class="font-mono text-[11px] font-bold uppercase tracking-wider text-[#6B7280]">
+                        ${escapeHtml(sec.title)}
+                      </div>
+                      <ul class="space-y-1 pl-2 border-l border-[#E5E7EB] text-xs">
+                        ${(sec.docs || [])
+                          .map(
+                            (item) => `
+                            <li>
+                              <a href="/docs/${sec.slug}/${item.slug}" class="block py-1 px-1.5 rounded-md leading-snug ${
+                              item.slug === doc.slug && sec.slug === section.slug
+                                ? "bg-blue-50 text-[#2563EB] font-bold"
+                                : "text-[#4B5563] hover:text-[#081C2C]"
+                            }">
+                                ${escapeHtml(item.title)}
+                              </a>
+                            </li>
+                          `
+                          )
+                          .join("")}
+                      </ul>
+                    </div>
+                  `
+                  )
+                  .join("")}
+              </div>
+            </aside>
+
+            <!-- Main Article -->
+            <article class="lg:col-span-9 min-w-0 bg-white p-6 sm:p-8 rounded-2xl border border-[#D9DEE5]">
+              <div class="border-b border-[#E5E7EB] pb-5 mb-6">
+                <span class="font-mono text-[11px] font-bold uppercase tracking-wider text-[#2563EB] bg-blue-50 px-2.5 py-1 rounded-md">
+                  ${escapeHtml(section.title)}
+                </span>
+                <h1 class="mt-3 text-2xl sm:text-3xl font-extrabold tracking-tight text-[#081C2C] leading-snug">
+                  ${escapeHtml(doc.title)}
+                </h1>
+                ${doc.description ? `<p class="mt-2 text-sm sm:text-base text-[#4B5563] leading-relaxed">${escapeHtml(doc.description)}</p>` : ""}
+              </div>
+
+              <div class="space-y-6 text-[#1F2937] leading-relaxed">
+                ${articleHtml}
+              </div>
+
+              <!-- Bottom Prev / Next Navigation -->
+              <div class="mt-12 pt-8 border-t border-[#E5E7EB] grid grid-cols-1 sm:grid-cols-2 gap-4">
+                ${
+                  prev
+                    ? `
+                  <a href="/docs/${prev.section.slug}/${prev.doc.slug}" class="p-4 rounded-xl border border-[#E5E7EB] bg-white hover:border-[#2563EB] transition-colors block text-left">
+                    <span class="text-[11px] font-mono text-[#6B7280]">← Previous Guide</span>
+                    <span class="block mt-1 text-sm font-bold text-[#081C2C] hover:text-[#2563EB]">${escapeHtml(prev.doc.title)}</span>
+                  </a>
+                `
+                    : "<div></div>"
+                }
+                ${
+                  next
+                    ? `
+                  <a href="/docs/${next.section.slug}/${next.doc.slug}" class="p-4 rounded-xl border border-[#E5E7EB] bg-white hover:border-[#2563EB] transition-colors block text-right">
+                    <span class="text-[11px] font-mono text-[#6B7280]">Next Guide →</span>
+                    <span class="block mt-1 text-sm font-bold text-[#081C2C] hover:text-[#2563EB]">${escapeHtml(next.doc.title)}</span>
+                  </a>
+                `
+                    : ""
+                }
+              </div>
+            </article>
+          </div>
+        </main>
+        ${renderSiteFooter()}
+      `,
+      cssTag,
+      scriptTag,
+    });
+
+    writePage(`docs/${section.slug}/${doc.slug}`, docDetailHtml);
+    sitemapUrls.push({
+      loc: `${SITE_URL}/docs/${section.slug}/${doc.slug}`,
+      priority: "0.7",
+      changefreq: "monthly",
+    });
+  });
 
   // 10. Generate Prerendered HTML for /about
   console.log("[SSG] Prerendering /about...");
@@ -1314,8 +2138,10 @@ ${uniqueSitemapUrls.map(u => `  <url>
   console.log("==================================================");
   console.log(`✓ SSG Complete! Generated static HTML for:`);
   console.log(`  - Root /index.html with pre-rendered semantic layout`);
-  console.log(`  - Core sections: /questions, /courses, /about, /contact, /donate, /upload, /privacy, /terms, /docs, /search`);
-  console.log(`  - ${rawCourses.length} academic courses (/courses/:slug)`);
+  console.log(`  - Core sections: /colleges, /questions, /courses, /about, /contact, /donate, /upload, /privacy, /terms, /docs, /search`);
+  console.log(`  - ${rawColleges.length} participating colleges (/colleges/:collegeSlug)`);
+  console.log(`  - Multi-college academic degrees, streams, courses, semesters, and subjects`);
+  console.log(`  - ${rawCourses.length} academic courses (canonical /colleges/:collegeSlug/courses/:slug & legacy /courses/:slug redirect)`);
   console.log(`  - ${rawPapers.length} question papers (/questions/:id)`);
   console.log(`  - ${distinctYears.length} examination years (/years/:year & /question-papers/:year)`);
   console.log(`  - ${subjectsMap.size} academic subjects (/subjects/:slug)`);

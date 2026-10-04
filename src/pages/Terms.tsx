@@ -1,4 +1,4 @@
-import { AlertTriangle, ArrowLeft, ArrowRight, BookOpen, CheckCircle, FileText, Home, ShieldCheck } from "lucide-react";
+import { ArrowLeft, ArrowRight, CheckCircle, Home, ShieldCheck } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { Container, Page } from "@/components/Layout";
 import { usePageMeta } from "@/hooks/usePageMeta";

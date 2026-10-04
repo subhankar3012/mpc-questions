@@ -1,6 +1,9 @@
 import { supabase } from "@/lib/supabase";
 import { slugify } from "@/data/mock";
 import { store } from "./store";
+import { assertCollegeId } from "./academicStructureService";
+
+export type { SemesterTemplate } from "@/types";
 
 export interface AdminCollege {
   id: string;
@@ -8,7 +11,80 @@ export interface AdminCollege {
   shortName: string;
   slug: string;
   location?: string;
+  city?: string;
+  district?: string;
+  state?: string;
+  website?: string;
+  logoUrl?: string;
+  bannerUrl?: string;
   isActive: boolean;
+  degreeTypesCount?: number;
+  coursesCount?: number;
+  questionPapersCount?: number;
+}
+
+export interface AcademicTreePaperItem {
+  id: string;
+  title: string;
+  paperName: string;
+  paperCode?: string;
+  year: number;
+  examType: string;
+  status: string;
+}
+
+export interface AcademicTreeSemesterNode {
+  id: string;
+  semesterNumber: number;
+  name: string;
+  sortOrder: number;
+  isActive: boolean;
+  isArchived: boolean;
+  questionPapersCount: number;
+  questionPapers: AcademicTreePaperItem[];
+}
+
+export interface AcademicTreeCourseNode {
+  id: string;
+  name: string;
+  shortName: string;
+  slug: string;
+  mode?: string;
+  durationSemesters: number;
+  isActive: boolean;
+  semesterTemplateCode?: string | null;
+  semesters: AcademicTreeSemesterNode[];
+  questionPapersCount: number;
+}
+
+export interface AcademicTreeStreamNode {
+  id: string;
+  name: string;
+  slug: string;
+  sortOrder: number;
+  isActive: boolean;
+  courses: AcademicTreeCourseNode[];
+}
+
+export interface AcademicTreeDegreeNode {
+  id: string;
+  name: string;
+  slug: string;
+  sortOrder: number;
+  isActive: boolean;
+  streams: AcademicTreeStreamNode[];
+}
+
+export interface CollegeAcademicTree {
+  college: AdminCollege;
+  degrees: AcademicTreeDegreeNode[];
+  summary: {
+    totalDegrees: number;
+    totalStreams: number;
+    totalCourses: number;
+    totalSemesters: number;
+    totalQuestionPapers: number;
+  };
 }
 
 export interface AdminCourseCategory {
@@ -72,19 +148,49 @@ export interface AdminExamType {
    ======================================================== */
 export async function getAdminColleges(): Promise<AdminCollege[]> {
   try {
-    const { data, error } = await supabase
+    const { data: collegesData, error } = await supabase
       .from("colleges")
-      .select("id, name, short_name, slug, description, is_active")
+      .select("id, name, short_name, slug, description, city, district, state, website, logo_url, banner_url, is_active")
       .order("name");
 
-    if (!error && data && data.length > 0) {
-      return data.map((c) => ({
+    if (!error && collegesData && collegesData.length > 0) {
+      // Aggregate real academic counts
+      const [{ data: coursesData }, { data: qpData }] = await Promise.all([
+        supabase.from("courses").select("id, college_id, course_type_id"),
+        supabase.from("question_papers").select("id, college_id"),
+      ]);
+
+      const coursesByCollege: Record<string, number> = {};
+      const degreesByCollege: Record<string, Set<string>> = {};
+      for (const c of coursesData || []) {
+        coursesByCollege[c.college_id] = (coursesByCollege[c.college_id] || 0) + 1;
+        if (c.course_type_id) {
+          if (!degreesByCollege[c.college_id]) degreesByCollege[c.college_id] = new Set();
+          degreesByCollege[c.college_id].add(c.course_type_id);
+        }
+      }
+
+      const qpsByCollege: Record<string, number> = {};
+      for (const qp of qpData || []) {
+        qpsByCollege[qp.college_id] = (qpsByCollege[qp.college_id] || 0) + 1;
+      }
+
+      return collegesData.map((c) => ({
         id: c.id,
         name: c.name,
         shortName: c.short_name || "MPC",
         slug: c.slug || "mpc",
-        location: c.description || "",
+        location: c.description || [c.city, c.district, c.state].filter(Boolean).join(", ") || "",
+        city: c.city || undefined,
+        district: c.district || undefined,
+        state: c.state || undefined,
+        website: c.website || undefined,
+        logoUrl: c.logo_url || undefined,
+        bannerUrl: c.banner_url || undefined,
         isActive: c.is_active ?? true,
+        degreeTypesCount: degreesByCollege[c.id]?.size || 0,
+        coursesCount: coursesByCollege[c.id] || 0,
+        questionPapersCount: qpsByCollege[c.id] || 0,
       }));
     }
   } catch (err) {
@@ -94,22 +200,91 @@ export async function getAdminColleges(): Promise<AdminCollege[]> {
   return store.get().colleges.map((c) => ({
     id: c.id,
     name: c.name,
-    shortName: c.code,
-    slug: c.id,
+    shortName: c.code || c.shortName || "MPC",
+    slug: c.slug || c.id,
     location: c.location || "",
-    isActive: true,
+    isActive: c.isActive ?? true,
+    degreeTypesCount: 0,
+    coursesCount: 0,
+    questionPapersCount: 0,
   }));
+}
+
+export async function getAdminCollegeById(collegeId: string): Promise<AdminCollege | null> {
+  if (!collegeId) return null;
+  try {
+    const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(collegeId);
+    let query = supabase
+      .from("colleges")
+      .select("id, name, short_name, slug, description, city, district, state, website, logo_url, banner_url, is_active");
+
+    if (isUuid) {
+      query = query.eq("id", collegeId);
+    } else {
+      query = query.or(`slug.ilike.${collegeId},short_name.ilike.${collegeId}`);
+    }
+
+    const { data: college, error } = await query.maybeSingle();
+    if (error || !college) return null;
+
+    // Count dependent entities for this college
+    const [{ data: coursesData }, { count: qpCount }] = await Promise.all([
+      supabase.from("courses").select("id, course_type_id").eq("college_id", college.id),
+      supabase.from("question_papers").select("id", { count: "exact", head: true }).eq("college_id", college.id),
+    ]);
+
+    const distinctDegrees = new Set((coursesData || []).map((c) => c.course_type_id).filter(Boolean));
+
+    return {
+      id: college.id,
+      name: college.name,
+      shortName: college.short_name || "MPC",
+      slug: college.slug || "mpc",
+      location: college.description || [college.city, college.district, college.state].filter(Boolean).join(", ") || "",
+      city: college.city || undefined,
+      district: college.district || undefined,
+      state: college.state || undefined,
+      website: college.website || undefined,
+      logoUrl: college.logo_url || undefined,
+      bannerUrl: college.banner_url || undefined,
+      isActive: college.is_active ?? true,
+      degreeTypesCount: distinctDegrees.size,
+      coursesCount: coursesData?.length || 0,
+      questionPapersCount: qpCount ?? 0,
+    };
+  } catch (err) {
+    console.error("[AdminService] Error fetching college by id:", err);
+    return null;
+  }
 }
 
 export async function createCollege(input: {
   name: string;
   shortName: string;
+  slug?: string;
+  city?: string;
+  district?: string;
+  state?: string;
   location?: string;
+  website?: string;
+  logoUrl?: string;
+  bannerUrl?: string;
   isActive?: boolean;
 }): Promise<AdminCollege> {
   const cleanName = input.name.trim();
   const cleanShort = input.shortName.trim().toUpperCase();
-  const slug = slugify(cleanShort || cleanName);
+  const slug = (input.slug?.trim() || slugify(cleanShort || cleanName)).toLowerCase();
+
+  // Validate slug uniqueness
+  const { data: existing } = await supabase
+    .from("colleges")
+    .select("id")
+    .eq("slug", slug)
+    .maybeSingle();
+
+  if (existing) {
+    throw new Error(`A college with slug '${slug}' already exists. Please choose a unique slug or short code.`);
+  }
 
   const { data, error } = await supabase
     .from("colleges")
@@ -118,9 +293,15 @@ export async function createCollege(input: {
       short_name: cleanShort,
       slug,
       description: input.location?.trim() || null,
+      city: input.city?.trim() || null,
+      district: input.district?.trim() || null,
+      state: input.state?.trim() || null,
+      website: input.website?.trim() || null,
+      logo_url: input.logoUrl?.trim() || null,
+      banner_url: input.bannerUrl?.trim() || null,
       is_active: input.isActive ?? true,
     })
-    .select("id, name, short_name, slug, description, is_active")
+    .select("id, name, short_name, slug, description, city, district, state, website, logo_url, banner_url, is_active")
     .single();
 
   if (error || !data) {
@@ -132,8 +313,17 @@ export async function createCollege(input: {
     name: data.name,
     shortName: data.short_name,
     slug: data.slug,
-    location: data.description || "",
-    isActive: data.is_active,
+    location: data.description || [data.city, data.district, data.state].filter(Boolean).join(", ") || "",
+    city: data.city || undefined,
+    district: data.district || undefined,
+    state: data.state || undefined,
+    website: data.website || undefined,
+    logoUrl: data.logo_url || undefined,
+    bannerUrl: data.banner_url || undefined,
+    isActive: data.is_active ?? true,
+    degreeTypesCount: 0,
+    coursesCount: 0,
+    questionPapersCount: 0,
   };
 
   store.update((db) => {
@@ -142,8 +332,11 @@ export async function createCollege(input: {
       {
         id: created.slug,
         code: created.shortName,
+        shortName: created.shortName,
         name: created.name,
         location: created.location,
+        slug: created.slug,
+        isActive: created.isActive,
       },
     ];
   });
@@ -156,14 +349,42 @@ export async function updateCollege(
   patch: {
     name?: string;
     shortName?: string;
+    slug?: string;
+    city?: string;
+    district?: string;
+    state?: string;
     location?: string;
+    website?: string;
+    logoUrl?: string;
+    bannerUrl?: string;
     isActive?: boolean;
   }
 ): Promise<void> {
   const updateObj: Record<string, any> = { updated_at: new Date().toISOString() };
   if (patch.name !== undefined) updateObj.name = patch.name.trim();
   if (patch.shortName !== undefined) updateObj.short_name = patch.shortName.trim().toUpperCase();
+  if (patch.slug !== undefined) {
+    const cleanSlug = patch.slug.trim().toLowerCase();
+    // Verify uniqueness
+    const { data: existing } = await supabase
+      .from("colleges")
+      .select("id")
+      .eq("slug", cleanSlug)
+      .neq("id", id)
+      .maybeSingle();
+
+    if (existing) {
+      throw new Error(`A college with slug '${cleanSlug}' already exists.`);
+    }
+    updateObj.slug = cleanSlug;
+  }
   if (patch.location !== undefined) updateObj.description = patch.location.trim();
+  if (patch.city !== undefined) updateObj.city = patch.city.trim() || null;
+  if (patch.district !== undefined) updateObj.district = patch.district.trim() || null;
+  if (patch.state !== undefined) updateObj.state = patch.state.trim() || null;
+  if (patch.website !== undefined) updateObj.website = patch.website.trim() || null;
+  if (patch.logoUrl !== undefined) updateObj.logo_url = patch.logoUrl.trim() || null;
+  if (patch.bannerUrl !== undefined) updateObj.banner_url = patch.bannerUrl.trim() || null;
   if (patch.isActive !== undefined) updateObj.is_active = patch.isActive;
 
   const { error } = await supabase.from("colleges").update(updateObj).eq("id", id);
@@ -185,17 +406,14 @@ export async function updateCollege(
 }
 
 export async function deleteCollege(id: string): Promise<void> {
-  // Check if any courses depend on this college
-  const { data: courses } = await supabase
-    .from("courses")
-    .select("id")
-    .eq("college_id", id)
-    .limit(1);
+  // Check if any courses or question papers exist
+  const [{ count: courseCount }, { count: qpCount }] = await Promise.all([
+    supabase.from("courses").select("id", { count: "exact", head: true }).eq("college_id", id),
+    supabase.from("question_papers").select("id", { count: "exact", head: true }).eq("college_id", id),
+  ]);
 
-  if (courses && courses.length > 0) {
-    // If courses exist, soft-disable instead of hard deletion to avoid FK violations
-    await updateCollege(id, { isActive: false });
-    return;
+  if ((courseCount ?? 0) > 0 || (qpCount ?? 0) > 0) {
+    throw new Error("This item contains existing academic data and cannot be deleted. Archive it instead.");
   }
 
   const { error } = await supabase.from("colleges").delete().eq("id", id);
@@ -237,6 +455,7 @@ export async function getAdminCourseTypes(): Promise<AdminCourseCategory[]> {
 }
 
 export async function createCourseType(input: {
+  collegeId?: string;
   name: string;
   slug?: string;
   description?: string;
@@ -246,6 +465,15 @@ export async function createCourseType(input: {
   const cleanName = input.name.trim();
   const slug = input.slug?.trim() || slugify(cleanName);
 
+  let dupQuery = supabase.from("course_types").select("id").eq("name", cleanName);
+  if (input.collegeId) {
+    dupQuery = dupQuery.or(`college_id.is.null,college_id.eq.${input.collegeId}`);
+  }
+  const { data: dup } = await dupQuery.maybeSingle();
+  if (dup) {
+    throw new Error(`A degree category with name '${cleanName}' already exists.`);
+  }
+
   const { data, error } = await supabase
     .from("course_types")
     .insert({
@@ -254,6 +482,7 @@ export async function createCourseType(input: {
       description: input.description?.trim() || null,
       sort_order: input.sortOrder ?? 1,
       is_active: input.isActive ?? true,
+      college_id: input.collegeId || null,
     })
     .select("id, name, slug, description, sort_order, is_active")
     .single();
@@ -271,6 +500,148 @@ export async function createCourseType(input: {
     isActive: data.is_active,
     coursesCount: 0,
   };
+}
+
+export async function associateDegreeToCollege(collegeId: string, courseTypeId: string): Promise<void> {
+  const validCollegeId = assertCollegeId(collegeId);
+  if (!courseTypeId) throw new Error("Degree Type ID is required.");
+
+  const { error } = await supabase
+    .from("college_degree_types")
+    .upsert(
+      {
+        college_id: validCollegeId,
+        course_type_id: courseTypeId,
+        is_active: true,
+        updated_at: new Date().toISOString(),
+      },
+      { onConflict: "college_id,course_type_id" }
+    );
+  if (error) throw new Error(error.message);
+}
+
+export async function removeDegreeFromCollege(collegeId: string, courseTypeId: string): Promise<void> {
+  const validCollegeId = assertCollegeId(collegeId);
+  if (!courseTypeId) throw new Error("Degree Type ID is required.");
+
+  // Safety check: Check if any courses exist under this degree in this college
+  const { count, error: countErr } = await supabase
+    .from("courses")
+    .select("id", { count: "exact", head: true })
+    .eq("college_id", validCollegeId)
+    .eq("course_type_id", courseTypeId);
+
+  if (countErr) throw new Error(countErr.message);
+  if ((count ?? 0) > 0) {
+    throw new Error(
+      `Cannot remove degree category: ${count} course(s) are currently associated with it in this college. Archive or reassign them first.`
+    );
+  }
+
+  // Remove stream associations under this degree for this college
+  await supabase
+    .from("college_degree_subject_types")
+    .delete()
+    .eq("college_id", validCollegeId)
+    .eq("course_type_id", courseTypeId);
+
+  const { error } = await supabase
+    .from("college_degree_types")
+    .delete()
+    .eq("college_id", validCollegeId)
+    .eq("course_type_id", courseTypeId);
+
+  if (error) throw new Error(error.message);
+}
+
+export async function associateStreamToCollegeDegree(
+  collegeId: string,
+  courseTypeId: string,
+  subjectTypeId: string
+): Promise<void> {
+  const validCollegeId = assertCollegeId(collegeId);
+  if (!courseTypeId) throw new Error("Degree Type ID is required.");
+  if (!subjectTypeId) throw new Error("Stream ID is required.");
+
+  // Ensure parent degree association exists
+  await supabase
+    .from("college_degree_types")
+    .upsert(
+      {
+        college_id: validCollegeId,
+        course_type_id: courseTypeId,
+        is_active: true,
+        updated_at: new Date().toISOString(),
+      },
+      { onConflict: "college_id,course_type_id" }
+    );
+
+  const { error } = await supabase
+    .from("college_degree_subject_types")
+    .upsert(
+      {
+        college_id: validCollegeId,
+        course_type_id: courseTypeId,
+        subject_type_id: subjectTypeId,
+        is_active: true,
+        updated_at: new Date().toISOString(),
+      },
+      { onConflict: "college_id,course_type_id,subject_type_id" }
+    );
+
+  if (error) throw new Error(error.message);
+}
+
+export async function removeStreamFromCollegeDegree(
+  collegeId: string,
+  courseTypeId: string,
+  subjectTypeId: string
+): Promise<void> {
+  const validCollegeId = assertCollegeId(collegeId);
+  if (!courseTypeId) throw new Error("Degree Type ID is required.");
+  if (!subjectTypeId) throw new Error("Stream ID is required.");
+
+  // Safety check: Check if any courses exist under this stream in this college and degree
+  const { count, error: countErr } = await supabase
+    .from("courses")
+    .select("id", { count: "exact", head: true })
+    .eq("college_id", validCollegeId)
+    .eq("course_type_id", courseTypeId)
+    .eq("subject_type_id", subjectTypeId);
+
+  if (countErr) throw new Error(countErr.message);
+  if ((count ?? 0) > 0) {
+    throw new Error(
+      `Cannot remove stream: ${count} course(s) are currently associated with it in this college. Archive or reassign them first.`
+    );
+  }
+
+  const { error } = await supabase
+    .from("college_degree_subject_types")
+    .delete()
+    .eq("college_id", validCollegeId)
+    .eq("course_type_id", courseTypeId)
+    .eq("subject_type_id", subjectTypeId);
+
+  if (error) throw new Error(error.message);
+}
+
+export async function createDegreeType(input: {
+  collegeId: string;
+  name: string;
+  slug?: string;
+  description?: string;
+  sortOrder?: number;
+  isActive?: boolean;
+}): Promise<AdminCourseCategory> {
+  const collegeId = assertCollegeId(input.collegeId);
+  const created = await createCourseType({ ...input, collegeId });
+  try {
+    await associateDegreeToCollege(collegeId, created.id);
+  } catch (assocErr) {
+    console.warn("[AdminService] Could not auto-associate new degree to college:", assocErr);
+  }
+  return created;
 }
 
 export async function updateCourseType(
@@ -307,17 +678,15 @@ export async function deleteCourseType(id: string, reassignToCategoryId?: string
     if (updateErr) throw new Error(`Failed to reassign courses: ${updateErr.message}`);
   } else {
     // Check if any courses depend on this category
-    const { data: courses, error: countError } = await supabase
+    const { count: courseCount, error: countError } = await supabase
       .from("courses")
-      .select("id, name")
+      .select("id", { count: "exact", head: true })
       .eq("course_type_id", id);
 
     if (countError) throw new Error(countError.message);
 
-    if (courses && courses.length > 0) {
-      throw new Error(
-        `Cannot delete category directly: ${courses.length} course(s) are assigned to it. Please select a target category to reassign these courses to.`
-      );
+    if ((courseCount ?? 0) > 0) {
+      throw new Error("This item contains existing academic data and cannot be deleted. Archive it instead.");
     }
   }
 
@@ -352,6 +721,8 @@ export async function getAdminSubjectTypes(): Promise<AdminStream[]> {
 }
 
 export async function createSubjectType(input: {
+  collegeId?: string;
+  courseTypeId?: string;
   name: string;
   slug?: string;
   description?: string;
@@ -361,6 +732,15 @@ export async function createSubjectType(input: {
   const cleanName = input.name.trim();
   const slug = input.slug?.trim() || slugify(cleanName);
 
+  let dupQuery = supabase.from("subject_types").select("id").eq("name", cleanName);
+  if (input.collegeId) {
+    dupQuery = dupQuery.or(`college_id.is.null,college_id.eq.${input.collegeId}`);
+  }
+  const { data: dup } = await dupQuery.maybeSingle();
+  if (dup) {
+    throw new Error(`A stream/category with name '${cleanName}' already exists.`);
+  }
+
   const { data, error } = await supabase
     .from("subject_types")
     .insert({
@@ -369,6 +749,8 @@ export async function createSubjectType(input: {
       description: input.description?.trim() || null,
       sort_order: input.sortOrder ?? 1,
       is_active: input.isActive ?? true,
+      college_id: input.collegeId || null,
+      course_type_id: input.courseTypeId || null,
     })
     .select("id, name, slug, description, sort_order, is_active")
     .single();
@@ -385,6 +767,27 @@ export async function createSubjectType(input: {
     sortOrder: data.sort_order,
     isActive: data.is_active,
   };
+}
+
+export async function createStream(input: {
+  collegeId: string;
+  courseTypeId?: string;
+  name: string;
+  slug?: string;
+  description?: string;
+  sortOrder?: number;
+  isActive?: boolean;
+}): Promise<AdminStream> {
+  const collegeId = assertCollegeId(input.collegeId);
+  const created = await createSubjectType({ ...input, collegeId });
+  if (input.courseTypeId) {
+    try {
+      await associateStreamToCollegeDegree(collegeId, input.courseTypeId, created.id);
+    } catch (assocErr) {
+      console.warn("[AdminService] Could not auto-associate new stream to college degree:", assocErr);
+    }
+  }
+  return created;
 }
 
 export async function updateSubjectType(
@@ -409,15 +812,13 @@ export async function updateSubjectType(
 }
 
 export async function deleteSubjectType(id: string): Promise<void> {
-  const { data: courses } = await supabase
+  const { count: courseCount } = await supabase
     .from("courses")
-    .select("id")
-    .eq("subject_type_id", id)
-    .limit(1);
+    .select("id", { count: "exact", head: true })
+    .eq("subject_type_id", id);
 
-  if (courses && courses.length > 0) {
-    await updateSubjectType(id, { isActive: false });
-    return;
+  if ((courseCount ?? 0) > 0) {
+    throw new Error("This item contains existing academic data and cannot be deleted. Archive it instead.");
   }
 
   const { error } = await supabase.from("subject_types").delete().eq("id", id);
@@ -427,9 +828,9 @@ export async function deleteSubjectType(id: string): Promise<void> {
 /* ========================================================
    4. COURSES CRUD
    ======================================================== */
-export async function getAdminCourses(): Promise<AdminCourse[]> {
+export async function getAdminCourses(collegeId?: string): Promise<AdminCourse[]> {
   try {
-    const { data, error } = await supabase
+    let query = supabase
       .from("courses")
       .select(`
         id,
@@ -448,6 +849,12 @@ export async function getAdminCourses(): Promise<AdminCourse[]> {
         subject_types ( name )
       `)
       .order("sort_order");
+
+    if (collegeId) {
+      query = query.eq("college_id", collegeId);
+    }
+
+    const { data, error } = await query;
 
     if (!error && data) {
       return data.map((c: any) => ({
@@ -475,7 +882,7 @@ export async function getAdminCourses(): Promise<AdminCourse[]> {
     id: c.id,
     collegeId: c.collegeId || "mpc",
     name: c.name,
-    shortName: c.code,
+    shortName: c.code || c.shortName || "",
     slug: c.id,
     description: "",
     durationSemesters: c.semesters || 6,
@@ -492,21 +899,41 @@ export async function createCourse(input: {
   subjectTypeId?: string;
   description?: string;
   durationSemesters?: number;
+  semesterTemplateCode?: string;
+  mode?: string;
   isActive?: boolean;
 }): Promise<AdminCourse> {
   const cleanName = input.name.trim();
   const cleanShort = input.shortName.trim().toUpperCase();
-  const slug = input.slug?.trim() || slugify(cleanShort || cleanName);
+  const slug = (input.slug?.trim() || slugify(cleanShort || cleanName)).toLowerCase();
 
-  // Ensure collegeId is resolved
-  let collegeId = input.collegeId;
-  if (!collegeId) {
-    const { data: mpcCollege } = await supabase
-      .from("colleges")
-      .select("id")
-      .limit(1)
+  // Require explicit collegeId - no silent fallback!
+  const collegeId = assertCollegeId(input.collegeId);
+
+  // Validate slug uniqueness within this college
+  const { data: existingCourse } = await supabase
+    .from("courses")
+    .select("id")
+    .eq("college_id", collegeId)
+    .eq("slug", slug)
+    .maybeSingle();
+
+  if (existingCourse) {
+    throw new Error(`A course with code/slug '${slug}' already exists in this college.`);
+  }
+
+  // Derive duration from template blueprint if specified
+  let count = input.durationSemesters ?? 6;
+  if (input.semesterTemplateCode) {
+    const { data: tmpl } = await supabase
+      .from("semester_templates")
+      .select("semester_count")
+      .eq("code", input.semesterTemplateCode)
       .maybeSingle();
-    collegeId = mpcCollege?.id;
+
+    if (tmpl?.semester_count) {
+      count = tmpl.semester_count;
+    }
   }
 
   const { data, error } = await supabase
@@ -519,7 +946,9 @@ export async function createCourse(input: {
       short_name: cleanShort,
       slug,
       description: input.description?.trim() || null,
-      duration_semesters: input.durationSemesters ?? 6,
+      duration_semesters: count,
+      semester_template_code: input.semesterTemplateCode || null,
+      mode: input.mode || "Regular",
       is_active: input.isActive ?? true,
     })
     .select(`
@@ -530,8 +959,10 @@ export async function createCourse(input: {
       name,
       short_name,
       slug,
+      mode,
       description,
       duration_semesters,
+      semester_template_code,
       is_active,
       course_types ( name ),
       subject_types ( name )
@@ -542,14 +973,14 @@ export async function createCourse(input: {
     throw new Error(error?.message || "Failed to create course");
   }
 
-  // Automatically create default semesters for this course
-  const count = input.durationSemesters ?? 6;
+  // Automatically create independent default semester rows for this course based on the blueprint
   const semesterInserts = Array.from({ length: count }, (_, i) => ({
     course_id: data.id,
     semester_number: i + 1,
     name: `Semester ${i + 1}`,
     sort_order: i + 1,
     is_active: true,
+    is_archived: false,
   }));
 
   try {
@@ -568,6 +999,7 @@ export async function createCourse(input: {
     name: data.name,
     shortName: data.short_name,
     slug: data.slug,
+    mode: data.mode || "Regular",
     description: data.description || "",
     durationSemesters: data.duration_semesters,
     isActive: data.is_active,
@@ -579,8 +1011,11 @@ export async function createCourse(input: {
       {
         id: created.slug,
         code: created.shortName,
+        shortName: created.shortName,
+        slug: created.slug,
         name: created.name,
         semesters: created.durationSemesters,
+        collegeId: created.collegeId,
       },
     ];
   });
@@ -598,17 +1033,19 @@ export async function updateCourse(
     subjectTypeId?: string | null;
     description?: string;
     durationSemesters?: number;
+    mode?: string;
     isActive?: boolean;
   }
 ): Promise<void> {
   const updateObj: Record<string, any> = { updated_at: new Date().toISOString() };
   if (patch.name !== undefined) updateObj.name = patch.name.trim();
   if (patch.shortName !== undefined) updateObj.short_name = patch.shortName.trim().toUpperCase();
-  if (patch.slug !== undefined) updateObj.slug = patch.slug.trim();
+  if (patch.slug !== undefined) updateObj.slug = patch.slug.trim().toLowerCase();
   if (patch.courseTypeId !== undefined) updateObj.course_type_id = patch.courseTypeId || null;
   if (patch.subjectTypeId !== undefined) updateObj.subject_type_id = patch.subjectTypeId || null;
   if (patch.description !== undefined) updateObj.description = patch.description.trim();
   if (patch.durationSemesters !== undefined) updateObj.duration_semesters = patch.durationSemesters;
+  if (patch.mode !== undefined) updateObj.mode = patch.mode;
   if (patch.isActive !== undefined) updateObj.is_active = patch.isActive;
 
   const { error } = await supabase.from("courses").update(updateObj).eq("id", id);
@@ -629,22 +1066,35 @@ export async function updateCourse(
   });
 }
 
-export async function deleteCourse(id: string): Promise<void> {
-  // Check if question papers exist for this course
-  const { data: qps } = await supabase
-    .from("question_papers")
-    .select("id")
-    .eq("course_id", id)
-    .limit(1);
+export async function archiveCourse(courseId: string, isArchived: boolean): Promise<void> {
+  const { error } = await supabase
+    .from("courses")
+    .update({ is_active: !isArchived, updated_at: new Date().toISOString() })
+    .eq("id", courseId);
+  if (error) throw new Error(error.message);
+}
 
-  if (qps && qps.length > 0) {
-    // Disable to preserve question papers archive
-    await updateCourse(id, { isActive: false });
-    return;
+export async function deleteCourse(id: string): Promise<void> {
+  // Safeguard: Check if any semesters exist for this course
+  const { count: semCount } = await supabase
+    .from("semesters")
+    .select("id", { count: "exact", head: true })
+    .eq("course_id", id);
+
+  if ((semCount ?? 0) > 0) {
+    throw new Error("This course contains existing semester records and cannot be deleted. Archive it instead.");
   }
 
-  // Delete associated semesters first
-  await supabase.from("semesters").delete().eq("course_id", id);
+  // Safeguard: Check if question papers exist for this course
+  const { count: qpCount } = await supabase
+    .from("question_papers")
+    .select("id", { count: "exact", head: true })
+    .eq("course_id", id);
+
+  if ((qpCount ?? 0) > 0) {
+    throw new Error("This item contains existing academic data and cannot be deleted. Archive it instead.");
+  }
+
   await supabase.from("course_papers").delete().eq("course_id", id);
   const { error } = await supabase.from("courses").delete().eq("id", id);
   if (error) throw new Error(error.message);
@@ -713,6 +1163,7 @@ export async function createSemester(input: {
       name,
       sort_order: sortOrder,
       is_active: input.isActive ?? true,
+      is_archived: false,
     })
     .select(`
       id,
@@ -749,6 +1200,7 @@ export async function updateSemester(
     name?: string;
     sortOrder?: number;
     isActive?: boolean;
+    isArchived?: boolean;
   }
 ): Promise<void> {
   const updateObj: Record<string, any> = { updated_at: new Date().toISOString() };
@@ -757,12 +1209,26 @@ export async function updateSemester(
   if (patch.name !== undefined) updateObj.name = patch.name.trim();
   if (patch.sortOrder !== undefined) updateObj.sort_order = patch.sortOrder;
   if (patch.isActive !== undefined) updateObj.is_active = patch.isActive;
+  if (patch.isArchived !== undefined) updateObj.is_archived = patch.isArchived;
 
   const { error } = await supabase.from("semesters").update(updateObj).eq("id", id);
   if (error) throw new Error(error.message);
 }
 
+export async function archiveSemester(semesterId: string, isArchived: boolean): Promise<void> {
+  await updateSemester(semesterId, { isArchived });
+}
+
 export async function deleteSemester(id: string): Promise<void> {
+  const { count: qpCount } = await supabase
+    .from("question_papers")
+    .select("id", { count: "exact", head: true })
+    .eq("semester_id", id);
+
+  if ((qpCount ?? 0) > 0) {
+    throw new Error("This semester contains existing question paper records and cannot be deleted. Archive it instead.");
+  }
+
   const { error } = await supabase.from("semesters").delete().eq("id", id);
   if (error) throw new Error(error.message);
 }
@@ -880,4 +1346,237 @@ export async function deleteExamType(id: string): Promise<void> {
   store.update((db) => {
     db.examTypes = db.examTypes.filter((e) => e !== id);
   });
+}
+
+/* ========================================================
+   7. SEMESTER TEMPLATES (Blueprints only)
+   ======================================================== */
+export { getSemesterTemplates } from "./academicStructureService";
+
+/* ========================================================
+   8. COLLEGE ACADEMIC TREE HIERARCHY
+   ======================================================== */
+export async function getCollegeAcademicHierarchy(collegeId: string): Promise<CollegeAcademicTree> {
+  const validCollegeId = assertCollegeId(collegeId);
+  const college = await getAdminCollegeById(validCollegeId);
+  if (!college) {
+    throw new Error(`College not found for id ${validCollegeId}`);
+  }
+
+  // Canonical UUID for this college in all database queries
+  const canonicalCollegeId = college.id;
+
+  // Fetch degree types, streams, courses, question papers, and associations for this college in parallel
+  const [
+    { data: degreeTypesData },
+    { data: streamsData },
+    { data: coursesData },
+    { data: qpsData },
+    { data: collegeDegreeTypesData },
+    { data: collegeDegreeStreamsData },
+  ] = await Promise.all([
+    supabase
+      .from("course_types")
+      .select("id, name, slug, sort_order, is_active, college_id")
+      .or(`college_id.is.null,college_id.eq.${canonicalCollegeId}`)
+      .order("sort_order"),
+    supabase
+      .from("subject_types")
+      .select("id, name, slug, sort_order, is_active, college_id, course_type_id")
+      .or(`college_id.is.null,college_id.eq.${canonicalCollegeId}`)
+      .order("sort_order"),
+    supabase
+      .from("courses")
+      .select("id, name, short_name, slug, mode, duration_semesters, is_active, sort_order, course_type_id, subject_type_id, semester_template_code")
+      .eq("college_id", canonicalCollegeId)
+      .order("sort_order"),
+    supabase
+      .from("question_papers")
+      .select("id, title, paper_code, year, exam_type, status, course_id, semester_id")
+      .eq("college_id", canonicalCollegeId),
+    supabase
+      .from("college_degree_types")
+      .select("course_type_id, is_active")
+      .eq("college_id", canonicalCollegeId),
+    supabase
+      .from("college_degree_subject_types")
+      .select("course_type_id, subject_type_id, is_active")
+      .eq("college_id", canonicalCollegeId),
+  ]);
+
+  const courses = coursesData || [];
+  const courseIds = courses.map((c) => c.id);
+
+  // Build sets of explicit associations for this college
+  const associatedDegreeIds = new Set(
+    (collegeDegreeTypesData || []).filter((cdt: any) => cdt.is_active).map((cdt: any) => cdt.course_type_id)
+  );
+
+  const associatedStreamsByDegree = new Map<string, Set<string>>();
+  for (const cdst of (collegeDegreeStreamsData || [])) {
+    if (cdst.is_active) {
+      if (!associatedStreamsByDegree.has(cdst.course_type_id)) {
+        associatedStreamsByDegree.set(cdst.course_type_id, new Set());
+      }
+      associatedStreamsByDegree.get(cdst.course_type_id)!.add(cdst.subject_type_id);
+    }
+  }
+
+  // Fetch semesters for all courses belonging to this college
+  let semestersData: any[] = [];
+  if (courseIds.length > 0) {
+    const { data: sems } = await supabase
+      .from("semesters")
+      .select("id, course_id, semester_number, name, sort_order, is_active, is_archived")
+      .in("course_id", courseIds)
+      .order("semester_number");
+    semestersData = sems || [];
+  }
+
+  // Group question papers by semester_id
+  const qpsBySemester: Record<string, AcademicTreePaperItem[]> = {};
+  const qpsByCourse: Record<string, number> = {};
+  for (const qp of qpsData || []) {
+    if (qp.semester_id) {
+      if (!qpsBySemester[qp.semester_id]) qpsBySemester[qp.semester_id] = [];
+      qpsBySemester[qp.semester_id].push({
+        id: qp.id,
+        title: qp.title || "Untitled Question Paper",
+        paperName: qp.title || "Subject",
+        paperCode: qp.paper_code || undefined,
+        year: qp.year || new Date().getFullYear(),
+        examType: qp.exam_type || "Regular",
+        status: qp.status || "approved",
+      });
+    }
+    if (qp.course_id) {
+      qpsByCourse[qp.course_id] = (qpsByCourse[qp.course_id] || 0) + 1;
+    }
+  }
+
+  // Group semesters by course_id
+  const semestersByCourse: Record<string, AcademicTreeSemesterNode[]> = {};
+  for (const s of semestersData) {
+    if (!semestersByCourse[s.course_id]) semestersByCourse[s.course_id] = [];
+    const paperItems = qpsBySemester[s.id] || [];
+    semestersByCourse[s.course_id].push({
+      id: s.id,
+      semesterNumber: s.semester_number,
+      name: s.name || `Semester ${s.semester_number}`,
+      sortOrder: s.sort_order || s.semester_number,
+      isActive: s.is_active ?? true,
+      isArchived: s.is_archived ?? false,
+      questionPapersCount: paperItems.length,
+      questionPapers: paperItems,
+    });
+  }
+
+  // Lookup for streams / subject_types
+  const allStreams = streamsData || [];
+  const streamMap = new Map<string, any>(allStreams.map((st) => [st.id, st]));
+
+  // Build degrees array
+  const degrees: AcademicTreeDegreeNode[] = [];
+  const distinctStreamsSet = new Set<string>();
+
+  for (const dt of degreeTypesData || []) {
+    const coursesInDegree = courses.filter((c) => c.course_type_id === dt.id);
+    const isExplicitlyAssociated = associatedDegreeIds.has(dt.id);
+
+    // CRITICAL CATEGORY RULE:
+    // Only display degree types that:
+    // 1. Are explicitly associated in college_degree_types, OR
+    // 2. Have courses in this college, OR
+    // 3. Belong specifically to this college (dt.college_id = validCollegeId)
+    if (!isExplicitlyAssociated && coursesInDegree.length === 0 && dt.college_id !== validCollegeId) {
+      continue;
+    }
+
+    // Determine which streams belong to this degree in this college:
+    // 1. Explicitly associated streams in college_degree_subject_types
+    // 2. Streams actually used by courses under this degree
+    const activeStreamIds = new Set<string>();
+    const associatedForThisDegree = associatedStreamsByDegree.get(dt.id);
+    if (associatedForThisDegree) {
+      for (const stId of associatedForThisDegree) {
+        activeStreamIds.add(stId);
+      }
+    }
+    for (const c of coursesInDegree) {
+      if (c.subject_type_id) {
+        activeStreamIds.add(c.subject_type_id);
+      } else {
+        activeStreamIds.add("general");
+      }
+    }
+
+    const streamNodes: AcademicTreeStreamNode[] = [];
+
+    // Under degrees, display active associated streams (with courses if any)
+    for (const streamId of activeStreamIds) {
+      distinctStreamsSet.add(streamId);
+      const stDef = streamMap.get(streamId);
+      const streamName = stDef ? stDef.name : streamId === "general" ? "General / Common" : "Stream";
+      const streamSlug = stDef ? stDef.slug : slugify(streamName);
+
+      const streamCourses = coursesInDegree.filter((c) =>
+        streamId === "general" ? !c.subject_type_id : c.subject_type_id === streamId
+      );
+
+      const courseNodes: AcademicTreeCourseNode[] = streamCourses.map((c) => {
+        const sems = semestersByCourse[c.id] || [];
+        return {
+          id: c.id,
+          name: c.name,
+          shortName: c.short_name || c.slug?.toUpperCase() || "",
+          slug: c.slug,
+          mode: c.mode || "Regular",
+          durationSemesters: c.duration_semesters || sems.length || 6,
+          isActive: c.is_active ?? true,
+          semesterTemplateCode: c.semester_template_code || null,
+          semesters: sems,
+          questionPapersCount: qpsByCourse[c.id] || 0,
+        };
+      });
+
+      // Sort courses by shortName or name
+      courseNodes.sort((a, b) => a.shortName.localeCompare(b.shortName) || a.name.localeCompare(b.name));
+
+      streamNodes.push({
+        id: stDef?.id || streamId,
+        name: streamName,
+        slug: streamSlug,
+        sortOrder: stDef?.sort_order || 0,
+        isActive: stDef?.is_active ?? true,
+        courses: courseNodes,
+      });
+    }
+
+    // Sort streams by sortOrder then name
+    streamNodes.sort((a, b) => a.sortOrder - b.sortOrder || a.name.localeCompare(b.name));
+
+    degrees.push({
+      id: dt.id,
+      name: dt.name,
+      slug: dt.slug,
+      sortOrder: dt.sort_order || 0,
+      isActive: dt.is_active ?? true,
+      streams: streamNodes,
+    });
+  }
+
+  // Sort degrees by sortOrder then name
+  degrees.sort((a, b) => a.sortOrder - b.sortOrder || a.name.localeCompare(b.name));
+
+  return {
+    college,
+    degrees,
+    summary: {
+      totalDegrees: degrees.length,
+      totalStreams: distinctStreamsSet.size,
+      totalCourses: courses.length,
+      totalSemesters: semestersData.length,
+      totalQuestionPapers: (qpsData || []).length,
+    },
+  };
 }

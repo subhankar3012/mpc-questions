@@ -7,6 +7,7 @@ import AdminLayout from "@/pages/admin/AdminLayout";
 import Dashboard from "@/pages/admin/Dashboard";
 import ManageCategories from "@/pages/admin/ManageCategories";
 import ManageColleges from "@/pages/admin/ManageColleges";
+import CollegeDetailPage from "@/pages/admin/CollegeDetailPage";
 import ManageContacts from "@/pages/admin/ManageContacts";
 import ManageCourses from "@/pages/admin/ManageCourses";
 import ManageDocs from "@/pages/admin/ManageDocs";
@@ -21,6 +22,7 @@ import ManageSubjects from "@/pages/admin/ManageSubjects";
 import PendingUploads from "@/pages/admin/PendingUploads";
 import SecuritySettings from "@/pages/admin/SecuritySettings";
 import SystemSettings from "@/pages/admin/SystemSettings";
+import ResetPasswordPage from "@/pages/admin/ResetPasswordPage";
 import Contact from "@/pages/Contact";
 import CourseDetailPage from "@/pages/CourseDetailPage";
 import Courses from "@/pages/Courses";
@@ -38,6 +40,14 @@ import YearsDirectory from "@/pages/YearsDirectory";
 import Search from "@/pages/Search";
 import Terms from "@/pages/Terms";
 import Upload from "@/pages/Upload";
+import CollegesDirectoryPage from "@/pages/CollegesDirectoryPage";
+import CollegeLandingPage from "@/pages/CollegeLandingPage";
+import DegreeTypePage from "@/pages/DegreeTypePage";
+import StreamPage from "@/pages/StreamPage";
+import CollegeCoursesPage from "@/pages/CollegeCoursesPage";
+import CollegeCoursePage from "@/pages/CollegeCoursePage";
+import SemesterPage from "@/pages/SemesterPage";
+import SubjectPaperPage from "@/pages/SubjectPaperPage";
 import { ADMIN_PATH_SEGMENT } from "@/config/routes";
 
 export default function App() {
@@ -58,6 +68,15 @@ export default function App() {
               <Route path="subjects/:slug" element={<SubjectsDirectory />} />
               <Route path="years" element={<YearsDirectory />} />
               <Route path="years/:year" element={<YearsDirectory />} />
+              <Route path="colleges" element={<CollegesDirectoryPage />} />
+              <Route path="colleges/:collegeSlug" element={<CollegeLandingPage />} />
+              <Route path="colleges/:collegeSlug/degrees/:degreeSlug" element={<DegreeTypePage />} />
+              <Route path="colleges/:collegeSlug/degrees/:degreeSlug/streams/:streamSlug" element={<StreamPage />} />
+              <Route path="colleges/:collegeSlug/streams/:streamSlug" element={<StreamPage />} />
+              <Route path="colleges/:collegeSlug/courses" element={<CollegeCoursesPage />} />
+              <Route path="colleges/:collegeSlug/courses/:courseSlug" element={<CollegeCoursePage />} />
+              <Route path="colleges/:collegeSlug/courses/:courseSlug/semester/:semesterNumber" element={<SemesterPage />} />
+              <Route path="colleges/:collegeSlug/courses/:courseSlug/semester/:semesterNumber/papers/:paperSlug" element={<SubjectPaperPage />} />
               <Route path="courses" element={<Courses />} />
               <Route path="courses/:courseSlug" element={<CourseDetailPage />} />
               <Route path="search" element={<Search />} />
@@ -77,6 +96,7 @@ export default function App() {
               <Route path="dashboard/*" element={<NotFound />} />
               <Route path="*" element={<NotFound />} />
             </Route>
+            <Route path={`${ADMIN_PATH_SEGMENT}/reset-password`} element={<ResetPasswordPage />} />
             <Route path={ADMIN_PATH_SEGMENT} element={<AdminLayout />}>
               <Route index element={<Dashboard />} />
               <Route path="uploads" element={<PendingUploads />} />
@@ -84,6 +104,7 @@ export default function App() {
               <Route path="notices" element={<ManageNotices />} />
               <Route path="docs" element={<ManageDocs />} />
               <Route path="colleges" element={<ManageColleges />} />
+              <Route path="colleges/:collegeId" element={<CollegeDetailPage />} />
               <Route path="categories" element={<ManageCategories />} />
               <Route path="streams" element={<ManageStreams />} />
               <Route path="courses" element={<ManageCourses />} />

@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight, CheckCircle2, Cookie, ExternalLink, FileText, Home, Lock, Shield, Sliders } from "lucide-react";
+import { ArrowLeft, ArrowRight, Cookie, ExternalLink, FileText, Home, Shield, Sliders } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { Container, Page } from "@/components/Layout";
 import { usePageMeta } from "@/hooks/usePageMeta";

@@ -348,7 +348,7 @@ export async function getRecentConfirmations(limit = 50): Promise<DonationConfir
       return [];
     }
 
-    return (data || []) as DonationConfirmation[];
+    return (data || []) as unknown as DonationConfirmation[];
   } catch (err) {
     console.warn("[DonationService] error getting confirmations:", err);
     return [];

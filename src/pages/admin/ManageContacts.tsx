@@ -761,10 +761,10 @@ export default function ManageContacts() {
         isOpen={Boolean(deletingItem)}
         title="Delete Contact Inquiry"
         description={`Are you sure you want to permanently delete the inquiry from ${deletingItem?.name} (${deletingItem?.email})? This action cannot be undone.`}
-        confirmText="DELETE INQUIRY"
+        confirmButtonText="DELETE INQUIRY"
         onConfirm={handleDeleteSubmission}
-        onCancel={() => setDeletingItem(null)}
-        isLoading={actionBusy}
+        onClose={() => setDeletingItem(null)}
+        loading={actionBusy}
       />
     </div>
   );

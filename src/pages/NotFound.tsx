@@ -1,17 +1,13 @@
 import {
-  AlertCircle,
   ArrowLeft,
   ArrowRight,
-  BookOpen,
   FileStack,
   Home,
   Megaphone,
   Search,
-  Terminal,
 } from "lucide-react";
 import { useState, type FormEvent } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
-import { routes } from "@/config/routes";
+import { Link, useNavigate } from "react-router-dom";
 import { usePageMeta } from "@/hooks/usePageMeta";
 
 export default function NotFound() {
@@ -20,7 +16,6 @@ export default function NotFound() {
     "The requested page or question paper could not be found in the MPC Questions archive."
   );
 
-  const location = useLocation();
   const navigate = useNavigate();
   const [searchQuery, setSearchQuery] = useState("");
 

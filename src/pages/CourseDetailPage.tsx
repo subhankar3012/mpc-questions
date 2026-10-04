@@ -1,5 +1,5 @@
 import { ArrowLeft, ArrowRight, BookOpen, Calendar, FileText, Home, Layers, Search, UploadCloud, X } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { Container, Page } from "@/components/Layout";
 import { PaperList, PaperRow } from "@/components/PaperRow";
@@ -34,13 +34,32 @@ export default function CourseDetailPage() {
   const allCoursesQuery = useQuery(getCourses);
   const siblingCourses = (allCoursesQuery.data ?? []).filter((c) => c.id !== courseSlug && c.slug !== courseSlug);
 
-  // Dynamic Page SEO Metadata (Rule 8)
+  // Dynamic Page SEO Metadata
   usePageMeta(
     course ? `${course.name} Question Papers | MPC Questions` : "Courses | MPC Questions",
     course
       ? `Browse authentic ${course.name} (${course.code}) question papers by semester, subject, year, and exam type at MPC Autonomous College, Baripada.`
-      : "Browse academic course papers and semester archives."
+      : "Browse academic course papers and semester archives.",
+    course ? `https://mpcquestions.com/colleges/mpc-autonomous-college/courses/${course.slug || course.id}` : undefined
   );
+
+  // Client-side 308 redirect strategy to canonical college course URL
+  useEffect(() => {
+    if (course) {
+      const collegeSlug =
+        course.collegeId === "a58cc112-04d2-46f3-9feb-5149acb9c735" || !course.collegeId
+          ? "mpc-autonomous-college"
+          : typeof course.college === "string"
+            ? course.college.toLowerCase()
+            : course.college?.slug || "mpc-autonomous-college";
+
+      const targetPath = selectedSemester
+        ? routes.collegeCourseSemester(collegeSlug, course.slug || course.id, selectedSemester)
+        : routes.collegeCourse(collegeSlug, course.slug || course.id);
+
+      navigate(targetPath, { replace: true });
+    }
+  }, [course, selectedSemester, navigate]);
 
   const breadcrumbJsonLd = useMemo(() => {
     if (!course) return null;

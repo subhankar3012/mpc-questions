@@ -50,10 +50,17 @@ import {
   recordFailedAdminLogin,
   resetAdminLoginLock,
 } from "@/lib/rateLimit";
-import { useAdminSession } from "@/hooks/useAdminSession";
-import { logAdminAction } from "@/services/auditService";
+import {
+  useAdminSession,
+  isStoredAdminSessionExpired,
+  touchAdminActivity,
+  clearAdminActivity,
+} from "@/hooks/useAdminSession";
 import { checkMfaRequirement, verifyMfaChallenge } from "@/services/mfaService";
 import { getContactMetrics } from "@/services/contactService";
+import { logAdminAction } from "@/services/auditService";
+import { requestAdminPasswordReset } from "@/services/adminAuthService";
+import { TurnstileWidget } from "@/components/TurnstileWidget";
 
 interface NavSection {
   id?: string;
@@ -94,8 +101,43 @@ export default function AdminLayout() {
   const [mfaError, setMfaError] = useState("");
   const [mfaBusy, setMfaBusy] = useState(false);
 
+  // Forgot Password state during login
+  const [forgotPasswordMode, setForgotPasswordMode] = useState(false);
+  const [forgotEmail, setForgotEmail] = useState("");
+  const [forgotTurnstileToken, setForgotTurnstileToken] = useState("");
+  const [forgotBusy, setForgotBusy] = useState(false);
+  const [forgotResult, setForgotResult] = useState<{ success: boolean; message: string } | null>(null);
+  const [forgotError, setForgotError] = useState("");
+
+  const handleForgotPassword = async (e: FormEvent) => {
+    e.preventDefault();
+    setForgotError("");
+    setForgotResult(null);
+
+    if (!forgotTurnstileToken) {
+      setForgotError("Please complete the security verification challenge before submitting.");
+      return;
+    }
+
+    setForgotBusy(true);
+    try {
+      const res = await requestAdminPasswordReset(forgotEmail, forgotTurnstileToken);
+      if (res.success) {
+        setForgotResult({ success: true, message: res.message });
+        toast(res.message, "info");
+      } else {
+        setForgotError(res.message || "Failed to dispatch password recovery request.");
+      }
+    } catch (err: any) {
+      setForgotError(err.message || "An unexpected error occurred.");
+    } finally {
+      setForgotBusy(false);
+    }
+  };
+
   // Inactivity timeout (30 minutes)
   const handleSessionExpired = useCallback(() => {
+    clearAdminActivity();
     setSession(null);
     setPendingSession(null);
     setMfaStep(false);
@@ -160,10 +202,23 @@ export default function AdminLayout() {
   useEffect(() => {
     const verifySession = async (s: any) => {
       if (!s?.user) {
+        clearAdminActivity();
         setSession(null);
         setPendingSession(null);
         setMfaStep(false);
         setAuthLoading(false);
+        return;
+      }
+
+      // 1. Inactivity check: If browser was closed or inactive for >= 30 minutes, force signout immediately
+      if (isStoredAdminSessionExpired()) {
+        clearAdminActivity();
+        await supabase.auth.signOut().catch(() => {});
+        setSession(null);
+        setPendingSession(null);
+        setMfaStep(false);
+        setAuthLoading(false);
+        toast("Admin session expired after 30 minutes of inactivity. Please log in again.", "error");
         return;
       }
 
@@ -172,6 +227,7 @@ export default function AdminLayout() {
         const { data: isAdmin, error: rpcError } = await supabase.rpc("is_admin", { lookup_uid: s.user.id });
         if (rpcError || !isAdmin) {
           console.warn("[AdminAuth] Unauthorized account rejected by server-side is_admin check.", rpcError);
+          clearAdminActivity();
           await supabase.auth.signOut();
           setSession(null);
           setPendingSession(null);
@@ -181,6 +237,7 @@ export default function AdminLayout() {
         }
       } catch (authErr) {
         console.error("[AdminAuth] Failed to verify admin authorization with database:", authErr);
+        clearAdminActivity();
         await supabase.auth.signOut();
         setSession(null);
         setPendingSession(null);
@@ -205,6 +262,7 @@ export default function AdminLayout() {
         console.warn("[AdminAuth] MFA verification check error:", err);
       }
 
+      touchAdminActivity();
       setSession(s);
       setPendingSession(null);
       setMfaStep(false);
@@ -219,10 +277,14 @@ export default function AdminLayout() {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((event, s) => {
       if (event === "SIGNED_OUT") {
+        clearAdminActivity();
         setSession(null);
         setPendingSession(null);
         setMfaStep(false);
         setAuthLoading(false);
+      } else if (event === "SIGNED_IN") {
+        touchAdminActivity();
+        verifySession(s);
       } else {
         verifySession(s);
       }
@@ -307,6 +369,7 @@ export default function AdminLayout() {
           setSession(null);
         } else {
           resetAdminLoginLock();
+          touchAdminActivity();
           setSession(data.session);
           await logAdminAction({
             action: "AUTH_LOGIN_SUCCESS",
@@ -333,6 +396,7 @@ export default function AdminLayout() {
       const res = await verifyMfaChallenge(mfaFactorId, mfaCode);
       if (res.success) {
         resetAdminLoginLock();
+        touchAdminActivity();
         setLoginEmail("");
         setLoginPassword("");
         setShowPassword(false);
@@ -364,6 +428,7 @@ export default function AdminLayout() {
   };
 
   const handleCancelMfa = async () => {
+    clearAdminActivity();
     await supabase.auth.signOut();
     setPendingSession(null);
     setMfaStep(false);
@@ -378,11 +443,13 @@ export default function AdminLayout() {
 
   const handleLogout = async () => {
     try {
+      clearAdminActivity();
       await logAdminAction({ action: "AUTH_LOGOUT" });
       await supabase.auth.signOut();
     } catch {
       // ignore
     } finally {
+      clearAdminActivity();
       setSession(null);
       setPendingSession(null);
       setMfaStep(false);
@@ -649,34 +716,129 @@ export default function AdminLayout() {
                 <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-5 mb-8">
                   <div>
                     <h2 className="text-xl sm:text-2xl font-bold text-[#081C2C] tracking-tight">
-                      {mfaStep ? "Two-Factor Verification" : "Administrator Sign In"}
+                      {forgotPasswordMode
+                        ? "Password Recovery"
+                        : mfaStep
+                        ? "Two-Factor Verification"
+                        : "Administrator Sign In"}
                     </h2>
                     <p className="text-xs text-[#64748B] mt-1">
-                      {mfaStep
+                      {forgotPasswordMode
+                        ? "Enter your administrator email to receive a secure, one-time recovery link."
+                        : mfaStep
                         ? "Enter the 6-digit TOTP code from your mobile authenticator app."
                         : "Enter institutional credentials to authenticate your session."}
                     </p>
                   </div>
-                  <div className="flex items-center gap-1.5 font-mono text-xs">
-                    <span
-                      className={`h-6 px-2.5 rounded-full flex items-center justify-center font-bold text-[11px] ${
-                        !mfaStep ? "bg-[#2563EB] text-white" : "bg-emerald-100 text-emerald-800"
-                      }`}
-                    >
-                      1
-                    </span>
-                    <span className="text-[#94A3B8]">→</span>
-                    <span
-                      className={`h-6 px-2.5 rounded-full flex items-center justify-center font-bold text-[11px] ${
-                        mfaStep ? "bg-[#2563EB] text-white" : "bg-[#F1F5F9] text-[#64748B]"
-                      }`}
-                    >
-                      2
-                    </span>
-                  </div>
+                  {!forgotPasswordMode && (
+                    <div className="flex items-center gap-1.5 font-mono text-xs">
+                      <span
+                        className={`h-6 px-2.5 rounded-full flex items-center justify-center font-bold text-[11px] ${
+                          !mfaStep ? "bg-[#2563EB] text-white" : "bg-emerald-100 text-emerald-800"
+                        }`}
+                      >
+                        1
+                      </span>
+                      <span className="text-[#94A3B8]">→</span>
+                      <span
+                        className={`h-6 px-2.5 rounded-full flex items-center justify-center font-bold text-[11px] ${
+                          mfaStep ? "bg-[#2563EB] text-white" : "bg-[#F1F5F9] text-[#64748B]"
+                        }`}
+                      >
+                        2
+                      </span>
+                    </div>
+                  )}
                 </div>
 
-                {mfaStep ? (
+                {forgotPasswordMode ? (
+                  /* Forgot Password Recovery Mode */
+                  <div className="space-y-6">
+                    {forgotResult ? (
+                      <div className="space-y-5">
+                        <div className="rounded-2xl border border-emerald-200 bg-emerald-50/70 p-6 text-center space-y-3">
+                          <div className="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-white border border-emerald-200 text-emerald-600 shadow-2xs">
+                            <CheckCircle2 className="h-6 w-6" />
+                          </div>
+                          <h3 className="text-sm font-bold text-[#081C2C]">
+                            Recovery Request Processed
+                          </h3>
+                          <p className="text-xs text-emerald-800 leading-relaxed max-w-sm mx-auto">
+                            {forgotResult.message}
+                          </p>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setForgotPasswordMode(false);
+                            setForgotResult(null);
+                            setForgotError("");
+                          }}
+                          className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#081C2C] px-5 font-mono text-xs font-bold uppercase tracking-wider text-white shadow-md hover:bg-[#2563EB] transition-all cursor-pointer"
+                        >
+                          <span>← Return to Administrator Login</span>
+                        </button>
+                      </div>
+                    ) : (
+                      <form onSubmit={handleForgotPassword} className="space-y-5">
+                        {forgotError && (
+                          <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-xs text-red-700 leading-relaxed font-semibold flex items-start gap-2.5">
+                            <ShieldAlert className="h-4 w-4 shrink-0 text-red-600 mt-0.5" />
+                            <span>{forgotError}</span>
+                          </div>
+                        )}
+
+                        <div>
+                          <label className="block text-xs font-bold text-[#081C2C] uppercase tracking-wider mb-1.5 font-mono">
+                            Administrator Email *
+                          </label>
+                          <input
+                            type="email"
+                            required
+                            value={forgotEmail}
+                            onChange={(e) => setForgotEmail(e.target.value)}
+                            placeholder="admin@mpcquestions.com"
+                            autoComplete="email"
+                            className="w-full rounded-xl border border-[#D9DEE5] bg-[#F8FAFC] px-4 py-3 text-sm text-[#081C2C] placeholder:text-[#94A3B8] focus:border-[#2563EB] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2563EB]/15 transition-all shadow-2xs"
+                          />
+                        </div>
+
+                        {/* Turnstile Human Verification Challenge */}
+                        <div className="rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] p-3.5">
+                          <span className="block font-mono text-[11px] font-bold text-[#64748B] uppercase tracking-wider mb-2 text-center">
+                            Human Verification Challenge
+                          </span>
+                          <TurnstileWidget
+                            action="general"
+                            onSuccess={setForgotTurnstileToken}
+                            onExpire={() => setForgotTurnstileToken("")}
+                          />
+                        </div>
+
+                        <div className="space-y-3 pt-1">
+                          <button
+                            type="submit"
+                            disabled={forgotBusy || !forgotTurnstileToken}
+                            className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#081C2C] px-5 font-mono text-xs font-bold uppercase tracking-wider text-white shadow-md hover:bg-[#2563EB] transition-all disabled:opacity-50 cursor-pointer"
+                          >
+                            <KeyRound className="h-3.5 w-3.5" />
+                            <span>{forgotBusy ? "Dispatching Secure Token..." : "Send Password Recovery Link →"}</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setForgotPasswordMode(false);
+                              setForgotError("");
+                            }}
+                            className="w-full py-2 text-xs font-semibold text-[#64748B] hover:text-[#081C2C] transition-colors cursor-pointer text-center"
+                          >
+                            Cancel & Return to Login
+                          </button>
+                        </div>
+                      </form>
+                    )}
+                  </div>
+                ) : mfaStep ? (
                   /* Step 2: MFA TOTP Challenge */
                   <form onSubmit={handleVerifyMfaCode} className="space-y-6">
                     <div className="rounded-2xl border border-blue-200 bg-blue-50/70 p-5 text-center">
@@ -758,9 +920,23 @@ export default function AdminLayout() {
                     </div>
 
                     <div>
-                      <label className="block text-xs font-bold text-[#081C2C] uppercase tracking-wider mb-1.5 font-mono">
-                        Password *
-                      </label>
+                      <div className="flex items-center justify-between mb-1.5">
+                        <label className="block text-xs font-bold text-[#081C2C] uppercase tracking-wider font-mono">
+                          Password *
+                        </label>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setForgotPasswordMode(true);
+                            setForgotEmail(loginEmail);
+                            setForgotError("");
+                            setForgotResult(null);
+                          }}
+                          className="font-mono text-[11px] font-bold text-[#2563EB] hover:text-[#1D4ED8] transition-colors cursor-pointer"
+                        >
+                          Forgot password?
+                        </button>
+                      </div>
                       <div className="relative">
                         <input
                           type={showPassword ? "text" : "password"}

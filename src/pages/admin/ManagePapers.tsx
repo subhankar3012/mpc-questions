@@ -22,6 +22,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { Button } from "@/components/Button";
 import { Modal } from "@/components/Modal";
+import { CollegeSelector } from "@/components/CollegeSelector";
 import { ErrorState, PaperRowSkeleton } from "@/components/States";
 import { useToast } from "@/components/Toast";
 import { useQuery } from "@/hooks/useQuery";
@@ -53,12 +54,23 @@ const PAGE = 25;
 export default function ManagePapers() {
   const toast = useToast();
   const [searchParams, setSearchParams] = useSearchParams();
+  const [collegeFilter, setCollegeFilter] = useState("");
   const [q, setQ] = useState("");
   const [course, setCourse] = useState("");
   const [limit, setLimit] = useState(PAGE);
 
-  const papers = useQuery(() => getQuestions({ course: course || undefined }), [course]);
-  const courses = useQuery(getCourses);
+  const papers = useQuery(
+    () =>
+      getQuestions({
+        collegeId: collegeFilter || undefined,
+        course: course || undefined,
+      }),
+    [collegeFilter, course]
+  );
+  const courses = useQuery(
+    () => getCourses(collegeFilter || undefined),
+    [collegeFilter]
+  );
   const examTypes = useQuery(getExamTypes);
 
   // In-panel Preview state
@@ -88,6 +100,7 @@ export default function ManagePapers() {
   // Direct Admin Upload Modal State
   const [isUploading, setIsUploading] = useState(false);
   const [uploadSessionId, setUploadSessionId] = useState("");
+  const [uploadCollege, setUploadCollege] = useState("");
   const [uploadCourse, setUploadCourse] = useState("");
   const [uploadSemester, setUploadSemester] = useState("1");
   const [uploadPaperName, setUploadPaperName] = useState("");
@@ -100,6 +113,11 @@ export default function ManagePapers() {
   const [isProcessingUploadPages, setIsProcessingUploadPages] = useState(false);
   const [uploadBusy, setUploadBusy] = useState(false);
   const uploadFileInputRef = useRef<HTMLInputElement>(null);
+
+  const modalCoursesQuery = useQuery(
+    () => (uploadCollege ? getCourses(uploadCollege) : Promise.resolve([])),
+    [uploadCollege]
+  );
 
   // Deletion state
   const [deleting, setDeleting] = useState<QuestionPaper | null>(null);
@@ -262,9 +280,8 @@ export default function ManagePapers() {
   const openUploadModal = () => {
     const newSessionId = generateUuid();
     setUploadSessionId(newSessionId);
-    if (!uploadCourse && courses.data && courses.data.length > 0) {
-      setUploadCourse(courses.data[0].slug || courses.data[0].id);
-    }
+    setUploadCollege(collegeFilter || "");
+    setUploadCourse("");
     setUploadPages([]);
     setIsUploading(true);
   };
@@ -306,6 +323,10 @@ export default function ManagePapers() {
   // Submit Direct Admin Upload
   const handleAdminSubmitUpload = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!uploadCollege) {
+      toast("Please select an institution / college.", "error");
+      return;
+    }
     if (!uploadCourse) {
       toast("Please select a course programme.", "error");
       return;
@@ -329,6 +350,7 @@ export default function ManagePapers() {
 
     try {
       const res = await submitUpload({
+        collegeId: uploadCollege,
         courseId: uploadCourse,
         semester: Number(uploadSemester) || 1,
         year: Number(uploadYear) || 2026,
@@ -337,7 +359,13 @@ export default function ManagePapers() {
         examType: uploadExamType,
         uploadedBy: uploadContributor.trim() || "Exam Cell / Faculty",
         note: uploadNote.trim() || undefined,
-        readyPages: uploadPages,
+        readyPages: uploadPages.map((p, idx) => ({
+          storageKey: p.storageKey!,
+          publicUrl: p.publicUrl,
+          fileSize: p.webpSize || p.originalSize || 0,
+          originalFilename: p.originalName || `page-${idx + 1}.webp`,
+          pageNumber: idx + 1,
+        })),
       });
 
       await logAdminAction({
@@ -412,39 +440,64 @@ export default function ManagePapers() {
       />
 
       {/* Filter and Search Bar */}
-      <div className="flex flex-col sm:flex-row gap-3">
-        <div className="relative flex-1 max-w-md">
-          <Search
-            className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#667085]"
-            aria-hidden
-          />
-          <input
-            id="admin-search"
-            value={q}
-            onChange={(e) => {
-              setQ(e.target.value);
+      <div className="flex flex-col sm:flex-row gap-3 items-end">
+        <div className="w-full sm:w-60">
+          <CollegeSelector
+            value={collegeFilter}
+            onChange={(val) => {
+              setCollegeFilter(val);
+              setCourse("");
               setLimit(PAGE);
             }}
-            placeholder="Search papers by subject, title, code, year, or contributor..."
-            className="w-full rounded-xl border border-[#D9DEE5] bg-white pl-9 pr-4 py-2 text-xs text-[#081C2C] placeholder:text-[#667085] focus:border-[#2563EB] focus:outline-none focus:ring-1 focus:ring-[#2563EB]"
+            includeAllOption={true}
+            allOptionLabel="All Colleges"
+            label="College Filter"
+            placeholder="All Colleges"
           />
         </div>
 
-        <select
-          value={course}
-          onChange={(e) => {
-            setCourse(e.target.value);
-            setLimit(PAGE);
-          }}
-          className="rounded-xl border border-[#D9DEE5] bg-white px-3 py-2 text-xs text-[#081C2C] focus:border-[#2563EB] focus:outline-none focus:ring-1 focus:ring-[#2563EB]"
-        >
-          <option value="">All Courses ({papers.data?.length ?? 0})</option>
-          {(courses.data ?? []).map((c) => (
-            <option key={c.id} value={c.slug || c.id}>
-              {c.code || c.shortName || c.name}: {c.name}
-            </option>
-          ))}
-        </select>
+        <div className="relative flex-1 max-w-md w-full">
+          <label className="block font-mono text-[11px] font-bold uppercase tracking-wider text-[#081C2C] mb-1.5">
+            Search
+          </label>
+          <div className="relative">
+            <Search
+              className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#667085]"
+              aria-hidden
+            />
+            <input
+              id="admin-search"
+              value={q}
+              onChange={(e) => {
+                setQ(e.target.value);
+                setLimit(PAGE);
+              }}
+              placeholder="Search papers by subject, title, code, year, or contributor..."
+              className="h-10.5 w-full rounded-xl border border-[#D9DEE5] bg-white pl-9 pr-4 py-2 text-xs text-[#081C2C] placeholder:text-[#667085] focus:border-[#2563EB] focus:outline-none focus:ring-1 focus:ring-[#2563EB]"
+            />
+          </div>
+        </div>
+
+        <div className="w-full sm:w-56">
+          <label className="block font-mono text-[11px] font-bold uppercase tracking-wider text-[#081C2C] mb-1.5">
+            Course Filter
+          </label>
+          <select
+            value={course}
+            onChange={(e) => {
+              setCourse(e.target.value);
+              setLimit(PAGE);
+            }}
+            className="h-10.5 w-full rounded-xl border border-[#D9DEE5] bg-white px-3 py-2 text-xs text-[#081C2C] focus:border-[#2563EB] focus:outline-none focus:ring-1 focus:ring-[#2563EB]"
+          >
+            <option value="">All Courses ({papers.data?.length ?? 0})</option>
+            {(courses.data ?? []).map((c) => (
+              <option key={c.id} value={c.slug || c.id}>
+                {c.code || c.shortName || c.name}: {c.name}
+              </option>
+            ))}
+          </select>
+        </div>
       </div>
 
       {/* Papers Data Table */}
@@ -1020,6 +1073,20 @@ export default function ManagePapers() {
         size="lg"
       >
         <form onSubmit={handleAdminSubmitUpload} className="space-y-4 pt-2 max-h-[75vh] overflow-y-auto pr-1">
+          {/* Institution / College */}
+          <div>
+            <CollegeSelector
+              value={uploadCollege}
+              onChange={(val) => {
+                setUploadCollege(val);
+                setUploadCourse("");
+              }}
+              required={true}
+              label="Select Institution / College *"
+              placeholder="Select college for paper..."
+            />
+          </div>
+
           {/* Course Programme & Semester */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
@@ -1030,9 +1097,11 @@ export default function ManagePapers() {
                 required
                 value={uploadCourse}
                 onChange={(e) => setUploadCourse(e.target.value)}
-                className="w-full rounded-lg border border-[#D9DEE5] bg-white px-3 py-2 text-sm text-[#081C2C] focus:border-[#2563EB] focus:outline-none focus:ring-1 focus:ring-[#2563EB]"
+                disabled={!uploadCollege}
+                className="w-full rounded-lg border border-[#D9DEE5] bg-white px-3 py-2 text-sm text-[#081C2C] focus:border-[#2563EB] focus:outline-none focus:ring-1 focus:ring-[#2563EB] disabled:bg-gray-100 disabled:cursor-not-allowed"
               >
-                {(courses.data ?? []).map((c) => (
+                <option value="">{uploadCollege ? "Select Course..." : "Select College first..."}</option>
+                {(modalCoursesQuery.data ?? []).map((c) => (
                   <option key={c.id} value={c.slug || c.id}>
                     {c.code || c.shortName || c.name}: {c.name}
                   </option>

@@ -14,8 +14,16 @@ export interface College {
   id: string; // UUID
   name: string;
   shortName?: string | null;
+  code?: string; // backward compat alias for shortName
   slug: string;
   description?: string | null;
+  location?: string | null; // backward compat alias for description / city
+  city?: string | null;
+  district?: string | null;
+  state?: string | null;
+  logoUrl?: string | null;
+  bannerUrl?: string | null;
+  website?: string | null;
   isActive: boolean;
   createdAt?: string;
   updatedAt?: string;
@@ -23,22 +31,25 @@ export interface College {
 
 export interface CourseType {
   id: string; // UUID
-  name: string; // e.g. "UG", "PG", "B.Ed / ITEP", "Professional"
+  name: string; // e.g. "UG", "PG", "Pre-Ph.D."
   slug: string;
   description?: string | null;
   sortOrder: number;
   isActive: boolean;
+  collegeId?: string | null;
   createdAt?: string;
   updatedAt?: string;
 }
 
 export interface SubjectType {
   id: string; // UUID
-  name: string; // e.g. "Arts", "Science", "Commerce", "Computer Science"
+  name: string; // e.g. "Arts", "Science", "Commerce", "Self-Financing / PPP Mode", "Regular"
   slug: string;
   description?: string | null;
   sortOrder: number;
   isActive: boolean;
+  collegeId?: string | null;
+  courseTypeId?: string | null;
   createdAt?: string;
   updatedAt?: string;
 }
@@ -58,6 +69,7 @@ export interface Course {
   mode?: string;
   sortOrder?: number;
   isActive?: boolean;
+  semesterTemplateCode?: string | null;
   createdAt?: string;
   updatedAt?: string;
   // Joined relation metadata
@@ -73,6 +85,7 @@ export interface Semester {
   name: string;
   sortOrder: number;
   isActive: boolean;
+  isArchived?: boolean;
   createdAt?: string;
   updatedAt?: string;
 }
@@ -224,6 +237,7 @@ export type PendingUpload = {
 
 export type PaperFilters = {
   college?: string;
+  collegeId?: string;
   courseType?: string;
   subjectType?: string;
   course?: string;
@@ -234,6 +248,17 @@ export type PaperFilters = {
   examType?: string;
   year?: number;
 };
+
+export interface SemesterTemplate {
+  id: string; // UUID
+  name: string;
+  code: string;
+  semesterCount: number;
+  description?: string | null;
+  isSystemDefault: boolean;
+  createdAt?: string;
+  updatedAt?: string;
+}
 
 export type UploadPayload = {
   collegeId?: string;
@@ -247,17 +272,18 @@ export type UploadPayload = {
   year: number;
   examType: ExamType | string;
   note?: string;
-  uploadedByName: string;
-  files: File[];
+  uploadedByName?: string;
+  uploadedBy?: string;
+  files?: File[];
   paperSessionId?: string;
   readyPages?: {
     storageKey: string;
     publicUrl?: string;
-    fileSize: number;
+    fileSize?: number;
     width?: number;
     height?: number;
-    originalFilename: string;
-    pageNumber: number;
+    originalFilename?: string;
+    pageNumber?: number;
   }[];
   newPaperName?: string;
   newPaperShortTag?: string;

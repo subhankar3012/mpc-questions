@@ -31,6 +31,7 @@ import {
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Modal } from "@/components/Modal";
+import { CollegeSelector } from "@/components/CollegeSelector";
 import { ErrorState, Skeleton } from "@/components/States";
 import { useToast } from "@/components/Toast";
 import { routes } from "@/config/routes";
@@ -55,14 +56,25 @@ import { AdminHeading } from "./AdminLayout";
 
 export default function Dashboard() {
   const toast = useToast();
-  const statsQuery = useQuery(getAdminStats);
+  const [selectedCollegeId, setSelectedCollegeId] = useState<string>("");
+
+  const statsQuery = useQuery(
+    () => getAdminStats(selectedCollegeId || undefined),
+    [selectedCollegeId]
+  );
   const pendingQuery = useQuery(getPendingUploads);
   const collegesQuery = useQuery(getAdminColleges);
   const categoriesQuery = useQuery(getAdminCourseTypes);
   const streamsQuery = useQuery(getAdminSubjectTypes);
-  const coursesQuery = useQuery(getAdminCourses);
+  const coursesQuery = useQuery(
+    () => getAdminCourses(selectedCollegeId || undefined),
+    [selectedCollegeId]
+  );
   const semestersQuery = useQuery(getAdminSemesters);
-  const papersQuery = useQuery(getQuestions);
+  const papersQuery = useQuery(
+    () => getQuestions({ collegeId: selectedCollegeId || undefined }),
+    [selectedCollegeId]
+  );
   const examTypesQuery = useQuery(getAdminExamTypes);
 
   const [previewItem, setPreviewItem] = useState<PendingUpload | null>(null);
@@ -153,43 +165,55 @@ export default function Dashboard() {
         <div>
           <div className="inline-flex items-center gap-2 rounded-full bg-blue-50 border border-blue-200 px-3 py-1 font-mono text-[10px] font-bold text-[#2563EB] uppercase mb-3">
             <Terminal className="h-3.5 w-3.5" />
-            <span>SESSION: 2025–2026 ACADEMIC CATALOG • CBCS AUTONOMOUS</span>
+            <span>SESSION: 2025-2026 ACADEMIC CATALOG - CBCS AUTONOMOUS</span>
           </div>
           <h1 className="text-2xl sm:text-3xl font-extrabold text-[#081C2C] tracking-tight">
             Repository Administration Workstation
           </h1>
           <p className="mt-1.5 text-xs sm:text-sm text-[#64748B] max-w-2xl leading-relaxed">
-            Central command console for Maharaja Purna Chandra Autonomous College, Baripada. Supervise question papers, triage student submissions, and enforce security policies.
+            Central command console for institutional question paper archives. Supervise question papers, triage student submissions, and enforce security policies.
           </p>
         </div>
 
-        {/* Primary Command Actions */}
-        <div className="flex flex-wrap items-center gap-3 shrink-0">
-          <Link
-            to={`${routes.admin.questions()}?upload=true`}
-            className="inline-flex items-center gap-2 rounded-xl bg-[#081C2C] px-4 py-2.5 font-mono text-xs font-bold uppercase tracking-wider text-white shadow-sm hover:bg-[#2563EB] transition-all cursor-pointer"
-          >
-            <Plus className="h-4 w-4" />
-            <span>+ Upload Question Paper</span>
-          </Link>
+        {/* Primary Command Actions + College Scope */}
+        <div className="flex flex-col sm:flex-row sm:items-end gap-3 shrink-0">
+          <div className="w-full sm:w-64">
+            <CollegeSelector
+              value={selectedCollegeId}
+              onChange={(val) => setSelectedCollegeId(val)}
+              includeAllOption={true}
+              allOptionLabel="All Colleges (Global)"
+              label="College Scope"
+              placeholder="Filter by college..."
+            />
+          </div>
 
-          <Link
-            to={routes.admin.uploads()}
-            className="inline-flex items-center gap-2 rounded-xl border border-[#D9DEE5] bg-white px-4 py-2.5 font-mono text-xs font-bold text-[#081C2C] hover:bg-[#F8FAFC] hover:border-[#2563EB] transition-all shadow-2xs"
-          >
-            <Inbox className="h-4 w-4 text-[#2563EB]" />
-            <span>Review Pending ({pendingList.length})</span>
-            {pendingList.length > 0 && <span className="h-2 w-2 rounded-full bg-amber-500" />}
-          </Link>
+          <div className="flex flex-wrap items-center gap-2">
+            <Link
+              to={`${routes.admin.questions()}?upload=true`}
+              className="inline-flex items-center gap-2 rounded-xl bg-[#081C2C] px-3.5 py-2.5 font-mono text-xs font-bold uppercase tracking-wider text-white shadow-sm hover:bg-[#2563EB] transition-all cursor-pointer"
+            >
+              <Plus className="h-4 w-4" />
+              <span>+ Upload</span>
+            </Link>
 
-          <Link
-            to={routes.admin.security()}
-            className="inline-flex items-center gap-2 rounded-xl border border-[#D9DEE5] bg-white px-3.5 py-2.5 font-mono text-xs font-bold text-[#64748B] hover:text-[#081C2C] hover:bg-[#F8FAFC] transition-all shadow-2xs"
-            title="Open Security Center"
-          >
-            <ShieldCheck className="h-4 w-4 text-emerald-600" />
-            <span className="hidden sm:inline">Security Center</span>
-          </Link>
+            <Link
+              to={routes.admin.uploads()}
+              className="inline-flex items-center gap-2 rounded-xl border border-[#D9DEE5] bg-white px-3.5 py-2.5 font-mono text-xs font-bold text-[#081C2C] hover:bg-[#F8FAFC] hover:border-[#2563EB] transition-all shadow-2xs"
+            >
+              <Inbox className="h-4 w-4 text-[#2563EB]" />
+              <span>Queue ({pendingList.length})</span>
+              {pendingList.length > 0 && <span className="h-2 w-2 rounded-full bg-amber-500" />}
+            </Link>
+
+            <Link
+              to={routes.admin.security()}
+              className="inline-flex items-center gap-2 rounded-xl border border-[#D9DEE5] bg-white px-3 py-2.5 font-mono text-xs font-bold text-[#64748B] hover:text-[#081C2C] hover:bg-[#F8FAFC] transition-all shadow-2xs"
+              title="Open Security Center"
+            >
+              <ShieldCheck className="h-4 w-4 text-emerald-600" />
+            </Link>
+          </div>
         </div>
       </div>
 
@@ -360,8 +384,8 @@ export default function Dashboard() {
                   >
                     <option value="all">All Degree Tracks</option>
                     {(coursesQuery.data ?? []).map((c) => (
-                      <option key={c.id} value={c.shortName || c.code || c.name}>
-                        {c.shortName || c.code || c.name}: {c.name}
+                      <option key={c.id} value={c.shortName || c.name}>
+                        {c.shortName ? `${c.shortName}: ` : ""}{c.name}
                       </option>
                     ))}
                   </select>

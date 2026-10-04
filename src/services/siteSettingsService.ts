@@ -23,7 +23,7 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   tagline: "Official Digital Question Paper Repository",
   contactEmail: "contact@mpcquestions.com",
   r2PublicUrl: "https://pub-ca460f094fec4b0d9566c50cc2847595.r2.dev",
-  autoApproveUploads: true,
+  autoApproveUploads: false,
   maxUploadSizeMb: 10,
   maintenanceMode: false,
   maintenanceMessage:

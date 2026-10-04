@@ -8,6 +8,9 @@ export const SITE_URL =
     ? window.location.origin
     : "https://mpcquestions.com";
 
+// Centralized default public college slug for legacy public route compatibility
+export const DEFAULT_PUBLIC_COLLEGE_SLUG = "mpc-autonomous-college";
+
 // Obfuscated non-guessable Admin Route Segment
 export const ADMIN_PATH_SEGMENT = (
   (typeof import.meta !== "undefined" && (import.meta as any).env?.VITE_ADMIN_PATH) ||
@@ -29,6 +32,23 @@ export const routes = {
     return qs ? `/questions?${qs}` : "/questions";
   },
   question: (idOrSlug: string) => `/questions/${idOrSlug}`,
+  // Multi-College Academic Hierarchy Public Routes
+  colleges: () => "/colleges",
+  college: (collegeSlug: string) => `/colleges/${collegeSlug}`,
+  collegeDegree: (collegeSlug: string, degreeSlug: string) => `/colleges/${collegeSlug}/degrees/${degreeSlug}`,
+  collegeStream: (collegeSlug: string, degreeSlug: string, streamSlug: string) =>
+    `/colleges/${collegeSlug}/degrees/${degreeSlug}/streams/${streamSlug}`,
+  collegeCourses: (collegeSlug: string) => `/colleges/${collegeSlug}/courses`,
+  collegeCourse: (collegeSlug: string, courseSlug: string) => `/colleges/${collegeSlug}/courses/${courseSlug}`,
+  collegeCourseSemester: (collegeSlug: string, courseSlug: string, semester: number | string) =>
+    `/colleges/${collegeSlug}/courses/${courseSlug}/semester/${semester}`,
+  collegeCourseSemesterPaper: (
+    collegeSlug: string,
+    courseSlug: string,
+    semester: number | string,
+    paperSlug: string
+  ) => `/colleges/${collegeSlug}/courses/${courseSlug}/semester/${semester}/papers/${paperSlug}`,
+
   courses: (category?: string) => (category && category !== "all" ? `/courses?category=${category}` : "/courses"),
   course: (courseSlug: string, semester?: number | string) => {
     return semester ? `/courses/${courseSlug}?semester=${semester}` : `/courses/${courseSlug}`;
@@ -55,6 +75,7 @@ export const routes = {
     notices: () => `${ADMIN_BASE_PATH}/notices`,
     docs: () => `${ADMIN_BASE_PATH}/docs`,
     colleges: () => `${ADMIN_BASE_PATH}/colleges`,
+    collegeDetail: (collegeId: string) => `${ADMIN_BASE_PATH}/colleges/${collegeId}`,
     categories: () => `${ADMIN_BASE_PATH}/categories`,
     streams: () => `${ADMIN_BASE_PATH}/streams`,
     courses: () => `${ADMIN_BASE_PATH}/courses`,
@@ -66,6 +87,7 @@ export const routes = {
     reports: () => `${ADMIN_BASE_PATH}/reports`,
     security: () => `${ADMIN_BASE_PATH}/security`,
     settings: () => `${ADMIN_BASE_PATH}/settings`,
+    resetPassword: () => `${ADMIN_BASE_PATH}/reset-password`,
   },
 } as const;
 

@@ -1,4 +1,5 @@
-import { supabase, sanitizePostgrestFilter } from "@/lib/supabase";
+import { supabase, sanitizeSlugOrCode } from "@/lib/supabase";
+import { isUuid } from "@/lib/uuid";
 import { formatQuestionPaperTitle } from "@/lib/format";
 import type { ExamType, QuestionPaper } from "@/types";
 import { R2_PUBLIC_BASE, byNewest } from "./questionPaperService";
@@ -16,6 +17,7 @@ export interface SmartSuggestion {
 
 export interface SmartSearchParams {
   query?: string;
+  collegeId?: string;
   course?: string; // slug, short_name or uuid
   semester?: number;
   year?: number;
@@ -115,17 +117,35 @@ export async function executeSmartSearch(params: SmartSearchParams): Promise<Sma
   } else {
     recordActionAttempt("search_execute");
     try {
-    const { data: rows, error } = await supabase.rpc("rpc_smart_search_questions", {
-      search_query: q || null,
-      filter_course: params.course || null,
-      filter_semester: params.semester || null,
-      filter_year: params.year || null,
-      filter_exam_type: params.examType || null,
-      filter_subject_type: params.subjectType || null,
-      filter_course_type: params.courseType || null,
-      page_limit: pageSize,
-      page_offset: offset,
-    });
+      let resolvedCollegeId: string | null = null;
+      if (params.collegeId) {
+        if (isUuid(params.collegeId)) {
+          resolvedCollegeId = params.collegeId;
+        } else {
+          const cleanId = sanitizeSlugOrCode(params.collegeId);
+          if (cleanId) {
+            const { data: cRow } = await supabase
+              .from("colleges")
+              .select("id")
+              .or(`slug.ilike.${cleanId},short_name.ilike.${cleanId}`)
+              .maybeSingle();
+            if (cRow?.id) resolvedCollegeId = cRow.id;
+          }
+        }
+      }
+
+      const { data: rows, error } = await supabase.rpc("rpc_smart_search_questions", {
+        search_query: q || null,
+        filter_course: params.course || null,
+        filter_semester: params.semester || null,
+        filter_year: params.year || null,
+        filter_exam_type: params.examType || null,
+        filter_subject_type: params.subjectType || null,
+        filter_course_type: params.courseType || null,
+        filter_college: resolvedCollegeId,
+        page_limit: pageSize,
+        page_offset: offset,
+      });
 
     if (!error && Array.isArray(rows)) {
       // 1. Fetch images for returned question papers
@@ -178,8 +198,8 @@ export async function executeSmartSearch(params: SmartSearchParams): Promise<Sma
           subject: row.paper_name,
           subjectShort: row.short_tag || row.paper_name,
           subjectId: row.paper_id,
-          collegeId: "mpc",
-          college: "MPC",
+          collegeId: row.college_id,
+          college: row.college_name || "MPC",
         };
       });
 
@@ -212,6 +232,9 @@ export async function executeSmartSearch(params: SmartSearchParams): Promise<Sma
   const db = store.get();
   let filtered = [...db.papers];
 
+  if (params.collegeId) {
+    filtered = filtered.filter((p) => p.collegeId === params.collegeId);
+  }
   if (params.course) {
     filtered = filtered.filter(
       (p) => p.courseId.toLowerCase() === params.course?.toLowerCase() || p.course.toLowerCase() === params.course?.toLowerCase()
