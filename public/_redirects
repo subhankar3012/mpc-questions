@@ -1,7 +1,9 @@
 # Canonical www to apex domain redirect
 https://www.mpcquestions.com/*    https://mpcquestions.com/:splat    301
 
-# Admin Single Page Application fallback
+# Admin & Authentication Single Page Application fallbacks
+/reset-password                   /index.html                        200
+/reset-password/*                 /index.html                        200
 /secure-mpc-mgmt-9x7k2/*          /index.html                        200
 
 # Legacy question paper route redirects

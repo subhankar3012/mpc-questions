@@ -59,14 +59,24 @@ export default function ResetPasswordPage() {
         const { data: sessionData } = await supabase.auth.getSession();
         if (sessionData?.session) {
           setHasValidRecoverySession(true);
-        } else {
+          setCheckingSession(false);
+          return;
+        }
+
+        const hasTokenInUrl =
+          typeof window !== "undefined" &&
+          (window.location.hash.includes("type=recovery") ||
+            window.location.hash.includes("access_token=") ||
+            window.location.search.includes("code="));
+
+        if (!hasTokenInUrl) {
           setHasValidRecoverySession(false);
           setSessionErrorReason("No active password recovery session detected. Please request a new recovery link from the login portal.");
+          setCheckingSession(false);
         }
       } catch (err: any) {
         setHasValidRecoverySession(false);
         setSessionErrorReason("Unable to verify recovery credentials. Please try requesting a new link.");
-      } finally {
         setCheckingSession(false);
       }
     };
@@ -76,13 +86,25 @@ export default function ResetPasswordPage() {
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((event, session) => {
-      if (event === "PASSWORD_RECOVERY" || session) {
+      if (event === "PASSWORD_RECOVERY" || (session && event === "SIGNED_IN")) {
         setHasValidRecoverySession(true);
         setCheckingSession(false);
       }
     });
 
+    const timeout = setTimeout(() => {
+      setCheckingSession((current) => {
+        if (current) {
+          setHasValidRecoverySession(false);
+          setSessionErrorReason("Unable to verify recovery credentials. The link may have expired or already been used.");
+          return false;
+        }
+        return current;
+      });
+    }, 4000);
+
     return () => {
+      clearTimeout(timeout);
       subscription.unsubscribe();
     };
   }, []);

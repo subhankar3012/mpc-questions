@@ -128,7 +128,11 @@ export async function requestAdminPasswordReset(
   const domain = sanitizedEmail.split("@")[1] || "unknown";
 
   try {
-    const redirectTo = `${SITE_URL}${ADMIN_BASE_PATH}/reset-password`;
+    const origin =
+      typeof window !== "undefined" && window.location.origin
+        ? window.location.origin
+        : "https://mpcquestions.com";
+    const redirectTo = `${origin}/reset-password`;
 
     // Trigger Supabase GoTrue recovery flow
     const { error } = await supabase.auth.resetPasswordForEmail(sanitizedEmail, {

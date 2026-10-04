@@ -96,6 +96,7 @@ export default function App() {
               <Route path="dashboard/*" element={<NotFound />} />
               <Route path="*" element={<NotFound />} />
             </Route>
+            <Route path="reset-password" element={<ResetPasswordPage />} />
             <Route path={`${ADMIN_PATH_SEGMENT}/reset-password`} element={<ResetPasswordPage />} />
             <Route path={ADMIN_PATH_SEGMENT} element={<AdminLayout />}>
               <Route index element={<Dashboard />} />

@@ -1996,6 +1996,26 @@ async function main() {
   });
   writePage("search", searchHtml);
 
+  // 15B. Generate Prerendered Shell for /reset-password
+  console.log("[SSG] Prerendering /reset-password portal shell...");
+  const resetPasswordHtml = renderHtmlPage({
+    title: "Reset Admin Password | MPC Questions",
+    description: "Secure administrator password recovery portal for MPC Questions.",
+    canonicalUrl: `${SITE_URL}/reset-password`,
+    robots: "noindex, nofollow",
+    bodyContent: `
+      ${renderSiteHeader()}
+      <main class="py-20 text-center max-w-md mx-auto px-4">
+        <div class="h-8 w-8 animate-spin rounded-full border-2 border-[#2563EB] border-t-transparent mx-auto"></div>
+        <p class="mt-4 font-mono text-xs text-[#6B7280]">Initializing password recovery portal...</p>
+      </main>
+      ${renderSiteFooter()}
+    `,
+    cssTag,
+    scriptTag,
+  });
+  writePage("reset-password", resetPasswordHtml);
+
   // 16. Generate 404.html for Cloudflare Pages native 404 handling
   console.log("[SSG] Generating 404.html...");
   const notFoundHtml = renderHtmlPage({

@@ -89,6 +89,7 @@ export const routes = {
     settings: () => `${ADMIN_BASE_PATH}/settings`,
     resetPassword: () => `${ADMIN_BASE_PATH}/reset-password`,
   },
+  resetPassword: () => "/reset-password",
 } as const;
 
 /**
