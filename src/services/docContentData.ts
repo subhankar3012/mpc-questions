@@ -1,6 +1,64 @@
 import type { DocBlock, DocSection } from "./docService";
 
 export const DOC_SLUG_REDIRECTS: Record<string, { sectionSlug: string; docSlug: string }> = {
+  // Recommended Section & Topic Shortcuts
+  "getting-started": {
+    sectionSlug: "getting-started",
+    docSlug: "about-mpc-questions",
+  },
+  "how-to-search": {
+    sectionSlug: "finding-question-papers",
+    docSlug: "searching-question-papers",
+  },
+  "question-papers": {
+    sectionSlug: "finding-question-papers",
+    docSlug: "understanding-question-paper-details",
+  },
+  "upload": {
+    sectionSlug: "uploading-papers",
+    docSlug: "how-to-upload-a-question-paper",
+  },
+  "uploading-papers": {
+    sectionSlug: "uploading-papers",
+    docSlug: "how-to-upload-a-question-paper",
+  },
+  "downloads": {
+    sectionSlug: "downloading-papers",
+    docSlug: "downloading-question-papers",
+  },
+  "downloading-papers": {
+    sectionSlug: "downloading-papers",
+    docSlug: "downloading-question-papers",
+  },
+  "colleges-courses": {
+    sectionSlug: "finding-question-papers",
+    docSlug: "browsing-courses",
+  },
+  "finding-question-papers": {
+    sectionSlug: "finding-question-papers",
+    docSlug: "searching-question-papers",
+  },
+  "contributing": {
+    sectionSlug: "contributing",
+    docSlug: "contributing-to-mpc-questions",
+  },
+  "privacy-security": {
+    sectionSlug: "help-and-community",
+    docSlug: "privacy-and-safety",
+  },
+  "academic-structure": {
+    sectionSlug: "academic-structure",
+    docSlug: "courses",
+  },
+  "help-and-community": {
+    sectionSlug: "help-and-community",
+    docSlug: "faq",
+  },
+  "faq": {
+    sectionSlug: "help-and-community",
+    docSlug: "faq",
+  },
+  // Legacy & Deep Path Aliases
   "contributing/verification-process": {
     sectionSlug: "contributing",
     docSlug: "contributing-to-mpc-questions",
@@ -431,18 +489,18 @@ export const DOC_CONTENT_ENHANCEMENTS: Record<string, DocBlock[]> = {
     {
       type: "heading",
       level: 2,
-      id: "notices-and-circulars",
-      text: "Official Examination Notices Board",
+      id: "offline-study-and-zip",
+      text: "Offline Study & ZIP Downloads",
     },
     {
       type: "paragraph",
-      text: "Beyond question papers, students can stay up-to-date with official exam notifications, form fill-up dates, schedule revisions, and college circulars on our dedicated <a href=\"/notices\">Examination Notices Board</a> at <code>/notices</code>. Notices are organized with urgency badges (Urgent, Exam, General, Syllabus) and provide direct links to official documents.",
+      text: "When you find your paper in the <a href=\"/questions\">Question Bank</a>, tap <b>Download ZIP</b> to save all pages packaged in a single zip archive on your phone or laptop. Every paper also has a permanent URL (e.g. <code>/questions/:id</code>) that you can bookmark or share with your classmates.",
     },
     {
       type: "callout",
       calloutType: "tip",
-      title: "Offline Study & ZIP Downloads",
-      text: "When you find your paper in the <a href=\"/questions\">Question Bank</a>, tap <b>Download ZIP</b> to save all pages packaged in a single zip archive on your phone or laptop. Check our <a href=\"/docs/downloading-papers/zip-downloads\">ZIP Downloads Guide</a> for details.",
+      title: "Mobile Offline Preparation",
+      text: "Downloading past question papers as a ZIP bundle allows you to study without an active internet connection. Check our <a href=\"/docs/downloading-papers/zip-downloads\">ZIP Downloads Guide</a> for tips on extracting files on Android and iOS.",
     },
     {
       type: "related",
@@ -458,9 +516,9 @@ export const DOC_CONTENT_ENHANCEMENTS: Record<string, DocBlock[]> = {
           description: "Breakdown of paper metadata, page viewers, and controls.",
         },
         {
-          path: "/notices",
-          title: "Examination Notices Board",
-          description: "Browse official exam notifications, form fill-up deadlines, and college circulars.",
+          path: "/docs/downloading-papers/zip-downloads",
+          title: "ZIP Downloads Guide",
+          description: "How to download and extract entire question paper booklets.",
         },
       ],
     },
@@ -1514,9 +1572,9 @@ export const DOC_CONTENT_ENHANCEMENTS: Record<string, DocBlock[]> = {
           description: "Browse question papers by department and degree category.",
         },
         {
-          path: "/notices",
-          title: "Examination Notices Board",
-          description: "View exam notifications, form fill-up dates, and schedule updates.",
+          path: "/docs/academic-structure/courses",
+          title: "Courses and Curriculum",
+          description: "Explore CBCS subject codes, course streams, and programmes.",
         },
       ],
     },
@@ -1597,14 +1655,14 @@ export const DOC_CONTENT_ENHANCEMENTS: Record<string, DocBlock[]> = {
     {
       type: "heading",
       level: 2,
-      id: "features-and-notices",
-      text: "Features, Notices & Quality",
+      id: "platform-features",
+      text: "Platform Features & Study Tools",
     },
     {
       type: "list",
       listType: "bullet",
       items: [
-        "<b>Where can I find official examination circulars and notifications?</b><br/>Check the <a href=\"/notices\">Examination Notices Board</a> at <code>/notices</code> for college announcements, schedule revisions, and form fill-up updates.",
+        "<b>Can I download question papers for offline revision?</b><br/>Yes! Every question paper can be downloaded as a high-resolution ZIP archive containing organized sequential WebP images, perfect for offline study or campus Xerox printing.",
         "<b>Does the paper viewer have keyboard shortcuts?</b><br/>Yes! Press <code>F</code> for Fullscreen, Left/Right arrow keys (<code>←</code> / <code>→</code>) to switch pages, <code>+</code> / <code>-</code> to zoom, and <code>Esc</code> to exit fullscreen.",
         "<b>How do I report an incorrect paper or blurry scan?</b><br/>Click the **Report** button in the paper viewer toolbar to open the issue modal. Select the issue type (e.g., blurry page, wrong subject/semester, missing page) and submit.",
         "<b>What happens during Scheduled Maintenance?</b><br/>If the site undergoes maintenance, a prominent alert banner is displayed. You can continue reading and downloading past papers normally, while student uploads are temporarily paused to protect data integrity.",
@@ -1684,8 +1742,11 @@ export const DOC_CONTENT_ENHANCEMENTS: Record<string, DocBlock[]> = {
       items: [
         "<b>End-to-End HTTPS / TLS 1.3:</b> All network traffic between your device and our servers is encrypted using modern TLS 1.3 cryptographic protocols.",
         "<b>Cloudflare CDN & Edge Caching:</b> Question paper scans are cached across Cloudflare edge locations, guaranteeing fast load times and shielding against denial-of-service disruptions.",
-        "<b>Anti-Bot Challenge:</b> Cloudflare Turnstile protects our public upload and reporting forms against automated bot spam without irritating CAPTCHAs.",
-        "<b>Safe Error Handling:</b> In the rare event of a system error, safe, human-readable reference codes (e.g. <code>MPC-ERR-XXXXX</code>) are displayed without exposing private server infrastructure.",
+        "<b>Bot & Spam Protection:</b> Cloudflare Turnstile protects public uploads, paper reports, and contact submissions against automated bots without disruptive visual CAPTCHAs.",
+        "<b>Fine-Grained Database Row-Level Security (RLS):</b> Public requests are strictly isolated and governed by database security policies, ensuring only approved, published examination papers can be read.",
+        "<b>Adaptive Rate Limiting:</b> Submission endpoints are protected by rate limiting and request throttling to prevent flooding and abuse.",
+        "<b>Safe, Sanitized Error Handling:</b> In the rare event of a system fault, human-friendly error codes (e.g. <code>MPC-ERR-XXXXX</code>) are generated without exposing technical database or server internals.",
+        "<b>Administrative Access Controls & Audit Logging:</b> Content management and moderation operations are protected by multi-factor authentication (MFA), role-based authorization, security audit logging, and cryptographically verified, time-limited recovery procedures.",
       ],
     },
     {

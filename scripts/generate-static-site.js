@@ -1702,6 +1702,31 @@ async function main() {
     });
   });
 
+  // 9c. Prerender redirect pages for section shortcuts and topic aliases
+  const docRedirects = docsData?.redirects || {};
+  for (const [aliasPath, target] of Object.entries(docRedirects)) {
+    const targetUrl = `${SITE_URL}/docs/${target.sectionSlug}/${target.docSlug}`;
+    const redirectHtml = renderHtmlPage({
+      title: "Redirecting to Documentation Guide | MPC Questions",
+      description: "Redirecting to the official MPC Questions documentation guide.",
+      canonicalUrl: targetUrl,
+      metaRefresh: `0; url=/docs/${target.sectionSlug}/${target.docSlug}`,
+      bodyContent: `
+        ${renderSiteHeader()}
+        <main class="py-16 text-center max-w-xl mx-auto px-4">
+          <h1 class="text-2xl font-bold text-[#081C2C]">Redirecting to Documentation...</h1>
+          <p class="text-sm text-[#667085] mt-2">
+            Viewing <a href="/docs/${target.sectionSlug}/${target.docSlug}" class="text-[#2563EB] underline font-bold">/docs/${target.sectionSlug}/${target.docSlug}</a>
+          </p>
+        </main>
+        ${renderSiteFooter()}
+      `,
+      cssTag,
+      scriptTag,
+    });
+    writePage(`docs/${aliasPath}`, redirectHtml);
+  }
+
   // 10. Generate Prerendered HTML for /about
   console.log("[SSG] Prerendering /about...");
   const aboutHtml = renderHtmlPage({

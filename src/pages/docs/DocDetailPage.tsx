@@ -42,10 +42,14 @@ export default function DocDetailPage() {
 
     async function load() {
       try {
-        // If docSlug is missing, fetch section and redirect to first doc
+        // If docSlug is missing, check shortcuts or redirect to first doc in section
         if (sectionSlug && !docSlug) {
-          const { allSections: sections } = await getPublicDocBySlug(sectionSlug, "");
-          const sec = sections.find((s) => s.slug === sectionSlug);
+          const res = await getPublicDocBySlug(sectionSlug, "");
+          if (res.doc && res.section) {
+            navigate(`/docs/${res.section.slug}/${res.doc.slug}`, { replace: true });
+            return;
+          }
+          const sec = res.allSections.find((s) => s.slug === sectionSlug);
           if (sec && sec.docs && sec.docs.length > 0) {
             navigate(`/docs/${sectionSlug}/${sec.docs[0].slug}`, { replace: true });
             return;

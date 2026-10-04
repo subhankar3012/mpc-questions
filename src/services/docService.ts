@@ -225,10 +225,14 @@ export async function getPublicDocBySlug(
   nextDoc: DocSummary | null;
   allSections: DocSection[];
 }> {
-  // Apply legacy and alternate slug redirects
-  const redirectKey = `${sectionSlug}/${docSlug}`;
+  // Apply legacy, section, and topic shortcut redirects
+  const redirectKey = docSlug ? `${sectionSlug}/${docSlug}` : sectionSlug;
   if (DOC_SLUG_REDIRECTS[redirectKey]) {
     const target = DOC_SLUG_REDIRECTS[redirectKey];
+    sectionSlug = target.sectionSlug;
+    docSlug = target.docSlug;
+  } else if (!docSlug && DOC_SLUG_REDIRECTS[sectionSlug]) {
+    const target = DOC_SLUG_REDIRECTS[sectionSlug];
     sectionSlug = target.sectionSlug;
     docSlug = target.docSlug;
   }
