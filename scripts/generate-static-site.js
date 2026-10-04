@@ -144,6 +144,7 @@ function renderHtmlPage({
     <link rel="icon" type="image/x-icon" href="/favicon.ico" />
     <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png" />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
 
     <!-- Web Fonts -->
@@ -263,6 +264,10 @@ async function main() {
           provider: {
             "@type": "EducationalOrganization",
             name: "MPC Autonomous College, Baripada",
+          },
+          publisher: {
+            "@type": "Organization",
+            name: "MPC Questions",
             url: SITE_URL,
           },
           datePublished: p.created_at,
@@ -742,8 +747,9 @@ async function main() {
       {
         "@type": "WebSite",
         "@id": `${SITE_URL}/#website`,
-        name: "MPC Questions",
         url: `${SITE_URL}/`,
+        name: "MPC Questions",
+        alternateName: "MPC Questions",
         description: "Student-built archive of previous-year question papers for MPC Autonomous College, Baripada."
       },
       {
