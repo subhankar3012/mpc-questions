@@ -56,7 +56,10 @@ function getCourseCategory(c: Course): CategoryKey[] {
 }
 
 export default function Courses() {
-  usePageMeta("Academic Curriculum Directory", "Browse question papers by academic program and semester at MPC Autonomous College.");
+  usePageMeta(
+    "Courses | MPC Questions",
+    "Explore academic degree programmes and courses at MPC Autonomous College, Baripada. Access archived examination question papers for BCA, MCA, B.Sc, B.Com, and BA programmes."
+  );
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const [courseSearch, setCourseSearch] = useState("");

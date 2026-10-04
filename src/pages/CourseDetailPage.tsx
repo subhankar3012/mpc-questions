@@ -36,9 +36,9 @@ export default function CourseDetailPage() {
 
   // Dynamic Page SEO Metadata (Rule 8)
   usePageMeta(
-    course ? `${course.code} Question Papers | MPC Autonomous College, Baripada` : "Course Question Papers",
+    course ? `${course.name} Question Papers | MPC Questions` : "Courses | MPC Questions",
     course
-      ? `Browse ${course.code} (${course.name}) question papers by semester, subject, year, and exam type at MPC Autonomous College, Baripada.`
+      ? `Browse authentic ${course.name} (${course.code}) question papers by semester, subject, year, and exam type at MPC Autonomous College, Baripada.`
       : "Browse academic course papers and semester archives."
   );
 

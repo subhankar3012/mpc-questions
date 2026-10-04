@@ -87,7 +87,7 @@ export default function PaperViewerPage() {
   }, [historyQuery.data, p?.id]);
 
   usePageMeta(
-    p ? `${p.paperName || p.subject} Question Paper, ${p.course} Semester ${p.semester}, ${p.year} | MPC Questions` : "Question Paper",
+    p ? `${p.paperName || p.subject} | ${p.course} | MPC Questions` : "Question Paper | MPC Questions",
     p ? `Download the ${p.year} ${p.examType} ${p.paperName || p.subject} question paper for ${p.course} Semester ${p.semester} at MPC Autonomous College, Baripada.` : undefined,
   );
 

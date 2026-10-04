@@ -6,14 +6,19 @@
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://mpcquestions.com/question-papers</loc>
+    <loc>https://mpcquestions.com/questions</loc>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://mpcquestions.com/questions</loc>
+    <loc>https://mpcquestions.com/courses</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://mpcquestions.com/question-papers</loc>
     <changefreq>daily</changefreq>
-    <priority>0.9</priority>
+    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mpcquestions.com/subjects</loc>
@@ -23,12 +28,7 @@
   <url>
     <loc>https://mpcquestions.com/years</loc>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/courses</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.7</priority>
   </url>
   <url>
     <loc>https://mpcquestions.com/docs</loc>
@@ -51,6 +51,11 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://mpcquestions.com/upload</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://mpcquestions.com/privacy</loc>
     <changefreq>monthly</changefreq>
     <priority>0.4</priority>
@@ -66,27 +71,12 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://mpcquestions.com/question-papers/2026/theory-of-computation</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
     <loc>https://mpcquestions.com/questions/8a666700-c5a8-4852-b159-75def60617a6</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://mpcquestions.com/question-papers/2026/design-and-analysis-of-algorithms</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
     <loc>https://mpcquestions.com/questions/734f39b3-0d71-4737-817c-7974107f1d67</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/question-papers/2026/numerical-methods</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -101,17 +91,7 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://mpcquestions.com/question-papers/2026/database-management-systems</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
     <loc>https://mpcquestions.com/questions/3fa62976-8fff-423c-b623-cb1d4bd38f0e</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/question-papers/2026/computer-networks</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -121,27 +101,12 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://mpcquestions.com/question-papers/2025/discrete-mathematics</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
     <loc>https://mpcquestions.com/questions/be8b0d4f-32f8-472a-a89a-5e4f2fab8e2a</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://mpcquestions.com/question-papers/2025/data-structures</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
     <loc>https://mpcquestions.com/questions/5d6b6b7e-3680-42df-aee7-409bcb1fe0df</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/question-papers/2025/database-management-systems</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -156,17 +121,7 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://mpcquestions.com/question-papers/2025/object-oriented-programming-in-c</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
     <loc>https://mpcquestions.com/questions/e1b1d356-f969-411a-b589-18c79072d5ca</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/question-papers/2025/numerical-methods</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -176,17 +131,7 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://mpcquestions.com/question-papers/2025/design-and-analysis-of-algorithms</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
     <loc>https://mpcquestions.com/questions/bcf2b2fc-bc02-491b-a63c-0610833bd52a</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/question-papers/2025/computer-networks</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -197,11 +142,6 @@
   </url>
   <url>
     <loc>https://mpcquestions.com/questions/e0ba2557-31b9-406e-8fe9-3de0f76f47be</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/question-papers/2025/theory-of-computation</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -226,13 +166,378 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://mpcquestions.com/questions/00000000-0000-0000-0000-000000000099</loc>
-    <changefreq>monthly</changefreq>
+    <loc>https://mpcquestions.com/courses/ba-bed-itep</loc>
+    <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://mpcquestions.com/question-papers/2024/data-structures</loc>
-    <changefreq>monthly</changefreq>
+    <loc>https://mpcquestions.com/courses/bsc-bed-itep</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://mpcquestions.com/courses/bcom</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://mpcquestions.com/courses/bba</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://mpcquestions.com/courses/bca</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://mpcquestions.com/courses/bsc-cs</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://mpcquestions.com/courses/msc-botany</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://mpcquestions.com/courses/msc-chem</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://mpcquestions.com/courses/msc-geology</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://mpcquestions.com/courses/msc-math</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://mpcquestions.com/courses/msc-zoology</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://mpcquestions.com/courses/mcom</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://mpcquestions.com/courses/mba</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://mpcquestions.com/courses/mca</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://mpcquestions.com/courses/ug-arts-anthropology</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://mpcquestions.com/courses/ug-arts-economics</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://mpcquestions.com/courses/ug-arts-education</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://mpcquestions.com/courses/ug-arts-english</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://mpcquestions.com/courses/ug-arts-geography</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://mpcquestions.com/courses/ug-arts-hindi</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://mpcquestions.com/courses/ug-arts-history</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://mpcquestions.com/courses/ug-arts-home-science</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://mpcquestions.com/courses/ug-arts-industrial-sociology</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://mpcquestions.com/courses/ug-arts-odia</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://mpcquestions.com/courses/ug-arts-philosophy</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://mpcquestions.com/courses/ug-arts-political-science</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://mpcquestions.com/courses/ug-arts-psychology</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://mpcquestions.com/courses/ug-arts-public-administration</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://mpcquestions.com/courses/ug-arts-sanskrit</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://mpcquestions.com/courses/ug-arts-santali</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://mpcquestions.com/courses/ug-arts-sociology</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://mpcquestions.com/courses/ug-arts-statistics</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://mpcquestions.com/courses/ug-science-botany</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://mpcquestions.com/courses/ug-science-chemistry</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://mpcquestions.com/courses/ug-science-geology</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://mpcquestions.com/courses/ug-science-mathematics</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://mpcquestions.com/courses/ug-science-physics</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://mpcquestions.com/courses/ug-science-zoology</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://mpcquestions.com/courses/bsc-ds</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://mpcquestions.com/courses/bsc-itm</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://mpcquestions.com/courses/ug-jmc-sfc</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://mpcquestions.com/courses/ug-pmir-sfc</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://mpcquestions.com/courses/ug-thm-sfc</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://mpcquestions.com/courses/pg-arts-anthropology</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://mpcquestions.com/courses/pg-arts-economics</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://mpcquestions.com/courses/pg-arts-education</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://mpcquestions.com/courses/pg-arts-english</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://mpcquestions.com/courses/pg-arts-geography</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://mpcquestions.com/courses/pg-arts-hindi</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://mpcquestions.com/courses/pg-arts-history</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://mpcquestions.com/courses/pg-arts-odia</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://mpcquestions.com/courses/pg-arts-philosophy</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://mpcquestions.com/courses/pg-arts-political-science</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://mpcquestions.com/courses/pg-arts-psychology</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://mpcquestions.com/courses/pg-arts-public-administration</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://mpcquestions.com/courses/pg-arts-sanskrit</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://mpcquestions.com/courses/pg-arts-santali</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://mpcquestions.com/courses/pg-arts-sociology</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://mpcquestions.com/courses/pg-arts-statistics</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://mpcquestions.com/courses/msc-physics</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://mpcquestions.com/courses/msc-applied-physics</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://mpcquestions.com/courses/msc-biochemistry</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://mpcquestions.com/courses/ma-environmental-economics</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://mpcquestions.com/courses/msc-industrial-chemistry</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://mpcquestions.com/courses/msc-itm-sfc</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://mpcquestions.com/courses/pg-jmc</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://mpcquestions.com/courses/mcom-entrepreneurship</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://mpcquestions.com/courses/msc-cs</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://mpcquestions.com/courses/msw-sfc</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://mpcquestions.com/courses/msc-micro-biology</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://mpcquestions.com/courses/pgdca</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://mpcquestions.com/courses/phd-commerce</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://mpcquestions.com/courses/phd-philosophy</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://mpcquestions.com/courses/phd-history</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://mpcquestions.com/courses/phd-political-science</loc>
+    <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
@@ -252,16 +557,6 @@
   </url>
   <url>
     <loc>https://mpcquestions.com/years/2025</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/question-papers/2024</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/years/2024</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>

@@ -84,7 +84,10 @@ export default function QuestionBank() {
     [values.college, values.course, values.semester, values.subject, values.year, values.examType],
   );
 
-  usePageMeta("Question Bank Archive", "Browse and download previous-year question papers for MPC Autonomous College.");
+  usePageMeta(
+    "Previous Year Question Papers | MPC Questions",
+    "Browse and search previous-year question papers from MPC Autonomous College, Baripada across all courses, semesters, and subjects."
+  );
 
   const handleFilterChange = (nextValues: FilterValues) => {
     const next = new URLSearchParams();

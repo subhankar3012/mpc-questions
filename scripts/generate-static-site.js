@@ -2,10 +2,14 @@
  * MPC Questions: Production Static Site Generator & Prerenderer (SSG)
  *
  * Runs post-build (npm run build) to generate static, crawlable, AI-readable
- * HTML pages for all public question papers, subjects, years, courses, docs, and sitemap.
+ * HTML pages for all public routes, question papers, courses, subjects, years, docs, and sitemap.
  *
- * Ensures search crawlers (Google, Bing), AI web readers (ChatGPT, Claude, Perplexity),
- * and users without JavaScript receive full, rich semantic HTML instead of a blank SPA shell.
+ * Enforces clean URL standard without trailing slash:
+ * - Writes cleanPath.html so Cloudflare Pages serves /cleanPath directly as HTTP 200 OK without 308 redirect
+ * - Sitemap URL = Canonical URL = Internal Link URL = Final HTTP 200 URL
+ * - Prerenders separate HTML for /questions, /courses, /about, /contact, /donate, /upload, /courses/:slug
+ * - Emits custom dist/404.html to eliminate Soft 404s
+ * - Primary question paper canonical format: /questions/:id
  */
 
 import fs from "node:fs";
@@ -65,7 +69,6 @@ function extractAssetTags(indexHtml) {
   let cssTag = "";
   let scriptTag = "";
 
-  // 1. Direct inspection of dist/assets directory ensures 100% reliable detection of Vite emitted bundles
   const assetsDir = path.join(DIST_DIR, "assets");
   if (fs.existsSync(assetsDir)) {
     const assetFiles = fs.readdirSync(assetsDir);
@@ -82,7 +85,6 @@ function extractAssetTags(indexHtml) {
     }
   }
 
-  // 2. Fallback regex on indexHtml if directory inspection was empty
   if (!cssTag) {
     const cssMatches = indexHtml.match(/<link[^>]+href=["'][^"']*\/assets\/[^"']+\.css["'][^>]*>/gi);
     if (cssMatches && cssMatches.length > 0) {
@@ -97,10 +99,7 @@ function extractAssetTags(indexHtml) {
     }
   }
 
-  return {
-    cssTag,
-    scriptTag,
-  };
+  return { cssTag, scriptTag };
 }
 
 function renderHtmlPage({
@@ -109,6 +108,7 @@ function renderHtmlPage({
   description,
   canonicalUrl,
   ogImage = `${SITE_URL}/pwa-512x512.png`,
+  robots = "index, follow",
   jsonLd,
   bodyContent,
   cssTag,
@@ -122,7 +122,7 @@ function renderHtmlPage({
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>${escapeHtml(title)}</title>
     <meta name="description" content="${escapeHtml(description)}" />
-    <meta name="robots" content="index, follow" />
+    <meta name="robots" content="${escapeHtml(robots)}" />
     <link rel="canonical" href="${escapeHtml(canonicalUrl)}" />
     <meta name="theme-color" content="#081C2C" />
 
@@ -164,16 +164,50 @@ function renderHtmlPage({
 </html>`;
 }
 
+/**
+ * Writes an individual static HTML file to dist.
+ * Emits cleanPath.html so Cloudflare Pages Clean URLs serves /cleanPath directly as HTTP 200 without trailing-slash redirects.
+ * Root "/" is written to dist/index.html.
+ */
 function writePage(subPath, html) {
   const cleanPath = subPath.replace(/^\/+|\/+$/g, "");
-  const targetDir = cleanPath ? path.join(DIST_DIR, cleanPath) : DIST_DIR;
-  fs.mkdirSync(targetDir, { recursive: true });
-  fs.writeFileSync(path.join(targetDir, "index.html"), html, "utf-8");
+  if (!cleanPath) {
+    fs.writeFileSync(path.join(DIST_DIR, "index.html"), html, "utf-8");
+    return;
+  }
+  const targetFile = path.join(DIST_DIR, `${cleanPath}.html`);
+  fs.mkdirSync(path.dirname(targetFile), { recursive: true });
+  fs.writeFileSync(targetFile, html, "utf-8");
+}
+
+function renderSiteHeader() {
+  return `
+    <header class="border-b border-[#D9DEE5] bg-[#F7F7F4] sticky top-0 z-40">
+      <div class="mx-auto flex h-[68px] max-w-7xl items-center justify-between px-4 sm:px-6">
+        <a href="/" class="flex items-center gap-3">
+          <span class="font-extrabold text-[#081C2C] text-lg tracking-tight">MPC QUESTIONS</span>
+        </a>
+        <nav class="flex items-center gap-1.5 text-xs font-mono font-bold">
+          <a href="/questions" class="px-3.5 py-1.5 rounded-lg text-[#4B5563] hover:text-[#081C2C] hover:bg-[#E5E9EF]/80 transition-all">QUESTION BANK</a>
+          <a href="/courses" class="px-3.5 py-1.5 rounded-lg text-[#4B5563] hover:text-[#081C2C] hover:bg-[#E5E9EF]/80 transition-all">COURSES</a>
+          <a href="/upload" class="px-3.5 py-1.5 rounded-lg text-[#4B5563] hover:text-[#081C2C] hover:bg-[#E5E9EF]/80 transition-all">UPLOAD</a>
+        </nav>
+      </div>
+    </header>
+  `;
+}
+
+function renderSiteFooter() {
+  return `
+    <footer class="border-t border-[#D9DEE5] bg-white py-8 text-center text-xs text-[#667085]">
+      <p>© ${new Date().getFullYear()} MPC Questions: Free academic resource for students of MPC Autonomous College, Baripada.</p>
+    </footer>
+  `;
 }
 
 async function main() {
   console.log("==================================================");
-  console.log("MPC Questions: Starting Static Site Prerenderer");
+  console.log("MPC Questions: Starting Static Site Prerenderer (SSG)");
   console.log("==================================================");
 
   if (!fs.existsSync(DIST_DIR)) {
@@ -185,31 +219,33 @@ async function main() {
   const { cssTag, scriptTag } = extractAssetTags(baseIndexHtml);
 
   // 1. Fetch live public data
-  console.log("[SSG] Fetching public question papers and questions from Supabase...");
+  console.log("[SSG] Fetching public question papers and courses from Supabase...");
   const rawPapers = await fetchFromSupabase(
     "question_papers?select=id,title,year,exam_type,semester,paper_code,created_at,uploaded_by_name,courses(id,name,short_name,slug),papers(id,name,slug,short_tag),paper_images(id,page_number,storage_key,ocr_text),paper_questions(id,question_number,sub_question,question_text,marks,page_number,topic,tags)&status=eq.approved"
   );
 
   const rawCourses = await fetchFromSupabase("courses?select=id,name,short_name,slug,description,is_active&is_active=eq.true");
 
-  console.log(`[SSG] Loaded ${rawPapers.length} question papers, ${rawCourses.length} courses.`);
+  console.log(`[SSG] Loaded ${rawPapers.length} question papers, ${rawCourses.length} active courses.`);
 
+  // Base indexable sitemap URLs (Clean, canonical, without trailing slash except root)
   const sitemapUrls = [
     { loc: `${SITE_URL}/`, priority: "1.0", changefreq: "daily" },
-    { loc: `${SITE_URL}/question-papers`, priority: "0.9", changefreq: "daily" },
     { loc: `${SITE_URL}/questions`, priority: "0.9", changefreq: "daily" },
-    { loc: `${SITE_URL}/subjects`, priority: "0.8", changefreq: "weekly" },
-    { loc: `${SITE_URL}/years`, priority: "0.8", changefreq: "weekly" },
     { loc: `${SITE_URL}/courses`, priority: "0.8", changefreq: "weekly" },
+    { loc: `${SITE_URL}/question-papers`, priority: "0.8", changefreq: "daily" },
+    { loc: `${SITE_URL}/subjects`, priority: "0.8", changefreq: "weekly" },
+    { loc: `${SITE_URL}/years`, priority: "0.7", changefreq: "weekly" },
     { loc: `${SITE_URL}/docs`, priority: "0.7", changefreq: "weekly" },
     { loc: `${SITE_URL}/about`, priority: "0.6", changefreq: "monthly" },
     { loc: `${SITE_URL}/contact`, priority: "0.6", changefreq: "monthly" },
     { loc: `${SITE_URL}/donate`, priority: "0.6", changefreq: "monthly" },
+    { loc: `${SITE_URL}/upload`, priority: "0.6", changefreq: "weekly" },
     { loc: `${SITE_URL}/privacy`, priority: "0.4", changefreq: "monthly" },
     { loc: `${SITE_URL}/terms`, priority: "0.4", changefreq: "monthly" },
   ];
 
-  // Map of question topics to discover repeated questions across examination years
+  // Map of question topics to discover repeated questions
   const topicFrequency = new Map();
   rawPapers.forEach((p) => {
     (p.paper_questions || []).forEach((q) => {
@@ -228,8 +264,8 @@ async function main() {
     });
   });
 
-  // 2. Generate Prerendered HTML for Each Question Paper
-  console.log("[SSG] Prerendering individual question paper pages with extracted questions & metadata...");
+  // 2. Generate Prerendered HTML for Each Question Paper (PRIMARY CANONICAL: /questions/:id)
+  console.log("[SSG] Prerendering individual question paper pages (/questions/:id)...");
   rawPapers.forEach((p) => {
     const courseShort = p.courses?.short_name || p.courses?.name || "Degree";
     const courseSlug = p.courses?.slug || "general";
@@ -248,7 +284,8 @@ async function main() {
       (a, b) => a.page_number - b.page_number
     );
 
-    const pageTitle = `${paperName} Question Paper, ${courseShort} Semester ${sem}, ${year} | MPC Questions`;
+    // Phase 9 title format: {Paper Name} | {Course Name} | MPC Questions
+    const pageTitle = `${paperName} | ${courseShort} | MPC Questions`;
     const pageDescription = `Download the ${year} ${examType} ${paperName} question paper for ${courseShort} Semester ${sem} at MPC Autonomous College, Baripada.`;
     const canonicalUrl = `${SITE_URL}/questions/${p.id}`;
 
@@ -284,27 +321,14 @@ async function main() {
             { "@type": "ListItem", "position": 1, "name": "Home", "item": `${SITE_URL}/` },
             { "@type": "ListItem", "position": 2, "name": "Question Papers", "item": `${SITE_URL}/question-papers` },
             { "@type": "ListItem", "position": 3, "name": `${year} Papers`, "item": `${SITE_URL}/question-papers/${year}` },
-            { "@type": "ListItem", "position": 4, "name": `${year} ${paperName}`, "item": canonicalUrl }
-          ]
-        }
-      ]
+            { "@type": "ListItem", "position": 4, "name": `${year} ${paperName}`, "item": canonicalUrl },
+          ],
+        },
+      ],
     };
 
-    // Build Semantic Body Content
     const bodyContent = `
-      <header class="border-b border-[#D9DEE5] bg-white sticky top-0 z-40">
-        <div class="mx-auto flex h-[68px] max-w-7xl items-center justify-between px-4 sm:px-6">
-          <a href="/" class="flex items-center gap-3">
-            <span class="font-extrabold text-[#081C2C] text-lg tracking-tight">MPC QUESTIONS</span>
-          </a>
-          <nav class="flex items-center gap-1.5 text-xs font-mono font-bold">
-            <a href="/questions" class="px-3.5 py-1.5 rounded-lg text-[#4B5563] hover:text-[#081C2C] hover:bg-[#E5E9EF]/80 transition-all">QUESTION BANK</a>
-            <a href="/courses" class="px-3.5 py-1.5 rounded-lg text-[#4B5563] hover:text-[#081C2C] hover:bg-[#E5E9EF]/80 transition-all">COURSES</a>
-            <a href="/upload" class="px-3.5 py-1.5 rounded-lg text-[#4B5563] hover:text-[#081C2C] hover:bg-[#E5E9EF]/80 transition-all">UPLOAD</a>
-          </nav>
-        </div>
-      </header>
-
+      ${renderSiteHeader()}
       <main class="py-8 sm:py-12">
         <div class="mx-auto max-w-5xl px-4 sm:px-6">
           <nav class="flex items-center gap-2 text-xs font-mono text-[#667085] mb-6" aria-label="Breadcrumb">
@@ -348,7 +372,6 @@ async function main() {
             </dl>
           </article>
 
-          <!-- Extracted Real Questions Section -->
           <section class="bg-white rounded-2xl border border-[#D9DEE5] p-6 sm:p-8 shadow-sm mb-8" aria-labelledby="questions-heading">
             <div class="border-b border-[#E5E7EB] pb-4 mb-6 flex items-center justify-between">
               <div>
@@ -395,7 +418,6 @@ async function main() {
             </div>
           </section>
 
-          <!-- Original Document Scans & Images -->
           <section class="bg-white rounded-2xl border border-[#D9DEE5] p-6 sm:p-8 shadow-sm mb-8" aria-labelledby="pages-heading">
             <h2 id="pages-heading" class="text-xl font-bold text-[#081C2C] mb-4">
               Scanned Question Paper Pages (${images.length})
@@ -418,10 +440,7 @@ async function main() {
           </section>
         </div>
       </main>
-
-      <footer class="border-t border-[#D9DEE5] bg-white py-8 text-center text-xs text-[#667085]">
-        <p>© ${new Date().getFullYear()} MPC Questions: Centralized question paper archive for MPC Autonomous College, Baripada.</p>
-      </footer>
+      ${renderSiteFooter()}
     `;
 
     const html = renderHtmlPage({
@@ -434,33 +453,220 @@ async function main() {
       scriptTag,
     });
 
-    // Write primary canonical URL: /questions/:id
+    // Write primary canonical file: /questions/:id
     writePage(`questions/${p.id}`, html);
     sitemapUrls.push({ loc: `${SITE_URL}/questions/${p.id}`, priority: "0.8", changefreq: "monthly" });
 
-    // Write permanent human-readable route: /question-papers/:year/:paperSlug
+    // Write permanent human-readable route for backwards compatibility (canonical strictly points to primary /questions/:id)
     writePage(`question-papers/${year}/${paperSlug}`, html);
-    sitemapUrls.push({ loc: `${SITE_URL}/question-papers/${year}/${paperSlug}`, priority: "0.8", changefreq: "monthly" });
-
-    // Write full path: /question-papers/:year/:courseSlug/semester-:sem/:paperSlug
-    writePage(`question-papers/${year}/${courseSlug}/semester-${sem}/${paperSlug}`, html);
-
-    // Write short alias if shortTag exists: e.g. /question-papers/:year/:shortTag
-    if (shortTag) {
-      writePage(`question-papers/${year}/${slugify(shortTag)}`, html);
-    }
+    // Note: Do NOT push alias into sitemapUrls. Only primary canonical URL is submitted.
   });
 
-  // 3. Generate Prerendered HTML for /question-papers and /question-papers/:year
+  // 3. Generate Prerendered HTML for /questions (Question Bank Catalog)
+  console.log("[SSG] Prerendering /questions (Question Bank catalog)...");
+  const questionsPageHtml = renderHtmlPage({
+    title: "Previous Year Question Papers | MPC Questions",
+    description: "Browse and search previous-year question papers from MPC Autonomous College, Baripada across all courses, semesters, and subjects.",
+    canonicalUrl: `${SITE_URL}/questions`,
+    bodyContent: `
+      ${renderSiteHeader()}
+      <main class="py-10 sm:py-14 max-w-6xl mx-auto px-4 sm:px-6">
+        <nav class="flex items-center gap-2 text-xs font-mono text-[#667085] mb-6" aria-label="Breadcrumb">
+          <a href="/" class="hover:text-[#2563EB]">HOME</a>
+          <span>/</span>
+          <span class="font-bold text-[#081C2C]">QUESTION BANK</span>
+        </nav>
+        <div class="border-b border-[#D9DEE5] pb-8 mb-8">
+          <span class="inline-block rounded-full bg-blue-50 border border-blue-200 px-3 py-1 font-mono text-xs font-bold text-[#2563EB] mb-3">
+            VERIFIED EXAMINATION REPOSITORY
+          </span>
+          <h1 class="text-3xl sm:text-4xl font-extrabold text-[#081C2C] tracking-tight">
+            Previous Year Question Papers
+          </h1>
+          <p class="mt-2 text-base text-[#4B5563] max-w-3xl">
+            Browse authentic question papers from MPC Autonomous College, Baripada. Filter by course, semester, academic year, and exam type.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          ${rawPapers.map(p => `
+            <article class="bg-white rounded-2xl border border-[#D9DEE5] p-5 shadow-2xs hover:border-[#2563EB] transition-colors flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between gap-2 text-xs font-mono text-[#667085] mb-2">
+                  <span class="font-bold text-[#2563EB]">${escapeHtml(p.courses?.short_name || "Course")} Sem ${p.semester || 1}</span>
+                  <span>${p.year} • ${escapeHtml(p.exam_type || "Regular")}</span>
+                </div>
+                <h2 class="text-base font-bold text-[#081C2C] line-clamp-2">
+                  <a href="/questions/${p.id}" class="hover:text-[#2563EB]">${escapeHtml(p.title)}</a>
+                </h2>
+              </div>
+              <div class="mt-4 pt-3 border-t border-[#F1F3F5] flex items-center justify-between">
+                <span class="text-xs text-[#667085] font-mono">${(p.paper_questions || []).length} questions</span>
+                <a href="/questions/${p.id}" class="inline-flex items-center gap-1 text-xs font-mono font-bold text-[#2563EB] hover:underline">
+                  VIEW PAPER →
+                </a>
+              </div>
+            </article>
+          `).join("")}
+        </div>
+      </main>
+      ${renderSiteFooter()}
+    `,
+    cssTag,
+    scriptTag,
+  });
+  writePage("questions", questionsPageHtml);
+
+  // 4. Generate Prerendered HTML for /courses (Academic Degree Programmes)
+  console.log("[SSG] Prerendering /courses (Academic Degree Programmes)...");
+  const coursesCatalogHtml = renderHtmlPage({
+    title: "Courses | MPC Questions",
+    description: "Explore academic degree programmes and courses at MPC Autonomous College, Baripada. Access archived examination question papers for BCA, MCA, B.Sc, B.Com, and BA programmes.",
+    canonicalUrl: `${SITE_URL}/courses`,
+    bodyContent: `
+      ${renderSiteHeader()}
+      <main class="py-10 sm:py-14 max-w-6xl mx-auto px-4 sm:px-6">
+        <nav class="flex items-center gap-2 text-xs font-mono text-[#667085] mb-6" aria-label="Breadcrumb">
+          <a href="/" class="hover:text-[#2563EB]">HOME</a>
+          <span>/</span>
+          <span class="font-bold text-[#081C2C]">COURSES</span>
+        </nav>
+        <div class="border-b border-[#D9DEE5] pb-8 mb-8">
+          <span class="inline-block rounded-full bg-blue-50 border border-blue-200 px-3 py-1 font-mono text-xs font-bold text-[#2563EB] mb-3">
+            ACADEMIC CURRICULUM
+          </span>
+          <h1 class="text-3xl sm:text-4xl font-extrabold text-[#081C2C] tracking-tight">
+            Academic Courses & Tracks
+          </h1>
+          <p class="mt-2 text-base text-[#4B5563] max-w-3xl">
+            Select your degree track to explore previous-year question papers organized semester-wise for MPC Autonomous College, Baripada.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+          ${rawCourses.map(c => {
+            const coursePapers = rawPapers.filter(p => p.courses?.slug === c.slug || p.courses?.id === c.id || p.course_id === c.id);
+            return `
+              <article class="bg-white rounded-2xl border border-[#D9DEE5] p-6 shadow-2xs hover:border-[#2563EB] transition-colors flex flex-col justify-between">
+                <div>
+                  <span class="inline-block rounded bg-[#F1F3F5] px-2.5 py-1 text-xs font-mono font-bold text-[#081C2C] mb-3">
+                    ${escapeHtml(c.short_name || c.name)}
+                  </span>
+                  <h2 class="text-lg font-bold text-[#081C2C]">
+                    <a href="/courses/${c.slug}" class="hover:text-[#2563EB]">${escapeHtml(c.name)}</a>
+                  </h2>
+                  <p class="mt-2 text-xs text-[#667085] leading-relaxed line-clamp-3">
+                    ${escapeHtml(c.description || `Examination archive for ${c.name} students at MPC Autonomous College.`)}
+                  </p>
+                </div>
+                <div class="mt-6 pt-4 border-t border-[#F1F3F5] flex items-center justify-between text-xs font-mono">
+                  <span class="text-[#667085]">${coursePapers.length} paper(s) catalogued</span>
+                  <a href="/courses/${c.slug}" class="font-bold text-[#2563EB] hover:underline">
+                    VIEW PAPERS →
+                  </a>
+                </div>
+              </article>
+            `;
+          }).join("")}
+        </div>
+      </main>
+      ${renderSiteFooter()}
+    `,
+    cssTag,
+    scriptTag,
+  });
+  writePage("courses", coursesCatalogHtml);
+
+  // 5. Generate Prerendered HTML for each /courses/:courseSlug
+  console.log(`[SSG] Prerendering ${rawCourses.length} course detail pages...`);
+  rawCourses.forEach(c => {
+    const coursePapers = rawPapers.filter(p => p.courses?.slug === c.slug || p.courses?.id === c.id || p.course_id === c.id);
+    const courseName = c.name;
+    const courseShort = c.short_name || c.name;
+
+    const courseJsonLd = {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Home", "item": `${SITE_URL}/` },
+        { "@type": "ListItem", "position": 2, "name": "Courses", "item": `${SITE_URL}/courses` },
+        { "@type": "ListItem", "position": 3, "name": `${courseShort} Question Papers`, "item": `${SITE_URL}/courses/${c.slug}` }
+      ]
+    };
+
+    const courseHtml = renderHtmlPage({
+      title: `${courseName} Question Papers | MPC Questions`,
+      description: `Browse authentic ${courseName} (${courseShort}) question papers by semester, subject, year, and exam type at MPC Autonomous College, Baripada.`,
+      canonicalUrl: `${SITE_URL}/courses/${c.slug}`,
+      jsonLd: courseJsonLd,
+      bodyContent: `
+        ${renderSiteHeader()}
+        <main class="py-10 sm:py-14 max-w-6xl mx-auto px-4 sm:px-6">
+          <nav class="flex items-center gap-2 text-xs font-mono text-[#667085] mb-6" aria-label="Breadcrumb">
+            <a href="/" class="hover:text-[#2563EB]">HOME</a>
+            <span>/</span>
+            <a href="/courses" class="hover:text-[#2563EB]">COURSES</a>
+            <span>/</span>
+            <span class="font-bold text-[#081C2C] uppercase">${escapeHtml(courseShort)}</span>
+          </nav>
+          <div class="border-b border-[#D9DEE5] pb-8 mb-8">
+            <span class="inline-block rounded-full bg-blue-50 border border-blue-200 px-3 py-1 font-mono text-xs font-bold text-[#2563EB] mb-3">
+              MPC AUTONOMOUS COLLEGE • ARCHIVE
+            </span>
+            <h1 class="text-3xl sm:text-4xl font-extrabold text-[#081C2C] tracking-tight">
+              ${escapeHtml(courseName)} Question Papers
+            </h1>
+            <p class="mt-2 text-base text-[#4B5563] max-w-3xl leading-relaxed">
+              ${escapeHtml(c.description || `Previous year question papers for ${courseName} (${courseShort}) at MPC Autonomous College, Baripada.`)}
+            </p>
+          </div>
+
+          <h2 class="text-xl font-bold text-[#081C2C] mb-4">Available Papers (${coursePapers.length})</h2>
+          ${coursePapers.length === 0 ? `
+            <div class="bg-white rounded-2xl border border-[#D9DEE5] p-8 text-center text-sm text-[#667085]">
+              <p>No question papers catalogued for this course yet.</p>
+              <a href="/upload" class="inline-block mt-3 text-xs font-mono font-bold text-[#2563EB] underline">Upload a paper for this course →</a>
+            </div>
+          ` : `
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              ${coursePapers.map(p => `
+                <article class="bg-white rounded-2xl border border-[#D9DEE5] p-5 shadow-2xs flex flex-col justify-between">
+                  <div>
+                    <div class="text-xs font-mono text-[#667085] mb-2 flex justify-between">
+                      <span class="text-[#2563EB] font-bold">Semester ${p.semester || 1}</span>
+                      <span>${p.year} • ${escapeHtml(p.exam_type || "Regular")}</span>
+                    </div>
+                    <h3 class="text-base font-bold text-[#081C2C]">
+                      <a href="/questions/${p.id}" class="hover:text-[#2563EB]">${escapeHtml(p.title)}</a>
+                    </h3>
+                  </div>
+                  <div class="mt-4 pt-3 border-t border-[#F1F3F5] flex justify-end">
+                    <a href="/questions/${p.id}" class="text-xs font-mono font-bold text-[#2563EB] hover:underline">VIEW PAPER →</a>
+                  </div>
+                </article>
+              `).join("")}
+            </div>
+          `}
+        </main>
+        ${renderSiteFooter()}
+      `,
+      cssTag,
+      scriptTag,
+    });
+    writePage(`courses/${c.slug}`, courseHtml);
+    sitemapUrls.push({ loc: `${SITE_URL}/courses/${c.slug}`, priority: "0.8", changefreq: "weekly" });
+  });
+
+  // 6. Generate Prerendered HTML for /question-papers and /question-papers/:year
   console.log("[SSG] Prerendering question-papers directory pages...");
   const distinctYears = Array.from(new Set(rawPapers.map((p) => p.year))).sort((a, b) => b - a);
 
-  // /question-papers
   const allPapersCatalogHtml = renderHtmlPage({
     title: "Previous Year Question Papers Catalog | MPC Questions",
     description: "Browse all authentic previous-year question papers for MPC Autonomous College, Baripada across BCA, MCA, B.Sc ITM, B.Com, BA, and M.Sc programmes.",
     canonicalUrl: `${SITE_URL}/question-papers`,
     bodyContent: `
+      ${renderSiteHeader()}
       <main class="py-12 max-w-5xl mx-auto px-4 sm:px-6">
         <h1 class="text-3xl font-extrabold text-[#081C2C] mb-4">Question Papers Archive</h1>
         <p class="text-sm text-[#4B5563] mb-6">Explore catalogued previous-year examination papers for MPC Autonomous College, Baripada.</p>
@@ -473,43 +679,63 @@ async function main() {
           `).join("")}
         </div>
       </main>
+      ${renderSiteFooter()}
     `,
     cssTag,
     scriptTag,
   });
   writePage("question-papers", allPapersCatalogHtml);
 
-  // /question-papers/:year
   distinctYears.forEach((year) => {
     const yearPapers = rawPapers.filter((p) => p.year === year);
-    const yearHtml = renderHtmlPage({
-      title: `${year} Question Papers | MPC Autonomous College, Baripada`,
-      description: `Browse all ${year} examination question papers for MPC Autonomous College, Baripada.`,
-      canonicalUrl: `${SITE_URL}/question-papers/${year}`,
-      bodyContent: `
+    const yearBodyContent = `
+        ${renderSiteHeader()}
         <main class="py-12 max-w-5xl mx-auto px-4 sm:px-6">
-          <h1 class="text-3xl font-extrabold text-[#081C2C] mb-4">${year} Examination Papers</h1>
-          <p class="text-sm text-[#4B5563] mb-6">${yearPapers.length} question papers catalogued for the ${year} academic session.</p>
+          <nav class="flex items-center gap-2 text-xs font-mono text-[#667085] mb-6">
+            <a href="/" class="hover:text-[#2563EB]">HOME</a>
+            <span>/</span>
+            <a href="/question-papers" class="hover:text-[#2563EB]">QUESTION PAPERS</a>
+            <span>/</span>
+            <span class="font-bold text-[#081C2C]">${year}</span>
+          </nav>
+          <h1 class="text-3xl font-extrabold text-[#081C2C] mb-2">${year} Question Papers Archive</h1>
+          <p class="text-sm text-[#4B5563] mb-8">Archived semester examination papers conducted during academic year ${year}.</p>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             ${yearPapers.map(p => `
               <article class="bg-white rounded-xl border border-[#D9DEE5] p-5 shadow-sm">
                 <h2 class="text-base font-bold text-[#081C2C]"><a href="/questions/${p.id}" class="hover:text-[#2563EB]">${escapeHtml(p.title)}</a></h2>
-                <p class="text-xs text-[#667085] mt-1">${escapeHtml(p.exam_type || "Regular")} • ${escapeHtml(p.courses?.short_name || "Course")} • Semester ${p.semester || 1}</p>
+                <p class="text-xs text-[#667085] mt-1">${escapeHtml(p.courses?.short_name || "Course")} • Semester ${p.semester || 1} • ${escapeHtml(p.exam_type || "Regular")}</p>
               </article>
             `).join("")}
           </div>
         </main>
-      `,
+        ${renderSiteFooter()}
+      `;
+
+    const yearHtml = renderHtmlPage({
+      title: `${year} Question Papers | MPC Autonomous College | MPC Questions`,
+      description: `Authentic examination papers for the year ${year} from Maharaja Purna Chandra Autonomous College, Baripada.`,
+      canonicalUrl: `${SITE_URL}/question-papers/${year}`,
+      bodyContent: yearBodyContent,
       cssTag,
       scriptTag,
     });
     writePage(`question-papers/${year}`, yearHtml);
-    writePage(`years/${year}`, yearHtml);
     sitemapUrls.push({ loc: `${SITE_URL}/question-papers/${year}`, priority: "0.8", changefreq: "weekly" });
+
+    const yearsSpecificHtml = renderHtmlPage({
+      title: `${year} Question Papers | MPC Autonomous College | MPC Questions`,
+      description: `Browse all examination papers for academic year ${year} at MPC Autonomous College, Baripada.`,
+      canonicalUrl: `${SITE_URL}/years/${year}`,
+      bodyContent: yearBodyContent,
+      cssTag,
+      scriptTag,
+    });
+    writePage(`years/${year}`, yearsSpecificHtml);
     sitemapUrls.push({ loc: `${SITE_URL}/years/${year}`, priority: "0.7", changefreq: "weekly" });
   });
 
-  // 4. Generate Prerendered HTML for Subjects
+  // 7. Generate Prerendered HTML for Subjects
   console.log("[SSG] Prerendering subjects directory and subject pages...");
   const subjectsMap = new Map();
   rawPapers.forEach((p) => {
@@ -520,12 +746,12 @@ async function main() {
     subjectsMap.set(slug, existing);
   });
 
-  // /subjects
   const subjectsIndexHtml = renderHtmlPage({
     title: "Subjects & Topics Archive | MPC Questions",
     description: "Browse all examination subjects and syllabus topics for MPC Autonomous College, Baripada.",
     canonicalUrl: `${SITE_URL}/subjects`,
     bodyContent: `
+      ${renderSiteHeader()}
       <main class="py-12 max-w-5xl mx-auto px-4 sm:px-6">
         <h1 class="text-3xl font-extrabold text-[#081C2C] mb-4">Academic Subjects Directory</h1>
         <p class="text-sm text-[#4B5563] mb-6">Select a subject to view available question papers across all examination years.</p>
@@ -538,19 +764,20 @@ async function main() {
           `).join("")}
         </div>
       </main>
+      ${renderSiteFooter()}
     `,
     cssTag,
     scriptTag,
   });
   writePage("subjects", subjectsIndexHtml);
 
-  // /subjects/:slug
   subjectsMap.forEach((sub) => {
     const subHtml = renderHtmlPage({
       title: `${sub.name} Question Papers | MPC Questions`,
       description: `View all previous-year examination papers for ${sub.name} at MPC Autonomous College, Baripada.`,
       canonicalUrl: `${SITE_URL}/subjects/${sub.slug}`,
       bodyContent: `
+        ${renderSiteHeader()}
         <main class="py-12 max-w-5xl mx-auto px-4 sm:px-6">
           <nav class="flex items-center gap-2 text-xs font-mono text-[#667085] mb-6">
             <a href="/" class="hover:text-[#2563EB]">HOME</a>
@@ -573,6 +800,7 @@ async function main() {
             `).join("")}
           </div>
         </main>
+        ${renderSiteFooter()}
       `,
       cssTag,
       scriptTag,
@@ -581,12 +809,13 @@ async function main() {
     sitemapUrls.push({ loc: `${SITE_URL}/subjects/${sub.slug}`, priority: "0.8", changefreq: "weekly" });
   });
 
-  // 5. Generate /years index
+  // 8. Generate /years index
   const yearsIndexHtml = renderHtmlPage({
     title: "Examination Years Archive | MPC Questions",
     description: "Browse question papers by examination year for MPC Autonomous College, Baripada.",
     canonicalUrl: `${SITE_URL}/years`,
     bodyContent: `
+      ${renderSiteHeader()}
       <main class="py-12 max-w-5xl mx-auto px-4 sm:px-6">
         <h1 class="text-3xl font-extrabold text-[#081C2C] mb-4">Examination Years Archive</h1>
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -598,19 +827,21 @@ async function main() {
           `).join("")}
         </div>
       </main>
+      ${renderSiteFooter()}
     `,
     cssTag,
     scriptTag,
   });
   writePage("years", yearsIndexHtml);
 
-  // 6. Generate Prerendered HTML for /docs
+  // 9. Generate Prerendered HTML for /docs
   console.log("[SSG] Prerendering /docs knowledge base...");
   const docsHtml = renderHtmlPage({
     title: "Documentation & Academic Guide | MPC Questions",
     description: "Comprehensive guide to finding, downloading, uploading, and OCR transcribing previous-year question papers for MPC Autonomous College, Baripada.",
     canonicalUrl: `${SITE_URL}/docs`,
     bodyContent: `
+      ${renderSiteHeader()}
       <main class="py-12 max-w-5xl mx-auto px-4 sm:px-6">
         <h1 class="text-3xl font-extrabold text-[#081C2C] mb-4">Documentation & Archive Knowledge Base</h1>
         <p class="text-base text-[#4B5563] leading-relaxed mb-8">
@@ -638,37 +869,323 @@ async function main() {
               Each examination paper is transcribed using optical character recognition (OCR) and catalogued into structured question items. This enables full-text search, topic categorization, and allows accessibility tools and AI crawlers to parse questions directly from HTML text.
             </p>
           </article>
-
-          <article class="bg-white p-6 rounded-2xl border border-[#D9DEE5]">
-            <h2 class="text-xl font-bold text-[#081C2C]">4. Repeated Questions & Historical Trends</h2>
-            <p class="mt-2 text-sm text-[#4B5563] leading-relaxed">
-              When recurring syllabus questions appear across multiple academic years (such as BCNF, ACID properties, or Master Theorem), our system links them factually under &quot;Appeared in previous papers&quot; to assist students in their exam preparations.
-            </p>
-          </article>
         </section>
       </main>
+      ${renderSiteFooter()}
     `,
     cssTag,
     scriptTag,
   });
   writePage("docs", docsHtml);
 
-  // 7. Inject Prerendered Semantic HTML into root index.html (Home Page)
+  // 10. Generate Prerendered HTML for /about
+  console.log("[SSG] Prerendering /about...");
+  const aboutHtml = renderHtmlPage({
+    title: "About | MPC Questions",
+    description: "About MPC Questions: an independent, student-built question paper archive for MPC Autonomous College, Baripada.",
+    canonicalUrl: `${SITE_URL}/about`,
+    bodyContent: `
+      ${renderSiteHeader()}
+      <main class="py-10 sm:py-14 max-w-4xl mx-auto px-4 sm:px-6">
+        <nav class="flex items-center gap-2 text-xs font-mono text-[#667085] mb-6" aria-label="Breadcrumb">
+          <a href="/" class="hover:text-[#2563EB]">HOME</a>
+          <span>/</span>
+          <span class="font-bold text-[#081C2C]">ABOUT</span>
+        </nav>
+        <div class="border-b border-[#D9DEE5] pb-6 mb-8">
+          <span class="inline-block rounded-full bg-blue-50 border border-blue-200 px-3 py-1 font-mono text-xs font-bold text-[#2563EB] mb-3">
+            ARCHIVE MISSION
+          </span>
+          <h1 class="text-3xl sm:text-4xl font-extrabold text-[#081C2C] tracking-tight">
+            About MPC Questions
+          </h1>
+          <p class="mt-3 text-base text-[#4B5563] leading-relaxed">
+            A digital academic repository built specifically for students of MPC Autonomous College, Baripada.
+          </p>
+        </div>
+
+        <article class="space-y-6 text-base text-[#4B5563] leading-relaxed">
+          <section class="bg-white p-6 sm:p-8 rounded-2xl border border-[#D9DEE5]">
+            <h2 class="text-xl font-bold text-[#081C2C] mb-3">The Problem We Solve</h2>
+            <p>
+              For years, students preparing for semester examinations at MPC Autonomous College faced difficulties finding past question papers. Papers were scattered across WhatsApp groups, physical Xerox shops, or lost after senior batches graduated. MPC Questions was built to create a single, reliable, free digital home for all exam papers.
+            </p>
+          </section>
+
+          <section class="bg-white p-6 sm:p-8 rounded-2xl border border-[#D9DEE5]">
+            <h2 class="text-xl font-bold text-[#081C2C] mb-3">Independent & Student-Run</h2>
+            <p>
+              MPC Questions is an independent, non-profit academic resource maintained by students and alumni. It is not officially operated or administered by the MPC Autonomous College administration, but exists as a student initiative to support learning and examination preparation across all departments.
+            </p>
+          </section>
+
+          <section class="bg-white p-6 sm:p-8 rounded-2xl border border-[#D9DEE5]">
+            <h2 class="text-xl font-bold text-[#081C2C] mb-3">Campus Location</h2>
+            <p class="font-mono text-sm">
+              Maharaja Purna Chandra (Autonomous) College, Takhatpur, Baripada, Mayurbhanj, Odisha 757003.
+            </p>
+          </section>
+        </article>
+      </main>
+      ${renderSiteFooter()}
+    `,
+    cssTag,
+    scriptTag,
+  });
+  writePage("about", aboutHtml);
+
+  // 11. Generate Prerendered HTML for /contact
+  console.log("[SSG] Prerendering /contact...");
+  const contactHtml = renderHtmlPage({
+    title: "Contact | MPC Questions",
+    description: "Get in touch with the student maintainers of MPC Questions for support, paper requests, or takedown inquiries.",
+    canonicalUrl: `${SITE_URL}/contact`,
+    bodyContent: `
+      ${renderSiteHeader()}
+      <main class="py-10 sm:py-14 max-w-4xl mx-auto px-4 sm:px-6">
+        <nav class="flex items-center gap-2 text-xs font-mono text-[#667085] mb-6" aria-label="Breadcrumb">
+          <a href="/" class="hover:text-[#2563EB]">HOME</a>
+          <span>/</span>
+          <span class="font-bold text-[#081C2C]">CONTACT</span>
+        </nav>
+        <div class="border-b border-[#D9DEE5] pb-6 mb-8">
+          <span class="inline-block rounded-full bg-blue-50 border border-blue-200 px-3 py-1 font-mono text-xs font-bold text-[#2563EB] mb-3">
+            COMMUNICATION
+          </span>
+          <h1 class="text-3xl sm:text-4xl font-extrabold text-[#081C2C] tracking-tight">
+            Contact & Support
+          </h1>
+          <p class="mt-3 text-base text-[#4B5563] leading-relaxed">
+            Have questions, feedback, or missing question papers to report? Reach out to the student team.
+          </p>
+        </div>
+
+        <div class="bg-white p-6 sm:p-8 rounded-2xl border border-[#D9DEE5] space-y-6">
+          <div>
+            <h2 class="text-lg font-bold text-[#081C2C]">Support Email</h2>
+            <p class="mt-1 text-sm text-[#4B5563]">
+              For general inquiries, corrections, or contributor questions, email us at:
+            </p>
+            <p class="mt-2 font-mono text-sm font-bold text-[#2563EB]">
+              contact@mpcquestions.com
+            </p>
+          </div>
+          <div class="pt-4 border-t border-[#F1F3F5]">
+            <h2 class="text-lg font-bold text-[#081C2C]">Contribute Question Papers</h2>
+            <p class="mt-1 text-sm text-[#4B5563]">
+              If you have question papers that are not yet in the archive, you can upload them directly via the <a href="/upload" class="text-[#2563EB] underline font-semibold">Upload Portal</a>.
+            </p>
+          </div>
+        </div>
+      </main>
+      ${renderSiteFooter()}
+    `,
+    cssTag,
+    scriptTag,
+  });
+  writePage("contact", contactHtml);
+
+  // 12. Generate Prerendered HTML for /donate
+  console.log("[SSG] Prerendering /donate...");
+  const donateHtml = renderHtmlPage({
+    title: "Support MPC Questions | MPC Questions",
+    description: "Support the MPC Questions server hosting, Cloudflare R2 storage, and scanning infrastructure for MPC Autonomous College students.",
+    canonicalUrl: `${SITE_URL}/donate`,
+    bodyContent: `
+      ${renderSiteHeader()}
+      <main class="py-10 sm:py-14 max-w-4xl mx-auto px-4 sm:px-6">
+        <nav class="flex items-center gap-2 text-xs font-mono text-[#667085] mb-6" aria-label="Breadcrumb">
+          <a href="/" class="hover:text-[#2563EB]">HOME</a>
+          <span>/</span>
+          <span class="font-bold text-[#081C2C]">DONATE</span>
+        </nav>
+        <div class="border-b border-[#D9DEE5] pb-6 mb-8">
+          <span class="inline-block rounded-full bg-blue-50 border border-blue-200 px-3 py-1 font-mono text-xs font-bold text-[#2563EB] mb-3">
+            COMMUNITY SUPPORT
+          </span>
+          <h1 class="text-3xl sm:text-4xl font-extrabold text-[#081C2C] tracking-tight">
+            Support MPC Questions
+          </h1>
+          <p class="mt-3 text-base text-[#4B5563] leading-relaxed">
+            Help cover Cloudflare R2 storage, server hosting, and domain costs to keep previous-year papers 100% free for all students.
+          </p>
+        </div>
+
+        <div class="bg-white p-6 sm:p-8 rounded-2xl border border-[#D9DEE5] space-y-6">
+          <h2 class="text-lg font-bold text-[#081C2C]">Why Your Contribution Matters</h2>
+          <p class="text-sm text-[#4B5563] leading-relaxed">
+            MPC Questions hosts high-resolution, multi-page document scans for dozens of academic tracks. Every rupee donated goes directly towards cloud storage bandwidth, OCR compute resources, and domain renewal fees.
+          </p>
+        </div>
+      </main>
+      ${renderSiteFooter()}
+    `,
+    cssTag,
+    scriptTag,
+  });
+  writePage("donate", donateHtml);
+
+  // 13. Generate Prerendered HTML for /upload
+  console.log("[SSG] Prerendering /upload...");
+  const uploadHtml = renderHtmlPage({
+    title: "Upload Question Paper | MPC Questions",
+    description: "Contribute previous-year question papers to the MPC Autonomous College student archive. Fast image upload with verified page scanning.",
+    canonicalUrl: `${SITE_URL}/upload`,
+    bodyContent: `
+      ${renderSiteHeader()}
+      <main class="py-10 sm:py-14 max-w-4xl mx-auto px-4 sm:px-6">
+        <nav class="flex items-center gap-2 text-xs font-mono text-[#667085] mb-6" aria-label="Breadcrumb">
+          <a href="/" class="hover:text-[#2563EB]">HOME</a>
+          <span>/</span>
+          <span class="font-bold text-[#081C2C]">UPLOAD</span>
+        </nav>
+        <div class="border-b border-[#D9DEE5] pb-6 mb-8">
+          <span class="inline-block rounded-full bg-blue-50 border border-blue-200 px-3 py-1 font-mono text-xs font-bold text-[#2563EB] mb-3">
+            COMMUNITY CONTRIBUTION
+          </span>
+          <h1 class="text-3xl sm:text-4xl font-extrabold text-[#081C2C] tracking-tight">
+            Contribute a Question Paper
+          </h1>
+          <p class="mt-3 text-base text-[#4B5563] leading-relaxed">
+            Upload clear photo scans of examination papers from MPC Autonomous College, Baripada. Help future batches prepare better.
+          </p>
+        </div>
+
+        <div class="bg-white p-6 sm:p-8 rounded-2xl border border-[#D9DEE5] space-y-4 text-sm text-[#4B5563]">
+          <h2 class="text-lg font-bold text-[#081C2C]">Submission Guidelines</h2>
+          <ul class="list-disc pl-5 space-y-2">
+            <li>Ensure all pages are well-lit, fully flat, and text is readable.</li>
+            <li>Select the correct degree course, semester, and examination year.</li>
+            <li>Double-check paper title and subject code matching the question sheet.</li>
+          </ul>
+        </div>
+      </main>
+      ${renderSiteFooter()}
+    `,
+    cssTag,
+    scriptTag,
+  });
+  writePage("upload", uploadHtml);
+
+  // 14. Generate Prerendered HTML for /privacy and /terms
+  console.log("[SSG] Prerendering /privacy and /terms...");
+  const privacyHtml = renderHtmlPage({
+    title: "Privacy Policy | MPC Questions",
+    description: "Privacy policy and cookie disclosures for MPC Questions, the student question paper archive.",
+    canonicalUrl: `${SITE_URL}/privacy`,
+    bodyContent: `
+      ${renderSiteHeader()}
+      <main class="py-10 sm:py-14 max-w-4xl mx-auto px-4 sm:px-6">
+        <nav class="flex items-center gap-2 text-xs font-mono text-[#667085] mb-6" aria-label="Breadcrumb">
+          <a href="/" class="hover:text-[#2563EB]">HOME</a>
+          <span>/</span>
+          <span class="font-bold text-[#081C2C]">PRIVACY</span>
+        </nav>
+        <div class="border-b border-[#D9DEE5] pb-6 mb-8">
+          <h1 class="text-3xl sm:text-4xl font-extrabold text-[#081C2C] tracking-tight">Privacy Policy</h1>
+          <p class="mt-2 text-sm text-[#4B5563]">MPC Questions respects user privacy and limits data collection strictly to what is necessary for repository operation.</p>
+        </div>
+        <div class="bg-white p-6 sm:p-8 rounded-2xl border border-[#D9DEE5] text-sm text-[#4B5563]">
+          <p>This digital repository does not require personal student accounts or login credentials to view, search, or download examination question papers.</p>
+        </div>
+      </main>
+      ${renderSiteFooter()}
+    `,
+    cssTag,
+    scriptTag,
+  });
+  writePage("privacy", privacyHtml);
+
+  const termsHtml = renderHtmlPage({
+    title: "Terms of Service | MPC Questions",
+    description: "Terms of service and usage guidelines for the MPC Questions examination archive.",
+    canonicalUrl: `${SITE_URL}/terms`,
+    bodyContent: `
+      ${renderSiteHeader()}
+      <main class="py-10 sm:py-14 max-w-4xl mx-auto px-4 sm:px-6">
+        <nav class="flex items-center gap-2 text-xs font-mono text-[#667085] mb-6" aria-label="Breadcrumb">
+          <a href="/" class="hover:text-[#2563EB]">HOME</a>
+          <span>/</span>
+          <span class="font-bold text-[#081C2C]">TERMS</span>
+        </nav>
+        <div class="border-b border-[#D9DEE5] pb-6 mb-8">
+          <h1 class="text-3xl sm:text-4xl font-extrabold text-[#081C2C] tracking-tight">Terms of Service</h1>
+          <p class="mt-2 text-sm text-[#4B5563]">Guidelines for accessing, sharing, and contributing materials to MPC Questions.</p>
+        </div>
+        <div class="bg-white p-6 sm:p-8 rounded-2xl border border-[#D9DEE5] text-sm text-[#4B5563]">
+          <p>MPC Questions is an independent educational question paper repository created by and for students of MPC Autonomous College, Baripada.</p>
+        </div>
+      </main>
+      ${renderSiteFooter()}
+    `,
+    cssTag,
+    scriptTag,
+  });
+  writePage("terms", termsHtml);
+
+  // 15. Generate /search page
+  console.log("[SSG] Prerendering /search...");
+  const searchHtml = renderHtmlPage({
+    title: "Search Question Papers | MPC Questions",
+    description: "Search through examination questions and past papers for MPC Autonomous College, Baripada.",
+    canonicalUrl: `${SITE_URL}/search`,
+    bodyContent: `
+      ${renderSiteHeader()}
+      <main class="py-10 sm:py-14 max-w-5xl mx-auto px-4 sm:px-6">
+        <nav class="flex items-center gap-2 text-xs font-mono text-[#667085] mb-6" aria-label="Breadcrumb">
+          <a href="/" class="hover:text-[#2563EB]">HOME</a>
+          <span>/</span>
+          <span class="font-bold text-[#081C2C]">SEARCH</span>
+        </nav>
+        <h1 class="text-3xl font-extrabold text-[#081C2C] tracking-tight mb-4">Search Question Papers</h1>
+        <p class="text-base text-[#4B5563]">Type a subject, topic, or question keywords to find matching papers.</p>
+      </main>
+      ${renderSiteFooter()}
+    `,
+    cssTag,
+    scriptTag,
+  });
+  writePage("search", searchHtml);
+
+  // 16. Generate 404.html for Cloudflare Pages native 404 handling
+  console.log("[SSG] Generating 404.html...");
+  const notFoundHtml = renderHtmlPage({
+    title: "Page Not Found | MPC Questions",
+    description: "The requested question paper or page could not be found in the MPC Questions archive.",
+    canonicalUrl: `${SITE_URL}/404`,
+    robots: "noindex, nofollow",
+    bodyContent: `
+      ${renderSiteHeader()}
+      <main class="py-20 text-center max-w-xl mx-auto px-4">
+        <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-amber-50 border border-amber-200 text-amber-600 mb-6 font-mono text-2xl font-bold">
+          404
+        </div>
+        <h1 class="text-3xl font-extrabold text-[#081C2C] tracking-tight">
+          Page Not Found
+        </h1>
+        <p class="mt-3 text-base text-[#4B5563] leading-relaxed">
+          The examination paper, course, or page you requested does not exist or may have been relocated.
+        </p>
+        <div class="mt-8 flex flex-wrap justify-center gap-3 font-mono text-xs font-bold">
+          <a href="/" class="rounded-xl bg-[#081C2C] text-white px-5 py-2.5 hover:bg-[#2563EB] transition-colors">
+            RETURN TO HOME
+          </a>
+          <a href="/questions" class="rounded-xl bg-white border border-[#D9DEE5] text-[#081C2C] px-5 py-2.5 hover:border-[#081C2C] transition-colors">
+            BROWSE QUESTION BANK
+          </a>
+        </div>
+      </main>
+      ${renderSiteFooter()}
+    `,
+    cssTag,
+    scriptTag,
+  });
+  writePage("404", notFoundHtml);
+
+  // 17. Inject Prerendered Semantic HTML into root index.html (Home Page)
   console.log("[SSG] Prerendering root Homepage (index.html)...");
   const homeBodyContent = `
-    <header class="border-b border-[#D9DEE5] bg-[#F7F7F4] sticky top-0 z-40">
-      <div class="mx-auto flex h-[68px] max-w-7xl items-center justify-between px-4 sm:px-6">
-        <a href="/" class="flex items-center gap-3">
-          <span class="font-extrabold text-[#081C2C] text-lg tracking-tight">MPC QUESTIONS</span>
-        </a>
-        <nav class="flex items-center gap-1.5 text-xs font-mono font-bold">
-          <a href="/questions" class="px-3.5 py-1.5 rounded-lg text-[#4B5563] hover:text-[#081C2C] hover:bg-[#E5E9EF]/80 transition-all">QUESTION BANK</a>
-          <a href="/courses" class="px-3.5 py-1.5 rounded-lg text-[#4B5563] hover:text-[#081C2C] hover:bg-[#E5E9EF]/80 transition-all">COURSES</a>
-          <a href="/upload" class="px-3.5 py-1.5 rounded-lg text-[#4B5563] hover:text-[#081C2C] hover:bg-[#E5E9EF]/80 transition-all">UPLOAD</a>
-        </nav>
-      </div>
-    </header>
-
+    ${renderSiteHeader()}
     <main>
       <section class="py-16 sm:py-20 text-center max-w-4xl mx-auto px-4 sm:px-6">
         <span class="inline-block rounded-full bg-blue-50 border border-blue-200 px-3 py-1 font-mono text-xs font-bold text-[#2563EB] mb-4">
@@ -685,11 +1202,11 @@ async function main() {
         </p>
 
         <div class="mt-8 flex flex-wrap justify-center gap-4">
-          <a href="/question-papers" class="rounded-xl bg-[#081C2C] text-white px-6 py-3 font-mono text-xs font-bold hover:bg-[#2563EB] transition-colors shadow-sm">
+          <a href="/questions" class="rounded-xl bg-[#081C2C] text-white px-6 py-3 font-mono text-xs font-bold hover:bg-[#2563EB] transition-colors shadow-sm">
             BROWSE QUESTION BANK →
           </a>
-          <a href="/subjects" class="rounded-xl bg-white border border-[#D9DEE5] text-[#081C2C] px-6 py-3 font-mono text-xs font-bold hover:border-[#081C2C] transition-colors shadow-sm">
-            EXPLORE SUBJECTS
+          <a href="/courses" class="rounded-xl bg-white border border-[#D9DEE5] text-[#081C2C] px-6 py-3 font-mono text-xs font-bold hover:border-[#081C2C] transition-colors shadow-sm">
+            EXPLORE COURSES
           </a>
         </div>
       </section>
@@ -735,10 +1252,7 @@ async function main() {
         </p>
       </section>
     </main>
-
-    <footer class="border-t border-[#D9DEE5] bg-white py-8 text-center text-xs text-[#667085]">
-      <p>© ${new Date().getFullYear()} MPC Questions: Free academic resource for students of MPC Autonomous College, Baripada.</p>
-    </footer>
+    ${renderSiteFooter()}
   `;
 
   const homeJsonLd = {
@@ -776,7 +1290,7 @@ async function main() {
 
   fs.writeFileSync(path.join(DIST_DIR, "index.html"), updatedIndexHtml, "utf-8");
 
-  // 8. Generate Dynamic sitemap.xml
+  // 18. Generate Dynamic sitemap.xml with 100% clean canonical URLs
   const uniqueSitemapMap = new Map();
   sitemapUrls.forEach(u => {
     if (!uniqueSitemapMap.has(u.loc)) {
@@ -784,7 +1298,7 @@ async function main() {
     }
   });
   const uniqueSitemapUrls = Array.from(uniqueSitemapMap.values());
-  console.log(`[SSG] Generating sitemap.xml with ${uniqueSitemapUrls.length} crawlable URLs...`);
+  console.log(`[SSG] Generating sitemap.xml with ${uniqueSitemapUrls.length} crawlable canonical URLs...`);
   const sitemapXml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${uniqueSitemapUrls.map(u => `  <url>
@@ -799,11 +1313,14 @@ ${uniqueSitemapUrls.map(u => `  <url>
 
   console.log("==================================================");
   console.log(`✓ SSG Complete! Generated static HTML for:`);
-  console.log(`  - ${rawPapers.length} question paper canonical & human-readable routes`);
-  console.log(`  - ${distinctYears.length} examination years`);
-  console.log(`  - ${subjectsMap.size} academic subjects`);
   console.log(`  - Root /index.html with pre-rendered semantic layout`);
-  console.log(`  - /sitemap.xml with ${sitemapUrls.length} verified indexable URLs`);
+  console.log(`  - Core sections: /questions, /courses, /about, /contact, /donate, /upload, /privacy, /terms, /docs, /search`);
+  console.log(`  - ${rawCourses.length} academic courses (/courses/:slug)`);
+  console.log(`  - ${rawPapers.length} question papers (/questions/:id)`);
+  console.log(`  - ${distinctYears.length} examination years (/years/:year & /question-papers/:year)`);
+  console.log(`  - ${subjectsMap.size} academic subjects (/subjects/:slug)`);
+  console.log(`  - Custom /404.html for clean not-found response`);
+  console.log(`  - /sitemap.xml with ${uniqueSitemapUrls.length} verified canonical URLs`);
   console.log("==================================================");
 }
 
