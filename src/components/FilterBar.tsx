@@ -1,6 +1,6 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { Filter, RotateCcw, SlidersHorizontal, X } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { SelectDropdown, type DropdownOption } from "@/components/SelectDropdown";
 import type { College, Course, CourseType, Subject, SubjectType } from "@/types";
 import { cn } from "@/utils/cn";
@@ -37,6 +37,7 @@ type Props = {
   subjects: Subject[];
   examTypes: string[];
   years: number[];
+  totalPapersCount?: number;
 };
 
 export function FilterBar({
@@ -49,6 +50,7 @@ export function FilterBar({
   subjects,
   examTypes,
   years,
+  totalPapersCount,
 }: Props) {
   const [localValues, setLocalValues] = useState<FilterValues>(values);
   const [mobileSheet, setMobileSheet] = useState(false);
@@ -60,11 +62,14 @@ export function FilterBar({
   const activeCount = Object.values(values).filter(Boolean).length;
   const localActiveCount = Object.values(localValues).filter(Boolean).length;
 
-  const selectedCourse = courses.find((c) => c.id === localValues.course);
-  const maxSemesters = selectedCourse?.semesters ?? 6;
+  const selectedCourse = courses.find((c) => c.id === localValues.course || c.slug === localValues.course);
+  const maxSemesters = selectedCourse?.semesters ?? selectedCourse?.durationSemesters ?? 8;
 
-  const handleSetLocal = (patch: Partial<FilterValues>) => {
-    setLocalValues((prev) => ({ ...prev, ...patch }));
+  // Real-time cascading tree updates: immediately propagates to parent queries
+  const handleFilterChange = (patch: Partial<FilterValues>) => {
+    const next = { ...localValues, ...patch };
+    setLocalValues(next);
+    onChange(next);
   };
 
   const handleApply = () => {
@@ -107,9 +112,38 @@ export function FilterBar({
     })),
   ];
 
+  // Dynamically filter courses according to tree hierarchy
+  const filteredCourses = useMemo<Course[]>(() => {
+    let list: Course[] = courses;
+    if (localValues.college) {
+      list = list.filter((c) => c.collegeId === localValues.college);
+    }
+    if (localValues.courseType) {
+      list = list.filter(
+        (c) =>
+          c.courseTypeId === localValues.courseType ||
+          c.courseType?.slug === localValues.courseType ||
+          c.courseType?.id === localValues.courseType
+      );
+    }
+    if (localValues.subjectType) {
+      list = list.filter(
+        (c) =>
+          c.subjectTypeId === localValues.subjectType ||
+          c.subjectType?.slug === localValues.subjectType ||
+          c.subjectType?.id === localValues.subjectType
+      );
+    }
+    if (localValues.semester) {
+      const semNum = Number(localValues.semester);
+      list = list.filter((c) => (c.semesters || c.durationSemesters || 6) >= semNum);
+    }
+    return list;
+  }, [courses, localValues.college, localValues.courseType, localValues.subjectType, localValues.semester]);
+
   const courseOptions: DropdownOption[] = [
     { value: "", label: "All Courses" },
-    ...courses.map((c) => ({
+    ...filteredCourses.map((c: Course) => ({
       value: c.id,
       label: `${c.code || c.shortName || ""}: ${c.name}`,
       badge: `${c.semesters || 6} Sem`,
@@ -125,9 +159,21 @@ export function FilterBar({
     })),
   ];
 
+  const filteredSubjects = useMemo<Subject[]>(() => {
+    let list: Subject[] = subjects;
+    if (localValues.semester) {
+      const sNum = Number(localValues.semester);
+      const hasSemInfo = list.some((s) => s.semester !== undefined);
+      if (hasSemInfo) {
+        list = list.filter((s) => s.semester === undefined || s.semester === sNum);
+      }
+    }
+    return list;
+  }, [subjects, localValues.semester]);
+
   const subjectOptions: DropdownOption[] = [
     { value: "", label: "All Subjects / Tags" },
-    ...subjects.map((s) => ({
+    ...filteredSubjects.map((s: Subject) => ({
       value: s.id,
       label: s.shortName && s.shortName !== s.name ? `${s.name} (#${s.shortName})` : s.name,
       badge: s.shortName ? `#${s.shortName}` : undefined,
@@ -153,13 +199,13 @@ export function FilterBar({
 
   const renderDropdowns = () => (
     <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-4 xl:grid-cols-8">
-      {/* 1. College */}
+      {/* 1. College (Root of academic tree) */}
       <SelectDropdown
         label="College"
         value={localValues.college}
         options={collegeOptions}
         onChange={(v) =>
-          handleSetLocal({
+          handleFilterChange({
             college: v,
             courseType: "",
             subjectType: "",
@@ -171,72 +217,76 @@ export function FilterBar({
         clearable
       />
 
-      {/* 2. Degree Type */}
+      {/* 2. Degree Type (Child of College: UG, PG, Pre-Ph.D.) */}
       <SelectDropdown
         label="Degree Type"
         value={localValues.courseType}
         options={degreeTypeOptions}
         onChange={(v) =>
-          handleSetLocal({
+          handleFilterChange({
             courseType: v,
             subjectType: "",
             course: "",
-            semester: "",
             subject: "",
           })
         }
         clearable
       />
 
-      {/* 3. Stream */}
+      {/* 3. Stream / Category (Child of Degree Type: Arts, Science, Commerce, SFC) */}
       <SelectDropdown
         label="Stream / Category"
         value={localValues.subjectType}
         options={streamOptions}
         onChange={(v) =>
-          handleSetLocal({
+          handleFilterChange({
             subjectType: v,
             course: "",
-            semester: "",
             subject: "",
           })
         }
         clearable
       />
 
-      {/* 4. Course */}
+      {/* 4. Course / Programme (Child of Stream) */}
       <SelectDropdown
         label="Course"
         value={localValues.course}
         options={courseOptions}
-        onChange={(v) =>
-          handleSetLocal({
+        onChange={(v) => {
+          const matched = courses.find((c) => c.id === v || c.slug === v);
+          const cMax = matched?.semesters ?? matched?.durationSemesters ?? 8;
+          const nextSem = localValues.semester && Number(localValues.semester) > cMax ? "" : localValues.semester;
+          const nextCourseType = localValues.courseType || matched?.courseTypeId || "";
+          const nextSubjectType = localValues.subjectType || matched?.subjectTypeId || "";
+          handleFilterChange({
             course: v,
-            semester: "",
+            courseType: nextCourseType,
+            subjectType: nextSubjectType,
+            semester: nextSem,
             subject: "",
-          })
-        }
+          });
+        }}
         clearable
         searchable
       />
 
-      {/* 5. Semester */}
+      {/* 5. Semester (Child of Course) */}
       <SelectDropdown
         label="Semester"
         value={localValues.semester}
         options={semesterOptions}
-        onChange={(v) => handleSetLocal({ semester: v, subject: "" })}
-        disabled={!localValues.course}
+        onChange={(v) => handleFilterChange({ semester: v, subject: "" })}
         clearable
       />
 
-      {/* 6. Subject */}
+      {/* 6. Subject / Paper (Child of Course + Semester) */}
       <SelectDropdown
         label="Subject / Paper"
         value={localValues.subject}
         options={subjectOptions}
-        onChange={(v) => handleSetLocal({ subject: v })}
-        disabled={!localValues.course}
+        onChange={(v) => handleFilterChange({ subject: v })}
+        disabled={false}
         clearable
         searchable
       />
@@ -246,7 +296,7 @@ export function FilterBar({
         label="Year"
         value={localValues.year}
         options={yearOptions}
-        onChange={(v) => handleSetLocal({ year: v })}
+        onChange={(v) => handleFilterChange({ year: v })}
         clearable
       />
 
@@ -255,7 +305,7 @@ export function FilterBar({
         label="Exam Type"
         value={localValues.examType}
         options={examTypeOptions}
-        onChange={(v) => handleSetLocal({ examType: v })}
+        onChange={(v) => handleFilterChange({ examType: v })}
         clearable
       />
     </div>
@@ -298,9 +348,14 @@ export function FilterBar({
         <div className="flex items-center justify-between border-t border-line/60 pt-3 text-xs">
           <div className="text-ink-muted">
             {activeCount > 0 ? (
-              <span className="font-medium text-navy">{activeCount} filter(s) active</span>
+              <span className="font-medium text-navy">
+                {activeCount} filter{activeCount > 1 ? "s" : ""} active
+                {totalPapersCount !== undefined ? ` • ${totalPapersCount} question paper${totalPapersCount === 1 ? "" : "s"} found` : ""}
+              </span>
             ) : (
-              <span>All question papers shown</span>
+              <span>
+                {totalPapersCount !== undefined ? `All ${totalPapersCount} question papers shown` : "All question papers shown"}
+              </span>
             )}
           </div>
 
@@ -309,7 +364,7 @@ export function FilterBar({
               <button
                 type="button"
                 onClick={handleClear}
-                className="inline-flex items-center gap-1 rounded-md px-2.5 py-1.5 font-medium text-ink-muted hover:text-navy hover:bg-surface-soft transition-colors"
+                className="inline-flex items-center gap-1 rounded-md px-2.5 py-1.5 font-medium text-ink-muted hover:text-navy hover:bg-surface-soft transition-colors cursor-pointer"
               >
                 <RotateCcw className="h-3 w-3" />
                 <span>Reset</span>
@@ -319,7 +374,7 @@ export function FilterBar({
             <button
               type="button"
               onClick={handleApply}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-academic-blue px-4 py-1.5 font-semibold text-white hover:bg-academic-blue-dark transition-colors shadow-2xs"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-academic-blue px-4 py-1.5 font-semibold text-white hover:bg-academic-blue-dark transition-colors shadow-2xs cursor-pointer"
             >
               <span>Apply Filters</span>
             </button>

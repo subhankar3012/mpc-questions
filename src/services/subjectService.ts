@@ -1,4 +1,6 @@
 import type { Subject } from "@/types";
+import { supabase, sanitizeSlugOrCode } from "@/lib/supabase";
+import { isUuid } from "@/lib/uuid";
 import { getAllPaperTags, getPapersForCourse, createPaperTag } from "./paperTagService";
 import { store } from "./store";
 
@@ -7,23 +9,80 @@ const delay = <T,>(value: T, ms = LATENCY): Promise<T> =>
   new Promise((resolve) => setTimeout(() => resolve(value), ms));
 
 /**
- * Fetch subjects/papers for a course or all available subjects
+ * Fetch subjects/papers for a course, optionally scoped to a specific semester
  */
 export async function getSubjects(
   courseId?: string,
-  _semester?: number,
-  _collegeId?: string
+  semester?: number,
+  collegeId?: string
 ): Promise<Subject[]> {
   try {
+    if (courseId && semester) {
+      let courseUuid = isUuid(courseId) ? courseId : "";
+      if (!courseUuid) {
+        const cleanSlug = sanitizeSlugOrCode(courseId);
+        if (cleanSlug) {
+          const { data: cRow } = await supabase
+            .from("courses")
+            .select("id")
+            .or(`slug.ilike.${cleanSlug},short_name.ilike.${cleanSlug}`)
+            .maybeSingle();
+          if (cRow?.id) courseUuid = cRow.id;
+        }
+      }
+
+      if (courseUuid) {
+        const { data: qpRows } = await supabase
+          .from("question_papers")
+          .select("paper_id, papers(id, name, code, slug, short_tag, is_active)")
+          .eq("course_id", courseUuid)
+          .eq("semester", semester)
+          .eq("status", "approved");
+
+        if (qpRows && qpRows.length > 0) {
+          const paperMap = new Map<string, Subject>();
+          for (const row of qpRows) {
+            const p = Array.isArray(row.papers) ? row.papers[0] : row.papers;
+            if (p && (p.is_active ?? true) && !paperMap.has(p.id)) {
+              paperMap.set(p.id, {
+                id: p.id,
+                courseId,
+                semester,
+                shortName: p.short_tag || p.name,
+                name: p.name,
+                collegeId: collegeId || "mpc",
+              });
+            }
+          }
+
+          // Also merge course_papers for the course
+          const tags = await getPapersForCourse(courseId);
+          for (const t of tags) {
+            if (!paperMap.has(t.id)) {
+              paperMap.set(t.id, {
+                id: t.id,
+                courseId,
+                semester,
+                shortName: t.shortTag || t.name,
+                name: t.name,
+                collegeId: collegeId || "mpc",
+              });
+            }
+          }
+          return Array.from(paperMap.values()).sort((a, b) => a.name.localeCompare(b.name));
+        }
+      }
+    }
+
     const tags = courseId ? await getPapersForCourse(courseId) : await getAllPaperTags();
     if (tags && tags.length > 0) {
       return tags.map((t) => ({
         id: t.id,
         courseId: courseId || "",
-        semester: 1,
+        semester: semester || 1,
         shortName: t.shortTag || t.name,
         name: t.name,
-        collegeId: "mpc",
+        collegeId: collegeId || "mpc",
       }));
     }
   } catch (err) {

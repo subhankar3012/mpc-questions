@@ -95,13 +95,11 @@ export default function QuestionBank() {
   );
   const subjectsQuery = useQuery(
     () =>
-      values.course
-        ? getSubjects(
-            values.course,
-            values.semester ? Number(values.semester) : undefined,
-            values.college || undefined,
-          )
-        : Promise.resolve([]),
+      getSubjects(
+        values.course || undefined,
+        values.semester ? Number(values.semester) : undefined,
+        values.college || undefined,
+      ),
     [values.course, values.semester, values.college],
   );
   const examTypesQuery = useQuery(getExamTypes);
@@ -361,6 +359,7 @@ export default function QuestionBank() {
                 subjects={subjectsQuery.data ?? []}
                 examTypes={examTypesQuery.data ?? []}
                 years={yearsQuery.data ?? []}
+                totalPapersCount={papersQuery.loading ? undefined : filteredList.length}
               />
             </div>
 

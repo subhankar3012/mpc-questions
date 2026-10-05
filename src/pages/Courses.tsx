@@ -8,6 +8,7 @@ import { usePageMeta } from "@/hooks/usePageMeta";
 import { useQuery } from "@/hooks/useQuery";
 import { getCourses, getQuestions } from "@/services/api";
 import type { Course } from "@/types";
+import { cn } from "@/utils/cn";
 
 type CategoryKey = "all" | "ug" | "pg" | "professional" | "pre-phd";
 
@@ -66,6 +67,7 @@ export default function Courses() {
   const [courseSearch, setCourseSearch] = useState("");
   const currentCategory = (searchParams.get("category") as CategoryKey) || "all";
   const selectedCollege = searchParams.get("college") || "";
+  const selectedSemester = searchParams.get("semester") || "";
 
   const coursesQuery = useQuery(() => getCourses(selectedCollege || undefined), [selectedCollege]);
   const papersQuery = useQuery(() => getQuestions({ college: selectedCollege || undefined }), [selectedCollege]);
@@ -95,6 +97,10 @@ export default function Courses() {
     if (currentCategory !== "all") {
       list = list.filter((c) => getCourseCategory(c).includes(currentCategory));
     }
+    if (selectedSemester) {
+      const semNum = Number(selectedSemester);
+      list = list.filter((c) => (c.semesters ?? c.durationSemesters ?? 6) >= semNum);
+    }
     if (courseSearch.trim()) {
       const q = courseSearch.toLowerCase().trim();
       list = list.filter((c) => {
@@ -107,7 +113,7 @@ export default function Courses() {
       });
     }
     return list;
-  }, [allCourses, currentCategory, courseSearch]);
+  }, [allCourses, currentCategory, selectedSemester, courseSearch]);
 
   const activeCategoryMeta = CATEGORIES.find((c) => c.key === currentCategory) || CATEGORIES[0];
 
@@ -220,6 +226,61 @@ export default function Courses() {
                 </button>
               );
             })}
+          </div>
+
+          {/* Semester quick filter pills */}
+          <div className="mt-3 flex flex-wrap items-center gap-1.5 w-full">
+            <span className="font-mono text-xs font-bold text-[#667085] uppercase tracking-wider mr-1">
+              Semester:
+            </span>
+            {[
+              { value: "", label: "All Semesters" },
+              { value: "1", label: "Sem 1" },
+              { value: "2", label: "Sem 2" },
+              { value: "3", label: "Sem 3" },
+              { value: "4", label: "Sem 4" },
+              { value: "5", label: "Sem 5" },
+              { value: "6", label: "Sem 6" },
+              { value: "7", label: "Sem 7" },
+              { value: "8", label: "Sem 8" },
+            ].map((sem) => {
+              const isActive = selectedSemester === sem.value;
+              return (
+                <button
+                  key={sem.value || "all"}
+                  type="button"
+                  onClick={() => {
+                    const next = new URLSearchParams(searchParams);
+                    if (!sem.value) {
+                      next.delete("semester");
+                    } else {
+                      next.set("semester", sem.value);
+                    }
+                    setSearchParams(next, { replace: true });
+                  }}
+                  className={`rounded-md px-2.5 py-1 font-mono text-xs font-semibold transition-all cursor-pointer ${
+                    isActive
+                      ? "bg-[#2563EB] text-white shadow-xs"
+                      : "border border-[#D9DEE5] bg-white text-[#4B5563] hover:border-[#2563EB] hover:text-[#2563EB]"
+                  }`}
+                >
+                  {sem.label}
+                </button>
+              );
+            })}
+            {selectedSemester && (
+              <button
+                type="button"
+                onClick={() => {
+                  const next = new URLSearchParams(searchParams);
+                  next.delete("semester");
+                  setSearchParams(next, { replace: true });
+                }}
+                className="inline-flex items-center gap-1 text-xs font-mono text-[#DC2626] hover:underline ml-1 cursor-pointer"
+              >
+                <X className="h-3 w-3" /> Clear Sem
+              </button>
+            )}
           </div>
         </Container>
       </section>

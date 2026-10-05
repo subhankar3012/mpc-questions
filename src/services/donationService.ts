@@ -87,7 +87,13 @@ export function validateUpiId(id: string): { valid: boolean; sanitized: string; 
 }
 
 /**
- * Generates a standard UPI Payment URI for dynamic QR generation & mobile deep-linking
+ * Generates an authentic, standard NPCI-compliant UPI Payment URI
+ * for dynamic QR generation and mobile deep-linking.
+ *
+ * NOTE: The '@' symbol in 'pa' MUST remain unencoded (pa=user@bank), as
+ * percent-encoding it to '%40' causes major UPI apps (GPay, PhonePe, Paytm, BHIM)
+ * to fail with "Invalid UPI ID" or "Bank Not Found".
+ * Transaction notes ('tn') are sanitized to strictly alphanumeric and spaces (max 50 chars).
  */
 export function generateUpiUri(params: {
   upiId: string;
@@ -97,15 +103,29 @@ export function generateUpiUri(params: {
 }): string {
   const { upiId, upiName = "MPC Questions", amount, note = "Support MPC Questions Archive" } = params;
   const cleanUpi = upiId.trim();
+  const cleanName = upiName.trim().replace(/[&?=#]/g, "");
 
-  let uri = `upi://pay?pa=${encodeURIComponent(cleanUpi)}&pn=${encodeURIComponent(upiName)}&cu=INR`;
+  // pa MUST have literal @ symbol for universal scanner compatibility
+  let uri = `upi://pay?pa=${cleanUpi}&pn=${encodeURIComponent(cleanName)}&cu=INR`;
 
-  if (amount && amount > 0) {
-    uri += `&am=${encodeURIComponent(amount.toFixed(2))}`;
+  if (typeof amount === "number" && !isNaN(amount) && amount > 0) {
+    uri += `&am=${amount.toFixed(2)}`;
+  } else if (typeof amount === "string" && !isNaN(parseFloat(amount))) {
+    const parsed = parseFloat(amount);
+    if (parsed > 0) uri += `&am=${parsed.toFixed(2)}`;
   }
 
   if (note) {
-    uri += `&tn=${encodeURIComponent(note)}`;
+    // NPCI strict note validation: alphanumeric and spaces only, max 50 chars
+    const sanitizedNote = note
+      .trim()
+      .replace(/[^a-zA-Z0-9 ]/g, "")
+      .replace(/\s+/g, " ")
+      .slice(0, 50);
+
+    if (sanitizedNote) {
+      uri += `&tn=${encodeURIComponent(sanitizedNote)}`;
+    }
   }
 
   return uri;

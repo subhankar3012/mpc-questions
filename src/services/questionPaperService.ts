@@ -40,7 +40,7 @@ export async function getQuestions(f: PaperFilters = {}): Promise<QuestionPaper[
         created_at,
         uploaded_by_name,
         colleges ( id, name, short_name, slug ),
-        courses ( id, name, short_name, slug, course_type_id, subject_type_id ),
+        courses ( id, name, short_name, slug, course_type_id, subject_type_id, course_types ( id, name, slug ), subject_types ( id, name, slug ) ),
         papers ( id, name, code, slug, short_tag, normalized_name ),
         paper_images ( id, storage_key, page_number, file_size )
       `)
@@ -56,7 +56,13 @@ export async function getQuestions(f: PaperFilters = {}): Promise<QuestionPaper[
 
     const { data, error } = await query;
     if (!error && data && data.length > 0) {
-      const mapped: (QuestionPaper & { courseTypeId?: string; subjectTypeId?: string; courseIdRaw?: string })[] = data.map((row: any) => {
+      const mapped: (QuestionPaper & {
+        courseTypeId?: string;
+        subjectTypeId?: string;
+        courseIdRaw?: string;
+        courseTypeSlug?: string;
+        subjectTypeSlug?: string;
+      })[] = data.map((row: any) => {
         const sortedImages = (row.paper_images || []).sort(
           (a: any, b: any) => a.page_number - b.page_number
         );
@@ -71,6 +77,9 @@ export async function getQuestions(f: PaperFilters = {}): Promise<QuestionPaper[
         const shortTag = row.papers?.short_tag || undefined;
         const autoTitle = row.title || formatQuestionPaperTitle(courseShort, row.semester || 1, paperName);
 
+        const ctObj = Array.isArray(row.courses?.course_types) ? row.courses?.course_types[0] : row.courses?.course_types;
+        const stObj = Array.isArray(row.courses?.subject_types) ? row.courses?.subject_types[0] : row.courses?.subject_types;
+
         return {
           id: row.id,
           courseId: courseSlug,
@@ -79,6 +88,8 @@ export async function getQuestions(f: PaperFilters = {}): Promise<QuestionPaper[
           courseName: row.courses?.name,
           courseTypeId: row.courses?.course_type_id,
           subjectTypeId: row.courses?.subject_type_id,
+          courseTypeSlug: ctObj?.slug?.toLowerCase(),
+          subjectTypeSlug: stObj?.slug?.toLowerCase(),
           paperId: row.papers?.id || row.paper_id,
           paperName: paperName,
           paperCode: paperCode,
@@ -105,9 +116,22 @@ export async function getQuestions(f: PaperFilters = {}): Promise<QuestionPaper[
 
       return mapped.filter((p) => {
         if (f.college && p.collegeId !== f.college && p.college.toLowerCase() !== f.college.toLowerCase()) return false;
-        if (f.courseType && p.courseTypeId !== f.courseType) return false;
-        if (f.subjectType && p.subjectTypeId !== f.subjectType) return false;
-        if (f.course && p.courseId !== f.course && p.course.toLowerCase() !== f.course.toLowerCase() && p.courseIdRaw !== f.course) return false;
+        if (f.courseType) {
+          const matchId = p.courseTypeId === f.courseType;
+          const matchSlug = p.courseTypeSlug && p.courseTypeSlug === f.courseType.toLowerCase();
+          if (!matchId && !matchSlug) return false;
+        }
+        if (f.subjectType) {
+          const matchId = p.subjectTypeId === f.subjectType;
+          const matchSlug = p.subjectTypeSlug && p.subjectTypeSlug === f.subjectType.toLowerCase();
+          if (!matchId && !matchSlug) return false;
+        }
+        if (f.course) {
+          const matchSlug = p.courseId.toLowerCase() === f.course.toLowerCase();
+          const matchRaw = p.courseIdRaw === f.course;
+          const matchCode = p.course.toLowerCase() === f.course.toLowerCase();
+          if (!matchSlug && !matchRaw && !matchCode) return false;
+        }
         if (f.semester && p.semester !== f.semester) return false;
         if (f.tag && p.shortTag?.toLowerCase() !== f.tag.toLowerCase() && p.paperName.toLowerCase() !== f.tag.toLowerCase()) return false;
         if (f.subject && p.subjectId !== f.subject && !p.subject.toLowerCase().includes(f.subject.toLowerCase())) return false;
@@ -547,15 +571,6 @@ export async function updatePaper(
       const updateObj: Record<string, any> = { updated_at: new Date().toISOString() };
       if (patch.title !== undefined) updateObj.title = patch.title;
       if (patch.paperCode !== undefined) updateObj.paper_code = patch.paperCode;
-      if (patch.semester !== undefined) updateObj.semester = patch.semester;
-      if (patch.semesterId !== undefined) {
-        updateObj.semester_id = isUuid(patch.semesterId) ? patch.semesterId : null;
-      }
-      if (patch.year !== undefined) updateObj.year = patch.year;
-      if (patch.examType !== undefined) updateObj.exam_type = patch.examType;
-      if (patch.note !== undefined) updateObj.note = patch.note;
-      if (patch.uploadedByName !== undefined) updateObj.uploaded_by_name = patch.uploadedByName;
-
       if (patch.courseId !== undefined) {
         if (isUuid(patch.courseId)) {
           updateObj.course_id = patch.courseId;
@@ -568,6 +583,44 @@ export async function updatePaper(
           if (cRow?.id) updateObj.course_id = cRow.id;
         }
       }
+
+      if (patch.semester !== undefined) {
+        updateObj.semester = patch.semester;
+        if (patch.semesterId !== undefined) {
+          updateObj.semester_id = isUuid(patch.semesterId) ? patch.semesterId : null;
+        } else {
+          // Auto-sync semester_id from semesters table for this course & semester
+          try {
+            let targetCourseId = updateObj.course_id;
+            if (!targetCourseId) {
+              const { data: curr } = await supabase
+                .from("question_papers")
+                .select("course_id")
+                .eq("id", id)
+                .maybeSingle();
+              targetCourseId = curr?.course_id;
+            }
+            if (targetCourseId) {
+              const { data: semRow } = await supabase
+                .from("semesters")
+                .select("id")
+                .eq("course_id", targetCourseId)
+                .eq("semester_number", patch.semester)
+                .maybeSingle();
+              if (semRow?.id) {
+                updateObj.semester_id = semRow.id;
+              }
+            }
+          } catch (e) {
+            console.warn("[QuestionPaperService] Error resolving semester_id:", e);
+          }
+        }
+      }
+
+      if (patch.year !== undefined) updateObj.year = patch.year;
+      if (patch.examType !== undefined) updateObj.exam_type = patch.examType;
+      if (patch.note !== undefined) updateObj.note = patch.note;
+      if (patch.uploadedByName !== undefined) updateObj.uploaded_by_name = patch.uploadedByName;
 
       if (patch.paperName && patch.paperName.trim()) {
         try {

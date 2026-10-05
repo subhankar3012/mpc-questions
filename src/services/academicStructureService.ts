@@ -27,6 +27,12 @@ export async function getDegreeTypes(options?: {
     const { collegeId, isActive = true } = options || {};
 
     if (collegeId) {
+      let resolvedCollegeId = collegeId;
+      if (!isUuid(collegeId)) {
+        const { data: col } = await supabase.from("colleges").select("id").eq("slug", collegeId).maybeSingle();
+        if (col?.id) resolvedCollegeId = col.id;
+      }
+
       // 1. Check explicit associations in college_degree_types
       let assocQuery = supabase
         .from("college_degree_types")
@@ -35,7 +41,7 @@ export async function getDegreeTypes(options?: {
           is_active,
           course_types ( id, name, slug, description, sort_order, is_active, college_id )
         `)
-        .eq("college_id", collegeId);
+        .eq("college_id", resolvedCollegeId);
 
       if (isActive) {
         assocQuery = assocQuery.eq("is_active", true);
@@ -156,10 +162,16 @@ export async function getAcademicCategoriesForDegree(params: {
   try {
     const { collegeId, courseTypeId, isActive = true } = params;
 
+    let resolvedCollegeId = collegeId;
+    if (collegeId && !isUuid(collegeId)) {
+      const { data: col } = await supabase.from("colleges").select("id").eq("slug", collegeId).maybeSingle();
+      if (col?.id) resolvedCollegeId = col.id;
+    }
+
     // Resolve course_type_id if passed as slug
     let resolvedTypeId = courseTypeId;
     if (!isUuid(courseTypeId)) {
-      const degree = await getDegreeTypeBySlug({ slug: courseTypeId, collegeId });
+      const degree = await getDegreeTypeBySlug({ slug: courseTypeId, collegeId: resolvedCollegeId });
       if (degree) resolvedTypeId = degree.id;
     }
 
@@ -171,7 +183,7 @@ export async function getAcademicCategoriesForDegree(params: {
         is_active,
         subject_types ( id, name, slug, description, sort_order, is_active, college_id, course_type_id )
       `)
-      .eq("college_id", collegeId)
+      .eq("college_id", resolvedCollegeId)
       .eq("course_type_id", resolvedTypeId);
 
     if (isActive) {
@@ -209,7 +221,7 @@ export async function getAcademicCategoriesForDegree(params: {
         subject_type_id,
         subject_types ( id, name, slug, description, sort_order, is_active, college_id, course_type_id )
       `)
-      .eq("college_id", collegeId)
+      .eq("college_id", resolvedCollegeId)
       .eq("course_type_id", resolvedTypeId);
 
     if (isActive) {
@@ -258,6 +270,24 @@ export async function getCoursesForAcademicCategory(params: {
   try {
     const { collegeId, courseTypeId, subjectTypeId, isActive = true } = params;
 
+    let resolvedCollegeId = collegeId;
+    if (collegeId && !isUuid(collegeId)) {
+      const { data: col } = await supabase.from("colleges").select("id").eq("slug", collegeId).maybeSingle();
+      if (col?.id) resolvedCollegeId = col.id;
+    }
+
+    let resolvedCourseTypeId = courseTypeId;
+    if (courseTypeId && !isUuid(courseTypeId)) {
+      const { data: ct } = await supabase.from("course_types").select("id").eq("slug", courseTypeId).maybeSingle();
+      if (ct?.id) resolvedCourseTypeId = ct.id;
+    }
+
+    let resolvedSubjectTypeId = subjectTypeId;
+    if (subjectTypeId && !isUuid(subjectTypeId)) {
+      const { data: st } = await supabase.from("subject_types").select("id").eq("slug", subjectTypeId).maybeSingle();
+      if (st?.id) resolvedSubjectTypeId = st.id;
+    }
+
     let query = supabase
       .from("courses")
       .select(`
@@ -275,9 +305,9 @@ export async function getCoursesForAcademicCategory(params: {
         is_active,
         colleges ( name, short_name )
       `)
-      .eq("college_id", collegeId)
-      .eq("course_type_id", courseTypeId)
-      .eq("subject_type_id", subjectTypeId);
+      .eq("college_id", resolvedCollegeId)
+      .eq("course_type_id", resolvedCourseTypeId)
+      .eq("subject_type_id", resolvedSubjectTypeId);
 
     if (isActive) {
       query = query.eq("is_active", true);
@@ -286,7 +316,7 @@ export async function getCoursesForAcademicCategory(params: {
     const { data, error } = await query.order("sort_order");
     if (!error && data) {
       return data.map((c: any) => ({
-        id: c.slug || c.id,
+        id: c.id,
         code: c.short_name || c.slug?.toUpperCase() || "COURSE",
         name: c.name,
         semesters: c.duration_semesters || 6,

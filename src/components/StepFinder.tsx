@@ -1,24 +1,25 @@
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowRight, Check, ChevronDown, RotateCcw, Search, X } from "lucide-react";
+import { ArrowRight, ChevronDown, Loader2, RotateCcw } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import { useQuery } from "@/hooks/useQuery";
 import {
   getColleges,
-  getCourses,
-  getCourseTypes,
-  getExamTypes,
-  getSemesters,
+  getDegreeTypes,
+  getAcademicCategoriesForDegree,
   getSubjectTypes,
+  getCourses,
+  getSemesters,
   getSubjects,
   getYears,
+  getExamTypes,
 } from "@/services/api";
 import { cn } from "@/utils/cn";
 
 export function StepFinder() {
   const navigate = useNavigate();
 
-  // 8 Hierarchy Fields (Requirement 11)
+  // 8 Hierarchy Fields (College -> Degree Type -> Stream -> Programme -> Semester -> Subject -> Year -> Exam Type)
   const [college, setCollege] = useState("mpc-autonomous-college");
   const [courseType, setCourseType] = useState("");
   const [subjectType, setSubjectType] = useState("");
@@ -29,51 +30,102 @@ export function StepFinder() {
   const [examType, setExamType] = useState("");
   const [activeStep, setActiveStep] = useState<number | null>(null);
 
-  // Queries
+  // Step 1: Colleges
   const collegesQuery = useQuery(getColleges);
-  const courseTypesQuery = useQuery(getCourseTypes);
-  const subjectTypesQuery = useQuery(getSubjectTypes);
-  const coursesQuery = useQuery(() => getCourses(college || undefined), [college]);
-  const semestersQuery = useQuery(
-    () => (course ? getSemesters(course) : Promise.resolve([])),
-    [course]
-  );
-  const subjectsQuery = useQuery(
-    () =>
-      course
-        ? getSubjects(course, semester ? Number(semester) : undefined, college || undefined)
-        : Promise.resolve([]),
-    [course, semester, college]
-  );
-  const yearsQuery = useQuery(getYears);
-  const examTypesQuery = useQuery(getExamTypes);
 
-  // Filter courses by selected courseType and subjectType
+  const selectedCollegeObj = useMemo(() => {
+    return collegesQuery.data?.find((c) => c.id === college || c.slug === college);
+  }, [collegesQuery.data, college]);
+
+  const effectiveCollegeId = selectedCollegeObj?.id || college;
+
+  // Step 2: Degree Types (UG, PG, Pre-Ph.D.) dynamically scoped to college
+  const degreeTypesQuery = useQuery(
+    () => getDegreeTypes({ collegeId: effectiveCollegeId || undefined }),
+    [effectiveCollegeId]
+  );
+
+  const selectedCourseTypeObj = useMemo(() => {
+    return degreeTypesQuery.data?.find((ct) => ct.id === courseType || ct.slug === courseType);
+  }, [degreeTypesQuery.data, courseType]);
+
+  const effectiveCourseTypeId = selectedCourseTypeObj?.id || courseType;
+
+  // Step 3: Stream / Academic Category dynamically scoped to college + degree type
+  const streamsQuery = useQuery(
+    () =>
+      effectiveCollegeId && effectiveCourseTypeId
+        ? getAcademicCategoriesForDegree({
+            collegeId: effectiveCollegeId,
+            courseTypeId: effectiveCourseTypeId,
+          })
+        : getSubjectTypes(),
+    [effectiveCollegeId, effectiveCourseTypeId]
+  );
+
+  const selectedSubjectTypeObj = useMemo(() => {
+    return streamsQuery.data?.find((st) => st.id === subjectType || st.slug === subjectType);
+  }, [streamsQuery.data, subjectType]);
+
+  const effectiveSubjectTypeId = selectedSubjectTypeObj?.id || subjectType;
+
+  // Step 4: Programmes / Courses dynamically scoped to college, degree type, and stream
+  const coursesQuery = useQuery(
+    () =>
+      effectiveCollegeId
+        ? getCourses({
+            collegeId: effectiveCollegeId,
+            courseTypeId: courseType || undefined,
+            subjectTypeId: subjectType || undefined,
+          })
+        : Promise.resolve([]),
+    [effectiveCollegeId, courseType, subjectType]
+  );
+
+  // Dynamic course filtering by semester if a semester is selected
   const filteredCourses = useMemo(() => {
     let list = coursesQuery.data ?? [];
-    if (courseType) {
-      list = list.filter(
-        (c) =>
-          c.courseTypeId === courseType ||
-          (c.slug && c.slug.includes(courseType))
-      );
-    }
-    if (subjectType) {
-      list = list.filter(
-        (c) =>
-          c.subjectTypeId === subjectType ||
-          (c.slug && c.slug.includes(subjectType))
-      );
+    if (semester) {
+      const semNum = Number(semester);
+      list = list.filter((c) => (c.semesters ?? c.durationSemesters ?? 6) >= semNum);
     }
     return list;
-  }, [coursesQuery.data, courseType, subjectType]);
+  }, [coursesQuery.data, semester]);
 
-  const selectedCollegeObj = collegesQuery.data?.find((c) => c.id === college || c.slug === college);
-  const selectedCourseTypeObj = courseTypesQuery.data?.find((ct) => ct.id === courseType || ct.slug === courseType);
-  const selectedSubjectTypeObj = subjectTypesQuery.data?.find((st) => st.id === subjectType || st.slug === subjectType);
-  const selectedCourseObj = coursesQuery.data?.find((c) => c.id === course || c.slug === course);
-  const selectedSubjectObj = subjectsQuery.data?.find((s) => s.id === subject);
-  const maxSemesters = selectedCourseObj?.semesters ?? 6;
+  const selectedCourseObj = useMemo(() => {
+    return coursesQuery.data?.find((c) => c.id === course || c.slug === course);
+  }, [coursesQuery.data, course]);
+
+  const effectiveCourseId = selectedCourseObj?.id || course;
+
+  // Step 5: Semesters dynamically scoped to the selected Course
+  const semestersQuery = useQuery(
+    () => (effectiveCourseId ? getSemesters(effectiveCourseId, effectiveCollegeId) : Promise.resolve([])),
+    [effectiveCourseId, effectiveCollegeId]
+  );
+
+  const maxSemesters = selectedCourseObj?.semesters ?? selectedCourseObj?.durationSemesters ?? 6;
+
+  // Step 6: Subjects / Papers dynamically scoped to course + semester
+  const subjectsQuery = useQuery(
+    () =>
+      effectiveCourseId
+        ? getSubjects(
+            effectiveCourseId,
+            semester ? Number(semester) : undefined,
+            effectiveCollegeId || undefined
+          )
+        : Promise.resolve([]),
+    [effectiveCourseId, semester, effectiveCollegeId]
+  );
+
+  const selectedSubjectObj = useMemo(() => {
+    return subjectsQuery.data?.find((s) => s.id === subject);
+  }, [subjectsQuery.data, subject]);
+
+  // Steps 7 & 8: Years & Exam Types
+  const yearsQuery = useQuery(getYears);
+  const examTypesQuery = useQuery(getExamTypes);
 
   // Close dropdown on click outside
   const finderRef = useRef<HTMLDivElement>(null);
@@ -105,17 +157,26 @@ export function StepFinder() {
     e.preventDefault();
     const params = new URLSearchParams();
     if (college) params.set("college", college);
-    if (courseType) params.set("courseType", courseType);
-    if (subjectType) params.set("subjectType", subjectType);
+    if (courseType) {
+      params.set("degree", courseType);
+      params.set("courseType", courseType);
+    }
+    if (subjectType) {
+      params.set("stream", subjectType);
+      params.set("subjectType", subjectType);
+    }
     if (course) params.set("course", course);
     if (semester) params.set("semester", semester);
     if (subject) params.set("subject", subject);
     if (year) params.set("year", year);
-    if (examType) params.set("exam", examType);
+    if (examType) {
+      params.set("exam", examType);
+      params.set("examType", examType);
+    }
     navigate(`/questions${params.toString() ? `?${params.toString()}` : ""}`);
   };
 
-  // 8 Authoritative Hierarchy Steps
+  // 8 Authoritative Hierarchy Steps with non-blocking natural flow & semester alignment
   const steps = [
     {
       num: "01",
@@ -124,25 +185,32 @@ export function StepFinder() {
       value: selectedCollegeObj ? selectedCollegeObj.name : "MPC Autonomous College",
       sub: selectedCollegeObj?.location ?? "Baripada, Takhatpur",
       options: (collegesQuery.data ?? []).map((c) => ({
-        id: c.slug || c.id,
+        id: c.id,
         primary: c.name,
-        secondary: c.location,
+        secondary: c.location || c.city || "Baripada",
       })),
       onSelect: (id: string) => {
         setCollege(id);
-        setActiveStep(1); // Advance to course type
+        setCourseType("");
+        setSubjectType("");
+        setCourse("");
+        setSemester("");
+        setSubject("");
+        setActiveStep(1); // Advance to Degree Level
       },
       disabled: false,
+      loading: collegesQuery.loading,
+      emptyMessage: "No colleges found.",
     },
     {
       num: "02",
       key: "courseType",
       label: "Level / Type",
       value: selectedCourseTypeObj ? selectedCourseTypeObj.name : "All Levels (UG/PG)",
-      sub: selectedCourseTypeObj ? "Programme Level" : "UG, PG, B.Ed, Professional",
+      sub: selectedCourseTypeObj ? "Programme Level" : "UG, PG, Pre-Ph.D.",
       options: [
-        { id: "", primary: "All Levels", secondary: "UG, PG, B.Ed, Professional" },
-        ...(courseTypesQuery.data ?? []).map((ct) => ({
+        { id: "", primary: "All Levels (UG & PG)", secondary: "Show all degrees" },
+        ...(degreeTypesQuery.data ?? []).map((ct) => ({
           id: ct.id,
           primary: ct.name,
           secondary: ct.slug.toUpperCase(),
@@ -150,22 +218,24 @@ export function StepFinder() {
       ],
       onSelect: (id: string) => {
         setCourseType(id);
+        setSubjectType("");
         setCourse("");
-        setSemester("");
         setSubject("");
-        setActiveStep(2); // Advance to stream
+        setActiveStep(2); // Advance to Stream
       },
-      disabled: false,
+      disabled: !college,
+      loading: degreeTypesQuery.loading,
+      emptyMessage: "No degree levels found for this college.",
     },
     {
       num: "03",
       key: "subjectType",
       label: "Stream / Faculty",
       value: selectedSubjectTypeObj ? selectedSubjectTypeObj.name : "All Streams",
-      sub: selectedSubjectTypeObj ? "Department Field" : "Arts, Science, Commerce, CS",
+      sub: selectedSubjectTypeObj ? "Department Field" : "Arts, Science, Commerce, SFC",
       options: [
         { id: "", primary: "All Streams", secondary: "Show all disciplines" },
-        ...(subjectTypesQuery.data ?? []).map((st) => ({
+        ...(streamsQuery.data ?? []).map((st) => ({
           id: st.id,
           primary: st.name,
           secondary: st.slug,
@@ -174,45 +244,64 @@ export function StepFinder() {
       onSelect: (id: string) => {
         setSubjectType(id);
         setCourse("");
-        setSemester("");
         setSubject("");
-        setActiveStep(3); // Advance to course
+        setActiveStep(3); // Advance to Programme
       },
-      disabled: false,
+      disabled: !college,
+      loading: streamsQuery.loading,
+      emptyMessage: "No streams found.",
     },
     {
       num: "04",
       key: "course",
       label: "Programme",
       value: selectedCourseObj ? `${selectedCourseObj.code}: ${selectedCourseObj.name}` : "Choose Programme...",
-      sub: selectedCourseObj ? `${selectedCourseObj.semesters} Semesters` : "BCA, B.Sc CS, B.Com, MCA...",
+      sub: selectedCourseObj
+        ? `${selectedCourseObj.semesters || 6} Semesters`
+        : semester
+          ? `Filtered for Sem ${semester}`
+          : "BCA, MCA, B.Sc, B.Com...",
       options: filteredCourses.map((c) => ({
-        id: c.slug || c.id,
+        id: c.id,
         primary: `${c.code}: ${c.name}`,
-        secondary: `${c.semesters} Semesters`,
+        secondary: `${c.semesters || 6} Semesters (Sem 1–${c.semesters || 6})`,
       })),
       onSelect: (id: string) => {
         setCourse(id);
-        setSemester("");
-        setSubject("");
-        setActiveStep(4); // Advance to semester
+        const picked = (coursesQuery.data ?? []).find((c) => c.id === id || c.slug === id);
+        if (picked) {
+          if (picked.courseTypeId && !courseType) setCourseType(picked.courseTypeId);
+          if (picked.subjectTypeId && !subjectType) setSubjectType(picked.subjectTypeId);
+          const cSem = picked.semesters ?? picked.durationSemesters ?? 6;
+          if (semester && Number(semester) > cSem) {
+            setSemester("");
+            setSubject("");
+          }
+        }
+        setActiveStep(4); // Advance to Semester
       },
-      disabled: false,
+      disabled: !college,
+      loading: coursesQuery.loading,
+      emptyMessage: semester
+        ? `No programmes found offering Semester ${semester}.`
+        : "No programmes found for this selection.",
     },
     {
       num: "05",
       key: "semester",
       label: "Semester",
       value: semester ? `Semester ${semester}` : "Select Semester...",
-      sub: course ? `1 to ${maxSemesters} Semesters` : "Pick programme first",
+      sub: course
+        ? (semester ? `Semester ${semester}` : `1 to ${maxSemesters} Semesters`)
+        : "Filter programmes by semester",
       options:
-        semestersQuery.data && semestersQuery.data.length > 0
+        course && semestersQuery.data && semestersQuery.data.length > 0
           ? semestersQuery.data.map((s) => ({
               id: String(s.semesterNumber),
               primary: s.name,
               secondary: `Sem ${s.semesterNumber}`,
             }))
-          : Array.from({ length: maxSemesters }, (_, i) => ({
+          : Array.from({ length: course ? maxSemesters : 8 }, (_, i) => ({
               id: String(i + 1),
               primary: `Semester ${i + 1}`,
               secondary: `Sem ${i + 1}`,
@@ -220,29 +309,39 @@ export function StepFinder() {
       onSelect: (id: string) => {
         setSemester(id);
         setSubject("");
-        setActiveStep(5); // Advance to subject
+        if (course) {
+          setActiveStep(5); // Advance to Subject
+        } else {
+          setActiveStep(3); // Advance to Programme if course not picked yet
+        }
       },
-      disabled: !course,
+      disabled: false,
+      loading: semestersQuery.loading,
+      emptyMessage: "No semesters found.",
     },
     {
       num: "06",
       key: "subject",
       label: "Paper / Subject",
-      value: selectedSubjectObj ? `${selectedSubjectObj.shortName}: ${selectedSubjectObj.name}` : "All Papers / Subjects",
-      sub: course ? "Department Curriculum" : "Pick semester first",
+      value: selectedSubjectObj
+        ? `${selectedSubjectObj.shortName}: ${selectedSubjectObj.name}`
+        : "All Papers / Subjects",
+      sub: course ? (semester ? `Semester ${semester} Papers` : "All Course Papers") : "Pick programme first",
       options: [
         { id: "", primary: "All Papers in Semester", secondary: "Show all subjects" },
         ...(subjectsQuery.data ?? []).map((s) => ({
           id: s.id,
           primary: `${s.shortName}: ${s.name}`,
-          secondary: `Sem ${s.semester}`,
+          secondary: s.semester ? `Sem ${s.semester}` : undefined,
         })),
       ],
       onSelect: (id: string) => {
         setSubject(id);
-        setActiveStep(6); // Advance to year
+        setActiveStep(6); // Advance to Year
       },
       disabled: !course,
+      loading: subjectsQuery.loading,
+      emptyMessage: "No papers catalogued for this semester yet.",
     },
     {
       num: "07",
@@ -260,9 +359,11 @@ export function StepFinder() {
       ],
       onSelect: (id: string) => {
         setYear(id);
-        setActiveStep(7); // Advance to exam type
+        setActiveStep(7); // Advance to Exam Type
       },
       disabled: false,
+      loading: yearsQuery.loading,
+      emptyMessage: "No exam years found.",
     },
     {
       num: "08",
@@ -283,6 +384,8 @@ export function StepFinder() {
         setActiveStep(null); // Complete
       },
       disabled: false,
+      loading: examTypesQuery.loading,
+      emptyMessage: "No exam types found.",
     },
   ];
 
@@ -299,13 +402,13 @@ export function StepFinder() {
         <div>
           <div className="inline-flex items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-widest text-[#3B82F6] mb-1.5">
             <span>●</span>
-            <span>8-Level Academic Selector Chain</span>
+            <span>Academic Selector &amp; Question Finder</span>
           </div>
           <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
             Search Question Papers
           </h2>
           <p className="mt-1 text-sm text-[#98A2B3] max-w-lg">
-            Filter through college, programme level, stream, semester and subject to pinpoint exact previous-year papers.
+            Filter through college, programme, semester and subject to pinpoint exact previous-year papers.
           </p>
         </div>
 
@@ -313,7 +416,7 @@ export function StepFinder() {
           <button
             type="button"
             onClick={handleReset}
-            className="inline-flex items-center gap-1.5 text-xs font-mono font-semibold text-[#98A2B3] hover:text-white transition-colors"
+            className="inline-flex items-center gap-1.5 text-xs font-mono font-semibold text-[#98A2B3] hover:text-white transition-colors cursor-pointer"
           >
             <RotateCcw className="h-3.5 w-3.5" />
             <span>Reset Selections</span>
@@ -343,7 +446,7 @@ export function StepFinder() {
                   disabled={step.disabled}
                   onClick={() => setActiveStep(isOpen ? null : idx)}
                   className={cn(
-                    "group relative flex w-full flex-col justify-between rounded-2xl p-4 text-left transition-all duration-150 border",
+                    "group relative flex w-full flex-col justify-between rounded-2xl p-4 text-left transition-all duration-150 border cursor-pointer",
                     step.disabled
                       ? "opacity-35 cursor-not-allowed border-white/5 bg-white/5"
                       : isOpen
@@ -390,7 +493,7 @@ export function StepFinder() {
                           isOpen ? "text-[#667085]" : "text-[#98A2B3]"
                         )}
                       >
-                        {step.sub}
+                        {step.loading ? "Loading options..." : step.sub}
                       </p>
                     </div>
 
@@ -414,26 +517,37 @@ export function StepFinder() {
                       className="absolute left-0 top-[calc(100%+6px)] z-50 w-full min-w-[260px] rounded-2xl border border-[#D9DEE5] bg-white p-2 shadow-paper-elevated text-[#111827]"
                     >
                       <div className="max-h-60 overflow-y-auto space-y-0.5">
-                        {step.options.map((opt) => (
-                          <button
-                            key={opt.id}
-                            type="button"
-                            onClick={() => step.onSelect(opt.id)}
-                            className="flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-xs transition-colors hover:bg-blue-50 text-[#111827] hover:text-[#2563EB]"
-                          >
-                            <div className="min-w-0 pr-2">
-                              <p className="font-bold truncate">{opt.primary}</p>
-                              {opt.secondary && (
-                                <p className="text-[10px] text-[#667085] truncate">
-                                  {opt.secondary}
-                                </p>
-                              )}
-                            </div>
-                            <span className="text-[#3B82F6] font-mono text-xs opacity-0 group-hover:opacity-100">
-                              →
-                            </span>
-                          </button>
-                        ))}
+                        {step.loading ? (
+                          <div className="flex items-center justify-center py-6 text-xs text-[#667085] gap-2 font-mono">
+                            <Loader2 className="h-4 w-4 animate-spin text-[#2563EB]" />
+                            <span>Loading options...</span>
+                          </div>
+                        ) : step.options.length === 0 ? (
+                          <div className="py-6 px-3 text-center text-xs text-[#667085] font-mono">
+                            {step.emptyMessage || "No options available."}
+                          </div>
+                        ) : (
+                          step.options.map((opt) => (
+                            <button
+                              key={opt.id || "all"}
+                              type="button"
+                              onClick={() => step.onSelect(opt.id)}
+                              className="flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-xs transition-colors hover:bg-blue-50 text-[#111827] hover:text-[#2563EB] cursor-pointer"
+                            >
+                              <div className="min-w-0 pr-2">
+                                <p className="font-bold truncate">{opt.primary}</p>
+                                {opt.secondary && (
+                                  <p className="text-[10px] text-[#667085] truncate">
+                                    {opt.secondary}
+                                  </p>
+                                )}
+                              </div>
+                              <span className="text-[#3B82F6] font-mono text-xs opacity-0 group-hover:opacity-100">
+                                →
+                              </span>
+                            </button>
+                          ))
+                        )}
                       </div>
                     </motion.div>
                   )}
@@ -448,9 +562,15 @@ export function StepFinder() {
           <div className="text-xs text-[#98A2B3] font-mono">
             {course ? (
               <span className="text-white">
-                Filtered: <strong className="text-[#3B82F6]">{selectedCourseObj?.code}</strong>
+                Filtered: <strong className="text-[#3B82F6]">{selectedCourseObj?.code || "Course"}</strong>
                 {semester && ` • Sem ${semester}`}
                 {selectedSubjectObj && ` • ${selectedSubjectObj.shortName}`}
+                {year && ` • ${year}`}
+                {examType && ` • ${examType}`}
+              </span>
+            ) : semester ? (
+              <span className="text-white">
+                Filtered: <strong className="text-[#3B82F6]">Semester ${semester}</strong>
                 {year && ` • ${year}`}
                 {examType && ` • ${examType}`}
               </span>
@@ -461,7 +581,7 @@ export function StepFinder() {
 
           <button
             type="submit"
-            className="group flex h-12 w-full sm:w-auto items-center justify-center gap-3 rounded-xl bg-[#2563EB] px-8 text-sm font-bold tracking-tight text-white shadow-md hover:bg-[#1D4ED8] transition-all duration-150 active:scale-[0.98]"
+            className="group flex h-12 w-full sm:w-auto items-center justify-center gap-3 rounded-xl bg-[#2563EB] px-8 text-sm font-bold tracking-tight text-white shadow-md hover:bg-[#1D4ED8] transition-all duration-150 active:scale-[0.98] cursor-pointer"
           >
             <span>FIND QUESTION PAPERS</span>
             <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />

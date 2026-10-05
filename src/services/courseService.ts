@@ -117,17 +117,35 @@ export const getCourses = async (
         subject_types ( id, name, slug )
       `);
 
+    let resolvedCollegeId = collegeId;
+    if (collegeId && !isUuid(collegeId)) {
+      const { data: col } = await supabase.from("colleges").select("id").eq("slug", collegeId).maybeSingle();
+      if (col?.id) resolvedCollegeId = col.id;
+    }
+
+    let resolvedCourseTypeId = courseTypeId;
+    if (courseTypeId && !isUuid(courseTypeId)) {
+      const { data: ct } = await supabase.from("course_types").select("id").eq("slug", courseTypeId).maybeSingle();
+      if (ct?.id) resolvedCourseTypeId = ct.id;
+    }
+
+    let resolvedSubjectTypeId = subjectTypeId;
+    if (subjectTypeId && !isUuid(subjectTypeId)) {
+      const { data: st } = await supabase.from("subject_types").select("id").eq("slug", subjectTypeId).maybeSingle();
+      if (st?.id) resolvedSubjectTypeId = st.id;
+    }
+
     if (isActive) {
       query = query.eq("is_active", true);
     }
-    if (collegeId) {
-      query = query.eq("college_id", collegeId);
+    if (resolvedCollegeId) {
+      query = query.eq("college_id", resolvedCollegeId);
     }
-    if (courseTypeId) {
-      query = query.eq("course_type_id", courseTypeId);
+    if (resolvedCourseTypeId) {
+      query = query.eq("course_type_id", resolvedCourseTypeId);
     }
-    if (subjectTypeId) {
-      query = query.eq("subject_type_id", subjectTypeId);
+    if (resolvedSubjectTypeId) {
+      query = query.eq("subject_type_id", resolvedSubjectTypeId);
     }
     if (search && search.trim()) {
       const q = search.trim();
@@ -142,7 +160,7 @@ export const getCourses = async (
         const stObj = Array.isArray(c.subject_types) ? c.subject_types[0] : c.subject_types;
 
         return {
-          id: c.slug || c.id,
+          id: c.id,
           code: c.short_name || c.slug?.toUpperCase() || "COURSE",
           name: c.name,
           semesters: c.duration_semesters || 6,

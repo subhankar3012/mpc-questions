@@ -89,11 +89,11 @@ export default function Home() {
                 </Link>
 
                 <Link
-                  to="/courses"
+                  to="/upload"
                   className="inline-flex items-center gap-2 rounded-xl border border-[#D9DEE5] bg-white px-5 py-3.5 text-sm font-semibold text-[#081C2C] hover:bg-[#F1F3F5] transition-colors shadow-2xs"
                 >
-                  <BookOpen className="h-4 w-4 text-[#667085]" />
-                  <span>Browse Courses</span>
+                  <FileUp className="h-4 w-4 text-[#667085]" />
+                  <span>Upload Question Paper</span>
                 </Link>
               </div>
 

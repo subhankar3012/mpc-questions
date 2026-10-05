@@ -30,21 +30,6 @@ import {
 } from "@/services/donationService";
 import { cn } from "@/utils/cn";
 
-interface AmountBadge {
-  amount: number;
-  label: string;
-  icon: string;
-  tag: string;
-}
-
-const AMOUNT_BADGES: AmountBadge[] = [
-  { amount: 30, label: "Cutting Chai", icon: "☕", tag: "Ek chai" },
-  { amount: 50, label: "Baripada Roll", icon: "🥪", tag: "Canteen fav" },
-  { amount: 100, label: "Exam Xerox Pass", icon: "📄", tag: "Most Popular" },
-  { amount: 200, label: "Semester Saviour", icon: "🚀", tag: "Back bachao" },
-  { amount: 500, label: "Archive Legend", icon: "👑", tag: "MPC Patron" },
-];
-
 export default function Donate() {
   usePageMeta(
     "Support MPC Questions: Keep the Archive Free",
@@ -55,8 +40,6 @@ export default function Donate() {
   const navigate = useNavigate();
   const [settings, setSettings] = useState<DonationSettings | null>(null);
   const [, setLoading] = useState(true);
-  const [selectedAmount, setSelectedAmount] = useState<number | "custom">(100);
-  const [customAmount, setCustomAmount] = useState("");
   const [copied, setCopied] = useState(false);
   const [showCertModal, setShowCertModal] = useState(false);
   const [showMobileQr, setShowMobileQr] = useState(false);
@@ -74,22 +57,14 @@ export default function Donate() {
     settings?.qr_image_url ||
     "https://pub-ca460f094fec4b0d9566c50cc2847595.r2.dev/question-papers/settings/upi-qr.png";
 
-  const finalAmount = useMemo(() => {
-    if (selectedAmount === "custom") {
-      const parsed = Number(customAmount);
-      return parsed > 0 ? parsed : 100;
-    }
-    return selectedAmount;
-  }, [selectedAmount, customAmount]);
-
+  // Blank amount UPI intent URI: mobile UPI app opens with blank amount so student can enter any amount
   const upiUri = useMemo(() => {
     return generateUpiUri({
       upiId,
       upiName,
-      amount: finalAmount,
-      note: `MPC Questions Archive Contribution (Rs ${finalAmount})`,
+      note: "Support MPC Questions Archive",
     });
-  }, [upiId, upiName, finalAmount]);
+  }, [upiId, upiName]);
 
   const handleCopyUpi = () => {
     navigator.clipboard.writeText(upiId);
@@ -154,101 +129,48 @@ export default function Donate() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-8 items-start">
           {/* Left Column: Contribution Options & Pitch */}
           <div className="lg:col-span-7 space-y-4 sm:space-y-6">
-            {/* Amount Selection Card */}
-            <div className="rounded-2xl border border-[#D9DEE5] bg-white p-4 sm:p-6 shadow-paper">
-              <div className="flex items-center justify-between border-b border-[#D9DEE5] pb-2.5 mb-3.5">
+            {/* Voluntary Open Contribution Card */}
+            <div className="rounded-2xl border border-[#D9DEE5] bg-white p-4 sm:p-6 shadow-paper space-y-4">
+              <div className="flex items-center justify-between border-b border-[#D9DEE5] pb-2.5">
                 <h2 className="text-sm sm:text-base font-bold text-[#081C2C] flex items-center gap-2">
                   <Coffee className="h-4 w-4 text-amber-600" />
-                  <span>Choose Contribution</span>
+                  <span>Voluntary Student Contribution</span>
                 </h2>
                 <span className="font-mono text-xs text-[#2563EB] font-bold">100% Direct UPI</span>
               </div>
 
-              {/* Amount Badges Grid - Compact 3x2 on mobile, 2 cols on tablet */}
-              <div className="grid grid-cols-3 sm:grid-cols-2 gap-2 sm:gap-3 mb-3">
-                {AMOUNT_BADGES.map((b) => {
-                  const isSelected = selectedAmount === b.amount;
-                  return (
-                    <button
-                      key={b.amount}
-                      type="button"
-                      onClick={() => setSelectedAmount(b.amount)}
-                      className={cn(
-                        "relative flex flex-col sm:flex-row items-center sm:justify-between p-2.5 sm:p-3.5 rounded-xl border text-center sm:text-left transition-all cursor-pointer shadow-2xs",
-                        isSelected
-                          ? "border-[#2563EB] bg-blue-50/70 ring-2 ring-[#2563EB]/20 shadow-paper"
-                          : "border-[#D9DEE5] bg-[#F7F7F4] hover:bg-white hover:border-[#2563EB]"
-                      )}
-                    >
-                      <div className="flex flex-col sm:flex-row items-center gap-1 sm:gap-2.5">
-                        <span className="text-lg sm:text-2xl">{b.icon}</span>
-                        <div>
-                          <p className="text-xs sm:text-sm font-bold text-[#081C2C]">
-                            ₹{b.amount}
-                          </p>
-                          <p className="hidden sm:block text-[11px] text-[#667085] font-medium truncate">
-                            {b.label}
-                          </p>
-                        </div>
-                      </div>
-                      <span className="hidden sm:inline-block font-mono text-[9px] font-bold px-1.5 py-0.5 rounded bg-white border border-[#D9DEE5] text-[#081C2C]">
-                        {b.tag}
-                      </span>
-                    </button>
-                  );
-                })}
+              <p className="text-xs sm:text-sm text-[#4B5563] leading-relaxed">
+                MPC Questions is 100% open, independent, and free for every student of MPC Autonomous College. There are no fixed subscription charges or payment tiers. You can contribute <strong>any voluntary amount</strong> (even ₹10 or ₹20 for a cutting chai) directly via any UPI app or QR scanner to keep Cloudflare R2 image servers alive.
+              </p>
 
-                {/* Custom Amount Button in the grid */}
-                <button
-                  type="button"
-                  onClick={() => setSelectedAmount("custom")}
-                  className={cn(
-                    "flex flex-col sm:flex-row items-center justify-center sm:justify-between p-2.5 sm:p-3.5 rounded-xl border text-center sm:text-left transition-all cursor-pointer shadow-2xs",
-                    selectedAmount === "custom"
-                      ? "border-[#2563EB] bg-blue-50/70 ring-2 ring-[#2563EB]/20 shadow-paper"
-                      : "border-[#D9DEE5] bg-[#F7F7F4] hover:bg-white hover:border-[#2563EB]"
-                  )}
-                >
-                  <div className="flex flex-col sm:flex-row items-center gap-1 sm:gap-2.5">
-                    <span className="text-lg sm:text-2xl">✍️</span>
-                    <div>
-                      <p className="text-xs sm:text-sm font-bold text-[#081C2C]">Custom</p>
-                      <p className="hidden sm:block text-[11px] text-[#667085] font-medium">Your choice</p>
-                    </div>
-                  </div>
-                </button>
+              {/* 3 Steps Guide on Desktop */}
+              <div className="hidden sm:grid grid-cols-3 gap-2.5 pt-1">
+                <div className="rounded-xl border border-[#D9DEE5] bg-[#F7F7F4] p-3 text-center">
+                  <span className="inline-block rounded-full bg-blue-100 text-[#2563EB] text-xs font-mono font-bold w-5 h-5 leading-5 mb-1.5">1</span>
+                  <p className="text-xs font-bold text-[#081C2C]">Scan or Tap Pay</p>
+                  <p className="text-[11px] text-[#667085] mt-0.5">Use QR code or Pay via UPI button</p>
+                </div>
+                <div className="rounded-xl border border-[#D9DEE5] bg-[#F7F7F4] p-3 text-center">
+                  <span className="inline-block rounded-full bg-blue-100 text-[#2563EB] text-xs font-mono font-bold w-5 h-5 leading-5 mb-1.5">2</span>
+                  <p className="text-xs font-bold text-[#081C2C]">Enter Any Amount</p>
+                  <p className="text-[11px] text-[#667085] mt-0.5">Amount is open: pay what you wish</p>
+                </div>
+                <div className="rounded-xl border border-[#D9DEE5] bg-[#F7F7F4] p-3 text-center">
+                  <span className="inline-block rounded-full bg-blue-100 text-[#2563EB] text-xs font-mono font-bold w-5 h-5 leading-5 mb-1.5">3</span>
+                  <p className="text-xs font-bold text-[#081C2C]">Get Certificate</p>
+                  <p className="text-[11px] text-[#667085] mt-0.5">Enter UTR & claim your Patron Pass</p>
+                </div>
               </div>
 
-              {/* Custom Amount Input Field (visible when custom selected) */}
-              {selectedAmount === "custom" && (
-                <div className="pt-2 animate-fadeIn">
-                  <div className="relative">
-                    <span className="absolute left-3.5 top-1/2 -translate-y-1/2 font-mono text-sm font-bold text-[#081C2C]">
-                      ₹
-                    </span>
-                    <input
-                      type="number"
-                      min="10"
-                      max="10000"
-                      autoFocus
-                      value={customAmount}
-                      onChange={(e) => setCustomAmount(e.target.value)}
-                      placeholder="Enter amount (e.g. 150)"
-                      className="h-10 sm:h-11 w-full rounded-xl border border-[#2563EB] ring-2 ring-[#2563EB]/20 bg-white pl-8 pr-3 font-mono text-sm font-bold text-[#081C2C] focus:outline-none"
-                    />
-                  </div>
-                </div>
-              )}
-
               {/* MOBILE ONLY IMMEDIATE ACTION BUTTONS (Fits on first screen without scrolling!) */}
-              <div className="block lg:hidden mt-3 pt-3 border-t border-[#D9DEE5] space-y-2.5">
+              <div className="block lg:hidden mt-2 pt-3 border-t border-[#D9DEE5] space-y-2.5">
                 <a
                   href={upiUri}
                   className="group relative flex h-12 w-full items-center justify-center gap-2.5 overflow-hidden rounded-2xl bg-gradient-to-r from-[#081C2C] via-[#0f2d44] to-[#081C2C] px-4 font-mono text-xs font-bold text-white shadow-lg ring-2 ring-blue-500/50 hover:shadow-[0_0_24px_rgba(37,99,235,0.4)] transition-all cursor-pointer"
                 >
                   <span className="pointer-events-none absolute inset-0 animate-cta-shimmer bg-gradient-to-r from-transparent via-white/10 to-transparent" />
                   <Smartphone className="h-4 w-4 relative z-10" />
-                  <span className="relative z-10">PAY ₹{finalAmount} VIA ANY UPI APP</span>
+                  <span className="relative z-10">PAY VIA ANY UPI APP</span>
                 </a>
 
                 <button
@@ -289,8 +211,6 @@ export default function Donate() {
                   <div className="pt-2 pb-1 flex justify-center animate-fadeIn">
                     <UpiQrView
                       upiId={upiId}
-                      upiName={upiName}
-                      amount={finalAmount}
                       staticQrUrl={staticQrUrl}
                     />
                   </div>
@@ -332,16 +252,14 @@ export default function Donate() {
               <p className="text-xs font-bold uppercase tracking-wider text-[#667085]">
                 Direct UPI Contribution
               </p>
-              <p className="text-3xl font-extrabold text-[#081C2C] mt-0.5 font-mono">
-                ₹{finalAmount}
+              <p className="text-xl sm:text-2xl font-extrabold text-[#081C2C] mt-0.5 font-mono">
+                {upiId}
               </p>
 
-              {/* Dynamic & Fallback QR View */}
+              {/* Authentic Static QR View */}
               <div className="my-4 flex justify-center">
                 <UpiQrView
                   upiId={upiId}
-                  upiName={upiName}
-                  amount={finalAmount}
                   staticQrUrl={staticQrUrl}
                 />
               </div>
@@ -354,7 +272,7 @@ export default function Donate() {
                 >
                   <span className="pointer-events-none absolute inset-0 animate-cta-shimmer bg-gradient-to-r from-transparent via-white/10 to-transparent" />
                   <Smartphone className="h-4 w-4 relative z-10" />
-                  <span className="relative z-10">PAY ₹{finalAmount} VIA ANY UPI APP</span>
+                  <span className="relative z-10">PAY VIA ANY UPI APP</span>
                 </a>
 
                 <button
@@ -397,7 +315,7 @@ export default function Donate() {
       <DonationCertificateModal
         isOpen={showCertModal}
         onClose={() => setShowCertModal(false)}
-        defaultAmount={finalAmount}
+        defaultAmount={50}
         upiId={upiId}
         upiName={upiName}
       />

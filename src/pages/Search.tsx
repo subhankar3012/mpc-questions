@@ -467,6 +467,7 @@ export default function Search() {
             </div>
 
             {/* 2. Programme / Course */}
+            {/* 2. Programme / Course */}
             <div>
               <label className="block font-mono text-[11px] font-bold text-[#667085] uppercase tracking-wider mb-1">
                 Programme
@@ -474,29 +475,44 @@ export default function Search() {
               <select
                 value={selectedCourse}
                 onChange={(e) => {
-                  setSelectedCourse(e.target.value);
-                  updateUrl({ course: e.target.value });
+                  const newCourseSlug = e.target.value;
+                  setSelectedCourse(newCourseSlug);
+                  const matched = (coursesQuery.data ?? []).find(
+                    (c) => c.slug === newCourseSlug || c.id === newCourseSlug
+                  );
+                  const maxSem = matched?.semesters ?? matched?.durationSemesters ?? 8;
+                  const newSem = selectedSem && Number(selectedSem) > maxSem ? "" : selectedSem;
+                  if (newSem !== selectedSem) setSelectedSem(newSem);
+                  updateUrl({ course: newCourseSlug || undefined, sem: newSem || undefined });
                 }}
                 className="w-full rounded-xl border border-[#D9DEE5] bg-[#F7F7F4] px-3 py-2 text-xs font-semibold text-[#081C2C] focus:border-[#2563EB] focus:bg-white focus:outline-none"
               >
                 <option value="">All Programmes</option>
                 {(coursesQuery.data ?? [])
                   .filter((c) => {
-                    if (!selectedCollege) return true;
-                    const matchedCol = collegesQuery.data?.find(
-                      (col) => col.slug === selectedCollege || col.id === selectedCollege
-                    );
-                    return c.collegeId === matchedCol?.id || c.collegeId === selectedCollege;
+                    if (selectedCollege) {
+                      const matchedCol = collegesQuery.data?.find(
+                        (col) => col.slug === selectedCollege || col.id === selectedCollege
+                      );
+                      const colMatch = c.collegeId === matchedCol?.id || c.collegeId === selectedCollege;
+                      if (!colMatch) return false;
+                    }
+                    if (selectedSem) {
+                      const semNum = Number(selectedSem);
+                      const cSem = c.semesters ?? c.durationSemesters ?? 6;
+                      if (cSem < semNum) return false;
+                    }
+                    return true;
                   })
                   .map((c) => (
-                    <option key={c.id} value={c.slug}>
-                      {c.code && c.code !== c.name ? `${c.code}: ${c.name}` : c.name}
+                    <option key={c.id} value={c.slug || c.id}>
+                      {c.code && c.code !== c.name ? `${c.code}: ${c.name}` : c.name} ({c.semesters || 6} Semesters)
                     </option>
                   ))}
               </select>
             </div>
 
-            {/* 2. Semester */}
+            {/* 3. Semester */}
             <div>
               <label className="block font-mono text-[11px] font-bold text-[#667085] uppercase tracking-wider mb-1">
                 Semester
@@ -505,12 +521,23 @@ export default function Search() {
                 value={selectedSem}
                 onChange={(e) => {
                   setSelectedSem(e.target.value);
-                  updateUrl({ sem: e.target.value });
+                  updateUrl({ sem: e.target.value || undefined });
                 }}
                 className="w-full rounded-xl border border-[#D9DEE5] bg-[#F7F7F4] px-3 py-2 text-xs font-semibold text-[#081C2C] focus:border-[#2563EB] focus:bg-white focus:outline-none"
               >
                 <option value="">All Semesters</option>
-                {[1, 2, 3, 4, 5, 6, 7, 8].map((s) => (
+                {Array.from(
+                  {
+                    length: (() => {
+                      if (!selectedCourse) return 8;
+                      const matched = (coursesQuery.data ?? []).find(
+                        (c) => c.slug === selectedCourse || c.id === selectedCourse
+                      );
+                      return matched?.semesters ?? matched?.durationSemesters ?? 6;
+                    })(),
+                  },
+                  (_, i) => i + 1
+                ).map((s) => (
                   <option key={s} value={String(s)}>
                     Semester {s}
                   </option>
