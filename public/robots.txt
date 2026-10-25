@@ -17,6 +17,8 @@ Allow: /colleges
 Allow: /colleges/*
 Allow: /syllabus
 Allow: /syllabus/*
+Allow: /syllabus/upload
+Allow: /upload
 Allow: /docs
 Allow: /docs/*
 Allow: /about
@@ -24,6 +26,7 @@ Allow: /contact
 Allow: /donate
 Allow: /search
 Allow: /assets/*
+Allow: /ads.txt
 
 # Explicitly disallow administrative paths and scanner traps
 Disallow: /admin

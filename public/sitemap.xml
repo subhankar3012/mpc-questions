@@ -66,6 +66,11 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://mpcquestions.com/syllabus/upload</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://mpcquestions.com/privacy</loc>
     <changefreq>monthly</changefreq>
     <priority>0.4</priority>
@@ -4121,6 +4126,11 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://mpcquestions.com/docs/finding-question-papers/finding-and-browsing-syllabi</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://mpcquestions.com/docs/uploading-papers/how-to-upload-a-question-paper</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
@@ -4137,6 +4147,11 @@
   </url>
   <url>
     <loc>https://mpcquestions.com/docs/uploading-papers/upload-faq</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://mpcquestions.com/docs/uploading-papers/how-to-upload-syllabus</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -4177,6 +4192,11 @@
   </url>
   <url>
     <loc>https://mpcquestions.com/docs/academic-structure/exam-types</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://mpcquestions.com/docs/academic-structure/cbcs-syllabus-guide</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>

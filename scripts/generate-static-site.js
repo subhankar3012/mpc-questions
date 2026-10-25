@@ -273,6 +273,7 @@ async function main() {
     { loc: `${SITE_URL}/contact`, priority: "0.6", changefreq: "monthly" },
     { loc: `${SITE_URL}/donate`, priority: "0.6", changefreq: "monthly" },
     { loc: `${SITE_URL}/upload`, priority: "0.6", changefreq: "weekly" },
+    { loc: `${SITE_URL}/syllabus/upload`, priority: "0.6", changefreq: "weekly" },
     { loc: `${SITE_URL}/privacy`, priority: "0.4", changefreq: "monthly" },
     { loc: `${SITE_URL}/terms`, priority: "0.4", changefreq: "monthly" },
   ];
