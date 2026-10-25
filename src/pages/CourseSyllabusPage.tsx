@@ -20,11 +20,14 @@ import {
   Maximize2,
   Minimize2,
   Plus,
+  RefreshCw,
   Share2,
+  Smartphone,
   Sparkles,
   X,
 } from "lucide-react";
 import { Container, Page } from "@/components/Layout";
+import { AdBanner } from "@/components/AdBanner";
 import { EmptyState, ErrorState, PaperRowSkeleton } from "@/components/States";
 import { useToast } from "@/components/Toast";
 import { usePageMeta } from "@/hooks/usePageMeta";
@@ -51,7 +54,32 @@ export default function CourseSyllabusPage() {
   const [isDownloading, setIsDownloading] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [isPdfLoading, setIsPdfLoading] = useState(true);
+  const [isMobile, setIsMobile] = useState<boolean>(() => {
+    if (typeof window === "undefined") return false;
+    return (
+      window.innerWidth < 768 ||
+      /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent)
+    );
+  });
+  const [viewerMode, setViewerMode] = useState<"google" | "native">(() => {
+    if (typeof window === "undefined") return "google";
+    const mobile =
+      window.innerWidth < 768 ||
+      /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+    return mobile ? "google" : "native";
+  });
   const toast = useToast();
+
+  useEffect(() => {
+    const handleResize = () => {
+      const mobile =
+        window.innerWidth < 768 ||
+        /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+      setIsMobile(mobile);
+    };
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
 
   // 1. Fetch Course details & college info
   const courseDetailsQuery = useQuery(
@@ -110,10 +138,25 @@ export default function CourseSyllabusPage() {
     }
   };
 
-  // Reset PDF viewer loading state whenever active syllabus changes
+  // On mobile browsers (Android Chrome, iOS Safari), direct iframe embedding of PDF fails
+  // or causes automatic background downloads. Google Docs Viewer transforms it into smooth, touchable HTML/SVG.
+  const pdfSrc = useMemo(() => {
+    if (!activeSyllabus?.fileUrl) return "";
+    if (viewerMode === "google" || isMobile) {
+      return `https://docs.google.com/viewer?url=${encodeURIComponent(activeSyllabus.fileUrl)}&embedded=true`;
+    }
+    return `${activeSyllabus.fileUrl}#toolbar=1&navpanes=1&scrollbar=1&view=FitH`;
+  }, [activeSyllabus?.fileUrl, viewerMode, isMobile]);
+
+  // Reset PDF viewer loading state whenever active syllabus or engine changes
   useEffect(() => {
     setIsPdfLoading(true);
-  }, [activeSyllabus?.fileUrl]);
+    // Auto-dismiss safety timer: if mobile device doesn't fire iframe onLoad, hide spinner after 2.5s
+    const timer = setTimeout(() => {
+      setIsPdfLoading(false);
+    }, 2500);
+    return () => clearTimeout(timer);
+  }, [pdfSrc]);
 
   // Handle Fullscreen Escape key and lock body scroll
   useEffect(() => {
@@ -473,6 +516,17 @@ export default function CourseSyllabusPage() {
 
                 {/* Reader Toolbar Actions */}
                 <div className="flex items-center gap-2">
+                  {/* Engine Switcher Button */}
+                  <button
+                    type="button"
+                    onClick={() => setViewerMode(viewerMode === "google" ? "native" : "google")}
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-[#D9DEE5] bg-white px-3 py-2 font-mono text-xs font-bold text-[#081C2C] hover:bg-[#F1F3F5] hover:text-[#2563EB] transition-colors shadow-2xs cursor-pointer"
+                    title="Switch between Google Docs Engine and Direct PDF Engine"
+                  >
+                    <RefreshCw className="h-3.5 w-3.5 text-[#2563EB]" />
+                    <span className="hidden md:inline">{viewerMode === "google" ? "Google View" : "Direct View"}</span>
+                  </button>
+
                   <button
                     type="button"
                     onClick={handleDownload}
@@ -493,7 +547,7 @@ export default function CourseSyllabusPage() {
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-1.5 rounded-xl border border-[#D9DEE5] bg-white px-3 py-2 font-mono text-xs font-bold text-[#081C2C] hover:bg-[#F1F3F5] hover:text-[#2563EB] transition-colors shadow-2xs"
-                    title="Open PDF in a new browser tab"
+                    title="Open PDF in a new browser tab or mobile reader app"
                   >
                     <ExternalLink className="h-3.5 w-3.5" />
                     <span className="hidden sm:inline">New Tab</span>
@@ -511,8 +565,37 @@ export default function CourseSyllabusPage() {
                 </div>
               </div>
 
+              {/* Mobile Fast Action Header Banner */}
+              <div className="sm:hidden bg-[#EFF6FF] border-b border-blue-200 px-4 py-2.5 flex items-center justify-between gap-2 text-xs">
+                <div className="flex items-center gap-1.5 text-[#1E40AF] font-mono text-[11px] truncate">
+                  <Smartphone className="h-3.5 w-3.5 shrink-0 text-[#2563EB]" />
+                  <span className="font-bold">Mobile View</span>
+                  <span className="text-blue-300">·</span>
+                  <span className="text-[#3B82F6]">{viewerMode === "google" ? "Google Engine" : "Direct PDF"}</span>
+                </div>
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <a
+                    href={activeSyllabus.fileUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="rounded-lg bg-[#2563EB] text-white px-2.5 py-1 font-mono text-[11px] font-bold shadow-2xs flex items-center gap-1 hover:bg-blue-700 transition-colors"
+                  >
+                    <ExternalLink className="h-3 w-3" />
+                    <span>Open App</span>
+                  </a>
+                  <button
+                    type="button"
+                    onClick={() => setViewerMode(viewerMode === "google" ? "native" : "google")}
+                    className="rounded-lg border border-blue-300 bg-white text-[#1E40AF] px-2 py-1 font-mono text-[10px] font-bold shadow-2xs hover:bg-blue-50 transition-colors"
+                    title="Switch Engine"
+                  >
+                    Switch
+                  </button>
+                </div>
+              </div>
+
               {/* Embedded PDF Canvas Container */}
-              <div className="relative w-full bg-[#F1F3F5] min-h-[620px] sm:min-h-[820px] lg:min-h-[920px] flex flex-col">
+              <div className="relative w-full bg-[#F1F3F5] h-[68vh] min-h-[480px] sm:min-h-[820px] lg:min-h-[920px] flex flex-col">
                 {isPdfLoading && (
                   <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-white/90 backdrop-blur-xs gap-3">
                     <div className="grid h-12 w-12 place-items-center rounded-2xl bg-blue-50 border border-blue-200 text-[#2563EB] shadow-2xs">
@@ -528,11 +611,12 @@ export default function CourseSyllabusPage() {
                 )}
 
                 <iframe
-                  key={activeSyllabus.fileUrl}
-                  src={`${activeSyllabus.fileUrl}#toolbar=1&navpanes=1&scrollbar=1&view=FitH`}
+                  key={`${activeSyllabus.fileUrl}-${viewerMode}`}
+                  src={pdfSrc}
                   title={`${activeSyllabus.title} PDF Reader`}
-                  className="w-full flex-1 min-h-[620px] sm:min-h-[820px] lg:min-h-[920px] border-0 bg-white"
+                  className="w-full flex-1 h-[68vh] min-h-[480px] sm:min-h-[820px] lg:min-h-[920px] border-0 bg-white"
                   onLoad={() => setIsPdfLoading(false)}
+                  allow="fullscreen"
                 />
 
                 {/* Mobile Quick Action Footer Bar */}
@@ -560,6 +644,9 @@ export default function CourseSyllabusPage() {
                 </div>
               </div>
             </div>
+
+            {/* In-Content Horizontal Ad */}
+            <AdBanner variant="horizontal" className="my-8" />
 
             {/* Quick Link to Question Papers */}
             <div className="rounded-2xl border border-[#D9DEE5] bg-white p-6 shadow-paper flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -691,9 +778,11 @@ export default function CourseSyllabusPage() {
           {/* Fullscreen Iframe Canvas */}
           <div className="flex-1 w-full rounded-2xl overflow-hidden bg-white border border-white/10 shadow-2xl">
             <iframe
-              src={`${activeSyllabus.fileUrl}#toolbar=1&navpanes=1&scrollbar=1&view=FitH`}
+              key={`fs-${activeSyllabus.fileUrl}-${viewerMode}`}
+              src={pdfSrc}
               title={`${activeSyllabus.title} Fullscreen Reader`}
               className="w-full h-full border-0 bg-white"
+              allow="fullscreen"
             />
           </div>
         </div>

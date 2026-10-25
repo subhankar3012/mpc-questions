@@ -13,6 +13,7 @@ import {
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { Container, Page } from "@/components/Layout";
+import { AdBanner } from "@/components/AdBanner";
 import { DocBlockRenderer } from "@/components/docs/DocBlockRenderer";
 import { DocSearchModal } from "@/components/docs/DocSearchModal";
 import { DocTOC } from "@/components/docs/DocTOC";
@@ -266,6 +267,9 @@ export default function DocDetailPage() {
               <DocBlockRenderer blocks={doc.content} />
             </article>
 
+            {/* In-Article Editorial Advertisement */}
+            <AdBanner variant="in-article" className="my-8" />
+
             {/* Bottom Previous / Next Navigation Cards */}
             <div className="mt-12 pt-8 border-t border-[#E5E7EB] grid grid-cols-1 sm:grid-cols-2 gap-4">
               {prevDoc ? (
@@ -305,8 +309,11 @@ export default function DocDetailPage() {
           {/* ========================================================
               RIGHT COLUMN: "On this page" TOC (Desktop)
              ======================================================== */}
-          <aside className="hidden lg:block lg:col-span-3 sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto pl-3 border-l border-[#E5E7EB]">
+          <aside className="hidden lg:block lg:col-span-3 sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto pl-3 border-l border-[#E5E7EB] space-y-6">
             <DocTOC blocks={doc.content} />
+            <div className="pt-4 border-t border-[#E5E7EB]">
+              <AdBanner variant="sidebar" />
+            </div>
           </aside>
         </div>
 

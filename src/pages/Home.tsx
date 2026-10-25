@@ -7,6 +7,7 @@ import {
   Zap,
 } from "lucide-react";
 import { Link } from "react-router-dom";
+import { AdBanner } from "@/components/AdBanner";
 import { BrandLogo } from "@/components/BrandLogo";
 import { Container, Page } from "@/components/Layout";
 import { PaperStackVisual } from "@/components/PaperStackVisual";
@@ -333,6 +334,9 @@ export default function Home() {
               ))}
             </div>
           )}
+
+          {/* Home Section Horizontal Ad */}
+          <AdBanner variant="horizontal" className="!my-10" />
         </Container>
       </section>
 

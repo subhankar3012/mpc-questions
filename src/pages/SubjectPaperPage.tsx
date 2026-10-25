@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { Container, Page } from "@/components/Layout";
+import { AdBanner } from "@/components/AdBanner";
 import { PaperList } from "@/components/PaperRow";
 import { CourseCardSkeleton, ErrorState } from "@/components/States";
 import { routes } from "@/config/routes";
@@ -216,6 +217,9 @@ export default function SubjectPaperPage() {
             Click any question paper to open the full multi-page document viewer.
           </p>
         </div>
+
+        {/* Horizontal Advertisement */}
+        <AdBanner variant="horizontal" className="!my-6" />
 
         {questionPapers.length === 0 ? (
           <div className="rounded-2xl border border-[#D9DEE5] bg-white p-12 text-center shadow-paper space-y-3">
