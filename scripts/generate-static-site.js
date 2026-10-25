@@ -149,6 +149,9 @@ function renderHtmlPage({
     <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
 
+    <!-- Google AdSense -->
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6478099902530820" crossorigin="anonymous"></script>
+
     <!-- Web Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -193,6 +196,7 @@ function renderSiteHeader() {
           <a href="/colleges" class="px-3.5 py-1.5 rounded-lg text-[#4B5563] hover:text-[#081C2C] hover:bg-[#E5E9EF]/80 transition-all">COLLEGES</a>
           <a href="/questions" class="px-3.5 py-1.5 rounded-lg text-[#4B5563] hover:text-[#081C2C] hover:bg-[#E5E9EF]/80 transition-all">QUESTION BANK</a>
           <a href="/courses" class="px-3.5 py-1.5 rounded-lg text-[#4B5563] hover:text-[#081C2C] hover:bg-[#E5E9EF]/80 transition-all">COURSES</a>
+          <a href="/syllabus" class="px-3.5 py-1.5 rounded-lg text-[#4B5563] hover:text-[#081C2C] hover:bg-[#E5E9EF]/80 transition-all">SYLLABUS</a>
           <a href="/upload" class="px-3.5 py-1.5 rounded-lg text-[#4B5563] hover:text-[#081C2C] hover:bg-[#E5E9EF]/80 transition-all">UPLOAD</a>
         </nav>
       </div>
@@ -224,13 +228,19 @@ async function main() {
   // 1. Fetch live public data
   console.log("[SSG] Fetching public academic hierarchy from Supabase...");
   const rawColleges = await fetchFromSupabase(
-    "colleges?select=id,name,short_name,slug,description,city,district,state,is_active&is_active=eq.true"
+    "colleges?select=id,name,short_name,slug,description,city,district,state,website,logo_url,banner_url,is_active&is_active=eq.true"
   );
   const rawCourseTypes = await fetchFromSupabase(
     "course_types?select=id,name,slug,college_id,sort_order,is_active&is_active=eq.true"
   );
   const rawSubjectTypes = await fetchFromSupabase(
     "subject_types?select=id,name,slug,college_id,course_type_id,sort_order,is_active&is_active=eq.true"
+  );
+  const rawCollegeDegreeTypes = await fetchFromSupabase(
+    "college_degree_types?select=id,college_id,course_type_id,is_active&is_active=eq.true"
+  );
+  const rawCollegeDegreeSubjectTypes = await fetchFromSupabase(
+    "college_degree_subject_types?select=id,college_id,course_type_id,subject_type_id,is_active&is_active=eq.true"
   );
   const rawCourses = await fetchFromSupabase(
     "courses?select=id,college_id,course_type_id,subject_type_id,name,short_name,slug,description,duration_semesters,is_active,mode,sort_order&is_active=eq.true"
@@ -239,7 +249,14 @@ async function main() {
     "question_papers?select=id,college_id,course_id,paper_id,title,year,exam_type,semester,paper_code,created_at,uploaded_by_name,courses(id,name,short_name,slug),papers(id,name,slug,short_tag),paper_images(id,page_number,storage_key,ocr_text),paper_questions(id,question_number,sub_question,question_text,marks,page_number,topic,tags)&status=eq.approved"
   );
 
-  console.log(`[SSG] Loaded ${rawColleges.length} colleges, ${rawCourseTypes.length} degree types, ${rawSubjectTypes.length} streams, ${rawCourses.length} active courses, ${rawPapers.length} question papers.`);
+  console.log(`[SSG] Loaded ${rawColleges.length} colleges, ${rawCourseTypes.length} degree types, ${rawSubjectTypes.length} streams, ${rawCollegeDegreeTypes.length} degree mappings, ${rawCollegeDegreeSubjectTypes.length} stream mappings, ${rawCourses.length} active courses, ${rawPapers.length} question papers.`);
+
+  // Fetch live syllabi from Supabase
+  console.log("[SSG] Fetching official syllabi records from Supabase...");
+  const rawSyllabi = await fetchFromSupabase(
+    "syllabi?select=id,college_id,course_id,regulation_year,academic_session,title,semester,file_url,file_size,page_count,description,is_active,status,colleges(id,name,short_name,slug),courses(id,name,short_name,slug,duration_semesters)&is_active=eq.true&status=eq.approved"
+  );
+  console.log(`[SSG] Loaded ${rawSyllabi.length} live syllabus records from Supabase.`);
 
   // Base indexable sitemap URLs (Clean, canonical, without trailing slash except root)
   const sitemapUrls = [
@@ -247,6 +264,7 @@ async function main() {
     { loc: `${SITE_URL}/colleges`, priority: "0.9", changefreq: "weekly" },
     { loc: `${SITE_URL}/questions`, priority: "0.9", changefreq: "daily" },
     { loc: `${SITE_URL}/courses`, priority: "0.8", changefreq: "weekly" },
+    { loc: `${SITE_URL}/syllabus`, priority: "0.9", changefreq: "weekly" },
     { loc: `${SITE_URL}/question-papers`, priority: "0.8", changefreq: "daily" },
     { loc: `${SITE_URL}/subjects`, priority: "0.8", changefreq: "weekly" },
     { loc: `${SITE_URL}/years`, priority: "0.7", changefreq: "weekly" },
@@ -595,10 +613,43 @@ async function main() {
   console.log("[SSG] Prerendering multi-college academic hierarchy...");
 
   // 5A. Prerender /colleges Directory
+  const collegesDirectoryJsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "CollectionPage",
+        "@id": `${SITE_URL}/colleges#webpage`,
+        "url": `${SITE_URL}/colleges`,
+        "name": "Participating Colleges & Institutes | MPC Questions",
+        "description": "Browse participating colleges and institutes with verified previous-year question papers, degree programmes, and examination archives.",
+        "breadcrumb": {
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            { "@type": "ListItem", "position": 1, "name": "Home", "item": `${SITE_URL}/` },
+            { "@type": "ListItem", "position": 2, "name": "Colleges", "item": `${SITE_URL}/colleges` }
+          ]
+        }
+      },
+      {
+        "@type": "ItemList",
+        "@id": `${SITE_URL}/colleges#collegelist`,
+        "name": "Participating Colleges Directory",
+        "numberOfItems": rawColleges.length,
+        "itemListElement": rawColleges.map((col, idx) => ({
+          "@type": "ListItem",
+          "position": idx + 1,
+          "name": col.name,
+          "url": `${SITE_URL}/colleges/${col.slug}`
+        }))
+      }
+    ]
+  };
+
   const collegesDirectoryHtml = renderHtmlPage({
     title: "Participating Colleges & Institutes | MPC Questions",
     description: "Browse participating colleges and institutes with verified previous-year question papers, degree programmes, and examination archives.",
     canonicalUrl: `${SITE_URL}/colleges`,
+    jsonLd: collegesDirectoryJsonLd,
     bodyContent: `
       ${renderSiteHeader()}
       <main class="py-10 sm:py-14 max-w-6xl mx-auto px-4 sm:px-6">
@@ -619,35 +670,63 @@ async function main() {
           </p>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
           ${rawColleges.map(col => {
             const colCourses = rawCourses.filter(c => c.college_id === col.id);
             const colPapers = rawPapers.filter(p => p.college_id === col.id || p.courses?.college_id === col.id);
+            const isNCAC = col.slug === "nc-autonomous-college";
+            const locationStr = isNCAC
+              ? "Jajpur Town, Jajpur, Odisha - 755001"
+              : "Takhatpur, Baripada, Mayurbhanj, Odisha - 757003";
+            const enrichedDesc = isNCAC
+              ? "Narasingha Choudhury (Autonomous) College, Jajpur Town, Jajpur, Odisha - 755001. Established in 1946, premier autonomous college affiliated with Utkal University offering undergraduate (BA, BSc, BCom, BCA, BBA) and postgraduate (MA, MSc, MSW) examination papers, CBCS syllabus, and semester archives."
+              : "Maharaja Purna Chandra (Autonomous) College, Takhatpur, Baripada, Mayurbhanj, Odisha - 757003. Established in 1948 by Maharaja Purna Chandra Bhanja Deo, premier NAAC 'A' Grade autonomous college affiliated with Maharaja Sriram Chandra Bhanja Deo (MSCBD) University offering undergraduate (BCA, BSc, BCom, BA) and postgraduate (MCA, MSc, MA, MCom) examination papers, CBCS syllabus, model questions, and semester archives.";
+            const tags = isNCAC
+              ? ["Estd. 1946", "Utkal University", "NAAC B+ Grade", "UG & PG CBCS"]
+              : ["Estd. 1948", "MSCBD University", "NAAC A Grade", "UG & PG CBCS"];
+
             return `
-              <article class="bg-white rounded-2xl border border-[#D9DEE5] p-6 shadow-2xs hover:border-[#2563EB] transition-colors flex flex-col justify-between">
+              <a href="/colleges/${col.slug}" class="group relative rounded-2xl border border-[#D9DEE5] bg-white p-6 sm:p-7 shadow-2xs hover:border-[#2563EB] hover:shadow-md transition-all flex flex-col justify-between cursor-pointer block select-none">
                 <div>
-                  <div class="flex items-center justify-between gap-2 mb-3">
-                    <span class="inline-block rounded bg-[#F1F3F5] px-2.5 py-1 text-xs font-mono font-bold text-[#081C2C]">
-                      ${escapeHtml(col.short_name || "COLLEGE")}
+                  <div class="flex items-center justify-between gap-3 mb-3">
+                    <span class="inline-flex items-center gap-1.5 rounded-md bg-[#F1F3F5] px-2.5 py-1 font-mono text-xs font-bold text-[#081C2C] group-hover:bg-blue-50 group-hover:text-[#2563EB] transition-colors">
+                      🏛️ <span>${escapeHtml(col.short_name || "COLLEGE")}</span>
                     </span>
-                    <span class="text-xs font-mono text-[#667085]">
-                      ${escapeHtml(col.city || "")}${col.city && col.state ? ", " : ""}${escapeHtml(col.state || "")}
+                    <span class="font-mono text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">
+                      ACTIVE ARCHIVE
                     </span>
                   </div>
-                  <h2 class="text-xl font-bold text-[#081C2C]">
-                    <a href="/colleges/${col.slug}" class="hover:text-[#2563EB]">${escapeHtml(col.name)}</a>
+
+                  <h2 class="text-xl sm:text-2xl font-extrabold text-[#081C2C] group-hover:text-[#2563EB] transition-colors">
+                    ${escapeHtml(col.name)}
                   </h2>
-                  <p class="mt-2 text-xs text-[#667085] leading-relaxed line-clamp-3">
-                    ${escapeHtml(col.description || `Question paper repository for ${col.name}.`)}
+
+                  <p class="mt-2 flex items-center gap-1.5 font-mono text-xs text-[#667085]">
+                    📍 <span>${escapeHtml(locationStr)}</span>
                   </p>
+
+                  <p class="mt-3.5 text-xs sm:text-sm text-[#4B5563] leading-relaxed">
+                    ${escapeHtml(enrichedDesc)}
+                  </p>
+
+                  <div class="mt-4 flex flex-wrap gap-1.5 font-mono text-[11px]">
+                    ${tags.map(tag => `
+                      <span class="rounded-md border border-[#D9DEE5] bg-[#F7F7F4] px-2.5 py-0.5 font-semibold text-[#081C2C]">
+                        ${escapeHtml(tag)}
+                      </span>
+                    `).join("")}
+                  </div>
                 </div>
-                <div class="mt-6 pt-4 border-t border-[#F1F3F5] flex items-center justify-between text-xs font-mono">
-                  <span class="text-[#667085]">${colCourses.length} courses • ${colPapers.length} papers</span>
-                  <a href="/colleges/${col.slug}" class="font-bold text-[#2563EB] hover:underline">
-                    EXPLORE →
-                  </a>
+
+                <div class="mt-6 pt-4 border-t border-[#F1F3F5] flex items-center justify-between">
+                  <span class="font-mono text-xs text-[#667085]">
+                    ${colCourses.length} courses • ${colPapers.length} papers
+                  </span>
+                  <span class="inline-flex items-center gap-1.5 font-mono text-xs font-bold text-[#2563EB]">
+                    <span>VIEW COLLEGE →</span>
+                  </span>
                 </div>
-              </article>
+              </a>
             `;
           }).join("")}
         </div>
@@ -666,15 +745,176 @@ async function main() {
     const colCourses = rawCourses.filter(c => c.college_id === col.id);
     const colPapers = rawPapers.filter(p => p.college_id === col.id || p.courses?.college_id === col.id);
 
-    // Collect distinct degree types used by this college
-    const colDegreeTypeIds = new Set(colCourses.map(c => c.course_type_id).filter(Boolean));
-    const colDegrees = rawCourseTypes.filter(dt => colDegreeTypeIds.has(dt.id) || dt.college_id === col.id);
+    // Collect distinct degree types used by this college (from college_degree_types and courses)
+    const assocDegreeIds = new Set(
+      rawCollegeDegreeTypes.filter(cdt => cdt.college_id === col.id).map(cdt => cdt.course_type_id)
+    );
+    colCourses.forEach(c => {
+      if (c.course_type_id) assocDegreeIds.add(c.course_type_id);
+    });
+    const colDegrees = rawCourseTypes
+      .filter(dt => assocDegreeIds.has(dt.id) || dt.college_id === col.id)
+      .sort((a, b) => (a.sort_order || 0) - (b.sort_order || 0));
+
+    // Institution Knowledge & Meta Profiles
+    const isNCAC = col.slug === "nc-autonomous-college";
+    const legalName = isNCAC ? "Narasingha Choudhury Autonomous College" : "Maharaja Purna Chandra Autonomous College";
+    const collegeAlternateNames = isNCAC
+      ? [
+          "NCAC",
+          "N.C. Autonomous College",
+          "NC College Jajpur Town",
+          "Narasingha Choudhury Autonomous College",
+          "NC Autonomous College, Jajpur",
+          "NC College",
+          "NCAC Jajpur"
+        ]
+      : [
+          "MPCA College",
+          "MPC Autonomous College, Baripada",
+          "Maharaja Purna Chandra Autonomous College",
+          "Takhatpur MPC College",
+          "MPC College"
+        ];
+
+    const estdYear = isNCAC ? "1946" : "1948";
+    const affiliationName = isNCAC
+      ? "Utkal University, Bhubaneswar"
+      : "Maharaja Sriram Chandra Bhanja Deo University (MSCB University / NOU)";
+    const affiliationUrl = isNCAC ? "https://utkaluniversity.ac.in" : "https://nou.nic.in";
+    const accreditationText = isNCAC ? "NAAC B+ Grade Accredited" : "NAAC A Grade Accredited";
+    const officialSiteUrl = col.website || (isNCAC ? "https://www.ncac.in" : "http://www.mpcautocollege.org.in");
+    const campusAddress = isNCAC
+      ? "Abdalpur, Jajpur Town, Jajpur District, Odisha - 755001"
+      : "Takhatpur, Baripada, Mayurbhanj District, Odisha - 757003";
+
+    const collegeAddressObj = isNCAC
+      ? {
+          "@type": "PostalAddress",
+          "streetAddress": "Abdalpur, Jajpur Town",
+          "addressLocality": "Jajpur Town",
+          "addressRegion": "Odisha",
+          "postalCode": "755001",
+          "addressCountry": "IN"
+        }
+      : {
+          "@type": "PostalAddress",
+          "streetAddress": "Takhatpur",
+          "addressLocality": "Baripada",
+          "addressRegion": "Odisha",
+          "postalCode": "757003",
+          "addressCountry": "IN"
+        };
+
+    const collegeSameAs = isNCAC
+      ? [
+          "https://www.ncac.in",
+          "http://www.nccollege.org.in",
+          "https://en.wikipedia.org/wiki/N._C._Autonomous_College"
+        ]
+      : [
+          "http://www.mpcautocollege.org.in",
+          "https://en.wikipedia.org/wiki/Maharaja_Purna_Chandra_Autonomous_College"
+        ];
+
+    const collegeFaqs = isNCAC
+      ? [
+          {
+            q: "Where can I download NC Autonomous College previous year question papers?",
+            a: "You can download authentic previous year question papers for NC Autonomous College (NCAC), Jajpur Town for free on MPC Questions across Undergraduate (BA, BSc, BCom, BCA) and Postgraduate (MA, MSc) programmes."
+          },
+          {
+            q: "Which courses and degree programmes are offered at NC Autonomous College Jajpur?",
+            a: "NC Autonomous College offers Undergraduate (UG) and Postgraduate (PG) degree programmes across Science, Arts, Commerce, and Self-Financing streams including Bachelor of Arts (B.A.), Bachelor of Science (B.Sc.), Bachelor of Commerce (B.Com.), Bachelor of Computer Applications (BCA), and Master's degrees in various disciplines."
+          },
+          {
+            q: "Which university is NC Autonomous College affiliated with?",
+            a: "NC Autonomous College, established in 1946 in Jajpur Town, is an autonomous institution under UGC affiliated with Utkal University, Bhubaneswar, Odisha."
+          },
+          {
+            q: "What is the examination pattern at NC Autonomous College?",
+            a: "NC Autonomous College follows the Choice Based Credit System (CBCS) semester examination pattern administered by its Autonomous Examination Cell, conducting Mid-Term internal assessments and End-Term semester exams from Semester 1 through Semester 6."
+          },
+          {
+            q: "How to contribute or upload question papers for NCAC Jajpur?",
+            a: "Students, alumni, and faculty can upload question papers directly to the archive via the MPC Questions upload portal at https://mpcquestions.com/upload by selecting NC Autonomous College and the relevant course and year."
+          }
+        ]
+      : [
+          {
+            q: "Where can I download MPC Autonomous College previous year question papers?",
+            a: "MPC Questions provides a comprehensive, searchable archive of authentic previous year question papers for MPC Autonomous College, Baripada covering BCA, MCA, B.Sc, B.Com, and B.A. programmes across all semesters."
+          },
+          {
+            q: "Which degrees are available at MPC Autonomous College?",
+            a: "MPC Autonomous College offers Undergraduate (UG), Postgraduate (PG), and Pre-Ph.D. programmes across Science, Commerce, Arts, Computer Science, and Management streams."
+          },
+          {
+            q: "What is the official address and affiliation of MPC Autonomous College?",
+            a: "MPC Autonomous College is located in Takhatpur, Baripada, Mayurbhanj, Odisha (PIN: 757003). It is an autonomous college affiliated with Maharaja Sriram Chandra Bhanja Deo University (MSCB University / North Orissa University) and accredited with NAAC A Grade."
+          }
+        ];
+
+    // Structured Data Graph for College Landing Page
+    const collegeLandingJsonLd = {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "CollegeOrUniversity",
+          "@id": `${SITE_URL}/colleges/${colSlug}#institution`,
+          "name": col.name,
+          "legalName": legalName,
+          "alternateName": collegeAlternateNames,
+          "url": officialSiteUrl,
+          "logo": `${SITE_URL}/pwa-512x512.png`,
+          "address": collegeAddressObj,
+          "foundingDate": estdYear,
+          "parentOrganization": {
+            "@type": "EducationalOrganization",
+            "name": affiliationName,
+            "url": affiliationUrl
+          },
+          "sameAs": collegeSameAs
+        },
+        {
+          "@type": "CollectionPage",
+          "@id": `${SITE_URL}/colleges/${colSlug}#webpage`,
+          "url": `${SITE_URL}/colleges/${colSlug}`,
+          "name": `${col.name} Question Papers & Semester Exam Archive | MPC Questions`,
+          "description": `Access authentic previous-year question papers, degree programmes, and semester examinations for ${col.name}.`,
+          "breadcrumb": {
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+              { "@type": "ListItem", "position": 1, "name": "Home", "item": `${SITE_URL}/` },
+              { "@type": "ListItem", "position": 2, "name": "Colleges", "item": `${SITE_URL}/colleges` },
+              { "@type": "ListItem", "position": 3, "name": isNCAC ? "Utkal University (NCAC)" : "North Orissa University (NOU)", "item": `${SITE_URL}/colleges/${colSlug}` },
+              { "@type": "ListItem", "position": 4, "name": col.name, "item": `${SITE_URL}/colleges/${colSlug}` }
+            ]
+          }
+        },
+        {
+          "@type": "FAQPage",
+          "@id": `${SITE_URL}/colleges/${colSlug}#faq`,
+          "mainEntity": collegeFaqs.map(faq => ({
+            "@type": "Question",
+            "name": faq.q,
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": faq.a
+            }
+          }))
+        }
+      ]
+    };
 
     // 1. College Landing Page: /colleges/:collegeSlug
     const collegeLandingHtml = renderHtmlPage({
-      title: `${col.name} | Question Paper Archive | MPC Questions`,
-      description: `Access authentic previous-year question papers, degree programmes, and semester examinations for ${col.name}.`,
+      title: isNCAC
+        ? `NC Autonomous College Previous Year Papers PDF | MPC Questions`
+        : `MPC Autonomous College Previous Year Papers PDF | MPC Questions`,
+      description: `Download authentic previous-year question papers, CBCS syllabi, and semester examination archives for ${col.name} (${col.short_name || "COLLEGE"}), ${col.city || "Odisha"}.`,
       canonicalUrl: `${SITE_URL}/colleges/${colSlug}`,
+      jsonLd: collegeLandingJsonLd,
       bodyContent: `
         ${renderSiteHeader()}
         <main class="py-10 sm:py-14 max-w-6xl mx-auto px-4 sm:px-6">
@@ -692,20 +932,51 @@ async function main() {
                 ${escapeHtml(col.short_name || "COLLEGE")} ARCHIVE
               </span>
               ${col.city ? `<span class="rounded-full bg-[#F1F3F5] px-3 py-1 font-mono text-xs text-[#667085]">${escapeHtml(col.city)}, ${escapeHtml(col.state || "")}</span>` : ""}
+              <span class="rounded-full bg-emerald-50 border border-emerald-200 px-3 py-1 font-mono text-xs font-bold text-emerald-700">
+                ${escapeHtml(accreditationText)}
+              </span>
             </div>
             <h1 class="text-3xl sm:text-4xl font-extrabold text-[#081C2C] tracking-tight">
               ${escapeHtml(col.name)}
             </h1>
             <p class="mt-2 text-base text-[#4B5563] max-w-3xl leading-relaxed">
-              ${escapeHtml(col.description || `Browse archived examination papers and syllabi for ${col.name}.`)}
+              ${escapeHtml(isNCAC
+                ? "Narasingha Choudhury (Autonomous) College, Jajpur Town, Jajpur, Odisha - 755001. Established in 1946, premier autonomous college affiliated with Utkal University offering undergraduate (BA, BSc, BCom, BCA, BBA) and postgraduate (MA, MSc, MSW) examination papers, CBCS syllabus, and semester archives."
+                : "Maharaja Purna Chandra (Autonomous) College, Takhatpur, Baripada, Mayurbhanj, Odisha - 757003. Established in 1948 by Maharaja Purna Chandra Bhanja Deo, premier NAAC 'A' Grade autonomous college affiliated with Maharaja Sriram Chandra Bhanja Deo (MSCBD) University offering undergraduate (BCA, BSc, BCom, BA) and postgraduate (MCA, MSc, MA, MCom) examination papers, CBCS syllabus, model questions, and semester archives."
+              )}
             </p>
-            <div class="mt-6 flex flex-wrap gap-4 font-mono text-xs">
-              <span class="rounded-lg bg-white border border-[#D9DEE5] px-3 py-1.5 text-[#081C2C] font-bold">
-                ${colCourses.length} Degree Programmes
-              </span>
-              <span class="rounded-lg bg-white border border-[#D9DEE5] px-3 py-1.5 text-[#081C2C] font-bold">
-                ${colPapers.length} Question Papers Catalogued
-              </span>
+
+            <!-- Direct Quick-Action Links -->
+            <div class="mt-4 flex flex-wrap items-center gap-2 font-mono text-xs">
+              <a href="/syllabus?college=${colSlug}" class="inline-flex items-center gap-1.5 rounded-lg border border-blue-200 bg-blue-50/80 px-3 py-1.5 font-bold text-[#2563EB] hover:bg-[#2563EB] hover:text-white transition-colors">
+                📚 Official CBCS Syllabi Directory
+              </a>
+              <a href="/docs/colleges/${isNCAC ? 'nc-autonomous-college' : 'mpc-autonomous-college'}" class="inline-flex items-center gap-1.5 rounded-lg border border-[#D9DEE5] bg-white px-3 py-1.5 font-bold text-[#081C2C] hover:bg-[#F1F3F5] transition-colors">
+                📖 Read Detailed College History in Docs
+              </a>
+              <a href="/upload?college=${colSlug}" class="inline-flex items-center gap-1.5 rounded-lg border border-[#D9DEE5] bg-white px-3 py-1.5 font-bold text-[#081C2C] hover:bg-[#F1F3F5] transition-colors">
+                📤 Upload Paper for ${escapeHtml(col.short_name || "College")}
+              </a>
+            </div>
+
+            <!-- Institutional Fact Box -->
+            <div class="mt-6 grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div class="bg-white rounded-xl border border-[#D9DEE5] p-3 text-xs">
+                <span class="font-mono text-[10px] text-[#667085] uppercase block">Established</span>
+                <span class="font-bold text-[#081C2C] mt-0.5 block">${escapeHtml(estdYear)}</span>
+              </div>
+              <div class="bg-white rounded-xl border border-[#D9DEE5] p-3 text-xs">
+                <span class="font-mono text-[10px] text-[#667085] uppercase block">Affiliation</span>
+                <span class="font-bold text-[#081C2C] mt-0.5 block line-clamp-1" title="${escapeHtml(affiliationName)}">${escapeHtml(affiliationName.split(",")[0])}</span>
+              </div>
+              <div class="bg-white rounded-xl border border-[#D9DEE5] p-3 text-xs">
+                <span class="font-mono text-[10px] text-[#667085] uppercase block">Accreditation</span>
+                <span class="font-bold text-[#081C2C] mt-0.5 block">${escapeHtml(accreditationText.replace(" Accredited", ""))}</span>
+              </div>
+              <div class="bg-white rounded-xl border border-[#D9DEE5] p-3 text-xs">
+                <span class="font-mono text-[10px] text-[#667085] uppercase block">Catalogued</span>
+                <span class="font-bold text-[#2563EB] mt-0.5 block">${colCourses.length} Courses • ${colPapers.length} Papers</span>
+              </div>
             </div>
           </div>
 
@@ -734,35 +1005,133 @@ async function main() {
           </div>
 
           <!-- Featured Courses Section -->
-          <div>
+          <div class="mb-12">
             <div class="flex items-center justify-between mb-4">
               <h2 class="text-xl font-bold text-[#081C2C]">Featured Programmes</h2>
               <a href="/colleges/${colSlug}/courses" class="text-xs font-mono font-bold text-[#2563EB] hover:underline">
                 VIEW ALL ${colCourses.length} COURSES →
               </a>
             </div>
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              ${colCourses.slice(0, 6).map(c => {
-                const cPapers = colPapers.filter(p => p.course_id === c.id || p.courses?.slug === c.slug);
-                return `
-                  <article class="bg-white rounded-2xl border border-[#D9DEE5] p-5 shadow-2xs hover:border-[#2563EB] transition-colors flex flex-col justify-between">
-                    <div>
-                      <span class="text-xs font-mono font-bold text-[#667085] mb-1 block">${escapeHtml(c.short_name || c.code || "COURSE")}</span>
-                      <h3 class="text-base font-bold text-[#081C2C]">
-                        <a href="/colleges/${colSlug}/courses/${c.slug}" class="hover:text-[#2563EB]">${escapeHtml(c.name)}</a>
-                      </h3>
-                    </div>
-                    <div class="mt-4 pt-3 border-t border-[#F1F3F5] flex items-center justify-between text-xs font-mono">
-                      <span class="text-[#667085]">${cPapers.length} paper(s)</span>
-                      <a href="/colleges/${colSlug}/courses/${c.slug}" class="font-bold text-[#2563EB] hover:underline">
-                        SEMESTERS →
-                      </a>
-                    </div>
-                  </article>
-                `;
-              }).join("")}
+            ${colCourses.length === 0 ? `
+              <div class="bg-white rounded-2xl border border-[#D9DEE5] p-8 text-center shadow-2xs">
+                <span class="inline-block rounded-full bg-blue-50 border border-blue-200 px-3 py-1 font-mono text-xs font-bold text-[#2563EB] mb-3">
+                  ACADEMIC REPOSITORY INITIALIZING
+                </span>
+                <h3 class="text-base font-bold text-[#081C2C]">Curriculum tracks for ${escapeHtml(col.name)} are currently expanding</h3>
+                <p class="mt-2 text-xs text-[#667085] max-w-lg mx-auto leading-relaxed">
+                  Degree categories (Undergraduate and Postgraduate) and academic streams are registered. Have question papers for ${escapeHtml(col.short_name || col.name)}? Help your fellow students by contributing papers.
+                </p>
+                <div class="mt-6 flex justify-center gap-3">
+                  <a href="/upload" class="inline-flex items-center gap-2 rounded-xl bg-[#081C2C] px-5 py-2.5 font-mono text-xs font-bold text-white hover:bg-[#2563EB] transition-colors shadow-2xs">
+                    <span>UPLOAD QUESTION PAPER</span>
+                    <span>→</span>
+                  </a>
+                </div>
+              </div>
+            ` : `
+              <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                ${colCourses.slice(0, 6).map(c => {
+                  const cPapers = colPapers.filter(p => p.course_id === c.id || p.courses?.slug === c.slug);
+                  return `
+                    <article class="bg-white rounded-2xl border border-[#D9DEE5] p-5 shadow-2xs hover:border-[#2563EB] transition-colors flex flex-col justify-between">
+                      <div>
+                        <span class="text-xs font-mono font-bold text-[#667085] mb-1 block">${escapeHtml(c.short_name || c.code || "COURSE")}</span>
+                        <h3 class="text-base font-bold text-[#081C2C]">
+                          <a href="/colleges/${colSlug}/courses/${c.slug}" class="hover:text-[#2563EB]">${escapeHtml(c.name)}</a>
+                        </h3>
+                      </div>
+                      <div class="mt-4 pt-3 border-t border-[#F1F3F5] flex items-center justify-between text-xs font-mono">
+                        <span class="text-[#667085]">${cPapers.length} paper(s)</span>
+                        <a href="/colleges/${colSlug}/courses/${c.slug}" class="font-bold text-[#2563EB] hover:underline">
+                          SEMESTERS →
+                        </a>
+                      </div>
+                    </article>
+                  `;
+                }).join("")}
+              </div>
+            `}
+          </div>
+
+          <!-- What's Available in this College Archive Section -->
+          <div class="mt-14 border-t border-[#D9DEE5] pt-10">
+            <div class="mb-6">
+              <span class="inline-block rounded-full bg-blue-50 border border-blue-200 px-3 py-1 font-mono text-xs font-bold text-[#2563EB] mb-2">
+                VERIFIED ACADEMIC REPOSITORY
+              </span>
+              <h2 class="text-2xl font-extrabold tracking-tight text-[#081C2C]">
+                What's Available for ${escapeHtml(col.name)} Students
+              </h2>
+              <p class="mt-1 text-xs sm:text-sm text-[#667085]">
+                Everything you need for semester examination preparation, syllabus tracking, and paper pattern discovery.
+              </p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              <div class="rounded-2xl border border-[#D9DEE5] bg-white p-5 shadow-2xs space-y-2.5">
+                <div class="text-2xl mb-1">📄</div>
+                <h3 class="font-bold text-sm text-[#081C2C]">Previous Year Question Papers</h3>
+                <p class="text-xs text-[#4B5563] leading-relaxed">
+                  Mid-Semester internal tests, End-Semester autonomous exams, and Regular &amp; Back examination papers archived across academic years.
+                </p>
+              </div>
+
+              <div class="rounded-2xl border border-[#D9DEE5] bg-white p-5 shadow-2xs space-y-2.5">
+                <div class="text-2xl mb-1">📚</div>
+                <h3 class="font-bold text-sm text-[#081C2C]">Official CBCS &amp; NEP Syllabi</h3>
+                <p class="text-xs text-[#4B5563] leading-relaxed">
+                  Semester-by-semester curriculum guidelines, prescribed core courses (CC), generic electives (GE), and regulation year archives.
+                </p>
+                <a href="/syllabus?college=${colSlug}" class="inline-flex items-center gap-1 font-mono text-[11px] font-bold text-[#2563EB] hover:underline">
+                  View Syllabi →
+                </a>
+              </div>
+
+              <div class="rounded-2xl border border-[#D9DEE5] bg-white p-5 shadow-2xs space-y-2.5">
+                <div class="text-2xl mb-1">🎓</div>
+                <h3 class="font-bold text-sm text-[#081C2C]">UG &amp; PG Degree Hierarchy</h3>
+                <p class="text-xs text-[#4B5563] leading-relaxed">
+                  Structured into Undergraduate 8-Semester honours and Postgraduate 4-Semester master's degrees spanning Science, Arts, Commerce, and Self-Financing.
+                </p>
+              </div>
+
+              <div class="rounded-2xl border border-[#D9DEE5] bg-white p-5 shadow-2xs space-y-2.5">
+                <div class="text-2xl mb-1">📤</div>
+                <h3 class="font-bold text-sm text-[#081C2C]">Student Contributor Channel</h3>
+                <p class="text-xs text-[#4B5563] leading-relaxed">
+                  Missing a specific year or subject? Contribute question papers directly with automatic WebP optimization to help fellow classmates.
+                </p>
+                <a href="/upload?college=${colSlug}" class="inline-flex items-center gap-1 font-mono text-[11px] font-bold text-[#2563EB] hover:underline">
+                  Upload Paper →
+                </a>
+              </div>
             </div>
           </div>
+
+          <!-- Frequently Asked Questions Section (Schema-Matched for AI Crawlers) -->
+          <section class="mt-12 border-t border-[#D9DEE5] pt-10" aria-label="Frequently Asked Questions">
+            <div class="mb-6">
+              <span class="inline-block rounded-full bg-slate-100 px-3 py-1 font-mono text-xs font-bold text-[#667085] mb-2">
+                AI SEARCH & ARCHIVE GUIDANCE
+              </span>
+              <h2 class="text-2xl font-extrabold text-[#081C2C] tracking-tight">
+                Frequently Asked Questions
+              </h2>
+            </div>
+            <div class="space-y-3">
+              ${collegeFaqs.map(faq => `
+                <details class="group bg-white rounded-xl border border-[#D9DEE5] p-4 shadow-2xs open:border-[#2563EB] transition-colors">
+                  <summary class="font-bold text-sm text-[#081C2C] cursor-pointer list-none flex items-center justify-between select-none">
+                    <span>${escapeHtml(faq.q)}</span>
+                    <span class="text-xs font-mono text-[#667085] group-open:rotate-180 transition-transform">▼</span>
+                  </summary>
+                  <p class="mt-3 text-xs sm:text-sm text-[#4B5563] leading-relaxed border-t border-[#F1F3F5] pt-3">
+                    ${escapeHtml(faq.a)}
+                  </p>
+                </details>
+              `).join("")}
+            </div>
+          </section>
         </main>
         ${renderSiteFooter()}
       `,
@@ -773,10 +1142,33 @@ async function main() {
     sitemapUrls.push({ loc: `${SITE_URL}/colleges/${colSlug}`, priority: "0.9", changefreq: "daily" });
 
     // 2. College Courses Page: /colleges/:collegeSlug/courses
+    const collegeCoursesJsonLd = {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "CollectionPage",
+          "@id": `${SITE_URL}/colleges/${colSlug}/courses#webpage`,
+          "url": `${SITE_URL}/colleges/${colSlug}/courses`,
+          "name": `Programmes & Courses | ${col.name} | MPC Questions`,
+          "description": `Browse all academic courses and degree programmes offered at ${col.name}.`,
+          "breadcrumb": {
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+              { "@type": "ListItem", "position": 1, "name": "Home", "item": `${SITE_URL}/` },
+              { "@type": "ListItem", "position": 2, "name": "Colleges", "item": `${SITE_URL}/colleges` },
+              { "@type": "ListItem", "position": 3, "name": col.short_name || col.name, "item": `${SITE_URL}/colleges/${colSlug}` },
+              { "@type": "ListItem", "position": 4, "name": "Courses", "item": `${SITE_URL}/colleges/${colSlug}/courses` }
+            ]
+          }
+        }
+      ]
+    };
+
     const collegeCoursesHtml = renderHtmlPage({
       title: `Courses & Programmes | ${col.name} | MPC Questions`,
       description: `Browse all ${colCourses.length} academic courses and programmes at ${col.name}.`,
       canonicalUrl: `${SITE_URL}/colleges/${colSlug}/courses`,
+      jsonLd: collegeCoursesJsonLd,
       bodyContent: `
         ${renderSiteHeader()}
         <main class="py-10 sm:py-14 max-w-6xl mx-auto px-4 sm:px-6">
@@ -797,32 +1189,42 @@ async function main() {
               Select your course to view question papers organized semester-wise.
             </p>
           </div>
-          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-            ${colCourses.map(c => {
-              const cPapers = colPapers.filter(p => p.course_id === c.id || p.courses?.slug === c.slug);
-              return `
-                <article class="bg-white rounded-2xl border border-[#D9DEE5] p-6 shadow-2xs hover:border-[#2563EB] transition-colors flex flex-col justify-between">
-                  <div>
-                    <span class="inline-block rounded bg-[#F1F3F5] px-2.5 py-1 text-xs font-mono font-bold text-[#081C2C] mb-3">
-                      ${escapeHtml(c.short_name || c.name)}
-                    </span>
-                    <h2 class="text-lg font-bold text-[#081C2C]">
-                      <a href="/colleges/${colSlug}/courses/${c.slug}" class="hover:text-[#2563EB]">${escapeHtml(c.name)}</a>
-                    </h2>
-                    <p class="mt-2 text-xs text-[#667085] leading-relaxed line-clamp-3">
-                      ${escapeHtml(c.description || `Examination archive for ${c.name} students.`)}
-                    </p>
-                  </div>
-                  <div class="mt-6 pt-4 border-t border-[#F1F3F5] flex items-center justify-between text-xs font-mono">
-                    <span class="text-[#667085]">${cPapers.length} paper(s)</span>
-                    <a href="/colleges/${colSlug}/courses/${c.slug}" class="font-bold text-[#2563EB] hover:underline">
-                      VIEW PAPERS →
-                    </a>
-                  </div>
-                </article>
-              `;
-            }).join("")}
-          </div>
+          ${colCourses.length === 0 ? `
+            <div class="bg-white rounded-2xl border border-[#D9DEE5] p-8 text-center">
+              <p class="font-bold text-[#081C2C]">No courses catalogued for ${escapeHtml(col.name)} yet.</p>
+              <p class="mt-2 text-xs text-[#667085]">Academic tracks will appear here as syllabi and papers are submitted.</p>
+              <a href="/upload" class="inline-block mt-4 rounded-xl bg-[#081C2C] px-4 py-2 font-mono text-xs font-bold text-white hover:bg-[#2563EB]">
+                UPLOAD PAPER FOR THIS COLLEGE →
+              </a>
+            </div>
+          ` : `
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+              ${colCourses.map(c => {
+                const cPapers = colPapers.filter(p => p.course_id === c.id || p.courses?.slug === c.slug);
+                return `
+                  <article class="bg-white rounded-2xl border border-[#D9DEE5] p-6 shadow-2xs hover:border-[#2563EB] transition-colors flex flex-col justify-between">
+                    <div>
+                      <span class="inline-block rounded bg-[#F1F3F5] px-2.5 py-1 text-xs font-mono font-bold text-[#081C2C] mb-3">
+                        ${escapeHtml(c.short_name || c.name)}
+                      </span>
+                      <h2 class="text-lg font-bold text-[#081C2C]">
+                        <a href="/colleges/${colSlug}/courses/${c.slug}" class="hover:text-[#2563EB]">${escapeHtml(c.name)}</a>
+                      </h2>
+                      <p class="mt-2 text-xs text-[#667085] leading-relaxed line-clamp-3">
+                        ${escapeHtml(c.description || `Examination archive for ${c.name} students.`)}
+                      </p>
+                    </div>
+                    <div class="mt-6 pt-4 border-t border-[#F1F3F5] flex items-center justify-between text-xs font-mono">
+                      <span class="text-[#667085]">${cPapers.length} paper(s)</span>
+                      <a href="/colleges/${colSlug}/courses/${c.slug}" class="font-bold text-[#2563EB] hover:underline">
+                        VIEW PAPERS →
+                      </a>
+                    </div>
+                  </article>
+                `;
+              }).join("")}
+            </div>
+          `}
         </main>
         ${renderSiteFooter()}
       `,
@@ -835,13 +1237,47 @@ async function main() {
     // 3. For each Degree Type under this College
     colDegrees.forEach(dt => {
       const dtCourses = colCourses.filter(c => c.course_type_id === dt.id);
-      const dtStreamIds = new Set(dtCourses.map(c => c.subject_type_id).filter(Boolean));
-      const dtStreams = rawSubjectTypes.filter(st => dtStreamIds.has(st.id));
+
+      // Resolve streams from college_degree_subject_types and courses
+      const assocStreamIds = new Set(
+        rawCollegeDegreeSubjectTypes
+          .filter(cdst => cdst.college_id === col.id && cdst.course_type_id === dt.id)
+          .map(cdst => cdst.subject_type_id)
+      );
+      dtCourses.forEach(c => {
+        if (c.subject_type_id) assocStreamIds.add(c.subject_type_id);
+      });
+      const dtStreams = rawSubjectTypes
+        .filter(st => assocStreamIds.has(st.id))
+        .sort((a, b) => (a.sort_order || 0) - (b.sort_order || 0));
+
+      const degreeJsonLd = {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "CollectionPage",
+            "@id": `${SITE_URL}/colleges/${colSlug}/degrees/${dt.slug}#webpage`,
+            "url": `${SITE_URL}/colleges/${colSlug}/degrees/${dt.slug}`,
+            "name": `${dt.name} Question Papers | ${col.name} | MPC Questions`,
+            "description": `Browse ${dt.name} degree courses, streams, and archived examination question papers at ${col.name}.`,
+            "breadcrumb": {
+              "@type": "BreadcrumbList",
+              "itemListElement": [
+                { "@type": "ListItem", "position": 1, "name": "Home", "item": `${SITE_URL}/` },
+                { "@type": "ListItem", "position": 2, "name": "Colleges", "item": `${SITE_URL}/colleges` },
+                { "@type": "ListItem", "position": 3, "name": col.short_name || col.name, "item": `${SITE_URL}/colleges/${colSlug}` },
+                { "@type": "ListItem", "position": 4, "name": `${dt.name} Programmes`, "item": `${SITE_URL}/colleges/${colSlug}/degrees/${dt.slug}` }
+              ]
+            }
+          }
+        ]
+      };
 
       const degreeHtml = renderHtmlPage({
         title: `${dt.name} Question Papers | ${col.name} | MPC Questions`,
         description: `Browse ${dt.name} degree courses, streams, and archived examination question papers at ${col.name}.`,
         canonicalUrl: `${SITE_URL}/colleges/${colSlug}/degrees/${dt.slug}`,
+        jsonLd: degreeJsonLd,
         bodyContent: `
           ${renderSiteHeader()}
           <main class="py-10 sm:py-14 max-w-6xl mx-auto px-4 sm:px-6">
@@ -895,21 +1331,31 @@ async function main() {
             <!-- All Courses under Degree -->
             <div>
               <h2 class="text-xl font-bold text-[#081C2C] mb-4">All ${escapeHtml(dt.name)} Courses</h2>
-              <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                ${dtCourses.map(c => `
-                  <article class="bg-white rounded-2xl border border-[#D9DEE5] p-5 shadow-2xs hover:border-[#2563EB] transition-colors">
-                    <span class="text-xs font-mono font-bold text-[#667085] mb-1 block">${escapeHtml(c.short_name || c.code || "COURSE")}</span>
-                    <h3 class="text-base font-bold text-[#081C2C]">
-                      <a href="/colleges/${colSlug}/courses/${c.slug}" class="hover:text-[#2563EB]">${escapeHtml(c.name)}</a>
-                    </h3>
-                    <div class="mt-4 pt-3 border-t border-[#F1F3F5] flex justify-end">
-                      <a href="/colleges/${colSlug}/courses/${c.slug}" class="text-xs font-mono font-bold text-[#2563EB] hover:underline">
-                        SEMESTERS →
-                      </a>
-                    </div>
-                  </article>
-                `).join("")}
-              </div>
+              ${dtCourses.length === 0 ? `
+                <div class="bg-white rounded-2xl border border-[#D9DEE5] p-8 text-center text-sm text-[#4B5563]">
+                  <p class="font-medium text-[#081C2C]">${escapeHtml(dt.name)} course structure & question papers for ${escapeHtml(col.name)} are currently being indexed.</p>
+                  <p class="mt-2 text-xs text-[#667085]">Explore the streams above or submit an examination paper to contribute to this archive.</p>
+                  <a href="/upload" class="inline-flex items-center gap-1.5 mt-4 rounded-xl bg-[#081C2C] px-4 py-2 font-mono text-xs font-bold text-white hover:bg-[#2563EB] transition-colors">
+                    CONTRIBUTE ${escapeHtml(dt.name)} PAPER →
+                  </a>
+                </div>
+              ` : `
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                  ${dtCourses.map(c => `
+                    <article class="bg-white rounded-2xl border border-[#D9DEE5] p-5 shadow-2xs hover:border-[#2563EB] transition-colors">
+                      <span class="text-xs font-mono font-bold text-[#667085] mb-1 block">${escapeHtml(c.short_name || c.code || "COURSE")}</span>
+                      <h3 class="text-base font-bold text-[#081C2C]">
+                        <a href="/colleges/${colSlug}/courses/${c.slug}" class="hover:text-[#2563EB]">${escapeHtml(c.name)}</a>
+                      </h3>
+                      <div class="mt-4 pt-3 border-t border-[#F1F3F5] flex justify-end">
+                        <a href="/colleges/${colSlug}/courses/${c.slug}" class="text-xs font-mono font-bold text-[#2563EB] hover:underline">
+                          SEMESTERS →
+                        </a>
+                      </div>
+                    </article>
+                  `).join("")}
+                </div>
+              `}
             </div>
           </main>
           ${renderSiteFooter()}
@@ -923,10 +1369,35 @@ async function main() {
       // 4. For each Stream under this Degree
       dtStreams.forEach(st => {
         const streamCourses = dtCourses.filter(c => c.subject_type_id === st.id);
+
+        const streamJsonLd = {
+          "@context": "https://schema.org",
+          "@graph": [
+            {
+              "@type": "CollectionPage",
+              "@id": `${SITE_URL}/colleges/${colSlug}/degrees/${dt.slug}/streams/${st.slug}#webpage`,
+              "url": `${SITE_URL}/colleges/${colSlug}/degrees/${dt.slug}/streams/${st.slug}`,
+              "name": `${dt.name} ${st.name} | ${col.name} | MPC Questions`,
+              "description": `Access ${st.name} programmes and question papers under ${dt.name} at ${col.name}.`,
+              "breadcrumb": {
+                "@type": "BreadcrumbList",
+                "itemListElement": [
+                  { "@type": "ListItem", "position": 1, "name": "Home", "item": `${SITE_URL}/` },
+                  { "@type": "ListItem", "position": 2, "name": "Colleges", "item": `${SITE_URL}/colleges` },
+                  { "@type": "ListItem", "position": 3, "name": col.short_name || col.name, "item": `${SITE_URL}/colleges/${colSlug}` },
+                  { "@type": "ListItem", "position": 4, "name": `${dt.name} Programmes`, "item": `${SITE_URL}/colleges/${colSlug}/degrees/${dt.slug}` },
+                  { "@type": "ListItem", "position": 5, "name": `${st.name} Stream`, "item": `${SITE_URL}/colleges/${colSlug}/degrees/${dt.slug}/streams/${st.slug}` }
+                ]
+              }
+            }
+          ]
+        };
+
         const streamHtml = renderHtmlPage({
           title: `${dt.name} ${st.name} | ${col.name} | MPC Questions`,
           description: `Access ${st.name} programmes and question papers under ${dt.name} at ${col.name}.`,
           canonicalUrl: `${SITE_URL}/colleges/${colSlug}/degrees/${dt.slug}/streams/${st.slug}`,
+          jsonLd: streamJsonLd,
           bodyContent: `
             ${renderSiteHeader()}
             <main class="py-10 sm:py-14 max-w-6xl mx-auto px-4 sm:px-6">
@@ -950,21 +1421,31 @@ async function main() {
                 </p>
               </div>
 
-              <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                ${streamCourses.map(c => `
-                  <article class="bg-white rounded-2xl border border-[#D9DEE5] p-5 shadow-2xs hover:border-[#2563EB] transition-colors">
-                    <span class="text-xs font-mono font-bold text-[#667085] mb-1 block">${escapeHtml(c.short_name || c.code || "COURSE")}</span>
-                    <h3 class="text-base font-bold text-[#081C2C]">
-                      <a href="/colleges/${colSlug}/courses/${c.slug}" class="hover:text-[#2563EB]">${escapeHtml(c.name)}</a>
-                    </h3>
-                    <div class="mt-4 pt-3 border-t border-[#F1F3F5] flex justify-end">
-                      <a href="/colleges/${colSlug}/courses/${c.slug}" class="text-xs font-mono font-bold text-[#2563EB] hover:underline">
-                        SEMESTERS →
-                      </a>
-                    </div>
-                  </article>
-                `).join("")}
-              </div>
+              ${streamCourses.length === 0 ? `
+                <div class="bg-white rounded-2xl border border-[#D9DEE5] p-8 text-center text-sm text-[#4B5563]">
+                  <p class="font-medium text-[#081C2C]">${escapeHtml(st.name)} programmes under ${escapeHtml(dt.name)} at ${escapeHtml(col.name)} are currently being mapped.</p>
+                  <p class="mt-2 text-xs text-[#667085]">Upload an examination question paper for this stream to help expand the repository.</p>
+                  <a href="/upload" class="inline-flex items-center gap-1.5 mt-4 rounded-xl bg-[#081C2C] px-4 py-2 font-mono text-xs font-bold text-white hover:bg-[#2563EB] transition-colors">
+                    UPLOAD ${escapeHtml(st.name).toUpperCase()} PAPER →
+                  </a>
+                </div>
+              ` : `
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                  ${streamCourses.map(c => `
+                    <article class="bg-white rounded-2xl border border-[#D9DEE5] p-5 shadow-2xs hover:border-[#2563EB] transition-colors">
+                      <span class="text-xs font-mono font-bold text-[#667085] mb-1 block">${escapeHtml(c.short_name || c.code || "COURSE")}</span>
+                      <h3 class="text-base font-bold text-[#081C2C]">
+                        <a href="/colleges/${colSlug}/courses/${c.slug}" class="hover:text-[#2563EB]">${escapeHtml(c.name)}</a>
+                      </h3>
+                      <div class="mt-4 pt-3 border-t border-[#F1F3F5] flex justify-end">
+                        <a href="/colleges/${colSlug}/courses/${c.slug}" class="text-xs font-mono font-bold text-[#2563EB] hover:underline">
+                          SEMESTERS →
+                        </a>
+                      </div>
+                    </article>
+                  `).join("")}
+                </div>
+              `}
             </main>
             ${renderSiteFooter()}
           `,
@@ -982,6 +1463,11 @@ async function main() {
       const courseName = c.name;
       const courseShort = c.short_name || c.name;
       const duration = c.duration_semesters || 6;
+      const courseSyllabus = rawSyllabi.find(
+        (s) =>
+          (s.college_id === col.id || s.colleges?.slug === colSlug) &&
+          (s.course_id === c.id || s.courses?.slug === c.slug)
+      );
 
       // Canonical College Course Page: /colleges/:collegeSlug/courses/:courseSlug
       const collegeCourseHtml = renderHtmlPage({
@@ -1013,6 +1499,34 @@ async function main() {
                 ${escapeHtml(c.description || `Previous year question papers for ${courseName} (${courseShort}) at ${col.name}.`)}
               </p>
             </div>
+
+            ${courseSyllabus ? `
+              <div class="mb-8 rounded-2xl border border-blue-200 bg-blue-50/60 p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                <div>
+                  <span class="inline-block rounded bg-blue-100 text-blue-800 px-2.5 py-0.5 text-[11px] font-mono font-bold mb-2">OFFICIAL SYLLABUS • REGULATION ${escapeHtml(courseSyllabus.regulation_year)}</span>
+                  <h3 class="text-lg font-bold text-[#081C2C]">${escapeHtml(courseName)} Syllabus &amp; Course Structure</h3>
+                  <p class="text-xs text-[#4B5563] mt-1">${escapeHtml(courseSyllabus.title)} • ${escapeHtml(courseSyllabus.file_size || "Document")}</p>
+                </div>
+                <div class="flex items-center gap-2">
+                  <a href="/colleges/${colSlug}/courses/${c.slug}/syllabus" class="rounded-xl bg-[#081C2C] px-4 py-2 text-xs font-mono font-bold text-white hover:bg-[#2563EB] transition-colors">
+                    VIEW SYLLABUS →
+                  </a>
+                  <a href="${courseSyllabus.file_url}" download class="rounded-xl border border-[#D9DEE5] bg-white px-3 py-2 text-xs font-mono font-bold text-[#081C2C] hover:bg-[#F1F3F5] transition-colors">
+                    DOWNLOAD PDF
+                  </a>
+                </div>
+              </div>
+            ` : `
+              <div class="mb-8 rounded-2xl border border-dashed border-[#D9DEE5] bg-[#F7F7F4] p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                <div>
+                  <h3 class="text-sm font-bold text-[#081C2C]">Syllabus for ${escapeHtml(courseName)}</h3>
+                  <p class="text-xs text-[#667085] mt-0.5">Explore curriculum outlines or upload a syllabus document for ${escapeHtml(col.short_name || col.name)}.</p>
+                </div>
+                <a href="/colleges/${colSlug}/courses/${c.slug}/syllabus" class="rounded-xl border border-[#D9DEE5] bg-white px-3.5 py-2 text-xs font-mono font-bold text-[#081C2C] hover:bg-[#F1F3F5] hover:text-[#2563EB] transition-colors">
+                  SYLLABUS PORTAL →
+                </a>
+              </div>
+            `}
 
             <!-- Semesters Navigation Grid -->
             <h2 class="text-xl font-bold text-[#081C2C] mb-4">Semesters Breakdown</h2>
@@ -1494,10 +2008,46 @@ async function main() {
   }
 
   // 9a. /docs Root Directory Page
+  const docsJsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "CollectionPage",
+        "@id": `${SITE_URL}/docs#collection`,
+        name: "Documentation & Academic Guide | MPC Questions",
+        description: "Everything you need to know about finding, downloading, uploading, and using previous-year question papers on MPC Questions.",
+        url: `${SITE_URL}/docs`,
+        publisher: {
+          "@type": "Organization",
+          name: "MPC Questions Community",
+          url: SITE_URL,
+        },
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          {
+            "@type": "ListItem",
+            position: 1,
+            name: "Home",
+            item: SITE_URL,
+          },
+          {
+            "@type": "ListItem",
+            position: 2,
+            name: "Documentation",
+            item: `${SITE_URL}/docs`,
+          },
+        ],
+      },
+    ],
+  };
+
   const docsHtml = renderHtmlPage({
     title: "Documentation & Academic Guide | MPC Questions",
     description: "Everything you need to know about finding, downloading, uploading, and using previous-year question papers on MPC Questions.",
     canonicalUrl: `${SITE_URL}/docs`,
+    jsonLd: docsJsonLd,
     bodyContent: `
       ${renderSiteHeader()}
       <main class="py-10 sm:py-14 max-w-5xl mx-auto px-4 sm:px-6">
@@ -1593,10 +2143,65 @@ async function main() {
     const blocks = docEnhancements[doc.slug] || [];
     const articleHtml = renderDocBlocksToHtml(blocks);
 
+    const docJsonLd = {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "TechArticle",
+          "@id": `${SITE_URL}/docs/${section.slug}/${doc.slug}#article`,
+          headline: doc.title,
+          description: doc.description || `Comprehensive guide on ${doc.title} for MPC Questions.`,
+          url: `${SITE_URL}/docs/${section.slug}/${doc.slug}`,
+          dateModified: doc.updated_at || "2026-10-25T00:00:00Z",
+          inLanguage: "en-IN",
+          isPartOf: {
+            "@type": "WebSite",
+            name: "MPC Questions",
+            url: SITE_URL,
+          },
+          publisher: {
+            "@type": "Organization",
+            name: "MPC Questions Community",
+            url: SITE_URL,
+          },
+        },
+        {
+          "@type": "BreadcrumbList",
+          itemListElement: [
+            {
+              "@type": "ListItem",
+              position: 1,
+              name: "Home",
+              item: SITE_URL,
+            },
+            {
+              "@type": "ListItem",
+              position: 2,
+              name: "Documentation",
+              item: `${SITE_URL}/docs`,
+            },
+            {
+              "@type": "ListItem",
+              position: 3,
+              name: section.title,
+              item: `${SITE_URL}/docs/${section.slug}/${doc.slug}`,
+            },
+            {
+              "@type": "ListItem",
+              position: 4,
+              name: doc.title,
+              item: `${SITE_URL}/docs/${section.slug}/${doc.slug}`,
+            },
+          ],
+        },
+      ],
+    };
+
     const docDetailHtml = renderHtmlPage({
       title: `${doc.title} | Documentation | MPC Questions`,
       description: doc.description || `Comprehensive guide on ${doc.title} for MPC Questions.`,
       canonicalUrl: `${SITE_URL}/docs/${section.slug}/${doc.slug}`,
+      jsonLd: docJsonLd,
       bodyContent: `
         ${renderSiteHeader()}
         <main class="py-8 sm:py-12 max-w-6xl mx-auto px-4 sm:px-6">
@@ -1705,6 +2310,9 @@ async function main() {
   // 9c. Prerender redirect pages for section shortcuts and topic aliases
   const docRedirects = docsData?.redirects || {};
   for (const [aliasPath, target] of Object.entries(docRedirects)) {
+    if (aliasPath === `${target.sectionSlug}/${target.docSlug}`) {
+      continue;
+    }
     const targetUrl = `${SITE_URL}/docs/${target.sectionSlug}/${target.docSlug}`;
     const redirectHtml = renderHtmlPage({
       title: "Redirecting to Documentation Guide | MPC Questions",
@@ -1726,6 +2334,508 @@ async function main() {
     });
     writePage(`docs/${aliasPath}`, redirectHtml);
   }
+
+  // 9d. Prerender Official CBCS Syllabus Hub (/syllabus, /colleges/:slug/syllabus, and all course syllabus pages)
+  console.log(`[SSG] Prerendering /syllabus directory, college syllabus directories, and course syllabus pages...`);
+
+  // 1. Global /syllabus Directory
+  const globalSyllabusJsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "CollectionPage",
+        "@id": `${SITE_URL}/syllabus#webpage`,
+        "url": `${SITE_URL}/syllabus`,
+        "name": "Academic Syllabus Directory | Official Course Curricula & Regulations | MPC Questions",
+        "description": "Download official Choice Based Credit System (CBCS) and NEP course syllabi, semester paper structures, credits, and admission regulations across autonomous colleges in Odisha.",
+        "breadcrumb": {
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            { "@type": "ListItem", "position": 1, "name": "Home", "item": `${SITE_URL}/` },
+            { "@type": "ListItem", "position": 2, "name": "Colleges", "item": `${SITE_URL}/colleges` },
+            { "@type": "ListItem", "position": 3, "name": "Syllabus Directory", "item": `${SITE_URL}/syllabus` }
+          ]
+        }
+      }
+    ]
+  };
+
+  const globalSyllabusHtml = renderHtmlPage({
+    title: "Academic Syllabus Directory | Official Course Curricula & Regulations | MPC Questions",
+    description: "Browse and download official Choice Based Credit System (CBCS) and NEP course syllabi, semester paper structures, credits, and evaluation schemes across affiliated colleges and autonomous institutions.",
+    canonicalUrl: `${SITE_URL}/syllabus`,
+    jsonLd: globalSyllabusJsonLd,
+    bodyContent: `
+      ${renderSiteHeader()}
+      <main class="py-8 sm:py-12 bg-archive-grid border-b border-[#D9DEE5]">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6">
+          <!-- Breadcrumb Navigation & Back to Home -->
+          <div class="flex items-center justify-between gap-4 mb-6">
+            <nav class="flex items-center gap-2 text-xs font-mono font-semibold text-[#667085]" aria-label="Breadcrumb">
+              <a href="/" class="hover:text-[#2563EB]">HOME</a>
+              <span>/</span>
+              <span class="text-[#081C2C] font-bold">ACADEMIC SYLLABUS</span>
+            </nav>
+
+            <a href="/" class="group inline-flex items-center gap-1.5 rounded-lg border border-[#D9DEE5] bg-white px-3 py-1.5 font-mono text-xs font-bold text-[#081C2C] shadow-2xs hover:bg-[#F1F3F5] hover:text-[#2563EB] transition-all">
+              <span>← BACK TO HOME</span>
+            </a>
+          </div>
+
+          <div class="max-w-3xl">
+            <!-- Top Insignia Tag -->
+            <div class="inline-flex items-center gap-2 rounded-md border border-[#D9DEE5] bg-white px-3 py-1 font-mono text-xs font-bold text-[#081C2C] shadow-2xs mb-3">
+              <span class="text-[#2563EB]">●</span>
+              <span>ARCHIVE / ALL SYLLABI</span>
+              <span class="text-[#CBD5E1]">|</span>
+              <span class="text-[#667085]">OFFICIAL CURRICULUM</span>
+            </div>
+
+            <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-[#081C2C]">
+              Academic Syllabus
+            </h1>
+            <p class="mt-2 text-base text-[#4B5563] sm:text-lg leading-relaxed">
+              Explore catalogued official course syllabi. Use the filters to narrow down by academic course, semester, regulation year, or specific subject.
+            </p>
+
+            <!-- Search Bar -->
+            <div class="relative mt-6">
+              <input type="text" placeholder="Search by course (BCA, MCA, B.Sc), subject, or regulation year..." class="h-12 w-full rounded-xl border border-[#D9DEE5] bg-white pl-4 pr-10 font-sans text-sm text-[#081C2C] shadow-paper" />
+            </div>
+
+            <!-- View Mode Switcher Pill -->
+            <div class="mt-6 flex flex-wrap items-center gap-2">
+              <span class="inline-flex items-center gap-1.5 rounded-xl px-4 py-2 font-mono text-xs font-bold bg-[#081C2C] text-white shadow-2xs">
+                ALL SYLLABI
+              </span>
+            </div>
+          </div>
+        </div>
+      </main>
+
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
+        <!-- Results Metadata Bar: Count + Sorting -->
+        <div class="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-[#D9DEE5] pb-3 text-xs">
+          <div class="font-mono font-bold text-[#081C2C]">
+            <span>${rawSyllabi.length} ${rawSyllabi.length === 1 ? "SYLLABUS" : "SYLLABI"} CATALOGUED</span>
+          </div>
+          <div class="flex items-center gap-2 text-[#667085] font-mono text-xs">
+            <span>SORT: Newest First</span>
+          </div>
+        </div>
+
+        ${rawSyllabi.length > 0 ? `
+          <!-- Editorial Document Rows (Question Bank Style) -->
+          <div class="rounded-2xl border border-[#D9DEE5] bg-white divide-y divide-[#D9DEE5] shadow-paper overflow-hidden">
+            ${rawSyllabi.map(s => {
+              const col = rawColleges.find(cl => cl.id === s.college_id) || s.colleges;
+              const course = rawCourses.find(cr => cr.id === s.course_id) || s.courses;
+              const colSlug = col?.slug || "mpc-autonomous-college";
+              const courseSlug = course?.slug || s.course_id;
+              return `
+                <div class="group relative flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 sm:px-7 sm:py-5 transition-colors hover:bg-[#F7F7F4]">
+                  <div class="flex items-start sm:items-center gap-4 sm:gap-6 min-w-0">
+                    <div class="shrink-0 text-left sm:text-center w-16">
+                      <span class="font-mono text-base font-extrabold text-[#081C2C] block">
+                        ${escapeHtml(s.regulation_year)}
+                      </span>
+                      <span class="font-mono text-[10px] uppercase tracking-wider text-[#667085] block">
+                        CBCS
+                      </span>
+                    </div>
+                    <div class="hidden sm:block h-9 w-px bg-[#D9DEE5]"></div>
+                    <div class="min-w-0">
+                      <h2 class="truncate font-sans text-base sm:text-lg font-bold text-[#081C2C]">
+                        <a href="/colleges/${colSlug}/courses/${courseSlug}/syllabus" class="hover:text-[#2563EB]">
+                          ${escapeHtml(s.title)}
+                        </a>
+                      </h2>
+                      <div class="mt-1 flex flex-wrap items-center gap-2 font-mono text-xs text-[#667085]">
+                        <span class="font-bold text-[#081C2C]">${escapeHtml(course?.name || course?.short_name || "Course")}</span>
+                        <span>·</span>
+                        <span>${s.semester ? `Semester ${s.semester}` : `${course?.duration_semesters || 6} Semesters`}</span>
+                        <span>·</span>
+                        <span>${escapeHtml(s.regulation_year)}</span>
+                        <span>·</span>
+                        <span class="text-[#2563EB] font-medium">${escapeHtml(col?.name || "Autonomous College")}</span>
+                        ${s.file_size ? `<span>·</span><span class="font-medium text-[#4B5563]">${escapeHtml(s.file_size)}</span>` : ""}
+                      </div>
+                      ${s.uploaded_by_name ? `
+                        <div class="mt-1 text-xs text-[#667085]">
+                          <span>Uploaded by: </span>
+                          <span class="font-medium text-[#4B5563]">${escapeHtml(s.uploaded_by_name)}</span>
+                        </div>
+                      ` : ""}
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-2.5 self-end sm:self-center shrink-0">
+                    <a href="/colleges/${colSlug}/courses/${courseSlug}/syllabus" class="inline-flex items-center gap-1.5 rounded-lg bg-[#081C2C] px-3.5 py-1.5 font-mono text-xs font-bold text-white shadow-2xs hover:bg-[#2563EB] transition-colors">
+                      <span>VIEW →</span>
+                    </a>
+                  </div>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        ` : `
+          <!-- Question Bank Standard EmptyState -->
+          <div class="rounded-2xl border border-dashed border-[#D9DEE5] bg-white p-12 text-center">
+            <h2 class="text-xl font-bold text-[#081C2C]">No course syllabi found</h2>
+            <p class="mt-2 text-sm text-[#4B5563] max-w-md mx-auto">
+              Try broadening your search criteria or be the first to upload this syllabus to help other students.
+            </p>
+            <div class="mt-6 flex justify-center gap-3">
+              <a href="/syllabus/upload" class="rounded-xl bg-[#081C2C] px-5 py-2.5 font-mono text-xs font-bold text-white hover:bg-[#2563EB] transition-colors shadow-2xs">
+                Upload Missing Syllabus
+              </a>
+            </div>
+          </div>
+        `}
+      </div>
+      ${renderSiteFooter()}
+    `,
+    cssTag,
+    scriptTag,
+  });
+  writePage("syllabus", globalSyllabusHtml);
+
+  // 2. College-Scoped Syllabus Directories (/colleges/:collegeSlug/syllabus)
+  rawColleges.forEach(col => {
+    const cSlug = col.slug;
+    const colName = col.name;
+    const colCourses = rawCourses.filter(c => c.college_id === col.id);
+    const colSyllabi = rawSyllabi.filter(s => s.college_id === col.id || s.colleges?.slug === cSlug);
+
+    const colSyllabusJsonLd = {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "CollectionPage",
+          "@id": `${SITE_URL}/colleges/${cSlug}/syllabus#webpage`,
+          "url": `${SITE_URL}/colleges/${cSlug}/syllabus`,
+          "name": `Official CBCS Syllabi | ${colName} | MPC Questions`,
+          "description": `Download official Choice Based Credit System (CBCS) and NEP course syllabi, semester paper structures, and marks schemes for ${colName}.`,
+          "breadcrumb": {
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+              { "@type": "ListItem", "position": 1, "name": "Home", "item": `${SITE_URL}/` },
+              { "@type": "ListItem", "position": 2, "name": "Colleges", "item": `${SITE_URL}/colleges` },
+              { "@type": "ListItem", "position": 3, "name": col.short_name || colName, "item": `${SITE_URL}/colleges/${cSlug}` },
+              { "@type": "ListItem", "position": 4, "name": "Syllabus Archive", "item": `${SITE_URL}/colleges/${cSlug}/syllabus` }
+            ]
+          }
+        }
+      ]
+    };
+
+    const colSyllabusHtml = renderHtmlPage({
+      title: `Official CBCS Syllabi | ${colName} | MPC Questions`,
+      description: `Download official CBCS course syllabi for ${colName}. Access course structures, semester papers, credits, marks distribution and PDFs.`,
+      canonicalUrl: `${SITE_URL}/colleges/${cSlug}/syllabus`,
+      jsonLd: colSyllabusJsonLd,
+      bodyContent: `
+        ${renderSiteHeader()}
+        <main class="py-10 sm:py-14 max-w-6xl mx-auto px-4 sm:px-6">
+          <div class="flex items-center justify-between gap-4 mb-6">
+            <nav class="flex items-center gap-2 text-xs font-mono text-[#667085]" aria-label="Breadcrumb">
+              <a href="/" class="hover:text-[#2563EB]">HOME</a>
+              <span>/</span>
+              <a href="/colleges" class="hover:text-[#2563EB]">COLLEGES</a>
+              <span>/</span>
+              <a href="/colleges/${cSlug}" class="hover:text-[#2563EB]">${escapeHtml(col.short_name || colName)}</a>
+              <span>/</span>
+              <span class="font-bold text-[#081C2C]">SYLLABUS</span>
+            </nav>
+            <a href="/colleges/${cSlug}" class="text-xs font-mono text-[#667085] hover:text-[#081C2C] flex items-center gap-1 transition-colors">
+              <span>&lt; BACK TO COLLEGE</span>
+            </a>
+          </div>
+
+          <div class="border-b border-[#D9DEE5] pb-8 mb-8">
+            <span class="inline-block rounded-full bg-blue-50 border border-blue-200 px-3 py-1 font-mono text-xs font-bold text-[#2563EB] mb-3">
+              ${escapeHtml(col.short_name || colName).toUpperCase()} • OFFICIAL SYLLABUS
+            </span>
+            <h1 class="text-3xl sm:text-4xl font-extrabold text-[#081C2C] tracking-tight">
+              ${escapeHtml(colName)} Course Syllabi
+            </h1>
+            <p class="mt-2 text-base text-[#4B5563] max-w-3xl leading-relaxed">
+              Official Choice Based Credit System (CBCS) and NEP curriculum documents, semester subjects, credits, and PDF downloads for students of ${escapeHtml(colName)}.
+            </p>
+          </div>
+
+          <div class="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-[#D9DEE5] pb-3 text-xs">
+            <div class="font-mono font-bold text-[#081C2C]">
+              <span>${colSyllabi.length} ${colSyllabi.length === 1 ? "SYLLABUS" : "SYLLABI"} CATALOGUED</span>
+            </div>
+            <div class="flex items-center gap-2 text-[#667085] font-mono text-xs">
+              <span>SORT: Newest First</span>
+            </div>
+          </div>
+
+          ${colSyllabi.length > 0 ? `
+            <!-- Question Bank Style Rows -->
+            <div class="rounded-2xl border border-[#D9DEE5] bg-white divide-y divide-[#D9DEE5] shadow-paper overflow-hidden">
+              ${colSyllabi.map(s => {
+                const course = rawCourses.find(cr => cr.id === s.course_id) || s.courses;
+                const courseSlug = course?.slug || s.course_id;
+                return `
+                  <div class="group relative flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 sm:px-7 sm:py-5 transition-colors hover:bg-[#F7F7F4]">
+                    <div class="flex items-start sm:items-center gap-4 sm:gap-6 min-w-0">
+                      <div class="shrink-0 text-left sm:text-center w-16">
+                        <span class="font-mono text-base font-extrabold text-[#081C2C] block">
+                          ${escapeHtml(s.regulation_year)}
+                        </span>
+                        <span class="font-mono text-[10px] uppercase tracking-wider text-[#667085] block">
+                          CBCS
+                        </span>
+                      </div>
+                      <div class="hidden sm:block h-9 w-px bg-[#D9DEE5]"></div>
+                      <div class="min-w-0">
+                        <h2 class="truncate font-sans text-base sm:text-lg font-bold text-[#081C2C]">
+                          <a href="/colleges/${cSlug}/courses/${courseSlug}/syllabus" class="hover:text-[#2563EB]">
+                            ${escapeHtml(s.title)}
+                          </a>
+                        </h2>
+                        <div class="mt-1 flex flex-wrap items-center gap-2 font-mono text-xs text-[#667085]">
+                          <span class="font-bold text-[#081C2C]">${escapeHtml(course?.name || course?.short_name || "Course")}</span>
+                          <span>·</span>
+                          <span>${s.semester ? `Semester ${s.semester}` : `${course?.duration_semesters || 6} Semesters`}</span>
+                          <span>·</span>
+                          <span>${escapeHtml(s.regulation_year)}</span>
+                          ${s.file_size ? `<span>·</span><span class="font-medium text-[#4B5563]">${escapeHtml(s.file_size)}</span>` : ""}
+                        </div>
+                      </div>
+                    </div>
+                    <div class="flex items-center gap-2.5 self-end sm:self-center shrink-0">
+                      <a href="/colleges/${cSlug}/courses/${courseSlug}/syllabus" class="inline-flex items-center gap-1.5 rounded-lg bg-[#081C2C] px-3.5 py-1.5 font-mono text-xs font-bold text-white shadow-2xs hover:bg-[#2563EB] transition-colors">
+                        <span>VIEW →</span>
+                      </a>
+                    </div>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          ` : `
+            <!-- Question Bank Standard EmptyState -->
+            <div class="rounded-2xl border border-dashed border-[#D9DEE5] bg-white p-12 text-center">
+              <h2 class="text-xl font-bold text-[#081C2C]">No course syllabi found for ${escapeHtml(colName)}</h2>
+              <p class="mt-2 text-sm text-[#4B5563] max-w-md mx-auto">
+                No official curriculum documents have been catalogued for this college yet.
+              </p>
+              <div class="mt-6 flex justify-center gap-3">
+                <a href="/syllabus/upload?college=${cSlug}" class="rounded-xl bg-[#081C2C] px-5 py-2.5 font-mono text-xs font-bold text-white hover:bg-[#2563EB] transition-colors shadow-2xs">
+                  Upload Missing Syllabus
+                </a>
+              </div>
+            </div>
+          `}
+        </main>
+        ${renderSiteFooter()}
+      `,
+      cssTag,
+      scriptTag,
+    });
+    writePage(`colleges/${cSlug}/syllabus`, colSyllabusHtml);
+    sitemapUrls.push({
+      loc: `${SITE_URL}/colleges/${cSlug}/syllabus`,
+      priority: "0.8",
+      changefreq: "weekly"
+    });
+  });
+
+  // 3. Individual Course Syllabus Pages (/colleges/:collegeSlug/courses/:courseSlug/syllabus)
+  rawCourses.forEach(c => {
+    const col = rawColleges.find(cl => cl.id === c.college_id);
+    if (!col) return;
+    const colSlug = col.slug;
+    const colName = col.name;
+    const courseCode = c.short_name || c.slug.toUpperCase();
+    const courseSyllabusUrl = `${SITE_URL}/colleges/${colSlug}/courses/${c.slug}/syllabus`;
+    const canonicalCourseUrl = `${SITE_URL}/colleges/${colSlug}/courses/${c.slug}`;
+    const courseSyllabi = rawSyllabi.filter(
+      s => (s.college_id === col.id || s.colleges?.slug === colSlug) && (s.course_id === c.id || s.courses?.slug === c.slug)
+    );
+    const activeSyllabus = courseSyllabi[0];
+
+    const syllabusItemJsonLd = {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "Course",
+          "@id": `${courseSyllabusUrl}#course`,
+          "name": c.name,
+          "courseCode": courseCode,
+          "description": c.description || `Official academic curriculum for ${c.name} at ${colName}.`,
+          "provider": {
+            "@type": "CollegeOrUniversity",
+            "name": colName
+          },
+          "educationalCredentialAwarded": `${courseCode} Degree`,
+          "occupationalCredentialAwarded": `${courseCode} Qualification`
+        },
+        ...(activeSyllabus ? [
+          {
+            "@type": ["DigitalDocument", "LearningResource"],
+            "@id": `${courseSyllabusUrl}#document`,
+            "name": activeSyllabus.title,
+            "description": activeSyllabus.description || `Official CBCS syllabus document for ${c.name}.`,
+            "encodingFormat": "application/pdf",
+            "url": activeSyllabus.file_url,
+            "isAccessibleForFree": true,
+            "inLanguage": "en",
+            "about": c.name
+          }
+        ] : []),
+        {
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            { "@type": "ListItem", "position": 1, "name": "Home", "item": `${SITE_URL}/` },
+            { "@type": "ListItem", "position": 2, "name": "Colleges", "item": `${SITE_URL}/colleges` },
+            { "@type": "ListItem", "position": 3, "name": col.short_name || colName, "item": `${SITE_URL}/colleges/${colSlug}` },
+            { "@type": "ListItem", "position": 4, "name": c.name, "item": canonicalCourseUrl },
+            { "@type": "ListItem", "position": 5, "name": "Syllabus", "item": courseSyllabusUrl }
+          ]
+        }
+      ]
+    };
+
+    const courseSyllabusHtml = renderHtmlPage({
+      title: `${c.name} (${courseCode}) Official CBCS Syllabus | ${colName} | MPC Questions`,
+      description: `Download official CBCS/NEP syllabus for ${c.name} (${courseCode}) at ${colName}. View semester subjects, credits, regulations, and course curriculum.`,
+      canonicalUrl: courseSyllabusUrl,
+      jsonLd: syllabusItemJsonLd,
+      bodyContent: `
+        ${renderSiteHeader()}
+        <main class="py-10 sm:py-14 max-w-6xl mx-auto px-4 sm:px-6">
+          <nav class="flex items-center gap-2 text-xs font-mono text-[#667085] mb-6" aria-label="Breadcrumb">
+            <a href="/" class="hover:text-[#2563EB]">HOME</a>
+            <span>/</span>
+            <a href="/colleges" class="hover:text-[#2563EB]">COLLEGES</a>
+            <span>/</span>
+            <a href="/colleges/${colSlug}" class="hover:text-[#2563EB] uppercase">${escapeHtml(col.short_name || colName)}</a>
+            <span>/</span>
+            <a href="${canonicalCourseUrl}" class="hover:text-[#2563EB] uppercase">${escapeHtml(courseCode)}</a>
+            <span>/</span>
+            <span class="font-bold text-[#081C2C]">SYLLABUS</span>
+          </nav>
+
+          <div class="border-b border-[#D9DEE5] pb-8 mb-8">
+            <div class="flex flex-wrap items-center gap-2 mb-3">
+              <span class="rounded-full bg-blue-50 border border-blue-200 px-3 py-1 font-mono text-xs font-bold text-[#2563EB]">
+                ${escapeHtml(activeSyllabus ? `REGULATION ${activeSyllabus.regulation_year}` : "CBCS / NEP CURRICULUM")}
+              </span>
+              <span class="rounded-full bg-[#F1F3F5] px-3 py-1 font-mono text-xs text-[#667085]">
+                ${c.duration_semesters || 6} SEMESTERS
+              </span>
+            </div>
+            <h1 class="text-3xl sm:text-4xl font-extrabold text-[#081C2C] tracking-tight">
+              ${escapeHtml(c.name)} Syllabus
+            </h1>
+            <p class="mt-2 text-lg font-bold text-[#2563EB] font-mono">
+              ${escapeHtml(courseCode)} • ${escapeHtml(colName)}
+            </p>
+            <p class="mt-3 text-base text-[#4B5563] max-w-3xl leading-relaxed">
+              ${escapeHtml(c.description || `Official curriculum, semester paper roadmap, and prescribed marks scheme for ${c.name} at ${colName}.`)}
+            </p>
+
+            <!-- Action Buttons -->
+            <div class="mt-6 flex flex-wrap items-center gap-3">
+              ${activeSyllabus ? `
+                <a href="${activeSyllabus.file_url}" download class="rounded-xl bg-[#081C2C] px-5 py-2.5 font-mono text-xs font-bold text-white hover:bg-[#2563EB] transition-colors shadow-2xs">
+                  DOWNLOAD OFFICIAL PDF (${escapeHtml(activeSyllabus.file_size || "Document")}) →
+                </a>
+              ` : `
+                <a href="/syllabus/upload?college=${colSlug}&course=${c.slug}" class="rounded-xl bg-[#2563EB] px-5 py-2.5 font-mono text-xs font-bold text-white hover:bg-blue-700 transition-colors shadow-2xs">
+                  + UPLOAD SYLLABUS PDF →
+                </a>
+              `}
+              <a href="${canonicalCourseUrl}" class="rounded-xl border border-[#D9DEE5] bg-white px-4 py-2.5 font-mono text-xs font-bold text-[#081C2C] hover:bg-[#F1F3F5] transition-colors">
+                BROWSE QUESTION PAPERS
+              </a>
+            </div>
+          </div>
+
+          ${activeSyllabus ? `
+            <div class="bg-white rounded-2xl border border-[#D9DEE5] p-6 shadow-2xs mb-8">
+              <h2 class="text-xl font-bold text-[#081C2C] mb-4">${escapeHtml(activeSyllabus.title)}</h2>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs font-mono">
+                <div class="p-3 bg-[#F7F7F4] rounded-xl border border-[#D9DEE5]">
+                  <span class="text-[#667085] block">Regulation Year</span>
+                  <span class="font-bold text-[#081C2C] text-sm mt-0.5 block">${escapeHtml(activeSyllabus.regulation_year)}</span>
+                </div>
+                <div class="p-3 bg-[#F7F7F4] rounded-xl border border-[#D9DEE5]">
+                  <span class="text-[#667085] block">Duration</span>
+                  <span class="font-bold text-[#081C2C] text-sm mt-0.5 block">${c.duration_semesters || 6} Semesters</span>
+                </div>
+                <div class="p-3 bg-[#F7F7F4] rounded-xl border border-[#D9DEE5]">
+                  <span class="text-[#667085] block">Status</span>
+                  <span class="font-bold text-emerald-600 text-sm mt-0.5 block">Verified Official</span>
+                </div>
+                <div class="p-3 bg-[#F7F7F4] rounded-xl border border-[#D9DEE5]">
+                  <span class="text-[#667085] block">File Size</span>
+                  <span class="font-bold text-[#081C2C] text-sm mt-0.5 block">${escapeHtml(activeSyllabus.file_size || "PDF")}</span>
+                </div>
+              </div>
+              ${activeSyllabus.description ? `
+                <p class="mt-4 text-sm text-[#4B5563] leading-relaxed border-t border-[#F1F3F5] pt-4">
+                  ${escapeHtml(activeSyllabus.description)}
+                </p>
+              ` : ""}
+            </div>
+          ` : `
+            <div class="bg-white rounded-2xl border border-dashed border-[#D9DEE5] p-8 text-center max-w-2xl mx-auto my-8">
+              <div class="w-12 h-12 mx-auto rounded-full bg-blue-50 text-[#2563EB] flex items-center justify-center mb-4">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 13h6m-3-3v6m5 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+              </div>
+              <h3 class="text-lg font-bold text-[#081C2C]">No Syllabus Uploaded Yet for ${escapeHtml(c.name)}</h3>
+              <p class="mt-2 text-xs sm:text-sm text-[#667085] leading-relaxed">
+                The official curriculum document for this program under ${escapeHtml(colName)} has not been added to the public repository yet. Have a copy? Upload it to help other students!
+              </p>
+              <div class="mt-6 flex flex-wrap justify-center gap-3">
+                <a href="/syllabus/upload?college=${colSlug}&course=${c.slug}" class="rounded-xl bg-[#2563EB] px-4 py-2 font-mono text-xs font-bold text-white hover:bg-blue-700 transition-colors shadow-2xs">
+                  + Upload Syllabus for ${escapeHtml(courseCode)}
+                </a>
+                <a href="${canonicalCourseUrl}" class="rounded-xl border border-[#D9DEE5] bg-white px-4 py-2 font-mono text-xs font-bold text-[#081C2C] hover:bg-[#F1F3F5] transition-colors">
+                  View Question Papers →
+                </a>
+              </div>
+            </div>
+          `}
+        </main>
+        ${renderSiteFooter()}
+      `,
+      cssTag,
+      scriptTag,
+    });
+
+    writePage(`colleges/${colSlug}/courses/${c.slug}/syllabus`, courseSyllabusHtml);
+    sitemapUrls.push({
+      loc: courseSyllabusUrl,
+      priority: "0.8",
+      changefreq: "weekly"
+    });
+
+    // Also support direct course syllabus legacy alias: /courses/:courseSlug/syllabus
+    const legacySyllabusHtml = renderHtmlPage({
+      title: `${c.name} Syllabus | ${colName} | MPC Questions`,
+      description: `Official CBCS syllabus for ${c.name}.`,
+      canonicalUrl: courseSyllabusUrl,
+      metaRefresh: `0; url=/colleges/${colSlug}/courses/${c.slug}/syllabus`,
+      bodyContent: `
+        ${renderSiteHeader()}
+        <main class="py-16 text-center max-w-xl mx-auto px-4">
+          <h1 class="text-2xl font-bold text-[#081C2C]">Redirecting to official syllabus...</h1>
+          <p class="text-sm text-[#667085] mt-2">
+            Viewing <a href="/colleges/${colSlug}/courses/${c.slug}/syllabus" class="text-[#2563EB] underline font-bold">${escapeHtml(c.name)} Syllabus</a>
+          </p>
+        </main>
+        ${renderSiteFooter()}
+      `,
+      cssTag,
+      scriptTag,
+    });
+    writePage(`courses/${c.slug}/syllabus`, legacySyllabusHtml);
+  });
 
   // 10. Generate Prerendered HTML for /about
   console.log("[SSG] Prerendering /about...");
@@ -1915,6 +3025,45 @@ async function main() {
     scriptTag,
   });
   writePage("upload", uploadHtml);
+
+  // 13.1. Generate Prerendered HTML for /syllabus/upload
+  console.log("[SSG] Prerendering /syllabus/upload...");
+  const syllabusUploadHtml = renderHtmlPage({
+    title: "Upload Course Syllabus | MPC Questions",
+    description: "Contribute official CBCS and NEP course syllabi, curriculum documents, and semester subject schemes to the archive.",
+    canonicalUrl: `${SITE_URL}/syllabus/upload`,
+    bodyContent: `
+      ${renderSiteHeader()}
+      <main class="py-10 sm:py-14 max-w-4xl mx-auto px-4 sm:px-6">
+        <nav class="flex items-center gap-2 text-xs font-mono text-[#667085] mb-6" aria-label="Breadcrumb">
+          <a href="/" class="hover:text-[#2563EB]">HOME</a>
+          <span>/</span>
+          <a href="/syllabus" class="hover:text-[#2563EB]">ACADEMIC SYLLABUS</a>
+          <span>/</span>
+          <span class="font-bold text-[#081C2C]">UPLOAD SYLLABUS</span>
+        </nav>
+        <div class="border-b border-[#D9DEE5] pb-6 mb-8">
+          <span class="inline-block rounded-full bg-blue-50 border border-blue-200 px-3 py-1 font-mono text-xs font-bold text-[#2563EB] mb-3">
+            OFFICIAL CURRICULUM UPLOAD
+          </span>
+          <h1 class="text-3xl sm:text-4xl font-extrabold text-[#081C2C] tracking-tight">
+            Upload Course Syllabus
+          </h1>
+          <p class="mt-3 text-base text-[#4B5563] leading-relaxed">
+            Contribute official CBCS and NEP curriculum documents, semester structures, and prescribed syllabi for your college.
+          </p>
+        </div>
+
+        <div class="bg-white p-8 rounded-2xl border border-[#D9DEE5] text-center">
+          <p class="text-sm text-[#4B5563]">Loading syllabus upload wizard...</p>
+        </div>
+      </main>
+      ${renderSiteFooter()}
+    `,
+    cssTag,
+    scriptTag,
+  });
+  writePage("syllabus/upload", syllabusUploadHtml);
 
   // 14. Generate Prerendered HTML for /privacy and /terms
   console.log("[SSG] Prerendering /privacy and /terms...");
@@ -2132,8 +3281,8 @@ async function main() {
         "@id": `${SITE_URL}/#website`,
         url: `${SITE_URL}/`,
         name: "MPC Questions",
-        alternateName: "MPC Questions",
-        description: "Student-built archive of previous-year question papers for MPC Autonomous College, Baripada."
+        alternateName: ["MPCQuestions", "MPC Questions Baripada", "mpcquestions.com", "mpc questions"],
+        description: "Student-built academic archive of previous-year question papers and CBCS syllabi across Odisha colleges."
       },
       {
         "@type": "Organization",
@@ -2147,9 +3296,9 @@ async function main() {
   };
 
   const updatedIndexHtml = renderHtmlPage({
-    title: "MPC Questions | Previous Year Papers | MPC Autonomous College",
-    ogTitle: "MPC Questions: Previous Year Question Papers | MPC Autonomous College, Baripada",
-    description: "Find previous-year question papers from MPC Autonomous College, Baripada. Search by course, semester, subject, year, and exam type.",
+    title: "MPC Questions: Previous Year Question Papers & CBCS Syllabi",
+    ogTitle: "MPC Questions: Previous Year Question Papers & CBCS Syllabi",
+    description: "Download free previous year question papers & official CBCS syllabus PDFs for MPC Autonomous College, NC Autonomous College, and colleges across Odisha.",
     canonicalUrl: `${SITE_URL}/`,
     jsonLd: homeJsonLd,
     bodyContent: homeBodyContent,

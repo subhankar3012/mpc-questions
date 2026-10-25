@@ -58,4 +58,12 @@ __pycache__/
 *.sql
 !supabase/migrations/*.sql
 *.txt
+!public/robots.txt
+!public/ads.txt
 *.py
+remotion-studio/
+downloaded_questions/
+baripada_mayurbhanj_creator_outreach.csv
+extracted_filo_papers.json
+filo_data_response.json
+sample_exam_filo.json

@@ -47,7 +47,7 @@ export const DEFAULT_DIALOGUES: string[] = [
   "Zerox dukan wale bhaiya ko ₹200 khushi-khushi de aate ho, toh semester bachane wali website ko ek cutting chai bhi nahi? ☕",
   "Raat ke 2 baje PYQ dhoondne ka dard sirf ek MPCian samajh sakta hai! Back lagne se bache ho toh thoda karz juniors ke naam chukao! 😉",
   "1 plate Baripada roll se bhi kam me poore saal ka Cloudflare R2 server chalta hai!",
-  "No ads, no paywalls, forever free for Baripada students. Bas server zinda rakhne me madad karo!",
+  "100% open-access, no paywalls, forever free for students. Bas server zinda rakhne me madad karo!",
 ];
 
 const DEFAULT_SETTINGS: DonationSettings = {
@@ -59,7 +59,7 @@ const DEFAULT_SETTINGS: DonationSettings = {
   preset_amounts: [30, 50, 100, 200, 500],
   headline: "Help Keep MPC Questions Running",
   tagline:
-    "MPC Questions is a 100% free, community-funded repository for students of MPC Autonomous College, Baripada. Zero ads, zero paywalls.",
+    "MPC Questions is an open-access, community-supported academic repository for college students across Odisha. Zero paywalls, 100% accessible to all.",
   dialogues: DEFAULT_DIALOGUES,
   is_active: true,
 };

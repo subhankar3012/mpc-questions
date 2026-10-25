@@ -172,38 +172,70 @@ export { DOC_CONTENT_ENHANCEMENTS, DOC_SLUG_REDIRECTS, STATIC_DOC_SECTIONS };
  */
 export async function getPublicDocSectionsWithDocs(): Promise<DocSection[]> {
   try {
-    const { data: sections, error: secErr } = await supabase
+    const { data: dbSections, error: secErr } = await supabase
       .from("doc_sections")
       .select("id, title, slug, description, sort_order, status")
       .eq("status", "published")
       .order("sort_order", { ascending: true });
 
-    if (secErr || !sections || sections.length === 0) {
-      console.warn("[DocService] getPublicDocSectionsWithDocs using fallback:", secErr);
-      return STATIC_DOC_SECTIONS;
-    }
-
-    const { data: docs, error: docErr } = await supabase
+    const { data: dbDocs, error: docErr } = await supabase
       .from("docs")
       .select("id, section_id, title, slug, description, status, sort_order, published_at, updated_at")
       .eq("status", "published")
       .order("sort_order", { ascending: true });
 
-    if (docErr || !docs || docs.length === 0) {
-      console.warn("[DocService] getPublicDocs using fallback:", docErr);
+    if (secErr || !dbSections || dbSections.length === 0) {
+      console.warn("[DocService] getPublicDocSectionsWithDocs using fallback:", secErr);
       return STATIC_DOC_SECTIONS;
     }
 
-    const docsBySection: Record<string, DocSummary[]> = {};
-    for (const d of docs) {
-      if (!docsBySection[d.section_id]) docsBySection[d.section_id] = [];
-      docsBySection[d.section_id].push(d as DocSummary);
+    const dbDocsBySectionId: Record<string, DocSummary[]> = {};
+    if (dbDocs) {
+      for (const d of dbDocs) {
+        if (!dbDocsBySectionId[d.section_id]) dbDocsBySectionId[d.section_id] = [];
+        dbDocsBySectionId[d.section_id].push(d as DocSummary);
+      }
     }
 
-    return sections.map((s) => ({
-      ...s,
-      docs: docsBySection[s.id] || [],
-    }));
+    // Merge static sections & DB sections so static sections and docs are never lost
+    const mergedSectionsMap = new Map<string, DocSection>();
+
+    // 1. Initialize with all STATIC_DOC_SECTIONS
+    for (const staticSec of STATIC_DOC_SECTIONS) {
+      mergedSectionsMap.set(staticSec.slug, {
+        ...staticSec,
+        docs: [...(staticSec.docs || [])],
+      });
+    }
+
+    // 2. Merge DB sections on top
+    for (const dbSec of dbSections) {
+      const existing = mergedSectionsMap.get(dbSec.slug);
+      const dbDocsForSec = dbDocsBySectionId[dbSec.id] || [];
+
+      if (existing) {
+        const docMap = new Map<string, DocSummary>();
+        for (const sd of existing.docs || []) {
+          docMap.set(sd.slug, sd);
+        }
+        for (const dd of dbDocsForSec) {
+          docMap.set(dd.slug, dd);
+        }
+        mergedSectionsMap.set(dbSec.slug, {
+          ...existing,
+          ...dbSec,
+          id: dbSec.id || existing.id,
+          docs: Array.from(docMap.values()).sort((a, b) => a.sort_order - b.sort_order),
+        });
+      } else {
+        mergedSectionsMap.set(dbSec.slug, {
+          ...dbSec,
+          docs: dbDocsForSec,
+        });
+      }
+    }
+
+    return Array.from(mergedSectionsMap.values()).sort((a, b) => a.sort_order - b.sort_order);
   } catch (err) {
     console.warn("[DocService] getPublicDocSectionsWithDocs exception, using fallback:", err);
     return STATIC_DOC_SECTIONS;
@@ -238,7 +270,11 @@ export async function getPublicDocBySlug(
   }
 
   const allSections = await getPublicDocSectionsWithDocs();
-  const currentSection = allSections.find((s) => s.slug === sectionSlug) || null;
+  let currentSection = allSections.find((s) => s.slug === sectionSlug) || null;
+
+  if (!currentSection) {
+    currentSection = STATIC_DOC_SECTIONS.find((s) => s.slug === sectionSlug) || null;
+  }
 
   if (!currentSection) {
     return { doc: null, section: null, prevDoc: null, nextDoc: null, allSections };
@@ -264,18 +300,25 @@ export async function getPublicDocBySlug(
   // Fallback to static catalog if Supabase didn't return the row
   if (!docData) {
     const fallbackSummary = currentSection.docs?.find((d) => d.slug === docSlug);
-    if (fallbackSummary) {
+    if (fallbackSummary || DOC_CONTENT_ENHANCEMENTS[docSlug]) {
       docData = {
-        id: fallbackSummary.id,
+        id: fallbackSummary?.id || `static-${docSlug}`,
         section_id: currentSection.id,
-        title: fallbackSummary.title,
-        slug: fallbackSummary.slug,
-        description: fallbackSummary.description,
+        title: fallbackSummary?.title || docSlug.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()),
+        slug: docSlug,
+        description: fallbackSummary?.description || "",
         content: DOC_CONTENT_ENHANCEMENTS[docSlug] || [],
         status: "published",
-        sort_order: fallbackSummary.sort_order,
-        updated_at: fallbackSummary.updated_at,
+        sort_order: fallbackSummary?.sort_order || 1,
+        updated_at: fallbackSummary?.updated_at || new Date().toISOString(),
       };
+    }
+  }
+
+  // If docData was returned by DB without content or with empty array, fallback to enhancements
+  if (docData && (!docData.content || (Array.isArray(docData.content) && docData.content.length === 0))) {
+    if (DOC_CONTENT_ENHANCEMENTS[docSlug]) {
+      docData.content = DOC_CONTENT_ENHANCEMENTS[docSlug];
     }
   }
 

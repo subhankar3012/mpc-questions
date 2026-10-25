@@ -34,10 +34,16 @@ type Props = {
   degreeTypes?: CourseType[];
   streams?: SubjectType[];
   courses: Course[];
-  subjects: Subject[];
-  examTypes: string[];
+  subjects?: Subject[];
+  examTypes?: string[];
   years: number[];
   totalPapersCount?: number;
+  itemLabel?: string;
+  itemLabelSingular?: string;
+  hideSemester?: boolean;
+  hideSubject?: boolean;
+  hideExamType?: boolean;
+  title?: string;
 };
 
 export function FilterBar({
@@ -47,13 +53,21 @@ export function FilterBar({
   degreeTypes = [],
   streams = [],
   courses,
-  subjects,
-  examTypes,
+  subjects = [],
+  examTypes = [],
   years,
   totalPapersCount,
+  itemLabel = "question papers",
+  itemLabelSingular = "question paper",
+  hideSemester = false,
+  hideSubject = false,
+  hideExamType = false,
+  title,
 }: Props) {
   const [localValues, setLocalValues] = useState<FilterValues>(values);
   const [mobileSheet, setMobileSheet] = useState(false);
+
+  const isSyllabus = hideSemester && hideSubject && hideExamType;
 
   useEffect(() => {
     setLocalValues(values);
@@ -198,7 +212,14 @@ export function FilterBar({
   ];
 
   const renderDropdowns = () => (
-    <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-4 xl:grid-cols-8">
+    <div
+      className={cn(
+        "grid grid-cols-1 gap-2.5",
+        isSyllabus
+          ? "sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5"
+          : "sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-4 xl:grid-cols-8"
+      )}
+    >
       {/* 1. College (Root of academic tree) */}
       <SelectDropdown
         label="College"
@@ -271,43 +292,49 @@ export function FilterBar({
         searchable
       />
 
-      {/* 5. Semester (Child of Course) */}
-      <SelectDropdown
-        label="Semester"
-        value={localValues.semester}
-        options={semesterOptions}
-        onChange={(v) => handleFilterChange({ semester: v, subject: "" })}
-        clearable
-      />
+      {/* 5. Semester (Child of Course) - Omitted for Syllabus */}
+      {!hideSemester && (
+        <SelectDropdown
+          label="Semester"
+          value={localValues.semester}
+          options={semesterOptions}
+          onChange={(v) => handleFilterChange({ semester: v, subject: "" })}
+          clearable
+        />
+      )}
 
-      {/* 6. Subject / Paper (Child of Course + Semester) */}
-      <SelectDropdown
-        label="Subject / Paper"
-        value={localValues.subject}
-        options={subjectOptions}
-        onChange={(v) => handleFilterChange({ subject: v })}
-        disabled={false}
-        clearable
-        searchable
-      />
+      {/* 6. Subject / Paper (Child of Course + Semester) - Omitted for Syllabus */}
+      {!hideSubject && (
+        <SelectDropdown
+          label="Subject / Paper"
+          value={localValues.subject}
+          options={subjectOptions}
+          onChange={(v) => handleFilterChange({ subject: v })}
+          disabled={false}
+          clearable
+          searchable
+        />
+      )}
 
       {/* 7. Year */}
       <SelectDropdown
-        label="Year"
+        label={isSyllabus ? "Regulation Year" : "Year"}
         value={localValues.year}
         options={yearOptions}
         onChange={(v) => handleFilterChange({ year: v })}
         clearable
       />
 
-      {/* 8. Exam Type */}
-      <SelectDropdown
-        label="Exam Type"
-        value={localValues.examType}
-        options={examTypeOptions}
-        onChange={(v) => handleFilterChange({ examType: v })}
-        clearable
-      />
+      {/* 8. Exam Type - Omitted for Syllabus */}
+      {!hideExamType && (
+        <SelectDropdown
+          label="Exam Type"
+          value={localValues.examType}
+          options={examTypeOptions}
+          onChange={(v) => handleFilterChange({ examType: v })}
+          clearable
+        />
+      )}
     </div>
   );
 
@@ -350,11 +377,11 @@ export function FilterBar({
             {activeCount > 0 ? (
               <span className="font-medium text-navy">
                 {activeCount} filter{activeCount > 1 ? "s" : ""} active
-                {totalPapersCount !== undefined ? ` • ${totalPapersCount} question paper${totalPapersCount === 1 ? "" : "s"} found` : ""}
+                {totalPapersCount !== undefined ? ` • ${totalPapersCount} ${totalPapersCount === 1 ? itemLabelSingular : itemLabel} found` : ""}
               </span>
             ) : (
               <span>
-                {totalPapersCount !== undefined ? `All ${totalPapersCount} question papers shown` : "All question papers shown"}
+                {totalPapersCount !== undefined ? `All ${totalPapersCount} ${itemLabel} shown` : `All ${itemLabel} shown`}
               </span>
             )}
           </div>
@@ -406,7 +433,7 @@ export function FilterBar({
               <div className="mb-4 flex items-center justify-between border-b border-line pb-3">
                 <div className="flex items-center gap-2">
                   <SlidersHorizontal className="h-4 w-4 text-academic-blue" />
-                  <h3 className="text-sm font-bold text-navy">Filter Question Papers</h3>
+                  <h3 className="text-sm font-bold text-navy">{title || (isSyllabus ? "Filter Syllabi" : "Filter Question Papers")}</h3>
                 </div>
                 <button
                   type="button"

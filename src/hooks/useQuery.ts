@@ -33,5 +33,5 @@ export function useQuery<T>(fn: () => Promise<T>, deps: unknown[] = []) {
   }, [...deps, version, attempt]);
 
   const retry = useCallback(() => setAttempt((a) => a + 1), []);
-  return { ...state, retry };
+  return { ...state, retry, refetch: retry };
 }

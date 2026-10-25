@@ -8,6 +8,7 @@ import {
   Loader2,
   Plus,
   RefreshCw,
+  Trash2,
   UploadCloud,
   X,
 } from "lucide-react";
@@ -16,9 +17,9 @@ import { fileSize } from "@/lib/format";
 import type { ManagedPageItem } from "@/services/imageUploadPipeline";
 import { cn } from "@/utils/cn";
 
-export const ACCEPTED_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp", "image/jpg"];
-export const MAX_IMAGE_MB = 10;
-export const MAX_TOTAL_MB = 50;
+const ACCEPTED_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp", "image/jpg"];
+const MAX_IMAGE_MB = 10;
+const MAX_TOTAL_MB = 50;
 
 type Props = {
   pages: ManagedPageItem[];
@@ -27,6 +28,7 @@ type Props = {
   onMovePage: (from: number, to: number) => void;
   onRetryPage?: (index: number) => void;
   onPreviewPage?: (index: number) => void;
+  onClearAll?: () => void;
   error?: string;
   isProcessing?: boolean;
 };
@@ -38,6 +40,7 @@ export function UploadDropzone({
   onMovePage,
   onRetryPage,
   onPreviewPage,
+  onClearAll,
   error,
   isProcessing = false,
 }: Props) {
@@ -97,7 +100,7 @@ export function UploadDropzone({
   const errorCount = pages.filter((p) => p.status === "error").length;
 
   return (
-    <div className="space-y-4">
+    <div className="w-full flex flex-col">
       <input
         ref={inputRef}
         type="file"
@@ -113,249 +116,274 @@ export function UploadDropzone({
         }}
       />
 
-      {pages.length === 0 ? (
-        /* Empty Dropzone matching MPC Archive standards */
-        <div
-          role="button"
-          tabIndex={0}
-          onClick={() => inputRef.current?.click()}
-          onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && inputRef.current?.click()}
-          onDragOver={(e) => {
-            e.preventDefault();
-            setIsDragOver(true);
-          }}
-          onDragLeave={() => setIsDragOver(false)}
-          onDrop={handleDrop}
-          className={cn(
-            "group relative flex flex-col items-center justify-center rounded-2xl border-2 border-dashed p-8 text-center transition-all duration-150 cursor-pointer bg-white",
-            isDragOver
-              ? "border-[#2563EB] bg-blue-50/50"
-              : displayedError
-                ? "border-red-400 bg-red-50/20"
-                : "border-[#D9DEE5] hover:border-[#2563EB] hover:bg-[#F7F7F4]"
-          )}
-        >
-          <div className="grid h-14 w-14 place-items-center rounded-2xl bg-blue-50 text-[#2563EB] transition-transform duration-200 group-hover:scale-110 shadow-2xs">
-            <UploadCloud className="h-7 w-7" />
-          </div>
-
-          <p className="mt-4 text-base font-bold text-[#081C2C]">
-            Select or drag question paper pages
-          </p>
-          <p className="mt-1 text-xs text-[#667085] max-w-sm">
-            High-clarity camera photos or scans. Each page is inspected, optimized to WebP, and stored directly in Cloudflare R2.
-          </p>
-
-          <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
-            <span className="inline-flex items-center rounded-md border border-[#D9DEE5] bg-[#F7F7F4] px-2.5 py-1 text-[11px] font-mono text-[#667085]">
-              JPG, JPEG, PNG, WEBP
-            </span>
-            <span className="inline-flex items-center rounded-md border border-[#D9DEE5] bg-[#F7F7F4] px-2.5 py-1 text-[11px] font-mono text-[#667085]">
-              Up to 10MB per page
-            </span>
-            <span className="inline-flex items-center rounded-md border border-[#D9DEE5] bg-[#F7F7F4] px-2.5 py-1 text-[11px] font-mono text-[#667085]">
-              Max 12 pages
-            </span>
-          </div>
-        </div>
-      ) : (
-        /* Image Previews & Page Order Management with R2 Pipeline Status */
-        <div className="rounded-2xl border border-[#D9DEE5] bg-white p-5 shadow-2xs space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#D9DEE5] pb-3">
-            <div>
-              <div className="flex items-center gap-2.5">
-                <p className="text-sm font-bold text-[#081C2C]">
-                  Ordered Pages ({pages.length})
-                </p>
-                {/* Pipeline Summary Status Badge */}
-                {pendingCount > 0 ? (
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-blue-50 px-2.5 py-0.5 font-mono text-[11px] font-bold text-[#2563EB]">
-                    <Loader2 className="h-3 w-3 animate-spin" />
-                    Processing {pendingCount} of {pages.length}...
-                  </span>
-                ) : errorCount > 0 ? (
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-red-50 px-2.5 py-0.5 font-mono text-[11px] font-bold text-red-600">
-                    <AlertCircle className="h-3 w-3" />
-                    {errorCount} upload error(s)
-                  </span>
-                ) : (
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-0.5 font-mono text-[11px] font-bold text-emerald-700">
-                    <CheckCircle2 className="h-3 w-3 text-emerald-600" />
-                    All {pages.length} pages ready in R2
-                  </span>
-                )}
+      {/* STRICT ZERO-LAYOUT-SHIFT CONTAINER: EXACTLY 260px IN BOTH EMPTY & ATTACHED STATES */}
+      <div className="h-[260px] w-full relative rounded-2xl overflow-hidden border border-[#D9DEE5] bg-white shadow-2xs">
+        {pages.length === 0 ? (
+          /* STATE A: Elevated Bento Drag & Drop Zone (100% Clickable Surface) */
+          <div
+            role="button"
+            tabIndex={0}
+            onClick={() => inputRef.current?.click()}
+            onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && inputRef.current?.click()}
+            onDragOver={(e) => {
+              e.preventDefault();
+              setIsDragOver(true);
+            }}
+            onDragLeave={() => setIsDragOver(false)}
+            onDrop={handleDrop}
+            className={cn(
+              "group h-full w-full flex flex-col items-center justify-center p-6 text-center transition-all duration-200 cursor-pointer select-none",
+              isDragOver
+                ? "bg-blue-50/70 ring-4 ring-blue-500/20"
+                : displayedError
+                ? "bg-red-50/20"
+                : "bg-white hover:bg-[#F7F7F4]/80"
+            )}
+          >
+            {/* 3D-styled Upload Icon Container */}
+            <div className="relative mb-3">
+              <div className="grid h-14 w-14 place-items-center rounded-2xl bg-gradient-to-b from-blue-50 to-blue-100 text-[#2563EB] border border-blue-200 shadow-sm transition-transform duration-200 group-hover:scale-110 group-hover:-translate-y-0.5">
+                <UploadCloud className="h-7 w-7 stroke-[2.2]" />
               </div>
-              <p className="text-xs text-[#667085] mt-1">
-                Drag or use arrows to adjust page sequence. Total size: {fileSize(totalSizeBytes)}.
-              </p>
+              <div className="absolute -bottom-1 -right-1 rounded-full bg-[#081C2C] p-1 text-white shadow-xs">
+                <Plus className="h-3 w-3 stroke-[3]" />
+              </div>
             </div>
 
-            <button
-              type="button"
-              onClick={() => inputRef.current?.click()}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#D9DEE5] bg-[#F7F7F4] px-3 py-1.5 text-xs font-bold text-[#081C2C] hover:bg-white hover:border-[#2563EB] transition-colors shadow-2xs cursor-pointer"
-            >
-              <Plus className="h-3.5 w-3.5 text-[#2563EB]" />
-              <span>Add More Pages</span>
-            </button>
+            <p className="text-base font-extrabold text-[#081C2C] tracking-tight">
+              Select or drag question paper pages
+            </p>
+            <p className="mt-1 text-xs text-[#667085] max-w-sm leading-relaxed">
+              Upload clear camera photos or scans. Pages are converted to WebP and securely stored in R2.
+            </p>
+
+            <div className="mt-3.5 flex flex-wrap items-center justify-center gap-1.5 font-mono text-[10px]">
+              <span className="inline-flex items-center gap-1 rounded-full border border-[#D9DEE5] bg-[#F7F7F4] px-2.5 py-0.5 font-medium text-[#4B5563]">
+                <span className="h-1.5 w-1.5 rounded-full bg-blue-600" />
+                JPG, PNG, WEBP
+              </span>
+              <span className="inline-flex items-center gap-1 rounded-full border border-[#D9DEE5] bg-[#F7F7F4] px-2.5 py-0.5 font-medium text-[#4B5563]">
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-600" />
+                Up to 10MB/page
+              </span>
+              <span className="inline-flex items-center gap-1 rounded-full border border-[#D9DEE5] bg-[#F7F7F4] px-2.5 py-0.5 font-medium text-[#4B5563]">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#081C2C]" />
+                Max 12 pages
+              </span>
+            </div>
+
+            <div className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-[#081C2C] px-4 py-2 font-mono text-xs font-bold text-white shadow-xs group-hover:bg-[#2563EB] transition-colors">
+              <span>BROWSE FROM DEVICE</span>
+            </div>
           </div>
+        ) : (
+          /* STATE B: In-Place Attached Gallery & Sequencing Dock (Locked 260px Height) */
+          <div className="h-full w-full flex flex-col justify-between bg-white">
+            {/* Top Bar: Pipeline Telemetry & Actions (Height 42px) */}
+            <div className="h-[42px] shrink-0 border-b border-[#D9DEE5] bg-[#F7F7F4] px-4 flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2 min-w-0">
+                <span className="rounded bg-[#081C2C] px-2 py-0.5 font-mono text-xs font-bold text-white tabular-nums">
+                  {pages.length} {pages.length === 1 ? "Page" : "Pages"}
+                </span>
 
-          {/* Grid of Pages */}
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
-            {pages.map((page, idx) => (
-              <div
-                key={page.id}
-                className={cn(
-                  "group relative flex flex-col rounded-xl border overflow-hidden shadow-2xs transition-all",
-                  page.status === "error"
-                    ? "border-red-300 bg-red-50/10"
-                    : page.status === "ready"
-                      ? "border-[#D9DEE5] bg-[#F7F7F4]"
-                      : "border-blue-200 bg-blue-50/10"
-                )}
-              >
-                {/* Page Number Badge */}
-                <div className="absolute top-2 left-2 z-10 rounded-md bg-[#081C2C]/90 px-2 py-0.5 font-mono text-[10px] font-bold text-white shadow">
-                  Page {idx + 1}
-                </div>
+                <span className="font-mono text-xs text-[#667085] hidden sm:inline tabular-nums">
+                  {fileSize(totalSizeBytes)}
+                </span>
 
-                {/* Delete Page Button */}
-                <button
-                  type="button"
-                  onClick={() => onRemovePage(idx)}
-                  className="absolute top-2 right-2 z-10 grid h-6 w-6 place-items-center rounded-md bg-white/90 text-red-600 hover:bg-red-600 hover:text-white shadow transition-colors cursor-pointer"
-                  title="Remove page"
-                >
-                  <X className="h-3.5 w-3.5" />
-                </button>
-
-                {/* Image Preview Thumbnail with Click to Inspect */}
-                <div
-                  onClick={() => onPreviewPage?.(idx)}
-                  className="relative aspect-[3/4] w-full bg-slate-200 overflow-hidden cursor-pointer group/thumb"
-                  title="Click to inspect page image"
-                >
-                  {page.previewUrl ? (
-                    <img
-                      src={page.previewUrl}
-                      alt={`Page ${idx + 1}`}
-                      className={cn(
-                        "h-full w-full object-cover transition-opacity duration-150 group-hover/thumb:scale-105 transition-transform duration-200",
-                        page.status === "ready" ? "opacity-100" : "opacity-75"
-                      )}
-                    />
-                  ) : (
-                    <div className="grid h-full place-items-center text-slate-400">
-                      <FileImage className="h-8 w-8" />
-                    </div>
-                  )}
-
-                  {/* Hover Quick-Inspect Badge */}
-                  <div className="absolute inset-0 bg-black/40 opacity-0 group-hover/thumb:opacity-100 flex flex-col items-center justify-center gap-1 text-white transition-opacity duration-150">
-                    <div className="rounded-full bg-black/60 p-2 shadow">
-                      <Eye className="h-4 w-4" />
-                    </div>
-                    <span className="font-mono text-[10px] font-bold uppercase tracking-wider">View Page</span>
-                  </div>
-
-                  {/* Real-time Status Overlay */}
-                  <div className="absolute inset-x-0 bottom-0 p-1.5 bg-gradient-to-t from-black/80 via-black/40 to-transparent">
-                    {page.status === "ready" && (
-                      <div className="flex items-center gap-1 font-mono text-[10px] font-bold text-emerald-300">
-                        <CheckCircle2 className="h-3 w-3 shrink-0" />
-                        <span className="truncate">R2 WebP Ready</span>
-                      </div>
-                    )}
-
-                    {page.status === "converting" && (
-                      <div className="flex items-center gap-1 font-mono text-[10px] font-bold text-amber-300">
-                        <Loader2 className="h-3 w-3 animate-spin shrink-0" />
-                        <span className="truncate">Converting to WebP</span>
-                      </div>
-                    )}
-
-                    {page.status === "uploading" && (
-                      <div className="flex items-center gap-1 font-mono text-[10px] font-bold text-sky-300">
-                        <Loader2 className="h-3 w-3 animate-spin shrink-0" />
-                        <span className="truncate">Uploading to R2</span>
-                      </div>
-                    )}
-
-                    {page.status === "inspecting" && (
-                      <div className="flex items-center gap-1 font-mono text-[10px] font-bold text-slate-200">
-                        <Loader2 className="h-3 w-3 animate-spin shrink-0" />
-                        <span className="truncate">Inspecting format</span>
-                      </div>
-                    )}
-
-                    {page.status === "error" && (
-                      <div className="flex items-center justify-between gap-1 font-mono text-[10px] font-bold text-red-300">
-                        <span className="truncate">Upload Error</span>
-                        {onRetryPage && (
-                          <button
-                            type="button"
-                            onClick={() => onRetryPage(idx)}
-                            className="inline-flex items-center gap-0.5 rounded bg-red-600 px-1.5 py-0.5 text-white hover:bg-red-700"
-                            title="Retry upload"
-                          >
-                            <RefreshCw className="h-2.5 w-2.5" />
-                            <span>Retry</span>
-                          </button>
-                        )}
-                      </div>
-                    )}
-                  </div>
-                </div>
-
-                {/* Card Footer: Metadata and Reorder Controls */}
-                <div className="flex items-center justify-between p-2 bg-white border-t border-[#D9DEE5]">
-                  <div className="min-w-0 pr-1">
-                    <p className="truncate font-mono text-[10px] text-[#081C2C] font-semibold">
-                      {page.isAlreadyWebp ? "Original WebP" : "Optimized WebP"}
-                    </p>
-                    <p className="truncate font-mono text-[9px] text-[#667085]">
-                      {fileSize(page.webpSize || page.originalSize)}
-                    </p>
-                  </div>
-                  <div className="flex items-center gap-0.5">
-                    <button
-                      type="button"
-                      disabled={idx === 0 || isProcessing}
-                      onClick={() => onMovePage(idx, idx - 1)}
-                      className="grid h-5 w-5 place-items-center rounded bg-[#F7F7F4] text-[#081C2C] hover:bg-[#D9DEE5] disabled:opacity-30 cursor-pointer"
-                      title="Move page earlier"
-                    >
-                      <ChevronLeft className="h-3 w-3" />
-                    </button>
-                    <button
-                      type="button"
-                      disabled={idx === pages.length - 1 || isProcessing}
-                      onClick={() => onMovePage(idx, idx + 1)}
-                      className="grid h-5 w-5 place-items-center rounded bg-[#F7F7F4] text-[#081C2C] hover:bg-[#D9DEE5] disabled:opacity-30 cursor-pointer"
-                      title="Move page later"
-                    >
-                      <ChevronRight className="h-3 w-3" />
-                    </button>
-                  </div>
-                </div>
-
-                {/* Show detailed error on card if error occurred */}
-                {page.status === "error" && page.errorMessage && (
-                  <div className="p-1.5 bg-red-50 border-t border-red-200 text-[10px] font-mono text-red-700 leading-tight">
-                    {page.errorMessage}
-                  </div>
+                {/* Pipeline Status Indicator */}
+                {pendingCount > 0 ? (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-blue-50 border border-blue-200 px-2 py-0.5 font-mono text-[10px] font-bold text-[#2563EB]">
+                    <Loader2 className="h-3 w-3 animate-spin" />
+                    <span>Processing {pendingCount}...</span>
+                  </span>
+                ) : errorCount > 0 ? (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-red-50 border border-red-200 px-2 py-0.5 font-mono text-[10px] font-bold text-red-600">
+                    <AlertCircle className="h-3 w-3" />
+                    <span>{errorCount} Error(s)</span>
+                  </span>
+                ) : (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200 px-2 py-0.5 font-mono text-[10px] font-bold text-emerald-700">
+                    <CheckCircle2 className="h-3 w-3 text-emerald-600" />
+                    <span>All Ready in R2</span>
+                  </span>
                 )}
               </div>
-            ))}
-          </div>
-        </div>
-      )}
 
-      {displayedError && (
-        <p className="text-xs font-semibold text-red-600 bg-red-50 p-2.5 rounded-lg border border-red-200">
-          {displayedError}
-        </p>
-      )}
+              {/* Action Buttons */}
+              <div className="flex items-center gap-1.5 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => inputRef.current?.click()}
+                  className="inline-flex items-center gap-1 rounded-lg border border-[#D9DEE5] bg-white px-2.5 py-1 font-mono text-xs font-bold text-[#081C2C] hover:bg-[#F1F3F5] hover:text-[#2563EB] transition-colors shadow-2xs cursor-pointer"
+                  title="Attach more pages to this paper"
+                >
+                  <Plus className="h-3 w-3 text-[#2563EB]" />
+                  <span>Add Page</span>
+                </button>
+
+                {onClearAll && (
+                  <button
+                    type="button"
+                    onClick={onClearAll}
+                    className="inline-flex items-center gap-1 rounded-lg border border-red-200 bg-red-50 px-2 py-1 font-mono text-xs font-bold text-red-600 hover:bg-red-100 transition-colors shadow-2xs cursor-pointer"
+                    title="Remove all pages and start over"
+                  >
+                    <Trash2 className="h-3 w-3" />
+                    <span className="hidden sm:inline">Clear</span>
+                  </button>
+                )}
+              </div>
+            </div>
+
+            {/* Middle: Horizontal Smooth Page Scroll Track (Height 178px) */}
+            <div className="h-[178px] flex-1 px-4 py-2.5 overflow-x-auto flex items-center gap-3 scrollbar-thin">
+              {pages.map((page, idx) => (
+                <div
+                  key={page.id}
+                  className={cn(
+                    "group relative w-[112px] h-[160px] shrink-0 rounded-xl border overflow-hidden bg-slate-100 flex flex-col justify-between shadow-2xs transition-all duration-150 hover:shadow-md",
+                    page.status === "error"
+                      ? "border-red-300 bg-red-50/20"
+                      : page.status === "ready"
+                      ? "border-[#D9DEE5] hover:border-[#2563EB]"
+                      : "border-blue-200 bg-blue-50/20"
+                  )}
+                >
+                  {/* Top Overlay: Page Index & Delete Button */}
+                  <div className="absolute top-1.5 inset-x-1.5 z-10 flex items-center justify-between pointer-events-auto">
+                    <span className="rounded bg-[#081C2C]/90 px-1.5 py-0.5 font-mono text-[9px] font-bold text-white shadow-xs">
+                      P{idx + 1}
+                    </span>
+
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onRemovePage(idx);
+                      }}
+                      className="grid h-5 w-5 place-items-center rounded bg-white/95 text-red-600 hover:bg-red-600 hover:text-white shadow-xs transition-colors cursor-pointer"
+                      title="Remove this page"
+                    >
+                      <X className="h-3 w-3" />
+                    </button>
+                  </div>
+
+                  {/* Thumbnail Image (100% Clickable to Inspect) */}
+                  <div
+                    role="button"
+                    tabIndex={0}
+                    onClick={() => onPreviewPage?.(idx)}
+                    onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && onPreviewPage?.(idx)}
+                    className="flex-1 w-full relative overflow-hidden bg-slate-200 cursor-pointer"
+                    title="Click to inspect page in full resolution"
+                  >
+                    {page.previewUrl ? (
+                      <img
+                        src={page.previewUrl}
+                        alt={`Page ${idx + 1}`}
+                        className="h-full w-full object-cover transition-transform duration-200 group-hover:scale-105"
+                      />
+                    ) : (
+                      <div className="grid h-full place-items-center text-slate-400">
+                        <FileImage className="h-6 w-6" />
+                      </div>
+                    )}
+
+                    {/* Quick-Inspect Hover Pill */}
+                    <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center text-white transition-opacity duration-150">
+                      <Eye className="h-4 w-4" />
+                    </div>
+
+                    {/* Micro Status Bar on Thumbnail */}
+                    <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent p-1 text-center">
+                      {page.status === "ready" && (
+                        <span className="font-mono text-[9px] font-bold text-emerald-300">
+                          Ready
+                        </span>
+                      )}
+                      {page.status === "converting" && (
+                        <span className="inline-flex items-center gap-0.5 font-mono text-[9px] font-bold text-amber-300">
+                          <Loader2 className="h-2.5 w-2.5 animate-spin" />
+                          <span>WebP</span>
+                        </span>
+                      )}
+                      {page.status === "uploading" && (
+                        <span className="inline-flex items-center gap-0.5 font-mono text-[9px] font-bold text-sky-300">
+                          <Loader2 className="h-2.5 w-2.5 animate-spin" />
+                          <span>R2</span>
+                        </span>
+                      )}
+                      {page.status === "error" && (
+                        <span className="font-mono text-[9px] font-bold text-red-300">
+                          Error
+                        </span>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Card Bottom Dock: Reorder Arrows & Info */}
+                  <div className="h-7 shrink-0 bg-white border-t border-[#D9DEE5] px-1.5 flex items-center justify-between">
+                    <span className="font-mono text-[9px] text-[#667085] truncate tabular-nums">
+                      {fileSize(page.webpSize || page.originalSize)}
+                    </span>
+
+                    <div className="flex items-center gap-0.5">
+                      <button
+                        type="button"
+                        disabled={idx === 0 || isProcessing}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onMovePage(idx, idx - 1);
+                        }}
+                        className="grid h-4.5 w-4.5 place-items-center rounded bg-[#F7F7F4] text-[#081C2C] hover:bg-slate-200 disabled:opacity-30 cursor-pointer"
+                        title="Move earlier"
+                      >
+                        <ChevronLeft className="h-3 w-3" />
+                      </button>
+                      <button
+                        type="button"
+                        disabled={idx === pages.length - 1 || isProcessing}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onMovePage(idx, idx + 1);
+                        }}
+                        className="grid h-4.5 w-4.5 place-items-center rounded bg-[#F7F7F4] text-[#081C2C] hover:bg-slate-200 disabled:opacity-30 cursor-pointer"
+                        title="Move later"
+                      >
+                        <ChevronRight className="h-3 w-3" />
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Bottom Status Strip (Height 38px) */}
+            <div className="h-[38px] shrink-0 border-t border-[#D9DEE5] bg-[#F7F7F4] px-4 flex items-center justify-between text-[11px] font-mono text-[#667085]">
+              <span className="truncate">
+                Click any page to inspect · Use arrows to arrange booklet order
+              </span>
+              <span className="shrink-0 font-bold text-[#081C2C]">
+                {pages.length}/12 Pages Max
+              </span>
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* RESERVED ZERO-LAYOUT-SHIFT ERROR RAIL (Always allocated h-5 in DOM) */}
+      <div className="h-5 flex items-center px-1 mt-1.5">
+        {displayedError ? (
+          <span className="inline-flex items-center gap-1 font-mono text-xs font-bold text-red-600 animate-fadeIn">
+            <AlertCircle className="h-3.5 w-3.5 shrink-0" />
+            <span className="truncate">{displayedError}</span>
+          </span>
+        ) : (
+          <span className="font-mono text-[10px] text-[#98A2B3]">
+            Inspection format: Sequential camera scan or high-definition export
+          </span>
+        )}
+      </div>
     </div>
   );
 }

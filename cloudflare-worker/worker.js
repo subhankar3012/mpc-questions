@@ -21,7 +21,7 @@ const ALLOWED_ORIGINS = [
   "http://localhost:4173",
 ];
 
-const MAX_IMAGE_SIZE_BYTES = 10 * 1024 * 1024; // 10MB
+const MAX_IMAGE_SIZE_BYTES = 30 * 1024 * 1024; // 30MB for PDFs & images
 const MAX_PAGES_PER_PAPER = 12;
 
 function jsonError(cors, status, code, message) {
@@ -69,6 +69,13 @@ function getClientIp(request) {
  */
 function validateImageMagicBytes(buffer) {
   const bytes = new Uint8Array(buffer.slice(0, 16));
+  if (bytes.length < 4) return { valid: false, format: null };
+
+  // PDF: %PDF (25 50 44 46)
+  if (bytes[0] === 0x25 && bytes[1] === 0x50 && bytes[2] === 0x44 && bytes[3] === 0x46) {
+    return { valid: true, format: "pdf", mime: "application/pdf" };
+  }
+
   if (bytes.length < 12) return { valid: false, format: null };
 
   // JPEG: FF D8 FF
@@ -351,7 +358,7 @@ export default {
     if (url.pathname === "/upload" && request.method === "POST") {
       try {
         // Enforce upload rate limit: 12 upload requests per 10 minutes per IP
-        const rl = await checkRateLimit(env, clientIp, "upload_files", 12, 600);
+        const rl = await checkRateLimit(env, clientIp, "upload_files", 60, 600);
         if (!rl.allowed) {
           return jsonError(
             cors,
@@ -390,6 +397,8 @@ export default {
             customStorageKey.startsWith(`question-papers/${paperId}/`) ||
             customStorageKey.startsWith(`notices/${paperId}/`) ||
             customStorageKey.startsWith(`docs/${paperId}/`) ||
+            customStorageKey.startsWith("syllabus/") ||
+            customStorageKey.startsWith("syllabi/") ||
             (paperId === "settings" && customStorageKey.startsWith("question-papers/settings/"));
 
           if (customStorageKey.includes("..") || !isAllowedPrefix) {
@@ -397,7 +406,7 @@ export default {
               cors,
               400,
               "VALIDATION_ERROR",
-              `Invalid custom storage key: must start with question-papers/${paperId}/, notices/${paperId}/, or docs/${paperId}/`
+              `Invalid custom storage key: must start with question-papers/${paperId}/, notices/${paperId}/, docs/${paperId}/, or syllabus/`
             );
           }
           storageKey = customStorageKey;
@@ -427,7 +436,7 @@ export default {
             cors,
             413,
             "FILE_TOO_LARGE",
-            `File is too large: Image exceeds maximum allowed size of 10MB.`
+            `File is too large: File exceeds maximum allowed size of 30MB.`
           );
         }
 
@@ -438,13 +447,14 @@ export default {
             cors,
             400,
             "FILE_INVALID",
-            "Unsupported file: Please upload a JPG, PNG, or WebP image."
+            "Unsupported file: Please upload a PDF, JPG, PNG, or WebP file."
           );
         }
 
         // For question papers, ensure WebP
         const isSettings = paperId === "settings";
-        if (!isSettings && magic.format !== "webp" && !storageKey.endsWith(".webp")) {
+        const isPdf = magic.format === "pdf" || storageKey.endsWith(".pdf");
+        if (!isSettings && !isPdf && magic.format !== "webp" && !storageKey.endsWith(".webp")) {
           return jsonError(cors, 400, "FILE_INVALID", "Question paper pages must be formatted as WebP images.");
         }
 

@@ -55,6 +55,7 @@ import {
   isStoredAdminSessionExpired,
   touchAdminActivity,
   clearAdminActivity,
+  ADMIN_LAST_ACTIVITY_KEY,
 } from "@/hooks/useAdminSession";
 import { checkMfaRequirement, verifyMfaChallenge } from "@/services/mfaService";
 import { getContactMetrics } from "@/services/contactService";
@@ -141,10 +142,11 @@ export default function AdminLayout() {
     setSession(null);
     setPendingSession(null);
     setMfaStep(false);
-    toast("Your admin session expired due to 30 minutes of inactivity.", "error");
-  }, [toast]);
+    navigate(routes.admin.dashboard(), { replace: true });
+    toast("Your admin session expired due to 30 minutes of inactivity. Please sign in again.", "error");
+  }, [navigate, toast]);
 
-  useAdminSession(Boolean(session?.user), handleSessionExpired, 30);
+  const { remainingMinutes } = useAdminSession(Boolean(session?.user), handleSessionExpired, 30);
 
   // Global Admin Refresh handler
   const [globalRefreshing, setGlobalRefreshing] = useState(false);
@@ -262,7 +264,10 @@ export default function AdminLayout() {
         console.warn("[AdminAuth] MFA verification check error:", err);
       }
 
-      touchAdminActivity();
+      // Only initialize timestamp if not already set, preserving accumulated idle duration
+      if (typeof window !== "undefined" && !localStorage.getItem(ADMIN_LAST_ACTIVITY_KEY)) {
+        touchAdminActivity();
+      }
       setSession(s);
       setPendingSession(null);
       setMfaStep(false);
@@ -479,6 +484,7 @@ export default function AdminLayout() {
       collapsible: true,
       links: [
         { to: routes.admin.questions(), label: "Question Papers", icon: FileStack },
+        { to: routes.admin.syllabus(), label: "CBCS Syllabi", icon: BookOpen },
         {
           to: routes.admin.uploads(),
           label: "Student Uploads",
@@ -563,6 +569,7 @@ export default function AdminLayout() {
   const getBreadcrumbs = () => {
     if (pathname === "/admin") return ["Administration", "Overview", "Command Dashboard"];
     if (pathname.includes("/admin/questions")) return ["Administration", "Content", "Question Papers"];
+    if (pathname.includes("/admin/syllabus")) return ["Administration", "Content", "CBCS Syllabi Directory"];
     if (pathname.includes("/admin/uploads")) return ["Administration", "Content", "Student Submissions"];
     if (pathname.includes("/admin/notices")) return ["Administration", "Content", "Notices & Alerts"];
     if (pathname.includes("/admin/docs")) return ["Administration", "Content", "Documentation Guidelines"];
@@ -1040,10 +1047,22 @@ export default function AdminLayout() {
             <span>All Services Nominal</span>
           </div>
 
-          {/* Inactivity Session Timer Pill */}
-          <div className="hidden sm:inline-flex items-center gap-1.5 rounded-full bg-slate-100 border border-slate-200 px-2.5 py-1 text-[11px] font-mono text-[#475569]">
-            <Clock className="h-3 w-3 text-[#2563EB]" />
-            <span>30m Idle Policy Active</span>
+          {/* Inactivity Session Timer Pill (Live 30-min Countdown) */}
+          <div
+            className={cn(
+              "hidden sm:inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-mono border transition-colors",
+              remainingMinutes <= 5
+                ? "bg-amber-50 border-amber-300 text-amber-800 font-bold animate-pulse"
+                : "bg-slate-100 border-slate-200 text-[#475569]"
+            )}
+            title="Admin session automatically logs out after 30 minutes of inactivity to protect sensitive examination archives."
+          >
+            <Clock className={cn("h-3 w-3", remainingMinutes <= 5 ? "text-amber-600" : "text-[#2563EB]")} />
+            <span>
+              {remainingMinutes <= 1
+                ? "< 1m idle left"
+                : `${remainingMinutes}m idle left`}
+            </span>
           </div>
 
           {/* Admin Refresh Button */}

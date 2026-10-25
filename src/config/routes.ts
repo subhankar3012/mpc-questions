@@ -48,6 +48,28 @@ export const routes = {
     semester: number | string,
     paperSlug: string
   ) => `/colleges/${collegeSlug}/courses/${courseSlug}/semester/${semester}/papers/${paperSlug}`,
+  collegeCourseSyllabus: (collegeSlug: string, courseSlug: string) =>
+    `/colleges/${collegeSlug}/courses/${courseSlug}/syllabus`,
+  collegeSyllabus: (collegeSlug: string) => `/colleges/${collegeSlug}/syllabus`,
+  syllabus: (params?: { college?: string; degree?: string; stream?: string }) => {
+    if (!params) return "/syllabus";
+    const q = new URLSearchParams();
+    if (params.college) q.set("college", params.college);
+    if (params.degree) q.set("degree", params.degree);
+    if (params.stream) q.set("stream", params.stream);
+    const qs = q.toString();
+    return qs ? `/syllabus?${qs}` : "/syllabus";
+  },
+  syllabusUpload: (params?: { college?: string; course?: string; year?: string }) => {
+    if (!params) return "/syllabus/upload";
+    const q = new URLSearchParams();
+    if (params.college) q.set("college", params.college);
+    if (params.course) q.set("course", params.course);
+    if (params.year) q.set("year", params.year);
+    const qs = q.toString();
+    return qs ? `/syllabus/upload?${qs}` : "/syllabus/upload";
+  },
+  courseSyllabus: (courseSlug: string) => `/courses/${courseSlug}/syllabus`,
 
   courses: (category?: string) => (category && category !== "all" ? `/courses?category=${category}` : "/courses"),
   course: (courseSlug: string, semester?: number | string) => {
@@ -71,6 +93,7 @@ export const routes = {
   admin: {
     dashboard: () => ADMIN_BASE_PATH,
     questions: () => `${ADMIN_BASE_PATH}/questions`,
+    syllabus: () => `${ADMIN_BASE_PATH}/syllabus`,
     uploads: () => `${ADMIN_BASE_PATH}/uploads`,
     notices: () => `${ADMIN_BASE_PATH}/notices`,
     docs: () => `${ADMIN_BASE_PATH}/docs`,

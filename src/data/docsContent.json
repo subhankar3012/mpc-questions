@@ -231,10 +231,60 @@
       ]
     },
     {
+      "id": "10000000-0000-0000-0000-000000000008",
+      "title": "Participating Colleges",
+      "slug": "colleges",
+      "sort_order": 7,
+      "status": "published",
+      "description": "Comprehensive guides, institutional history, academic departments, examination schemes, and syllabus archives for all participating autonomous colleges.",
+      "docs": [
+        {
+          "id": "20000000-0000-0000-0000-000000000021",
+          "section_id": "10000000-0000-0000-0000-000000000008",
+          "title": "Why Multiple Colleges on MPC Questions?",
+          "slug": "why-multiple-colleges",
+          "description": "How and why MPC Questions expanded from Baripada into a multi-college open academic repository for Odisha.",
+          "status": "published",
+          "sort_order": 1,
+          "updated_at": "2026-10-25T00:00:00Z"
+        },
+        {
+          "id": "20000000-0000-0000-0000-000000000022",
+          "section_id": "10000000-0000-0000-0000-000000000008",
+          "title": "MPC Autonomous College Academic Guide",
+          "slug": "mpc-autonomous-college",
+          "description": "Maharaja Purna Chandra (Autonomous) College, Baripada: royal Mayurbhanj heritage, MSCBD University affiliation, NAAC 'A' grade, CBCS curricula, and question paper catalog.",
+          "status": "published",
+          "sort_order": 2,
+          "updated_at": "2026-10-25T00:00:00Z"
+        },
+        {
+          "id": "20000000-0000-0000-0000-000000000023",
+          "section_id": "10000000-0000-0000-0000-000000000008",
+          "title": "NC Autonomous College Academic Guide",
+          "slug": "nc-autonomous-college",
+          "description": "Narasingha Choudhury (Autonomous) College, Jajpur Town: 1946 foundation, Utkal University affiliation, UGC autonomous CBCS exams, departments, and paper archives.",
+          "status": "published",
+          "sort_order": 3,
+          "updated_at": "2026-10-25T00:00:00Z"
+        },
+        {
+          "id": "20000000-0000-0000-0000-000000000024",
+          "section_id": "10000000-0000-0000-0000-000000000008",
+          "title": "How to Add Your College to MPC Questions",
+          "slug": "add-your-college",
+          "description": "A step-by-step onboarding guide for students and faculty wanting their autonomous college or university department indexed on the platform.",
+          "status": "published",
+          "sort_order": 4,
+          "updated_at": "2026-10-25T00:00:00Z"
+        }
+      ]
+    },
+    {
       "id": "10000000-0000-0000-0000-000000000007",
       "title": "Help & Support",
       "slug": "help-and-community",
-      "sort_order": 7,
+      "sort_order": 8,
       "status": "published",
       "description": "Frequently asked questions, privacy policies, safety standards, and contact info.",
       "docs": [
@@ -253,7 +303,7 @@
           "section_id": "10000000-0000-0000-0000-000000000007",
           "title": "Privacy & Safety",
           "slug": "privacy-and-safety",
-          "description": "Our privacy commitments: no tracking, zero third-party ads, and student data protection.",
+          "description": "Our privacy commitments: open access, zero paywalls, and student data protection.",
           "status": "published",
           "sort_order": 2,
           "updated_at": "2026-03-01T00:00:00Z"
@@ -1142,7 +1192,7 @@
           "<b>1. Upload New Papers:</b> Whenever you complete a semester exam, take 60 seconds to photograph the booklet and upload it via the <a href=\"/upload\">Upload Portal</a>. Every paper you submit helps future batches.",
           "<b>2. Report Inaccurate or Blurry Scans:</b> If you spot a paper with a missing page, blurry equation, or incorrect semester tag, tap the **Report** button in the paper viewer header so moderators can fix it.",
           "<b>3. Share with Classmates:</b> Tell your batchmates, departmental groups, and junior students about <code>mpcquestions.com</code> to help everyone find exam prep materials easily.",
-          "<b>4. Support Hosting Costs:</b> Help keep the platform online and 100% ad-free by contributing a small donation via UPI on our <a href=\"/donate\">Support Page</a>."
+          "<b>4. Support Hosting Costs:</b> Help keep the platform online and open-access by contributing a small donation via UPI on our <a href=\"/donate\">Support Page</a>."
         ]
       },
       {
@@ -1398,7 +1448,7 @@
         "type": "list",
         "listType": "bullet",
         "items": [
-          "<b>Undergraduate (3 Years / 6 Semesters):</b><br/>• 1st Year: Semester 1 & Semester 2<br/>• 2nd Year: Semester 3 & Semester 4<br/>• 3rd Year: Semester 5 & Semester 6",
+          "<b>Undergraduate (3-4 Years / 6 to 8 Semesters):</b><br/>• Traditional CBCS (e.g. MPC College): Semester 1 through Semester 6<br/>• 4-Year Honors Framework (e.g. NC Autonomous College): Semester 1 through Semester 8",
           "<b>Postgraduate (2 Years / 4 Semesters):</b><br/>• 1st Year: Semester 1 & Semester 2<br/>• 2nd Year: Semester 3 & Semester 4"
         ]
       },
@@ -1573,7 +1623,7 @@
         "listType": "bullet",
         "items": [
           "<b>Zero Student Tracking:</b> We do not require accounts, passwords, or personal phone numbers to view, search, or download papers. You browse completely anonymously.",
-          "<b>No Third-Party Ad Networks:</b> We do not run commercial advertising trackers, pixel beacons, or sell browsing habits to data brokers.",
+          "<b>Transparent Funding & AdSense:</b> We may display standard, privacy-compliant Google advertisements to support server hosting, Cloudflare CDN bandwidth, and domain renewal, ensuring the archive remains 100% free with zero paywalls for students.",
           "<b>No Intrusive Analytics:</b> We only monitor high-level aggregate usage metrics (such as daily visitor and download totals) to ensure CDN bandwidth and servers remain healthy.",
           "<b>Redaction of Student Roll Numbers:</b> We instruct contributors not to upload papers with student roll numbers. If any personal information is identified on an existing paper, our team promptly redacts or replaces it."
         ]
@@ -1646,7 +1696,7 @@
           "<b>Official Support Email:</b> For general inquiries, corrections, or takedown requests, email us at <a href=\"mailto:contact@mpcquestions.com\">contact@mpcquestions.com</a>.",
           "<b>Report a Question Paper Issue:</b> Found a blurry scan, missing page, or wrong course attribution? Click the **Report** button in the header of that specific paper viewer page.",
           "<b>Contribute New Papers:</b> Have exam papers from your batch? Upload them directly through the <a href=\"/upload\">Upload Portal</a>.",
-          "<b>Support Hosting & Cloud Costs:</b> Help keep the archive free and ad-free by contributing a small donation via UPI on our <a href=\"/donate\">Support Page</a>."
+          "<b>Support Hosting & Cloud Costs:</b> Help keep the archive free and accessible by contributing a small donation via UPI on our <a href=\"/donate\">Support Page</a>."
         ]
       },
       {
@@ -1677,6 +1727,436 @@
             "path": "/donate",
             "title": "Support the Archive",
             "description": "Contribute to server hosting, Cloudflare R2 storage, and domain fees."
+          }
+        ]
+      }
+    ],
+    "nc-autonomous-college": [
+      {
+        "type": "paragraph",
+        "text": "<b>Narasingha Choudhury (Autonomous) College</b>, situated in the historic heritage city of Jajpur Town, Odisha, is one of the premier state-aided higher education institutions in Odisha. Established in 1946, the college was named in memory of the benevolent local visionary Zamindar Narasingha Choudhury. In 1999, the University Grants Commission (UGC) conferred <b>Autonomous status</b> to the college, empowering it to formulate its own updated curriculum, introduce specialized professional disciplines, and independently conduct semester-end examinations under Utkal University affiliation."
+      },
+      {
+        "type": "callout",
+        "calloutType": "info",
+        "title": "Institutional Profile: NC Autonomous College, Jajpur Town",
+        "text": "<b>College Name:</b> Narasingha Choudhury Autonomous College (NCAC)<br/><b>Location:</b> Jajpur Town, Jajpur District, Odisha, PIN - 755001<br/><b>Established:</b> 1946 | <b>Autonomous Status:</b> 1999 (Conferred by UGC)<br/><b>Affiliation:</b> Utkal University, Vani Vihar, Bhubaneswar<br/><b>Accreditation:</b> NAAC 'B+' Grade<br/><b>Dedicated Portal:</b> <a href=\"/colleges/nc-autonomous-college\">NC Autonomous College Directory on MPC Questions</a>"
+      },
+      {
+        "type": "heading",
+        "level": 2,
+        "id": "academic-degree-structure",
+        "text": "Academic Degree Hierarchy & Streams"
+      },
+      {
+        "type": "paragraph",
+        "text": "NC Autonomous College offers comprehensive academic education across both <b>Undergraduate (UG)</b> and <b>Postgraduate (PG)</b> tiers, spanning four major streams: <b>Arts (Humanities)</b>, <b>Science</b>, <b>Commerce</b>, and specialized <b>Self-Financing</b> departments. All courses adhere to the Choice Based Credit System (CBCS) model with continuous internal assessments and comprehensive autonomous term-end examinations."
+      },
+      {
+        "type": "heading",
+        "level": 3,
+        "id": "ug-programmes-8-semesters",
+        "text": "1. Undergraduate (UG) Programmes — 8 Semesters (4-Year Honors)"
+      },
+      {
+        "type": "paragraph",
+        "text": "Under the comprehensive 4-year undergraduate honors framework, NC Autonomous College structures UG degrees across <b>8 complete semesters</b> (Semester 1 through Semester 8). Every enrolled student completes Core Courses (CC), Generic Electives (GE), Discipline Specific Electives (DSE), and Skill Enhancement Courses (SEC):"
+      },
+      {
+        "type": "list",
+        "listType": "bullet",
+        "items": [
+          "<b>UG Arts (13 Honors Departments):</b> Economics, English, History, Odia, Philosophy, Political Science, Sanskrit, Sociology, Education, Psychology, Home Science, Anthropology, and Hindi.",
+          "<b>UG Science (6 Honors Departments):</b> Physics, Chemistry, Mathematics, Botany, Zoology, and Computer Science.",
+          "<b>UG Commerce (1 Honors Department):</b> B.Com with specialized modules in Financial Accounting, Corporate Law, Cost & Management Accounting, Taxation, and Auditing.",
+          "<b>UG Self-Financing (3 Professional Degree Programmes):</b> BCA (Bachelor of Computer Applications), BBA (Bachelor of Business Administration), and B.Sc. ITM (Information Technology & Management)."
+        ]
+      },
+      {
+        "type": "heading",
+        "level": 3,
+        "id": "pg-programmes-4-semesters",
+        "text": "2. Postgraduate (PG) Programmes — 4 Semesters (2-Year Master's)"
+      },
+      {
+        "type": "paragraph",
+        "text": "Postgraduate education at NC Autonomous College provides advanced postgraduate specialization spread across <b>4 semesters</b> (Semester 1 through Semester 4) with dedicated master's dissertation, laboratory practicals, and seminar defenses:"
+      },
+      {
+        "type": "list",
+        "listType": "bullet",
+        "items": [
+          "<b>PG Arts (9 Departments):</b> M.A. in Odia, English, Political Science, Economics, History, Sanskrit, Philosophy, Sociology, and Education.",
+          "<b>PG Science (5 Departments):</b> M.Sc. in Chemistry, Botany, Zoology, Physics, and Mathematics.",
+          "<b>PG Commerce (1 Department):</b> M.Com (Advanced Accounting, Financial Analysis, and Strategic Management).",
+          "<b>PG Self-Financing (2 Master's Programmes):</b> MSW (Master of Social Work) and M.Sc. CS (Master of Science in Computer Science)."
+        ]
+      },
+      {
+        "type": "heading",
+        "level": 2,
+        "id": "cbcs-examination-system",
+        "text": "Examination Pattern & Evaluation Guidelines"
+      },
+      {
+        "type": "paragraph",
+        "text": "Examinations at NC Autonomous College follow a bifurcated assessment model administered independently by the Autonomous Examination Cell:"
+      },
+      {
+        "type": "list",
+        "listType": "bullet",
+        "items": [
+          "<b>Mid-Semester / Internal Assessment (20% Weightage):</b> Conducted mid-term within each semester (typically September/October for Odd Semesters and February/March for Even Semesters) to evaluate ongoing student conceptual grasp.",
+          "<b>End-Semester Autonomous Examination (80% Weightage):</b> Comprehensive autonomous theory and practical examinations scheduled at the end of each semester (typically November/December for Odd Semesters and April/May for Even Semesters).",
+          "<b>Back & Improvement Examinations:</b> Students seeking to clear backlog papers or improve marks can appear during scheduled supplementary/back examination sittings aligned with regular semester sessions."
+        ]
+      },
+      {
+        "type": "callout",
+        "calloutType": "tip",
+        "title": "Paper Code Standard at NCAC",
+        "text": "Question papers feature standardized CBCS nomenclature: Core Courses (e.g., CC-I to CC-XIV), Generic Electives (GE-1 to GE-4), Discipline Specific Electives (DSE-1 to DSE-4), and Skill Enhancement Courses (SEC-1, SEC-2). When searching on MPC Questions, you can type the subject name, course code, or examination year."
+      },
+      {
+        "type": "heading",
+        "level": 2,
+        "id": "how-to-access-ncac-papers",
+        "text": "How to Access NC Autonomous College Papers"
+      },
+      {
+        "type": "paragraph",
+        "text": "MPC Questions provides a seamless, dedicated portal for NC Autonomous College students. Here is how you can find and revise past exam booklets:"
+      },
+      {
+        "type": "list",
+        "listType": "ordered",
+        "items": [
+          "<b>Browse by College:</b> Navigate to the <a href=\"/colleges/nc-autonomous-college\">NC Autonomous College Directory</a> to view all 40 academic courses organized by UG, PG, Arts, Science, Commerce, and Self-Financing.",
+          "<b>Select Your Semester:</b> Click on your specific course (e.g. <a href=\"/colleges/nc-autonomous-college/courses/bca\">BCA</a> or <a href=\"/colleges/nc-autonomous-college/courses/ug-arts-economics\">UG Economics</a>) to access all 8 semesters (for UG) or 4 semesters (for PG).",
+          "<b>Instant Search:</b> Use the top search bar on MPC Questions to instantly filter by keywords like <i>'NCAC BCA Semester 1'</i> or <i>'NC Autonomous Chemistry'</i>.",
+          "<b>One-Click ZIP & High-Res View:</b> View every page booklet in high-definition WebP or download complete multi-page papers in a single ZIP file for offline study."
+        ]
+      },
+      {
+        "type": "heading",
+        "level": 2,
+        "id": "contributing-papers",
+        "text": "Contributing Past Question Papers for NCAC"
+      },
+      {
+        "type": "paragraph",
+        "text": "The NC Autonomous College archive is student-driven. If you have question paper booklets from recent or past semester examinations (Mid-Sem, Regular, or Back), you can upload them in seconds:"
+      },
+      {
+        "type": "checklist",
+        "items": [
+          {
+            "text": "Ensure all pages of the question booklet are clearly visible and well-lit.",
+            "checked": true
+          },
+          {
+            "text": "Select 'NC Autonomous College' in the college dropdown on the upload page.",
+            "checked": true
+          },
+          {
+            "text": "Select the correct Degree (UG/PG), Stream, Course, Semester, and Examination Year.",
+            "checked": true
+          },
+          {
+            "text": "Click upload — our client-side WebP compression optimizes the scan instantly.",
+            "checked": true
+          }
+        ]
+      },
+      {
+        "type": "related",
+        "items": [
+          {
+            "path": "/colleges/nc-autonomous-college",
+            "title": "NC Autonomous College Directory",
+            "description": "Browse all 40 courses, 252 semesters, and question paper catalog."
+          },
+          {
+            "path": "/docs/academic-structure/courses",
+            "title": "Courses and Streams Guide",
+            "description": "Understand academic catalog organization across participating institutions."
+          },
+          {
+            "path": "/docs/academic-structure/semesters",
+            "title": "Semesters & Exam Cycles",
+            "description": "CBCS semester calendar, odd vs even exam sittings."
+          },
+          {
+            "path": "/upload",
+            "title": "Upload Question Paper",
+            "description": "Share past examination papers to help fellow students."
+          }
+        ]
+      }
+    ],
+    "why-multiple-colleges": [
+      {
+        "type": "paragraph",
+        "text": "<b>MPC Questions</b> originated with a singular, laser-focused mission: to solve the acute shortage of digitized previous year question papers (PYQs) for students of Maharaja Purna Chandra (Autonomous) College in Baripada, Mayurbhanj. However, higher education across Odisha faces a widespread structural challenge. Autonomous colleges formulate their own curricula, design confidential term-end examination papers, and operate independent Boards of Studies. Consequently, students across different autonomous colleges in Odisha share the exact same struggle: lack of centralized, open-access archives for past examination papers and official CBCS syllabi."
+      },
+      {
+        "type": "callout",
+        "calloutType": "tip",
+        "title": "The Autonomous Exam Cell Paradox in Odisha",
+        "text": "In standard affiliated colleges, a single university-wide question paper serves hundreds of affiliated institutions, making commercial photocopy test papers abundant. In contrast, <b>Autonomous Colleges</b> (like MPC Autonomous College in Baripada and NC Autonomous College in Jajpur) formulate bespoke, internal question papers vetted by their own Academic Councils. Once an examination concludes, these papers are rarely digitized or archived publicly by the college — leaving thousands of upcoming semester students without guidance on question formats, mark weightage, and recurring concepts."
+      },
+      {
+        "type": "callout",
+        "calloutType": "info",
+        "title": "Key Institutional Metrics",
+        "text": "• <b>2+</b> Autonomous Colleges Indexed across Odisha<br/>• <b>70+</b> Degree Courses Catalogued<br/>• <b>500+</b> Semesters Organized<br/>• <b>100%</b> Open-Access Educational Commons"
+      },
+      {
+        "type": "heading",
+        "level": 2,
+        "id": "the-expansion-from-baripada",
+        "text": "The Expansion: Why MPC Questions Became Multi-College"
+      },
+      {
+        "type": "paragraph",
+        "text": "Following the widespread adoption of MPC Questions by students in Baripada, our community began receiving requests and paper contributions from students across Odisha — particularly from <b>Narasingha Choudhury (Autonomous) College, Jajpur</b>, <b>Fakir Mohan Autonomous College, Balasore</b>, and <b>Dharanidhar University, Keonjhar</b>. These students highlighted that their autonomous examination cells also lacked public digital paper archives."
+      },
+      {
+        "type": "paragraph",
+        "text": "Recognizing that all autonomous colleges in Odisha share a unified Choice Based Credit System (CBCS) framework, standard 6-to-8 semester structures, Core/Elective paper distributions, and internal/end-term evaluation splits, we engineered the platform's architecture to natively support multiple autonomous institutions. Each college is allocated an autonomous digital home with verified institutional metadata, dedicated course catalogs, official syllabus archives, and full Google search indexing."
+      },
+      {
+        "type": "heading",
+        "level": 2,
+        "id": "platform-principles",
+        "text": "Core Principles of the Multi-College Architecture"
+      },
+      {
+        "type": "checklist",
+        "items": [
+          {
+            "text": "<b>Strict Institutional Independence:</b> Every college possesses its own isolated course tree, semester hierarchy, and syllabus repository matching its official Board of Studies regulations.",
+            "checked": true
+          },
+          {
+            "text": "<b>Zero Paywalls & Open Access:</b> No student will ever be charged a subscription, download fee, or sign-up barrier to access educational materials.",
+            "checked": true
+          },
+          {
+            "text": "<b>Direct Student Contribution:</b> Students from any participating college can upload papers or syllabi directly via a lightweight 4-step mobile wizard with client-side WebP compression.",
+            "checked": true
+          },
+          {
+            "text": "<b>Heritage & Cultural Preservation:</b> Honoring the founding legacy, royal benefactors, and educational history of each autonomous campus across Odisha.",
+            "checked": true
+          }
+        ]
+      },
+      {
+        "type": "related",
+        "items": [
+          {
+            "path": "/colleges",
+            "title": "Participating Colleges Directory",
+            "description": "Browse all indexed autonomous colleges, departments, and course structures across Odisha."
+          },
+          {
+            "path": "/colleges/mpc-autonomous-college",
+            "title": "MPC Autonomous College",
+            "description": "Maharaja Purna Chandra (Autonomous) College, Baripada: 30+ departments, 2 campuses, royal legacy."
+          },
+          {
+            "path": "/colleges/nc-autonomous-college",
+            "title": "NC Autonomous College",
+            "description": "Narasingha Choudhury (Autonomous) College, Jajpur Town: 40 courses, 252 semesters."
+          },
+          {
+            "path": "/docs/colleges/add-your-college",
+            "title": "Add Your College Guide",
+            "description": "Learn how to onboard your autonomous college or university department to MPC Questions."
+          }
+        ]
+      }
+    ],
+    "mpc-autonomous-college": [
+      {
+        "type": "paragraph",
+        "text": "<b>Maharaja Purna Chandra (Autonomous) College</b> (popularly known as MPC Autonomous College) is the crown jewel of higher education in North Odisha. Established in July 1948 in Baripada, Mayurbhanj, the college stands as an enduring monument to the progressive educational and socio-economic reforms initiated by the royal Mayurbhanj ruling dynasty. Operating across its historic <b>Maharaja Purna Chandra Smruti Campus</b> in downtown Baripada and its expansive, green <b>Takhatpur Main Campus</b>, MPC College provides comprehensive educational facilities to more than 4,000 undergraduate and postgraduate scholars."
+      },
+      {
+        "type": "callout",
+        "calloutType": "info",
+        "title": "Institutional Profile: MPC Autonomous College, Baripada",
+        "text": "<b>College Name:</b> Maharaja Purna Chandra Autonomous College (MPCA)<br/><b>Location:</b> Takhatpur & Baripada Town, Mayurbhanj, Odisha - 757003<br/><b>Established:</b> July 1948 | <b>Autonomous Status:</b> Conferred by UGC and Govt. of Odisha<br/><b>Affiliation:</b> Maharaja Sriram Chandra Bhanja Deo (MSCBD) University (formerly North Orissa University)<br/><b>NAAC Accreditation:</b> Grade 'A'<br/><b>Dedicated Portal:</b> <a href=\"/colleges/mpc-autonomous-college\">MPC Autonomous College Directory on MPC Questions</a>"
+      },
+      {
+        "type": "callout",
+        "calloutType": "info",
+        "title": "MPC College Fast Facts",
+        "text": "• <b>1948:</b> Established under Mayurbhanj Royal Dynasty<br/>• <b>Grade 'A':</b> NAAC Accreditation Grade<br/>• <b>30+:</b> Academic Departments across Arts, Science, Commerce, and Self-Financing<br/>• <b>2 Campuses:</b> Takhatpur Main Campus &amp; Maharaja Purna Chandra Smruti Palace Campus"
+      },
+      {
+        "type": "heading",
+        "level": 2,
+        "id": "royal-heritage-foundation",
+        "text": "Royal Heritage & The Mayurbhanj Dynasty"
+      },
+      {
+        "type": "paragraph",
+        "text": "The princely state of Mayurbhanj under the Bhanja rulers was renowned throughout colonial India for its pioneering civic works, scientific mining exploration, free primary education, and patronage of higher learning. Named in revered memory of <b>Maharaja Purna Chandra Bhanja Deo</b>, the college was established under the stewardship of Maharaja Sir Pratap Chandra Bhanja Deo and Maharani Sucharu Devi (daughter of the great Brahmo Samaj reformer Brahmananda Keshub Chunder Sen)."
+      },
+      {
+        "type": "paragraph",
+        "text": "The college initially commenced classes inside the magnificent royal palace of Mayurbhanj, embodying a regal academic ambiance before expanding to the scenic Takhatpur campus. Today, the palace premises house the MPC Smruti Campus, serving undergraduate arts departments, while science, commerce, postgraduate, and self-financing divisions flourish at Takhatpur."
+      },
+      {
+        "type": "heading",
+        "level": 2,
+        "id": "academic-programmes-and-faculties",
+        "text": "Academic Programmes, Departments & Degrees"
+      },
+      {
+        "type": "paragraph",
+        "text": "MPC Autonomous College conducts academic programmes under the Choice Based Credit System (CBCS) framework, divided into three major faculties and self-financing professional directorates:"
+      },
+      {
+        "type": "list",
+        "listType": "bullet",
+        "items": [
+          "<b>Faculty of Arts (Humanities & Social Sciences):</b> Honors in Odia, English, History, Political Science, Economics, Philosophy, Sanskrit, Geography, Education, Sociology, and Psychology.",
+          "<b>Faculty of Science:</b> Honors in Physics, Chemistry, Mathematics, Botany, Zoology, Geology, Statistics, and Computer Science.",
+          "<b>Faculty of Commerce:</b> Comprehensive B.Com Honors with specializations in Financial Accounting, Direct and Indirect Taxation, Cost Management, Auditing, and Corporate Governance.",
+          "<b>Professional & Self-Financing:</b> BCA (Bachelor of Computer Applications), BBA (Bachelor of Business Administration).",
+          "<b>Postgraduate Studies (PG):</b> 15+ Master's disciplines including MCA (Master of Computer Applications), M.Sc. Biotechnology, M.Sc. Computer Science, Master of Social Work (MSW), M.Com, and M.A. in Odia, English, History, Political Science, and Economics."
+        ]
+      },
+      {
+        "type": "heading",
+        "level": 2,
+        "id": "examination-system-and-cbcs-framework",
+        "text": "Autonomous Examination Pattern & Semester System"
+      },
+      {
+        "type": "paragraph",
+        "text": "Under academic autonomy, MPC College manages its own confidential <b>Controller of Examinations (CoE)</b> division. End-Semester examinations occur semi-annually: Odd Semesters (Sem I, III, V) are scheduled in November/December, and Even Semesters (Sem II, IV, VI) take place in April/May. Theory papers follow an 80-mark written component paired with a 20-mark continuous internal Mid-Semester evaluation (or 70/30 for papers with practical components). Question papers test conceptual knowledge, analytical derivations, and comprehensive critical evaluations."
+      },
+      {
+        "type": "related",
+        "items": [
+          {
+            "path": "/colleges/mpc-autonomous-college",
+            "title": "MPC College Directory",
+            "description": "Browse question papers, course catalog, and departments for MPC Autonomous College."
+          },
+          {
+            "path": "/syllabus",
+            "title": "CBCS Syllabus Repository",
+            "description": "Download official Choice Based Credit System syllabus PDFs across all semesters."
+          },
+          {
+            "path": "/upload",
+            "title": "Contribute MPC Papers",
+            "description": "Help build the archive by uploading your Mid-Semester and End-Semester question papers."
+          },
+          {
+            "path": "/docs/colleges/why-multiple-colleges",
+            "title": "Why Multiple Colleges on MPC Questions?",
+            "description": "Read about our vision for multi-college autonomous education in Odisha."
+          }
+        ]
+      }
+    ],
+    "add-your-college": [
+      {
+        "type": "paragraph",
+        "text": "Are you a student representative, department coordinator, alumni member, or faculty mentor from an autonomous college or state university in Odisha? <b>MPC Questions is designed to be an inclusive, statewide open-access educational commons</b>. If your college conducts its own autonomous examinations and lacks a modern, mobile-friendly digital archive for previous year question papers and syllabi, we warmly invite you to onboard your institution to our platform."
+      },
+      {
+        "type": "callout",
+        "calloutType": "tip",
+        "title": "100% Free, Student-First, and Community-Operated",
+        "text": "Listing your college on MPC Questions carries <b>zero monetary cost</b> for colleges, faculty, or students. We handle the hosting, cloud storage on Cloudflare R2, database indexing on Supabase, mobile responsiveness, and SEO indexing. All that is required is verified curriculum details and a starting batch of question papers!"
+      },
+      {
+        "type": "callout",
+        "calloutType": "info",
+        "title": "Onboarding Highlights",
+        "text": "• <b>24-48 Hours:</b> Review &amp; Provisioning Time<br/>• <b>₹0 Cost:</b> 100% Free for Colleges, Faculty &amp; Students<br/>• <b>Full SEO:</b> Instant Google Search Engine Indexing<br/>• <b>WebP CDN:</b> Ultra-Fast Image &amp; PDF Delivery"
+      },
+      {
+        "type": "heading",
+        "level": 2,
+        "id": "eligibility-and-requirements",
+        "text": "Eligibility & Information Needed for Onboarding"
+      },
+      {
+        "type": "paragraph",
+        "text": "To ensure rigorous academic standards and helpful indexing, the following criteria must be satisfied for an institution to be catalogued:"
+      },
+      {
+        "type": "checklist",
+        "items": [
+          {
+            "text": "<b>Autonomous or University Status:</b> The institution must have UGC-conferred Autonomous status or be a constituent university college that conducts its own independent term-end examinations.",
+            "checked": true
+          },
+          {
+            "text": "<b>Institutional Details:</b> Official college name, year of establishment, pin code, district, university affiliation, NAAC accreditation grade, and official website URL.",
+            "checked": true
+          },
+          {
+            "text": "<b>Curriculum Tree:</b> Complete list of UG and PG degree streams (Arts, Science, Commerce, Self-Financing) along with active Honors/Department names.",
+            "checked": true
+          },
+          {
+            "text": "<b>Syllabus Documents:</b> Approved Choice Based Credit System (CBCS) curriculum regulations or department syllabus PDFs.",
+            "checked": true
+          },
+          {
+            "text": "<b>Initial Paper Seed:</b> A starter collection of at least 15 to 20 past question papers from Mid-Sem or End-Sem examinations to populate the catalog.",
+            "checked": true
+          }
+        ]
+      },
+      {
+        "type": "heading",
+        "level": 2,
+        "id": "step-by-step-process",
+        "text": "Step-by-Step Onboarding Process"
+      },
+      {
+        "type": "list",
+        "listType": "ordered",
+        "items": [
+          "<b>Step 1 — Prepare Your Academic Dossier:</b> Compile your college's course structure, department names, and syllabus PDFs into a structured Google Drive or Zip folder.",
+          "<b>Step 2 — Contact Community Team:</b> Reach out to us via our Support Desk, GitHub issues, or direct email with the subject line <code>[College Onboarding] College Name, District</code>.",
+          "<b>Step 3 — Architecture & Database Configuration:</b> Our engineering team configures the college profile, maps database relationships for courses and semesters, and builds static SEO landing pages.",
+          "<b>Step 4 — Seed Uploads:</b> Our team helps batch-process the initial question papers and official syllabi with optimized WebP compression and CDN caching.",
+          "<b>Step 5 — Campus Launch:</b> Share your college's custom URL (e.g. <code>mpcquestions.com/colleges/your-college</code>) with student groups and WhatsApp channels to enable live community uploads!"
+        ]
+      },
+      {
+        "type": "related",
+        "items": [
+          {
+            "path": "/colleges",
+            "title": "Participating Colleges Directory",
+            "description": "See examples of currently catalogued autonomous institutions on MPC Questions."
+          },
+          {
+            "path": "/upload",
+            "title": "Upload Question Paper",
+            "description": "Explore the fast, 4-step mobile upload wizard used across all participating colleges."
+          },
+          {
+            "path": "/docs/colleges/why-multiple-colleges",
+            "title": "Why Multiple Colleges on MPC Questions?",
+            "description": "Understand the overarching philosophy behind our decentralized academic archive."
+          },
+          {
+            "path": "/docs/help-and-community/contact",
+            "title": "Contact & Community Help",
+            "description": "Get in touch with the platform maintainers to discuss institutional partnerships."
           }
         ]
       }
@@ -1738,6 +2218,38 @@
     "faq": {
       "sectionSlug": "help-and-community",
       "docSlug": "faq"
+    },
+    "colleges": {
+      "sectionSlug": "colleges",
+      "docSlug": "why-multiple-colleges"
+    },
+    "why-multiple-colleges": {
+      "sectionSlug": "colleges",
+      "docSlug": "why-multiple-colleges"
+    },
+    "mpc-autonomous-college": {
+      "sectionSlug": "colleges",
+      "docSlug": "mpc-autonomous-college"
+    },
+    "colleges/mpc": {
+      "sectionSlug": "colleges",
+      "docSlug": "mpc-autonomous-college"
+    },
+    "ncac": {
+      "sectionSlug": "colleges",
+      "docSlug": "nc-autonomous-college"
+    },
+    "nc-autonomous-college": {
+      "sectionSlug": "colleges",
+      "docSlug": "nc-autonomous-college"
+    },
+    "colleges/ncac": {
+      "sectionSlug": "colleges",
+      "docSlug": "nc-autonomous-college"
+    },
+    "add-your-college": {
+      "sectionSlug": "colleges",
+      "docSlug": "add-your-college"
     },
     "contributing/verification-process": {
       "sectionSlug": "contributing",

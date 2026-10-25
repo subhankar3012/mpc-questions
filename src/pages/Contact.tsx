@@ -1,4 +1,4 @@
-import { ArrowLeft, CheckCircle2, Home, Mail, Send, ShieldAlert } from "lucide-react";
+import { ArrowLeft, Building2, CheckCircle2, Home, Mail, Send, ShieldAlert } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { Container, Page } from "@/components/Layout";
@@ -7,6 +7,7 @@ import { usePageMeta } from "@/hooks/usePageMeta";
 import { submitContact } from "@/services/api";
 
 const REASONS: DropdownOption[] = [
+  { value: "add_college", label: "Add My College / School (+2, Degree, Private, Autonomous)", sublabel: "Request to list a new institution & courses for ₹0" },
   { value: "missing", label: "Missing Paper Request", sublabel: "Request a specific year/paper" },
   { value: "incorrect", label: "Report Broken / Blurry Paper", sublabel: "Wrong year, subject, or blurry scan" },
   { value: "takedown", label: "Request Paper Removal / Copyright Takedown", sublabel: "Institutional or copyright inquiry" },
@@ -143,6 +144,17 @@ export default function Contact() {
               Notice a blurry paper, report a copyright/takedown matter, or suggest an archive enhancement? Send us a note.
             </p>
           </header>
+
+          {/* Dedicated Notice for Adding an Institution */}
+          {form.reason === "add_college" && (
+            <div className="mb-4 rounded-xl border border-blue-200 bg-blue-50/70 p-4 text-xs text-blue-900 leading-relaxed">
+              <div className="flex items-center gap-1.5 font-bold mb-1 text-blue-950">
+                <Building2 className="h-4 w-4 text-blue-600" />
+                <span>Onboard Any College (+2, Degree, Private, or Autonomous) for ₹0</span>
+              </div>
+              Please include your college name, district, university/board affiliation, and courses or +2 streams. If you already have question paper scans or syllabus PDFs (Google Drive link or files), feel free to share. Our community team sets up dedicated college directories within 24 to 48 hours!
+            </div>
+          )}
 
           {/* Dedicated Notice for Removal / Copyright */}
           {form.reason === "takedown" && (

@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from "framer-motion";
-import { BookOpen, Building2, FileUp, Layers, Menu, Search, X } from "lucide-react";
+import { BookOpen, Building2, FileUp, GraduationCap, Layers, Menu, Search, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import { cn } from "@/utils/cn";
@@ -49,6 +49,7 @@ export function Navbar() {
     { label: "Colleges", path: "/colleges", icon: Building2 },
     { label: "Question Bank", path: "/questions", icon: BookOpen },
     { label: "Courses", path: "/courses", icon: Layers },
+    { label: "Syllabus", path: "/syllabus", icon: GraduationCap },
     { label: "Upload", path: "/upload", icon: FileUp },
   ];
 

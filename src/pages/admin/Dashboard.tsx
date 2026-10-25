@@ -498,7 +498,7 @@ export default function Dashboard() {
               </div>
             </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
               <Link
                 to={routes.admin.colleges()}
                 className="p-3.5 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] hover:border-[#2563EB] hover:bg-white transition-all group"
@@ -508,7 +508,7 @@ export default function Dashboard() {
                   <Building2 className="h-4 w-4 text-[#64748B] group-hover:text-[#2563EB]" />
                 </div>
                 <p className="text-lg font-bold text-[#081C2C] mt-2 group-hover:text-[#2563EB]">
-                  {collegesQuery.data?.length ?? 1}
+                  {collegesQuery.data?.length ?? 2}
                 </p>
               </Link>
 
@@ -548,6 +548,19 @@ export default function Dashboard() {
                 </div>
                 <p className="text-lg font-bold text-[#081C2C] mt-2 group-hover:text-[#2563EB]">
                   {semestersQuery.data?.length ?? 6}
+                </p>
+              </Link>
+
+              <Link
+                to={routes.admin.syllabus()}
+                className="p-3.5 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] hover:border-[#2563EB] hover:bg-white transition-all group"
+              >
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-semibold text-[#64748B]">Syllabi</span>
+                  <BookOpen className="h-4 w-4 text-[#64748B] group-hover:text-[#2563EB]" />
+                </div>
+                <p className="text-lg font-bold text-[#081C2C] mt-2 group-hover:text-[#2563EB]">
+                  CBCS
                 </p>
               </Link>
             </div>

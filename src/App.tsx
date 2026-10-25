@@ -19,6 +19,7 @@ import ManageReports from "@/pages/admin/ManageReports";
 import ManageSemesters from "@/pages/admin/ManageSemesters";
 import ManageStreams from "@/pages/admin/ManageStreams";
 import ManageSubjects from "@/pages/admin/ManageSubjects";
+import ManageSyllabus from "@/pages/admin/ManageSyllabus";
 import PendingUploads from "@/pages/admin/PendingUploads";
 import SecuritySettings from "@/pages/admin/SecuritySettings";
 import SystemSettings from "@/pages/admin/SystemSettings";
@@ -48,6 +49,9 @@ import CollegeCoursesPage from "@/pages/CollegeCoursesPage";
 import CollegeCoursePage from "@/pages/CollegeCoursePage";
 import SemesterPage from "@/pages/SemesterPage";
 import SubjectPaperPage from "@/pages/SubjectPaperPage";
+import SyllabusDirectoryPage from "@/pages/SyllabusDirectoryPage";
+import CourseSyllabusPage from "@/pages/CourseSyllabusPage";
+import UploadSyllabus from "@/pages/UploadSyllabus";
 import { ADMIN_PATH_SEGMENT } from "@/config/routes";
 
 export default function App() {
@@ -77,8 +81,13 @@ export default function App() {
               <Route path="colleges/:collegeSlug/courses/:courseSlug" element={<CollegeCoursePage />} />
               <Route path="colleges/:collegeSlug/courses/:courseSlug/semester/:semesterNumber" element={<SemesterPage />} />
               <Route path="colleges/:collegeSlug/courses/:courseSlug/semester/:semesterNumber/papers/:paperSlug" element={<SubjectPaperPage />} />
+              <Route path="colleges/:collegeSlug/courses/:courseSlug/syllabus" element={<CourseSyllabusPage />} />
+              <Route path="colleges/:collegeSlug/syllabus" element={<SyllabusDirectoryPage />} />
+              <Route path="syllabus" element={<SyllabusDirectoryPage />} />
+              <Route path="syllabus/upload" element={<UploadSyllabus />} />
               <Route path="courses" element={<Courses />} />
               <Route path="courses/:courseSlug" element={<CourseDetailPage />} />
+              <Route path="courses/:courseSlug/syllabus" element={<CourseSyllabusPage />} />
               <Route path="search" element={<Search />} />
               <Route path="docs" element={<DocsHome />} />
               <Route path="docs/:sectionSlug" element={<DocDetailPage />} />
@@ -102,6 +111,7 @@ export default function App() {
               <Route index element={<Dashboard />} />
               <Route path="uploads" element={<PendingUploads />} />
               <Route path="questions" element={<ManagePapers />} />
+              <Route path="syllabus" element={<ManageSyllabus />} />
               <Route path="notices" element={<ManageNotices />} />
               <Route path="docs" element={<ManageDocs />} />
               <Route path="colleges" element={<ManageColleges />} />

@@ -113,7 +113,7 @@ export default function Donate() {
             </h1>
             <p className="mt-1.5 text-xs sm:text-sm text-[#4B5563] max-w-xl mx-auto leading-relaxed">
               {settings?.tagline ||
-                "MPC Questions is an independent, non-profit repository for students of MPC Autonomous College, Baripada. Zero ads, zero paywalls. Your small contribution covers Cloudflare R2 image storage and server costs."}
+                "MPC Questions is an independent, community-driven academic repository for college students across Odisha. Zero paywalls, 100% open access. Your small contribution covers Cloudflare R2 image storage and server costs."}
             </p>
 
             {/* Odia / Student dialogue right near top CTA */}
@@ -235,7 +235,7 @@ export default function Donate() {
                 </li>
                 <li className="flex items-start gap-2">
                   <span className="text-emerald-600 font-bold font-mono">✓</span>
-                  <span><strong>Zero Commercial Ads:</strong> Forever ad-free, popup-free, and accessible to every student without paywalls.</span>
+                  <span><strong>Zero Paywalls:</strong> Forever open-access, subscription-free, and accessible to every student across colleges.</span>
                 </li>
               </ul>
             </div>

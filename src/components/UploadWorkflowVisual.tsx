@@ -175,7 +175,7 @@ export function UploadWorkflowVisual() {
         <div className="mt-6 pt-4 border-t border-[#E2E8F0] flex items-center justify-between flex-wrap gap-2 text-xs font-mono text-[#667085]">
           <span className="inline-flex items-center gap-1.5 font-medium">
             <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
-            <span>Zero Ads</span>
+            <span>Zero Paywalls</span>
           </span>
           <span className="inline-flex items-center gap-1.5 font-medium">
             <Users className="h-3.5 w-3.5 text-emerald-600" />

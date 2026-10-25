@@ -1,0 +1,38 @@
+# MPC Questions: Question Paper Archive Robots Configuration
+# Production Domain: https://mpcquestions.com
+
+User-agent: *
+Allow: /
+Allow: /question-papers
+Allow: /question-papers/*
+Allow: /questions
+Allow: /questions/*
+Allow: /subjects
+Allow: /subjects/*
+Allow: /years
+Allow: /years/*
+Allow: /courses
+Allow: /courses/*
+Allow: /colleges
+Allow: /colleges/*
+Allow: /syllabus
+Allow: /syllabus/*
+Allow: /docs
+Allow: /docs/*
+Allow: /about
+Allow: /contact
+Allow: /donate
+Allow: /search
+Allow: /assets/*
+
+# Explicitly disallow administrative paths and scanner traps
+Disallow: /admin
+Disallow: /admin/*
+Disallow: /dashboard
+Disallow: /dashboard/*
+Disallow: /secure-mpc-mgmt-*
+Disallow: /auth
+Disallow: /private
+Disallow: /api/private
+
+Sitemap: https://mpcquestions.com/sitemap.xml

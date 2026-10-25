@@ -69,10 +69,10 @@ export default function CollegesDirectoryPage() {
             </div>
 
             <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-[#081C2C]">
-              Colleges & Universities
+              Colleges & Institutions
             </h1>
             <p className="mt-3 text-base text-[#4B5563] sm:text-lg leading-relaxed">
-              Select an affiliated college to explore its distinct degree programmes, academic streams, semesters, and previous-year question papers.
+              Open academic archive covering Autonomous Colleges, Degree Colleges, Private Institutions, and +2 Junior Colleges across Odisha. Select an institution to explore its courses, CBCS syllabi, and previous-year question papers.
             </p>
 
             {/* Filter Input */}
@@ -132,14 +132,27 @@ export default function CollegesDirectoryPage() {
               const locationStr = [col.city, col.district, col.state].filter(Boolean).join(", ") || col.description || "Odisha";
               const collegeTarget = routes.college(col.slug || col.id);
 
+              // Comprehensive enriched descriptions for premier autonomous colleges
+              const enrichedDesc =
+                col.slug === "mpc-autonomous-college"
+                  ? "Maharaja Purna Chandra (Autonomous) College, Takhatpur, Baripada, Mayurbhanj, Odisha - 757003. Established in 1948 by Maharaja Purna Chandra Bhanja Deo, premier NAAC 'A' Grade autonomous college affiliated with Maharaja Sriram Chandra Bhanja Deo (MSCBD) University offering undergraduate (BCA, BSc, BCom, BA) and postgraduate (MCA, MSc, MA, MCom) examination papers, CBCS syllabus, model questions, and semester archives."
+                  : col.description ||
+                    `${col.name}, ${locationStr}. Premier autonomous college offering undergraduate and postgraduate examination papers, CBCS syllabi, and semester archives.`;
+
+              const tags =
+                col.slug === "nc-autonomous-college"
+                  ? ["Estd. 1946", "Utkal University", "NAAC B+ Grade", "UG & PG CBCS"]
+                  : ["Estd. 1948", "MSCBD University", "NAAC A Grade", "UG & PG CBCS"];
+
               return (
-                <article
+                <Link
                   key={col.id}
-                  className="group rounded-2xl border border-[#D9DEE5] bg-white p-6 sm:p-7 shadow-paper hover:border-[#2563EB] transition-all flex flex-col justify-between"
+                  to={collegeTarget}
+                  className="group relative rounded-2xl border border-[#D9DEE5] bg-white p-6 sm:p-7 shadow-paper hover:border-[#2563EB] hover:shadow-md transition-all flex flex-col justify-between cursor-pointer block select-none"
                 >
                   <div>
                     <div className="flex items-center justify-between gap-3 mb-3">
-                      <span className="inline-flex items-center gap-1.5 rounded-md bg-[#F1F3F5] px-2.5 py-1 font-mono text-xs font-bold text-[#081C2C]">
+                      <span className="inline-flex items-center gap-1.5 rounded-md bg-[#F1F3F5] px-2.5 py-1 font-mono text-xs font-bold text-[#081C2C] group-hover:bg-blue-50 group-hover:text-[#2563EB] transition-colors">
                         <Building2 className="h-3.5 w-3.5 text-[#2563EB]" />
                         <span>{col.shortName || "COLLEGE"}</span>
                       </span>
@@ -150,40 +163,86 @@ export default function CollegesDirectoryPage() {
                     </div>
 
                     <h3 className="text-xl sm:text-2xl font-extrabold text-[#081C2C] group-hover:text-[#2563EB] transition-colors">
-                      <Link to={collegeTarget} className="hover:underline">
-                        {col.name}
-                      </Link>
+                      {col.name}
                     </h3>
 
                     <p className="mt-2 flex items-center gap-1.5 font-mono text-xs text-[#667085]">
-                      <MapPin className="h-3.5 w-3.5 shrink-0 text-[#98A2B3]" />
+                      <MapPin className="h-3.5 w-3.5 shrink-0 text-[#2563EB]" />
                       <span>{locationStr}</span>
                     </p>
 
-                    {col.description && col.description !== locationStr && (
-                      <p className="mt-3 text-xs sm:text-sm text-[#4B5563] line-clamp-2 leading-relaxed">
-                        {col.description}
-                      </p>
-                    )}
+                    <p className="mt-3.5 text-xs sm:text-sm text-[#4B5563] leading-relaxed">
+                      {enrichedDesc}
+                    </p>
+
+                    {/* Academic Feature Badges */}
+                    <div className="mt-4 flex flex-wrap gap-1.5 font-mono text-[11px]">
+                      {tags.map((tag) => (
+                        <span
+                          key={tag}
+                          className="rounded-md border border-[#D9DEE5] bg-[#F7F7F4] px-2.5 py-0.5 font-semibold text-[#081C2C] group-hover:border-blue-200 group-hover:bg-blue-50/50 group-hover:text-[#2563EB] transition-colors"
+                        >
+                          {tag}
+                        </span>
+                      ))}
+                    </div>
                   </div>
 
                   <div className="mt-6 pt-4 border-t border-[#F1F3F5] flex items-center justify-between">
                     <span className="font-mono text-xs text-[#667085]">
                       Explore courses and papers
                     </span>
-                    <Link
-                      to={collegeTarget}
-                      className="inline-flex items-center gap-1.5 font-mono text-xs font-bold text-[#2563EB] hover:text-[#1D4ED8] transition-colors"
-                    >
+                    <span className="inline-flex items-center gap-1.5 font-mono text-xs font-bold text-[#2563EB] group-hover:text-[#1D4ED8] transition-colors">
                       <span>VIEW COLLEGE</span>
-                      <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
-                    </Link>
+                      <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
+                    </span>
                   </div>
-                </article>
+                </Link>
               );
             })}
           </div>
         )}
+
+        {/* Onboarding Call-to-Action Card for Any College Type */}
+        <div className="mt-12 rounded-2xl border border-blue-200 bg-gradient-to-br from-blue-50/70 via-white to-amber-50/40 p-6 sm:p-8 shadow-paper relative overflow-hidden">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+            <div className="max-w-2xl space-y-2.5">
+              <div className="inline-flex items-center gap-2 rounded-full border border-blue-200 bg-white px-3 py-1 font-mono text-[11px] font-bold uppercase tracking-wider text-[#2563EB]">
+                <span>● Open Institutional Network</span>
+                <span className="text-[#CBD5E1]">|</span>
+                <span>Any College Can Join</span>
+              </div>
+              <h3 className="text-xl sm:text-2xl font-extrabold text-[#081C2C] tracking-tight">
+                Don't See Your College? Add It for ₹0 in 24-48 Hours!
+              </h3>
+              <p className="text-xs sm:text-sm text-[#4B5563] leading-relaxed">
+                MPC Questions is <b>not restricted to just autonomous colleges or universities</b>. Whether your institution is a <b>Govt or Aided Degree College</b>, <b>Private College / Institute</b>, <b>Autonomous College</b>, or <b>Higher Secondary (+2 Science, Arts, Commerce) College</b>, we will create your dedicated institutional archive with zero setup fee. All you need to do is contact us!
+              </p>
+              <div className="flex flex-wrap items-center gap-2 pt-1 font-mono text-[11px] text-[#2563EB]">
+                <span className="rounded bg-white/90 border border-blue-100 px-2.5 py-0.5 font-bold shadow-2xs">✓ +2 Junior Colleges</span>
+                <span className="rounded bg-white/90 border border-blue-100 px-2.5 py-0.5 font-bold shadow-2xs">✓ Govt & Private Degree Colleges</span>
+                <span className="rounded bg-white/90 border border-blue-100 px-2.5 py-0.5 font-bold shadow-2xs">✓ Autonomous Colleges</span>
+                <span className="rounded bg-white/90 border border-blue-100 px-2.5 py-0.5 font-bold shadow-2xs">✓ Technical & Professional Institutes</span>
+              </div>
+            </div>
+
+            <div className="flex flex-col sm:flex-row lg:flex-col gap-3 shrink-0">
+              <Link
+                to={routes.contact()}
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#2563EB] px-5 py-3 font-mono text-xs font-bold text-white shadow-sm hover:bg-[#1D4ED8] transition-all cursor-pointer"
+              >
+                <span>CONTACT US TO ADD COLLEGE</span>
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+              <Link
+                to="/docs/colleges/add-your-college"
+                className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#D9DEE5] bg-white px-5 py-3 font-mono text-xs font-bold text-[#081C2C] hover:bg-[#F1F3F5] hover:text-[#2563EB] transition-all cursor-pointer"
+              >
+                <span>READ ONBOARDING GUIDE</span>
+              </Link>
+            </div>
+          </div>
+        </div>
       </Container>
     </Page>
   );

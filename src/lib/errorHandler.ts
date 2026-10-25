@@ -33,6 +33,7 @@ export type ErrorContext =
   | "college_load"
   | "search"
   | "upload"
+  | "syllabus_upload"
   | "download"
   | "auth"
   | "donation"
@@ -280,7 +281,7 @@ export function normalizeError(raw: unknown, context: ErrorContext = "general"):
     category = "SERVICE_UNAVAILABLE";
   }
   // 9. Context-specific defaults
-  else if (context === "upload") {
+  else if (context === "upload" || context === "syllabus_upload") {
     category = "UPLOAD_FAILED";
   } else if (context === "search") {
     category = "SEARCH_FAILED";
@@ -486,6 +487,18 @@ function buildSafeUserMessage(
       actionLabel: "Try Again",
       secondaryActionLabel: "View All Colleges",
       secondaryActionUrl: "/colleges",
+      statusCode,
+    };
+  }
+
+  if (context === "syllabus_upload") {
+    return {
+      category: "UPLOAD_FAILED",
+      title: "Syllabus upload couldn't be completed",
+      message: "We couldn't finish uploading your syllabus. The syllabus document hasn't been published.",
+      referenceId,
+      canRetry: true,
+      actionLabel: "Try Again",
       statusCode,
     };
   }

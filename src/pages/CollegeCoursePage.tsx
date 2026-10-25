@@ -1,23 +1,32 @@
+import { useState } from "react";
 import {
   ArrowLeft,
   ArrowRight,
   BookOpen,
   Calendar,
+  Download,
   FileText,
+  FileUp,
   GraduationCap,
   Home,
   Layers,
+  Loader2,
+  Plus,
   Search,
   UploadCloud,
 } from "lucide-react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { Container, Page } from "@/components/Layout";
 import { CourseCardSkeleton, ErrorState } from "@/components/States";
+import { useToast } from "@/components/Toast";
 import { routes } from "@/config/routes";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { useQuery } from "@/hooks/useQuery";
+import { downloadFileFromUrl } from "@/lib/downloadFile";
 import { normalizeError } from "@/lib/errorHandler";
 import { getPublicCourseDetails } from "@/services/api";
+import { getCourseSyllabi } from "@/services/syllabusService";
+import { SyllabusUploadModal } from "@/components/SyllabusUploadModal";
 
 export default function CollegeCoursePage() {
   const { collegeSlug = "", courseSlug = "" } = useParams<{
@@ -38,6 +47,32 @@ export default function CollegeCoursePage() {
   const stream = data?.stream;
   const semesters = data?.semesters ?? [];
   const totalPapers = data?.totalQuestionPapers ?? 0;
+  const [isSyllabusModalOpen, setIsSyllabusModalOpen] = useState(false);
+  const [downloadingSyllabus, setDownloadingSyllabus] = useState(false);
+  const toast = useToast();
+
+  const syllabiQuery = useQuery(
+    () => (collegeSlug && courseSlug ? getCourseSyllabi(collegeSlug, courseSlug) : Promise.resolve([])),
+    [collegeSlug, courseSlug]
+  );
+  const syllabi = syllabiQuery.data || [];
+  const latestSyllabus = syllabi[0];
+
+  const handleDownloadSyllabus = async () => {
+    if (!latestSyllabus) return;
+    setDownloadingSyllabus(true);
+    toast("Starting syllabus download...", "info");
+    try {
+      const filename = `${course?.code || ""}_${course?.name || "Course"}_Syllabus_${latestSyllabus.regulationYear}_${college?.shortName || "College"}`.replace(/[^a-zA-Z0-9_-]/g, "_");
+      await downloadFileFromUrl(latestSyllabus.fileUrl, filename);
+      toast("Syllabus PDF downloaded successfully!", "success");
+    } catch (err) {
+      console.error("Failed to download syllabus:", err);
+      toast("Could not download syllabus directly. Opening in browser...", "error");
+    } finally {
+      setDownloadingSyllabus(false);
+    }
+  };
 
   usePageMeta(
     course && college
@@ -201,6 +236,74 @@ export default function CollegeCoursePage() {
 
       {/* Available Semesters Section */}
       <Container className="max-w-7xl py-10 sm:py-14">
+        {/* Official Syllabus Callout Card */}
+        {latestSyllabus ? (
+          <div className="mb-10 rounded-2xl border border-blue-200 bg-linear-to-r from-blue-50/80 via-white to-blue-50/40 p-6 sm:p-8 shadow-paper">
+            <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+              <div className="space-y-2">
+                <div className="inline-flex items-center gap-2 rounded-md bg-[#2563EB]/10 px-2.5 py-0.5 font-mono text-xs font-bold text-[#2563EB]">
+                  <GraduationCap className="h-3.5 w-3.5" />
+                  <span>OFFICIAL CURRICULUM • REGULATION {latestSyllabus.regulationYear}</span>
+                </div>
+                <h2 className="text-xl sm:text-2xl font-extrabold text-[#081C2C]">
+                  {course.name} Syllabus &amp; Subject Scheme
+                </h2>
+                <p className="text-xs sm:text-sm text-[#4B5563] max-w-2xl leading-relaxed">
+                  {latestSyllabus.title} · {latestSyllabus.fileSize || "Official Document"}
+                </p>
+              </div>
+
+              <div className="shrink-0 flex flex-wrap items-center gap-3">
+                <Link
+                  to={routes.collegeCourseSyllabus(college.slug || college.id, course.slug || course.id)}
+                  className="inline-flex items-center gap-2 rounded-xl bg-[#081C2C] px-4 py-2.5 font-mono text-xs font-bold text-white hover:bg-[#2563EB] transition-colors shadow-2xs"
+                >
+                  <BookOpen className="h-3.5 w-3.5" />
+                  <span>View Full Syllabus</span>
+                </Link>
+                <button
+                  type="button"
+                  onClick={handleDownloadSyllabus}
+                  disabled={downloadingSyllabus}
+                  className="inline-flex items-center gap-2 rounded-xl border border-[#D9DEE5] bg-white px-4 py-2.5 font-mono text-xs font-bold text-[#081C2C] hover:bg-[#F1F3F5] hover:text-[#2563EB] transition-colors shadow-2xs cursor-pointer disabled:opacity-60"
+                >
+                  {downloadingSyllabus ? (
+                    <Loader2 className="h-3.5 w-3.5 animate-spin text-[#2563EB]" />
+                  ) : (
+                    <Download className="h-3.5 w-3.5" />
+                  )}
+                  <span>{downloadingSyllabus ? "Downloading..." : "Download PDF"}</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        ) : (
+          <div className="mb-10 rounded-2xl border border-dashed border-[#D9DEE5] bg-[#F7F7F4] p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div className="flex items-center gap-3">
+              <div className="grid h-10 w-10 place-items-center rounded-xl bg-white border border-[#D9DEE5] text-[#2563EB] shadow-2xs shrink-0">
+                <FileUp className="h-5 w-5" />
+              </div>
+              <div>
+                <h3 className="text-sm font-bold text-[#081C2C]">
+                  Missing Syllabus for {course.code}?
+                </h3>
+                <p className="text-xs text-[#667085]">
+                  Contribute the official {course.name} syllabus PDF for {college.shortName} students.
+                </p>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setIsSyllabusModalOpen(true)}
+              className="inline-flex items-center gap-2 rounded-xl bg-[#081C2C] px-4 py-2 font-mono text-xs font-bold text-white hover:bg-[#2563EB] transition-colors shadow-2xs cursor-pointer shrink-0"
+            >
+              <Plus className="h-3.5 w-3.5 text-emerald-400" />
+              <span>Upload {course.code} Syllabus</span>
+            </button>
+          </div>
+        )}
+
         <div className="mb-8 border-b border-[#D9DEE5] pb-4">
           <h2 className="text-2xl font-extrabold tracking-tight text-[#081C2C]">
             Available Semesters
@@ -258,6 +361,15 @@ export default function CollegeCoursePage() {
           })}
         </div>
       </Container>
+
+      {/* Syllabus Upload Modal */}
+      <SyllabusUploadModal
+        isOpen={isSyllabusModalOpen}
+        onClose={() => setIsSyllabusModalOpen(false)}
+        onSuccess={() => syllabiQuery.refetch()}
+        initialCollegeSlug={college?.slug || collegeSlug}
+        initialCourseSlug={course?.slug || courseSlug}
+      />
     </Page>
   );
 }

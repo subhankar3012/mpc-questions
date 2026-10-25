@@ -59,6 +59,19 @@ export function isStoredAdminSessionExpired(timeoutMs: number = ADMIN_SESSION_TI
 }
 
 /**
+ * Returns the milliseconds remaining before session inactivity timeout.
+ */
+export function getAdminSessionRemainingMs(timeoutMs: number = ADMIN_SESSION_TIMEOUT_MS): number {
+  if (typeof window === "undefined" || !window.localStorage) return timeoutMs;
+  const stored = localStorage.getItem(ADMIN_LAST_ACTIVITY_KEY);
+  if (!stored) return timeoutMs;
+  const lastActive = parseInt(stored, 10);
+  if (isNaN(lastActive) || lastActive <= 0) return timeoutMs;
+  const elapsed = Date.now() - lastActive;
+  return Math.max(0, timeoutMs - elapsed);
+}
+
+/**
  * Updates the persistent admin last activity timestamp in localStorage.
  */
 export function touchAdminActivity(): void {
@@ -70,12 +83,19 @@ export function touchAdminActivity(): void {
 }
 
 /**
- * Clears the persistent admin activity timestamp upon explicit logout or expiration.
+ * Clears the persistent admin activity timestamp and Supabase browser credentials upon explicit logout or expiration.
  */
 export function clearAdminActivity(): void {
   if (typeof window !== "undefined" && window.localStorage) {
     try {
       localStorage.removeItem(ADMIN_LAST_ACTIVITY_KEY);
+      // Clean up Supabase tokens to prevent unverified auto-login
+      for (let i = localStorage.length - 1; i >= 0; i--) {
+        const key = localStorage.key(i);
+        if (key && (key.startsWith("sb-") || key.includes("supabase.auth"))) {
+          localStorage.removeItem(key);
+        }
+      }
     } catch {}
   }
 }
@@ -86,9 +106,11 @@ export function useAdminSession(
   timeoutMinutes = ADMIN_SESSION_TIMEOUT_MINUTES
 ) {
   const [deviceInfo, setDeviceInfo] = useState<SessionDeviceInfo | null>(null);
+  const [remainingMinutes, setRemainingMinutes] = useState<number>(timeoutMinutes);
   const timeoutMs = timeoutMinutes * 60 * 1000;
   const lastActiveRef = useRef<number>(Date.now());
   const throttleTimerRef = useRef<number>(0);
+  const isExpiringRef = useRef<boolean>(false);
 
   useEffect(() => {
     if (typeof navigator !== "undefined") {
@@ -103,46 +125,71 @@ export function useAdminSession(
   }, []);
 
   useEffect(() => {
-    if (!isActiveAdmin) return;
-
-    // 1. Check if the session already expired while the browser tab or window was closed
-    if (isStoredAdminSessionExpired(timeoutMs)) {
-      clearAdminActivity();
-      supabase.auth.signOut().catch(() => {});
-      onSessionExpired();
+    if (!isActiveAdmin) {
+      isExpiringRef.current = false;
       return;
     }
 
-    // Initialize/refresh persistent timestamp on mount
-    touchAdminActivity();
-    lastActiveRef.current = Date.now();
+    // 1. Initial Check: If session already expired while window/tab was closed, expire immediately
+    const stored = localStorage.getItem(ADMIN_LAST_ACTIVITY_KEY);
+    if (stored) {
+      const lastActive = parseInt(stored, 10);
+      if (!isNaN(lastActive) && lastActive > 0) {
+        if (Date.now() - lastActive >= timeoutMs) {
+          clearAdminActivity();
+          supabase.auth.signOut().catch(() => {});
+          onSessionExpired();
+          return;
+        }
+        lastActiveRef.current = lastActive;
+      } else {
+        touchAdminActivity();
+        lastActiveRef.current = Date.now();
+      }
+    } else {
+      touchAdminActivity();
+      lastActiveRef.current = Date.now();
+    }
 
     // Check expiration helper function
     const checkExpiration = async () => {
-      const stored = localStorage.getItem(ADMIN_LAST_ACTIVITY_KEY);
-      const lastTime = stored ? parseInt(stored, 10) : lastActiveRef.current;
-      const idleTime = Date.now() - lastTime;
+      if (isExpiringRef.current) return;
 
-      if (idleTime >= timeoutMs) {
+      const currentStored = localStorage.getItem(ADMIN_LAST_ACTIVITY_KEY);
+      const lastTime = currentStored ? parseInt(currentStored, 10) : lastActiveRef.current;
+      const elapsed = Date.now() - lastTime;
+      const remainingMs = Math.max(0, timeoutMs - elapsed);
+      const remainingMins = Math.ceil(remainingMs / 60000);
+
+      setRemainingMinutes(remainingMins);
+
+      if (elapsed >= timeoutMs) {
+        isExpiringRef.current = true;
         clearAdminActivity();
         try {
           await logAdminAction({
             action: "SESSION_EXPIRED_INACTIVITY",
-            metadata: { idleMinutes: Math.round(idleTime / 60000) },
+            metadata: { idleMinutes: Math.round(elapsed / 60000) },
           });
+        } catch {}
+        try {
           await supabase.auth.signOut();
         } catch {}
         onSessionExpired();
       }
     };
 
-    // Throttled activity updater (at most once every 10 seconds)
+    // Run initial check
+    checkExpiration();
+
+    // Throttled activity updater (at most once every 10 seconds on actual user interaction)
     const handleActivity = () => {
       const now = Date.now();
       if (now - throttleTimerRef.current > 10000) {
         throttleTimerRef.current = now;
         lastActiveRef.current = now;
         touchAdminActivity();
+        setRemainingMinutes(timeoutMinutes);
       }
     };
 
@@ -155,6 +202,8 @@ export function useAdminSession(
         const val = parseInt(e.newValue, 10);
         if (!isNaN(val)) {
           lastActiveRef.current = val;
+          const remainingMs = Math.max(0, timeoutMs - (Date.now() - val));
+          setRemainingMinutes(Math.ceil(remainingMs / 60000));
         }
       }
     };
@@ -169,24 +218,17 @@ export function useAdminSession(
     document.addEventListener("visibilitychange", handleVisibilityOrFocus);
     window.addEventListener("focus", handleVisibilityOrFocus);
 
-    // Save activity timestamp before window/tab is closed
-    const handleBeforeUnload = () => {
-      touchAdminActivity();
-    };
-    window.addEventListener("beforeunload", handleBeforeUnload);
-
-    // Check inactivity periodically every 15 seconds
-    const interval = setInterval(checkExpiration, 15000);
+    // Check inactivity periodically every 5 seconds for precise enforcement
+    const interval = setInterval(checkExpiration, 5000);
 
     return () => {
       events.forEach((ev) => window.removeEventListener(ev, handleActivity));
       window.removeEventListener("storage", handleStorageChange);
       document.removeEventListener("visibilitychange", handleVisibilityOrFocus);
       window.removeEventListener("focus", handleVisibilityOrFocus);
-      window.removeEventListener("beforeunload", handleBeforeUnload);
       clearInterval(interval);
     };
-  }, [isActiveAdmin, timeoutMs, onSessionExpired]);
+  }, [isActiveAdmin, timeoutMs, onSessionExpired, timeoutMinutes]);
 
-  return { deviceInfo };
+  return { deviceInfo, remainingMinutes };
 }
