@@ -206,14 +206,14 @@ export default function CourseSyllabusPage() {
       <section className="border-b border-[#D9DEE5] bg-[#F7F7F4] py-8 sm:py-12 bg-archive-grid">
         <Container className="max-w-7xl">
           {/* Breadcrumb Navigation & Back to Syllabus Directory */}
-          <div className="flex items-center justify-between gap-4 mb-6">
+          <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
             <nav
-              className="flex items-center gap-2 text-xs font-mono font-semibold text-[#667085]"
+              className="flex flex-wrap items-center gap-1.5 sm:gap-2 text-[11px] sm:text-xs font-mono font-semibold text-[#667085] min-w-0"
               aria-label="Breadcrumb"
             >
               <Link
                 to="/"
-                className="inline-flex items-center gap-1.5 hover:text-[#2563EB] transition-colors"
+                className="inline-flex items-center gap-1 hover:text-[#2563EB] transition-colors shrink-0"
               >
                 <Home className="h-3.5 w-3.5" />
                 <span>HOME</span>
@@ -221,26 +221,26 @@ export default function CourseSyllabusPage() {
               <span>/</span>
               <Link
                 to="/colleges"
-                className="hover:text-[#2563EB] transition-colors"
+                className="hover:text-[#2563EB] transition-colors hidden sm:inline"
               >
                 COLLEGES
               </Link>
-              <span>/</span>
+              <span className="hidden sm:inline">/</span>
               <Link
                 to={routes.college(college?.slug || collegeSlug)}
-                className="hover:text-[#2563EB] transition-colors uppercase"
+                className="hover:text-[#2563EB] transition-colors uppercase truncate max-w-[90px] sm:max-w-none"
               >
                 {college?.shortName || collegeSlug}
               </Link>
               <span>/</span>
               <Link
                 to={routes.syllabus({ college: college?.slug || collegeSlug })}
-                className="hover:text-[#2563EB] transition-colors"
+                className="hover:text-[#2563EB] transition-colors shrink-0"
               >
                 SYLLABUS
               </Link>
               <span>/</span>
-              <span className="text-[#081C2C] font-bold uppercase">
+              <span className="text-[#081C2C] font-bold uppercase truncate max-w-[110px] sm:max-w-none">
                 {course?.code || courseSlug}
               </span>
             </nav>
@@ -250,28 +250,30 @@ export default function CourseSyllabusPage() {
               onClick={() =>
                 navigate(routes.syllabus({ college: college?.slug || collegeSlug }))
               }
-              className="group inline-flex items-center gap-1.5 rounded-lg border border-[#D9DEE5] bg-white px-3 py-1.5 font-mono text-xs font-bold text-[#081C2C] shadow-2xs hover:bg-[#F1F3F5] hover:text-[#2563EB] transition-all cursor-pointer"
+              className="group inline-flex items-center gap-1.5 rounded-lg border border-[#D9DEE5] bg-white px-2.5 sm:px-3 py-1.5 font-mono text-xs font-bold text-[#081C2C] shadow-2xs hover:bg-[#F1F3F5] hover:text-[#2563EB] transition-all cursor-pointer shrink-0"
+              title="Return to Syllabus Directory"
             >
               <ArrowLeft className="h-3.5 w-3.5 transition-transform group-hover:-translate-x-0.5" />
-              <span>SYLLABUS DIRECTORY</span>
+              <span className="hidden sm:inline">SYLLABUS DIRECTORY</span>
+              <span className="sm:hidden">DIRECTORY</span>
             </button>
           </div>
 
           <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6">
-            <div className="max-w-3xl">
+            <div className="max-w-3xl min-w-0">
               {/* Top Insignia Tag */}
-              <div className="inline-flex items-center gap-2 rounded-md border border-[#D9DEE5] bg-white px-3 py-1 font-mono text-xs font-bold text-[#081C2C] shadow-2xs mb-3">
+              <div className="inline-flex flex-wrap items-center gap-1.5 sm:gap-2 rounded-md border border-[#D9DEE5] bg-white px-2.5 sm:px-3 py-1 font-mono text-[11px] sm:text-xs font-bold text-[#081C2C] shadow-2xs mb-3 max-w-full">
                 <span className="text-[#2563EB]">●</span>
-                <span>{college?.name || "INSTITUTION"}</span>
+                <span className="truncate max-w-[200px] sm:max-w-none">{college?.name || "INSTITUTION"}</span>
                 <span className="text-[#CBD5E1]">|</span>
-                <span className="text-[#667085]">OFFICIAL CURRICULUM</span>
+                <span className="text-[#667085] shrink-0">OFFICIAL CURRICULUM</span>
               </div>
 
-              <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-[#081C2C]">
+              <h1 className="text-2xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-[#081C2C] break-words">
                 {course?.name || courseSlug}
               </h1>
 
-              <p className="mt-2 text-base sm:text-lg font-bold text-[#2563EB] font-mono">
+              <p className="mt-2 text-sm sm:text-lg font-bold text-[#2563EB] font-mono break-words">
                 {course?.code} · {course?.semesters || 6} Semesters · {college?.name}
               </p>
 
@@ -283,7 +285,7 @@ export default function CourseSyllabusPage() {
             </div>
 
             {/* Quick Actions (Matching Question Bank Style) */}
-            <div className="shrink-0 flex flex-col sm:flex-row lg:flex-col gap-2.5">
+            <div className="shrink-0 flex flex-col sm:flex-row lg:flex-col gap-2.5 w-full sm:w-auto">
               {activeSyllabus ? (
                 <button
                   type="button"
@@ -403,10 +405,10 @@ export default function CourseSyllabusPage() {
         ) : activeSyllabus ? (
           <div className="space-y-8">
             {/* Active Document Card (Question Bank Styled Container) */}
-            <div className="rounded-2xl border border-[#D9DEE5] bg-white p-6 sm:p-8 shadow-paper">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#F1F3F5] pb-6 mb-6">
-                <div>
-                  <div className="flex items-center gap-2 mb-2">
+            <div className="rounded-2xl border border-[#D9DEE5] bg-white p-4 sm:p-8 shadow-paper">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#F1F3F5] pb-5 sm:pb-6 mb-5 sm:mb-6">
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-2 mb-2">
                     <span className="rounded bg-blue-50 border border-blue-200 px-2.5 py-0.5 font-mono text-xs font-bold text-[#2563EB]">
                       REGULATION {activeSyllabus.regulationYear}
                     </span>
@@ -414,10 +416,10 @@ export default function CourseSyllabusPage() {
                       VERIFIED CURRICULUM
                     </span>
                   </div>
-                  <h2 className="text-xl sm:text-2xl font-bold text-[#081C2C]">
+                  <h2 className="text-xl sm:text-2xl font-bold text-[#081C2C] break-words">
                     {activeSyllabus.title}
                   </h2>
-                  <p className="mt-1 text-xs font-mono text-[#667085]">
+                  <p className="mt-1 text-xs font-mono text-[#667085] break-words">
                     Prescribed by {college?.name}
                     {activeSyllabus.uploadedByName && (
                       <span> · Uploaded by {activeSyllabus.uploadedByName}</span>
@@ -425,12 +427,12 @@ export default function CourseSyllabusPage() {
                   </p>
                 </div>
 
-                <div className="flex items-center gap-3">
+                <div className="flex items-center gap-3 shrink-0">
                   <button
                     type="button"
                     onClick={handleDownload}
                     disabled={isDownloading}
-                    className="inline-flex items-center gap-2 rounded-xl bg-[#081C2C] px-4 py-2.5 font-mono text-xs font-bold text-white hover:bg-[#2563EB] transition-colors shadow-2xs cursor-pointer disabled:opacity-75"
+                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-[#081C2C] px-4 py-2.5 font-mono text-xs font-bold text-white hover:bg-[#2563EB] transition-colors shadow-2xs cursor-pointer disabled:opacity-75"
                   >
                     {isDownloading ? (
                       <Loader2 className="h-4 w-4 animate-spin text-white" />
@@ -491,75 +493,78 @@ export default function CourseSyllabusPage() {
             {/* 4. Interactive Embedded PDF Reader Canvas */}
             <div className="rounded-2xl border border-[#D9DEE5] bg-white shadow-paper overflow-hidden">
               {/* Reader Header Toolbar */}
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#D9DEE5] bg-[#F7F7F4] px-4 py-3 sm:px-6">
-                <div className="flex items-center gap-3 min-w-0">
-                  <div className="grid h-9 w-9 place-items-center rounded-xl bg-blue-50 border border-blue-200 text-[#2563EB] shrink-0 shadow-2xs">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#D9DEE5] bg-[#F7F7F4] p-3 sm:px-6 sm:py-3.5">
+                <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+                  <div className="grid h-8 w-8 sm:h-9 sm:w-9 place-items-center rounded-xl bg-blue-50 border border-blue-200 text-[#2563EB] shrink-0 shadow-2xs">
                     <BookOpen className="h-4 w-4" />
                   </div>
                   <div className="min-w-0">
-                    <div className="flex items-center gap-2">
-                      <span className="font-mono text-xs font-extrabold text-[#081C2C] uppercase tracking-wide">
-                        OFFICIAL SYLLABUS DOCUMENT
+                    <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                      <span className="font-mono text-xs font-extrabold text-[#081C2C] uppercase tracking-wide truncate">
+                        OFFICIAL SYLLABUS
                       </span>
-                      <span className="hidden sm:inline-flex rounded-md bg-blue-50 border border-blue-200 px-2 py-0.5 font-mono text-[10px] font-bold text-[#2563EB]">
+                      <span className="rounded-md bg-blue-50 border border-blue-200 px-1.5 sm:px-2 py-0.5 font-mono text-[9px] sm:text-[10px] font-bold text-[#2563EB]">
                         REG {activeSyllabus.regulationYear}
                       </span>
                       <span className="hidden sm:inline-flex rounded-md bg-white border border-[#D9DEE5] px-2 py-0.5 font-mono text-[10px] font-bold text-[#667085]">
                         {activeSyllabus.fileSize || "Official PDF"}
                       </span>
                     </div>
-                    <p className="text-xs font-mono text-[#667085] truncate mt-0.5">
+                    <p className="text-[11px] sm:text-xs font-mono text-[#667085] truncate mt-0.5">
                       {activeSyllabus.title}
                     </p>
                   </div>
                 </div>
 
                 {/* Reader Toolbar Actions */}
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
                   {/* Engine Switcher Button */}
                   <button
                     type="button"
                     onClick={() => setViewerMode(viewerMode === "google" ? "native" : "google")}
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-[#D9DEE5] bg-white px-3 py-2 font-mono text-xs font-bold text-[#081C2C] hover:bg-[#F1F3F5] hover:text-[#2563EB] transition-colors shadow-2xs cursor-pointer"
+                    className="inline-flex items-center gap-1 rounded-lg sm:rounded-xl border border-[#D9DEE5] bg-white px-2.5 sm:px-3 py-1.5 sm:py-2 font-mono text-[11px] sm:text-xs font-bold text-[#081C2C] hover:bg-[#F1F3F5] hover:text-[#2563EB] transition-colors shadow-2xs cursor-pointer"
                     title="Switch between Google Docs Engine and Direct PDF Engine"
                   >
-                    <RefreshCw className="h-3.5 w-3.5 text-[#2563EB]" />
+                    <RefreshCw className="h-3 w-3 sm:h-3.5 sm:w-3.5 text-[#2563EB]" />
                     <span className="hidden md:inline">{viewerMode === "google" ? "Google View" : "Direct View"}</span>
+                    <span className="md:hidden">{viewerMode === "google" ? "Google" : "Direct"}</span>
                   </button>
 
                   <button
                     type="button"
                     onClick={handleDownload}
                     disabled={isDownloading}
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-[#D9DEE5] bg-white px-3.5 py-2 font-mono text-xs font-bold text-[#081C2C] hover:bg-[#F1F3F5] hover:text-[#2563EB] transition-colors shadow-2xs cursor-pointer disabled:opacity-60"
+                    className="inline-flex items-center gap-1 rounded-lg sm:rounded-xl border border-[#D9DEE5] bg-white px-2.5 sm:px-3 py-1.5 sm:py-2 font-mono text-[11px] sm:text-xs font-bold text-[#081C2C] hover:bg-[#F1F3F5] hover:text-[#2563EB] transition-colors shadow-2xs cursor-pointer disabled:opacity-60"
                     title="Download PDF directly to your device"
                   >
                     {isDownloading ? (
-                      <Loader2 className="h-3.5 w-3.5 animate-spin text-[#2563EB]" />
+                      <Loader2 className="h-3 w-3 sm:h-3.5 sm:w-3.5 animate-spin text-[#2563EB]" />
                     ) : (
-                      <Download className="h-3.5 w-3.5 text-emerald-600" />
+                      <Download className="h-3 w-3 sm:h-3.5 sm:w-3.5 text-emerald-600" />
                     )}
-                    <span>{isDownloading ? "Downloading..." : "Download PDF"}</span>
+                    <span className="hidden sm:inline">{isDownloading ? "Downloading..." : "Download PDF"}</span>
+                    <span className="sm:hidden">{isDownloading ? "..." : "Save"}</span>
                   </button>
 
                   <a
                     href={activeSyllabus.fileUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-[#D9DEE5] bg-white px-3 py-2 font-mono text-xs font-bold text-[#081C2C] hover:bg-[#F1F3F5] hover:text-[#2563EB] transition-colors shadow-2xs"
+                    className="inline-flex items-center gap-1 rounded-lg sm:rounded-xl border border-[#D9DEE5] bg-white px-2.5 sm:px-3 py-1.5 sm:py-2 font-mono text-[11px] sm:text-xs font-bold text-[#081C2C] hover:bg-[#F1F3F5] hover:text-[#2563EB] transition-colors shadow-2xs"
                     title="Open PDF in a new browser tab or mobile reader app"
                   >
-                    <ExternalLink className="h-3.5 w-3.5" />
+                    <ExternalLink className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
                     <span className="hidden sm:inline">New Tab</span>
+                    <span className="sm:hidden">Open</span>
                   </a>
 
                   <button
                     type="button"
                     onClick={() => setIsFullscreen(true)}
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-[#081C2C] px-3.5 py-2 font-mono text-xs font-bold text-white hover:bg-[#2563EB] transition-colors shadow-2xs cursor-pointer"
+                    className="inline-flex items-center gap-1 rounded-lg sm:rounded-xl bg-[#081C2C] px-2.5 sm:px-3.5 py-1.5 sm:py-2 font-mono text-[11px] sm:text-xs font-bold text-white hover:bg-[#2563EB] transition-colors shadow-2xs cursor-pointer"
                     title="Open Fullscreen Reader"
                   >
-                    <Maximize2 className="h-3.5 w-3.5" />
+                    <Maximize2 className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
                     <span className="hidden sm:inline">Fullscreen</span>
                   </button>
                 </div>
