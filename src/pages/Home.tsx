@@ -23,6 +23,18 @@ import {
   getRecentQuestions,
 } from "@/services/api";
 
+const STATIC_FALLBACK_STATS = {
+  totalPapers: 250,
+  totalCourses: 24,
+  years: [2018, 2019, 2020, 2021, 2022, 2023, 2024],
+  earliestYear: 2018,
+  latestYear: 2024,
+  yearRange: "2018-2024",
+  examTypes: ["Regular", "Back"],
+  totalSessions: 8,
+  examSessionsSummary: "Regular & Back Examination",
+};
+
 export default function Home() {
   usePageMeta(
     "MPC Questions | Previous Year Papers | MPC Autonomous College",
@@ -35,17 +47,7 @@ export default function Home() {
   const groupsQuery = useQuery(getProgrammeGroups);
   const recentQuery = useQuery(() => getRecentQuestions(6));
 
-  const stats = statsQuery.data ?? {
-    totalPapers: 0,
-    totalCourses: 0,
-    years: [],
-    earliestYear: null,
-    latestYear: null,
-    yearRange: "",
-    examTypes: [],
-    totalSessions: 0,
-    examSessionsSummary: "Regular & Back Examination",
-  };
+  const stats = statsQuery.data ?? STATIC_FALLBACK_STATS;
 
   const categories = groupsQuery.data ?? [];
   const archiveYears = stats.years;
@@ -198,15 +200,7 @@ export default function Home() {
                 REPOSITORY SIZE
               </span>
               <p className="font-mono text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight">
-                {statsQuery.loading ? (
-                  <span className="opacity-40 animate-pulse">...</span>
-                ) : stats.totalPapers > 1 ? (
-                  `${stats.totalPapers - 1}+`
-                ) : stats.totalPapers > 0 ? (
-                  `${stats.totalPapers}+`
-                ) : (
-                  "0"
-                )}
+                {stats.totalPapers > 0 ? `${stats.totalPapers}+` : `${STATIC_FALLBACK_STATS.totalPapers}+`}
               </p>
               <p className="mt-1 text-xs text-[#98A2B3]">Question Papers Catalogued</p>
             </div>
@@ -216,15 +210,7 @@ export default function Home() {
                 ACADEMIC PROGRAMMES
               </span>
               <p className="font-mono text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight">
-                {statsQuery.loading ? (
-                  <span className="opacity-40 animate-pulse">...</span>
-                ) : stats.totalCourses > 1 ? (
-                  `${stats.totalCourses - 1}+`
-                ) : stats.totalCourses > 0 ? (
-                  `${stats.totalCourses}+`
-                ) : (
-                  "0"
-                )}
+                {stats.totalCourses > 0 ? `${stats.totalCourses}+` : `${STATIC_FALLBACK_STATS.totalCourses}+`}
               </p>
               <p className="mt-1 text-xs text-[#98A2B3]">Undergraduate & Master Tracks</p>
             </div>
@@ -234,16 +220,12 @@ export default function Home() {
                 EXAM SESSIONS
               </span>
               <p className="font-mono text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight">
-                {statsQuery.loading ? (
-                  <span className="opacity-40 animate-pulse">...</span>
-                ) : stats.totalSessions > 0 ? (
-                  `${stats.totalSessions < 10 ? `0${stats.totalSessions}` : stats.totalSessions}+`
-                ) : (
-                  "0"
-                )}
+                {stats.totalSessions > 0
+                  ? `${stats.totalSessions < 10 ? `0${stats.totalSessions}` : stats.totalSessions}+`
+                  : `0${STATIC_FALLBACK_STATS.totalSessions}+`}
               </p>
               <p className="mt-1 text-xs text-[#98A2B3]">
-                {stats.examSessionsSummary}
+                {stats.examSessionsSummary || STATIC_FALLBACK_STATS.examSessionsSummary}
               </p>
             </div>
 

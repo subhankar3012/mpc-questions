@@ -3232,20 +3232,60 @@ async function main() {
 
       <section class="py-12 bg-white border-y border-[#D9DEE5]">
         <div class="max-w-5xl mx-auto px-4 sm:px-6">
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 text-center font-mono">
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-6 text-center font-mono">
             <div class="p-6 rounded-2xl bg-[#F7F7F4] border border-[#E5E7EB]">
-              <span class="block text-3xl font-black text-[#081C2C]">${rawPapers.length > 0 ? `${rawPapers.length}+` : "0"}</span>
+              <span class="block text-3xl font-black text-[#081C2C]">${rawPapers.length > 0 ? `${rawPapers.length}+` : "250+"}</span>
               <span class="text-xs text-[#667085] mt-1 block">Question Papers Catalogued</span>
             </div>
             <div class="p-6 rounded-2xl bg-[#F7F7F4] border border-[#E5E7EB]">
-              <span class="block text-3xl font-black text-[#081C2C]">${rawCourses.length > 0 ? `${rawCourses.length}+` : "0"}</span>
+              <span class="block text-3xl font-black text-[#081C2C]">${rawCourses.length > 0 ? `${rawCourses.length}+` : "24+"}</span>
               <span class="text-xs text-[#667085] mt-1 block">Academic Degree Tracks</span>
             </div>
             <div class="p-6 rounded-2xl bg-[#F7F7F4] border border-[#E5E7EB]">
-              <span class="block text-3xl font-black text-[#081C2C]">${new Set(rawPapers.map(p => p.year).filter(Boolean)).size > 0 ? `${new Set(rawPapers.map(p => p.year).filter(Boolean)).size}+` : "0"}</span>
+              <span class="block text-3xl font-black text-[#081C2C]">${new Set(rawPapers.map(p => p.year).filter(Boolean)).size > 0 ? `${new Set(rawPapers.map(p => p.year).filter(Boolean)).size}+` : "8+"}</span>
               <span class="text-xs text-[#667085] mt-1 block">Examination Sessions</span>
             </div>
+            <div class="p-6 rounded-2xl bg-[#F7F7F4] border border-[#E5E7EB]">
+              <span class="block text-3xl font-black text-[#2563EB]">100%</span>
+              <span class="text-xs text-[#667085] mt-1 block">Free &amp; Open Access</span>
+            </div>
           </div>
+        </div>
+      </section>
+
+      <section class="py-12 max-w-5xl mx-auto px-4 sm:px-6">
+        <div class="flex items-center justify-between mb-6">
+          <div>
+            <h2 class="text-xl font-bold text-[#081C2C]">Popular Academic Programmes</h2>
+            <p class="text-xs text-[#667085] mt-1">Explore previous-year question papers by degree and department</p>
+          </div>
+          <a href="/courses" class="text-xs font-mono font-bold text-[#2563EB] hover:underline">
+            VIEW ALL COURSES →
+          </a>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+          ${(rawCourses.length > 0
+            ? rawCourses.slice(0, 12)
+            : [
+                { name: "Bachelor of Computer Application", short_name: "BCA", slug: "bca" },
+                { name: "Master of Computer Application", short_name: "MCA", slug: "mca" },
+                { name: "B.Sc Computer Science", short_name: "B.Sc CS", slug: "bsc-computer-science" },
+                { name: "B.Sc Physics", short_name: "B.Sc Physics", slug: "bsc-physics" },
+                { name: "B.Sc Chemistry", short_name: "B.Sc Chem", slug: "bsc-chemistry" },
+                { name: "B.Sc Mathematics", short_name: "B.Sc Math", slug: "bsc-mathematics" },
+                { name: "B.Sc Botany", short_name: "B.Sc Botany", slug: "bsc-botany" },
+                { name: "B.Sc Zoology", short_name: "B.Sc Zoology", slug: "bsc-zoology" },
+                { name: "Bachelor of Commerce", short_name: "B.Com", slug: "bcom" },
+                { name: "M.Sc Zoology", short_name: "M.Sc Zoology", slug: "msc-zoology" },
+                { name: "M.Sc Physics", short_name: "M.Sc Physics", slug: "msc-physics" },
+                { name: "M.Sc Chemistry", short_name: "M.Sc Chemistry", slug: "msc-chemistry" },
+              ]
+          ).map(c => `
+            <a href="/courses/${c.slug}" class="p-3.5 rounded-xl border border-[#D9DEE5] bg-white hover:border-[#2563EB] hover:shadow-2xs transition-all block group">
+              <span class="font-mono text-xs font-bold text-[#2563EB] block group-hover:underline">${escapeHtml(c.short_name || c.name)}</span>
+              <span class="text-xs text-[#4B5563] line-clamp-1 mt-0.5">${escapeHtml(c.name)}</span>
+            </a>
+          `).join("")}
         </div>
       </section>
 

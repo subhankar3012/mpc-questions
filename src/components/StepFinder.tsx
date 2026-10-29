@@ -493,7 +493,7 @@ export function StepFinder() {
                           isOpen ? "text-[#667085]" : "text-[#98A2B3]"
                         )}
                       >
-                        {step.loading ? "Loading options..." : step.sub}
+                        {step.sub}
                       </p>
                     </div>
 

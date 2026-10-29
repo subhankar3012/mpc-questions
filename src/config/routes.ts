@@ -3,10 +3,7 @@
  * Production Domain: https://mpcquestions.com
  */
 
-export const SITE_URL =
-  typeof window !== "undefined" && window.location.origin
-    ? window.location.origin
-    : "https://mpcquestions.com";
+export const SITE_URL = "https://mpcquestions.com";
 
 // Centralized default public college slug for legacy public route compatibility
 export const DEFAULT_PUBLIC_COLLEGE_SLUG = "mpc-autonomous-college";

@@ -77,7 +77,7 @@ export default function Privacy() {
               1. What MPC Questions Is
             </h2>
             <p className="mb-4">
-              MPC Questions (<span className="font-mono text-xs text-[#081C2C] bg-[#F1F3F5] px-1.5 py-0.5 rounded">mpcquestions.org</span>) is an independent, non-commercial digital academic archive established by and for students of MPC Autonomous College, Baripada, Odisha. The platform exists solely to organize, preserve, and facilitate easy student access to past examination question papers.
+              MPC Questions (<span className="font-mono text-xs text-[#081C2C] bg-[#F1F3F5] px-1.5 py-0.5 rounded">mpcquestions.com</span>) is an independent, non-commercial digital academic archive established by and for students of MPC Autonomous College, Baripada, Odisha. The platform exists solely to organize, preserve, and facilitate easy student access to past examination question papers.
             </p>
             <p>
               We believe academic study materials should be open, accessible, and clutter-free. We do not require visitors to register accounts, sign in, or provide personal credentials to browse, search, or view question papers in our collection.

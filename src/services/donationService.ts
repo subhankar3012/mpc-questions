@@ -59,7 +59,7 @@ const DEFAULT_SETTINGS: DonationSettings = {
   preset_amounts: [30, 50, 100, 200, 500],
   headline: "Help Keep MPC Questions Running",
   tagline:
-    "MPC Questions is an open-access, community-supported academic repository for college students across Odisha. Zero paywalls, 100% accessible to all.",
+    "MPC Questions is an open-access, community-supported academic repository for college students across Odisha. Zero paywalls, 100% free access for all students.",
   dialogues: DEFAULT_DIALOGUES,
   is_active: true,
 };

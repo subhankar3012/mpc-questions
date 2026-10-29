@@ -1,5 +1,7 @@
 # Canonical www to apex domain redirect
 https://www.mpcquestions.com/*    https://mpcquestions.com/:splat    301
+http://www.mpcquestions.com/*     https://mpcquestions.com/:splat    301
+http://mpcquestions.com/*         https://mpcquestions.com/:splat    301
 
 # Admin & Authentication Single Page Application fallbacks
 /reset-password                   /index.html                        200

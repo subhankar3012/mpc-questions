@@ -86,6 +86,11 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://mpcquestions.com/questions/6ecde9f7-5b9d-4f46-893f-f235fbc50400</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://mpcquestions.com/questions/f95b2a43-031b-4e9e-b055-899625ba0e74</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
@@ -711,12 +716,12 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/mca/semester/2/papers/theory-of-computation</loc>
+    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/mca/semester/2/papers/design-and-analysis-of-algorithms</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/mca/semester/2/papers/design-and-analysis-of-algorithms</loc>
+    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/mca/semester/2/papers/theory-of-computation</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -4056,12 +4061,12 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://mpcquestions.com/subjects/theory-of-computation</loc>
+    <loc>https://mpcquestions.com/subjects/design-and-analysis-of-algorithms</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://mpcquestions.com/subjects/design-and-analysis-of-algorithms</loc>
+    <loc>https://mpcquestions.com/subjects/theory-of-computation</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
