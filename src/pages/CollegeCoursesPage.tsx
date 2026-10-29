@@ -47,11 +47,13 @@ export default function CollegeCoursesPage() {
 
   usePageMeta(
     college
-      ? `Courses & Programmes | ${college.name} | MPC Questions`
+      ? `Courses & Programmes | ${college.name}`
       : "College Courses | MPC Questions",
     college
       ? `Browse all degree programmes and courses at ${college.name}. Access archived semester question papers.`
-      : "Explore college courses and examination archives."
+      : "Explore college courses and examination archives.",
+    undefined,
+    { isLoading: coursesQuery.loading }
   );
 
   const updateParam = (key: string, val: string) => {

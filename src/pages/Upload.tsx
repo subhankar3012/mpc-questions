@@ -240,14 +240,15 @@ export default function Upload() {
   // If a URL parameter for college was explicitly provided (e.g. ?college=mpc), resolve its UUID
   useEffect(() => {
     const paramVal = (params.get("college") || params.get("collegeId") || "").toLowerCase();
-    if (paramVal && collegesQuery.data && collegesQuery.data.length > 0 && !collegeId) {
+    if (paramVal && collegesQuery.data && collegesQuery.data.length > 0) {
       const match = collegesQuery.data.find(
         (c) =>
           c.id.toLowerCase() === paramVal ||
           c.slug.toLowerCase() === paramVal ||
-          c.code?.toLowerCase() === paramVal
+          c.code?.toLowerCase() === paramVal ||
+          c.shortName?.toLowerCase() === paramVal
       );
-      if (match) {
+      if (match && collegeId !== match.id) {
         setCollegeId(match.id);
       }
     }
@@ -282,10 +283,37 @@ export default function Upload() {
     [collegeId, courseType, subjectType]
   );
 
+  // If a URL parameter for course was provided, resolve its cascading degree & stream and canonical course slug
+  useEffect(() => {
+    if (!coursesQuery.data || coursesQuery.data.length === 0) return;
+    const initialCourseParam = params.get("course");
+    if (!initialCourseParam) return;
+
+    const matchedCourse = coursesQuery.data.find(
+      (c) =>
+        c.slug?.toLowerCase() === initialCourseParam.toLowerCase() ||
+        c.id?.toLowerCase() === initialCourseParam.toLowerCase() ||
+        c.code?.toLowerCase() === initialCourseParam.toLowerCase()
+    );
+
+    if (matchedCourse) {
+      if (!courseType && matchedCourse.courseTypeId) {
+        setCourseType(matchedCourse.courseTypeId);
+      }
+      if (!subjectType && matchedCourse.subjectTypeId) {
+        setSubjectType(matchedCourse.subjectTypeId);
+      }
+      const canonicalCourseVal = matchedCourse.slug || matchedCourse.id;
+      if (course !== canonicalCourseVal) {
+        setCourse(canonicalCourseVal);
+      }
+    }
+  }, [coursesQuery.data, courseType, subjectType, course, params]);
+
   // 5. Semesters: dynamically loaded for the selected course
   const semestersQuery = useQuery(
-    () => (course ? getSemesters(course) : Promise.resolve([])),
-    [course]
+    () => (course ? getSemesters(course, collegeId) : Promise.resolve([])),
+    [course, collegeId]
   );
 
   // 6. Exam Types list

@@ -4,6 +4,7 @@ import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { Container, Page } from "@/components/Layout";
 import { CollegeSelector } from "@/components/CollegeSelector";
 import { ErrorState } from "@/components/States";
+import { routes } from "@/config/routes";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { useQuery } from "@/hooks/useQuery";
 import { getCourses, getQuestions } from "@/services/api";
@@ -361,6 +362,11 @@ export default function Courses() {
             {filteredCourses.map((c, index) => {
               const count = courseCounts[c.id] ?? 0;
               const formattedIndex = String(index + 1).padStart(2, "0");
+              const colSlug =
+                c.collegeSlug ||
+                (typeof c.college === "object" && (c.college as any)?.slug) ||
+                "mpc-autonomous-college";
+              const courseTarget = routes.collegeCourse(colSlug, c.slug || c.id);
 
               return (
                 <div
@@ -370,13 +376,13 @@ export default function Courses() {
                   aria-label={`Browse all ${c.code} (${c.name}) question papers`}
                   onClick={(e) => {
                     if ((e.target as HTMLElement).closest("a, button")) return;
-                    navigate(`/courses/${c.slug || c.id}`);
+                    navigate(courseTarget);
                   }}
                   onKeyDown={(e) => {
                     if (e.target !== e.currentTarget) return;
                     if (e.key === "Enter" || e.key === " ") {
                       e.preventDefault();
-                      navigate(`/courses/${c.slug || c.id}`);
+                      navigate(courseTarget);
                     }
                   }}
                   className="group relative border-b border-[#D9DEE5] py-6 sm:py-7 transition-all hover:border-[#2563EB] cursor-pointer hover:bg-white/40 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] focus-visible:rounded-xl px-2 -mx-2"
@@ -422,7 +428,7 @@ export default function Courses() {
                           {Array.from({ length: c.semesters || 6 }, (_, i) => (
                             <Link
                               key={i}
-                              to={`/courses/${c.slug || c.id}?semester=${i + 1}`}
+                              to={routes.collegeCourseSemester(colSlug, c.slug || c.id, i + 1)}
                               onClick={(e) => e.stopPropagation()}
                               className="relative z-10 rounded border border-[#D9DEE5] bg-white px-2 py-0.5 font-mono text-[11px] font-semibold text-[#081C2C] hover:border-[#2563EB] hover:bg-blue-50 hover:text-[#2563EB] transition-colors shadow-2xs"
                               title={`View ${c.code} Semester ${i + 1} papers`}

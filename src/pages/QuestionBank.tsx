@@ -1,7 +1,6 @@
 import { ArrowLeft, ArrowRight, ArrowUpDown, Bookmark, BookmarkCheck, Clock, Home, Search, Trash2, X } from "lucide-react";
 import { Fragment, useMemo, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { AdBanner } from "@/components/AdBanner";
 import { FilterBar, EMPTY_FILTERS, type FilterValues } from "@/components/FilterBar";
 import { Container, Page } from "@/components/Layout";
 import { EmptyState, ErrorState, PaperRowSkeleton } from "@/components/States";
@@ -392,9 +391,6 @@ export default function QuestionBank() {
               </div>
             </div>
 
-            {/* Top Advertisement Banner */}
-            <AdBanner variant="horizontal" className="!my-4" />
-
             {/* Results Area */}
             {papersQuery.error ? (
               <ErrorState error={papersQuery.error} onRetry={papersQuery.retry} />
@@ -417,15 +413,10 @@ export default function QuestionBank() {
             ) : (
               /* Editorial Document Rows */
               <div className="rounded-2xl border border-[#D9DEE5] bg-white divide-y divide-[#D9DEE5] shadow-paper overflow-hidden">
-                {sortedList.map((paper, idx) => {
+                {sortedList.map((paper) => {
                   const paperSaved = isSaved(paper.id);
                   return (
                     <Fragment key={paper.id}>
-                      {idx > 0 && idx % 8 === 0 && (
-                        <div className="p-3 sm:p-4 bg-[#F7F7F4]/60 border-b border-[#D9DEE5]">
-                          <AdBanner variant="horizontal" className="!my-0" />
-                        </div>
-                      )}
                       <Link
                         to={paperUrl(paper)}
                         className="group relative flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 sm:px-7 sm:py-5 transition-colors hover:bg-[#F7F7F4] cursor-pointer focus:outline-none focus:bg-[#F7F7F4] block"

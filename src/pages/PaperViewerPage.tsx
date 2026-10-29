@@ -1,7 +1,6 @@
 import { ArrowLeft, Bookmark, BookmarkCheck, Check, Download, FileText, Flag, Home, Share2 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { AdBanner } from "@/components/AdBanner";
 import { BrandLogo } from "@/components/BrandLogo";
 import { Container, Page } from "@/components/Layout";
 import { DonationDialogue } from "@/components/DonationDialogue";
@@ -90,6 +89,8 @@ export default function PaperViewerPage() {
   usePageMeta(
     p ? `${p.paperName || p.subject} | ${p.course} | MPC Questions` : "Question Paper | MPC Questions",
     p ? `Download the ${p.year} ${p.examType} ${p.paperName || p.subject} question paper for ${p.course} Semester ${p.semester} at MPC Autonomous College, Baripada.` : undefined,
+    undefined,
+    { isLoading: !p }
   );
 
   const pages = useMemo(() => (p ? p.pages.map((u) => resolvePageSrc(u, p)) : []), [p]);
@@ -435,9 +436,6 @@ export default function PaperViewerPage() {
       {/* Main Document Viewer Canvas: Large paper sitting on off-white workspace */}
       <section className="bg-[#F7F7F4] py-8 sm:py-12 border-b border-[#D9DEE5]">
         <Container className="max-w-5xl">
-          {/* Top Banner Advertisement */}
-          <AdBanner variant="horizontal" className="!mt-0 !mb-6" />
-
           <div className="rounded-2xl border border-[#D9DEE5] bg-white p-3 sm:p-6 shadow-paper-elevated">
             <PaperViewer
               key={p.id}
@@ -456,9 +454,6 @@ export default function PaperViewerPage() {
               historyMap={historyMap}
             />
           </div>
-
-          {/* Mid-Document In-Article Ad */}
-          <AdBanner variant="in-article" className="my-8" />
 
           {/* Sibling Examination Years for Same Subject */}
           {otherYears.length > 0 && (

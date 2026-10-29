@@ -166,6 +166,7 @@ export const getCourses = async (
           semesters: c.duration_semesters || 6,
           durationSemesters: c.duration_semesters || 6,
           collegeId: c.college_id,
+          collegeSlug: collegeObj?.slug || "mpc-autonomous-college",
           college: collegeObj?.short_name || collegeObj?.name || "MPC",
           courseTypeId: c.course_type_id,
           subjectTypeId: c.subject_type_id,
@@ -211,22 +212,35 @@ export const getCourses = async (
 export async function getSemesters(courseIdOrSlug: string, collegeId?: string): Promise<Semester[]> {
   if (!courseIdOrSlug) return [];
   try {
+    let resolvedCollegeId = collegeId;
+    if (collegeId && !isUuid(collegeId)) {
+      const { data: col } = await supabase.from("colleges").select("id").eq("slug", collegeId).maybeSingle();
+      if (col?.id) resolvedCollegeId = col.id;
+    }
+
     let query = supabase
       .from("courses")
-      .select("id, duration_semesters, college_id");
+      .select("id, duration_semesters, college_id, colleges(slug)");
 
     const cleanId = sanitizeSlugOrCode(courseIdOrSlug);
     query = isUuid(courseIdOrSlug)
       ? query.eq("id", courseIdOrSlug)
       : query.or(`slug.ilike.${cleanId},short_name.ilike.${cleanId}`);
 
-    if (collegeId) {
-      query = query.eq("college_id", collegeId);
+    if (resolvedCollegeId) {
+      query = query.eq("college_id", resolvedCollegeId);
     }
 
-    const { data: courseData } = await query.maybeSingle();
+    const { data: courseRows, error: courseError } = await query.limit(5);
 
-    if (courseData) {
+    if (!courseError && courseRows && courseRows.length > 0) {
+      const courseData =
+        courseRows.find(
+          (r: any) =>
+            r.college_id === "a58cc112-04d2-46f3-9feb-5149acb9c735" ||
+            (Array.isArray(r.colleges) ? r.colleges[0]?.slug : r.colleges?.slug) === "mpc-autonomous-college"
+        ) || courseRows[0];
+
       const { data, error } = await supabase
         .from("semesters")
         .select("id, course_id, semester_number, name, sort_order, is_active, is_archived")
@@ -280,6 +294,12 @@ export async function getSemesters(courseIdOrSlug: string, collegeId?: string): 
  */
 export const getCourse = async (id: string, collegeId?: string): Promise<Course> => {
   try {
+    let resolvedCollegeId = collegeId;
+    if (collegeId && !isUuid(collegeId)) {
+      const { data: col } = await supabase.from("colleges").select("id").eq("slug", collegeId).maybeSingle();
+      if (col?.id) resolvedCollegeId = col.id;
+    }
+
     let query = supabase
       .from("courses")
       .select(`
@@ -302,14 +322,22 @@ export const getCourse = async (id: string, collegeId?: string): Promise<Course>
       ? query.eq("id", id)
       : query.or(`slug.ilike.${cleanId},short_name.ilike.${cleanId}`);
 
-    if (collegeId) {
-      query = query.eq("college_id", collegeId);
+    if (resolvedCollegeId) {
+      query = query.eq("college_id", resolvedCollegeId);
     }
 
-    const { data, error } = await query.maybeSingle();
+    const { data, error } = await query.limit(5);
 
-    if (!error && data) {
-      const row: any = data;
+    if (!error && data && data.length > 0) {
+      // Disambiguate when multiple colleges offer the same programme (e.g. 'bca' at MPCAC and NCAC).
+      // If no collegeId was specified, prioritize the primary founding institution (MPC Autonomous College).
+      const row: any =
+        data.find(
+          (r: any) =>
+            r.college_id === "a58cc112-04d2-46f3-9feb-5149acb9c735" ||
+            (Array.isArray(r.colleges) ? r.colleges[0]?.slug : r.colleges?.slug) === "mpc-autonomous-college"
+        ) || data[0];
+
       const collegeObj = Array.isArray(row.colleges) ? row.colleges[0] : row.colleges;
       const ctObj = Array.isArray(row.course_types) ? row.course_types[0] : row.course_types;
       const stObj = Array.isArray(row.subject_types) ? row.subject_types[0] : row.subject_types;
@@ -323,7 +351,9 @@ export const getCourse = async (id: string, collegeId?: string): Promise<Course>
         courseTypeId: row.course_type_id,
         subjectTypeId: row.subject_type_id,
         semesters: row.duration_semesters || 6,
+        durationSemesters: row.duration_semesters || 6,
         collegeId: row.college_id,
+        collegeSlug: collegeObj?.slug || "mpc-autonomous-college",
         college: collegeObj?.short_name || collegeObj?.name || "MPC",
         courseType: ctObj
           ? {

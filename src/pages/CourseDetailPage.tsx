@@ -47,11 +47,12 @@ export default function CourseDetailPage() {
   useEffect(() => {
     if (course) {
       const collegeSlug =
-        course.collegeId === "a58cc112-04d2-46f3-9feb-5149acb9c735" || !course.collegeId
+        course.collegeSlug ||
+        (course.collegeId === "a58cc112-04d2-46f3-9feb-5149acb9c735" || !course.collegeId
           ? "mpc-autonomous-college"
           : typeof course.college === "string"
             ? course.college.toLowerCase()
-            : course.college?.slug || "mpc-autonomous-college";
+            : course.college?.slug || "mpc-autonomous-college");
 
       const targetPath = selectedSemester
         ? routes.collegeCourseSemester(collegeSlug, course.slug || course.id, selectedSemester)
@@ -258,7 +259,7 @@ export default function CourseDetailPage() {
             {/* Quick Upload CTA */}
             <div className="shrink-0 flex items-center gap-2.5">
               <Link
-                to={`/upload?course=${course.id}`}
+                to={`/upload?college=${course.collegeSlug || "mpc-autonomous-college"}&course=${course.slug || course.id}`}
                 className="inline-flex items-center gap-2 rounded-xl bg-[#081C2C] px-4 py-2.5 font-mono text-xs font-bold text-white shadow-paper hover:bg-[#2563EB] transition-colors cursor-pointer"
               >
                 <UploadCloud className="h-4 w-4 text-emerald-400" />
@@ -361,7 +362,7 @@ export default function CourseDetailPage() {
                 </p>
                 <div className="pt-2">
                   <Link
-                    to={`/upload?course=${course.id}${selectedSemester ? `&semester=${selectedSemester}` : ""}`}
+                    to={`/upload?college=${course.collegeSlug || "mpc-autonomous-college"}&course=${course.slug || course.id}${selectedSemester ? `&semester=${selectedSemester}` : ""}`}
                     className="inline-flex items-center gap-1.5 rounded-xl bg-[#081C2C] px-4 py-2 font-mono text-xs font-bold text-white hover:bg-[#2563EB] transition-colors"
                   >
                     Upload this Paper

@@ -276,87 +276,7 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ba-bed-itep/semester/1</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ba-bed-itep/semester/2</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ba-bed-itep/semester/3</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ba-bed-itep/semester/4</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ba-bed-itep/semester/5</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ba-bed-itep/semester/6</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ba-bed-itep/semester/7</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ba-bed-itep/semester/8</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
     <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/bsc-bed-itep</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/bsc-bed-itep/semester/1</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/bsc-bed-itep/semester/2</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/bsc-bed-itep/semester/3</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/bsc-bed-itep/semester/4</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/bsc-bed-itep/semester/5</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/bsc-bed-itep/semester/6</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/bsc-bed-itep/semester/7</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/bsc-bed-itep/semester/8</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -366,67 +286,7 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/bcom/semester/1</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/bcom/semester/2</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/bcom/semester/3</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/bcom/semester/4</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/bcom/semester/5</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/bcom/semester/6</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
     <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/bba</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/bba/semester/1</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/bba/semester/2</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/bba/semester/3</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/bba/semester/4</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/bba/semester/5</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/bba/semester/6</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -436,67 +296,7 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/bca/semester/1</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/bca/semester/2</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/bca/semester/3</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/bca/semester/4</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/bca/semester/5</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/bca/semester/6</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
     <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/bsc-cs</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/bsc-cs/semester/1</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/bsc-cs/semester/2</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/bsc-cs/semester/3</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/bsc-cs/semester/4</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/bsc-cs/semester/5</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/bsc-cs/semester/6</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -506,47 +306,7 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/msc-botany/semester/1</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/msc-botany/semester/2</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/msc-botany/semester/3</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/msc-botany/semester/4</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
     <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/msc-chem</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/msc-chem/semester/1</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/msc-chem/semester/2</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/msc-chem/semester/3</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/msc-chem/semester/4</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -556,47 +316,7 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/msc-geology/semester/1</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/msc-geology/semester/2</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/msc-geology/semester/3</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/msc-geology/semester/4</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
     <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/msc-math</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/msc-math/semester/1</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/msc-math/semester/2</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/msc-math/semester/3</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/msc-math/semester/4</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -606,72 +326,12 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/msc-zoology/semester/1</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/msc-zoology/semester/2</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/msc-zoology/semester/3</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/msc-zoology/semester/4</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
     <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/mcom</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/mcom/semester/1</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/mcom/semester/2</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/mcom/semester/3</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/mcom/semester/4</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
     <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/mba</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/mba/semester/1</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/mba/semester/2</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/mba/semester/3</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/mba/semester/4</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -741,47 +401,7 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/mca/semester/3</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/mca/semester/4</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
     <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-arts-anthropology</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-arts-anthropology/semester/1</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-arts-anthropology/semester/2</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-arts-anthropology/semester/3</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-arts-anthropology/semester/4</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-arts-anthropology/semester/5</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-arts-anthropology/semester/6</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -791,67 +411,7 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-arts-economics/semester/1</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-arts-economics/semester/2</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-arts-economics/semester/3</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-arts-economics/semester/4</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-arts-economics/semester/5</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-arts-economics/semester/6</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
     <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-arts-education</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-arts-education/semester/1</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-arts-education/semester/2</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-arts-education/semester/3</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-arts-education/semester/4</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-arts-education/semester/5</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-arts-education/semester/6</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -861,67 +421,7 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-arts-english/semester/1</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-arts-english/semester/2</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-arts-english/semester/3</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-arts-english/semester/4</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-arts-english/semester/5</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-arts-english/semester/6</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
     <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-arts-geography</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-arts-geography/semester/1</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-arts-geography/semester/2</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-arts-geography/semester/3</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-arts-geography/semester/4</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-arts-geography/semester/5</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-arts-geography/semester/6</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -931,67 +431,7 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-arts-hindi/semester/1</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-arts-hindi/semester/2</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-arts-hindi/semester/3</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-arts-hindi/semester/4</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-arts-hindi/semester/5</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-arts-hindi/semester/6</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
     <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-arts-history</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-arts-history/semester/1</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-arts-history/semester/2</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-arts-history/semester/3</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-arts-history/semester/4</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-arts-history/semester/5</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-arts-history/semester/6</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -1001,67 +441,7 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-arts-home-science/semester/1</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-arts-home-science/semester/2</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-arts-home-science/semester/3</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-arts-home-science/semester/4</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-arts-home-science/semester/5</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-arts-home-science/semester/6</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
     <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-arts-industrial-sociology</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-arts-industrial-sociology/semester/1</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-arts-industrial-sociology/semester/2</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-arts-industrial-sociology/semester/3</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-arts-industrial-sociology/semester/4</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-arts-industrial-sociology/semester/5</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-arts-industrial-sociology/semester/6</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -1071,67 +451,7 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-arts-odia/semester/1</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-arts-odia/semester/2</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-arts-odia/semester/3</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-arts-odia/semester/4</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-arts-odia/semester/5</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-arts-odia/semester/6</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
     <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-arts-philosophy</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-arts-philosophy/semester/1</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-arts-philosophy/semester/2</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-arts-philosophy/semester/3</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-arts-philosophy/semester/4</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-arts-philosophy/semester/5</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-arts-philosophy/semester/6</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -1141,67 +461,7 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-arts-political-science/semester/1</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-arts-political-science/semester/2</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-arts-political-science/semester/3</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-arts-political-science/semester/4</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-arts-political-science/semester/5</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-arts-political-science/semester/6</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
     <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-arts-psychology</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-arts-psychology/semester/1</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-arts-psychology/semester/2</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-arts-psychology/semester/3</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-arts-psychology/semester/4</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-arts-psychology/semester/5</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-arts-psychology/semester/6</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -1211,67 +471,7 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-arts-public-administration/semester/1</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-arts-public-administration/semester/2</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-arts-public-administration/semester/3</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-arts-public-administration/semester/4</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-arts-public-administration/semester/5</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-arts-public-administration/semester/6</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
     <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-arts-sanskrit</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-arts-sanskrit/semester/1</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-arts-sanskrit/semester/2</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-arts-sanskrit/semester/3</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-arts-sanskrit/semester/4</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-arts-sanskrit/semester/5</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-arts-sanskrit/semester/6</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -1281,67 +481,7 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-arts-santali/semester/1</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-arts-santali/semester/2</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-arts-santali/semester/3</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-arts-santali/semester/4</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-arts-santali/semester/5</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-arts-santali/semester/6</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
     <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-arts-sociology</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-arts-sociology/semester/1</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-arts-sociology/semester/2</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-arts-sociology/semester/3</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-arts-sociology/semester/4</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-arts-sociology/semester/5</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-arts-sociology/semester/6</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -1351,67 +491,7 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-arts-statistics/semester/1</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-arts-statistics/semester/2</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-arts-statistics/semester/3</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-arts-statistics/semester/4</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-arts-statistics/semester/5</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-arts-statistics/semester/6</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
     <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-science-botany</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-science-botany/semester/1</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-science-botany/semester/2</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-science-botany/semester/3</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-science-botany/semester/4</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-science-botany/semester/5</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-science-botany/semester/6</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -1421,67 +501,7 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-science-chemistry/semester/1</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-science-chemistry/semester/2</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-science-chemistry/semester/3</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-science-chemistry/semester/4</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-science-chemistry/semester/5</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-science-chemistry/semester/6</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
     <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-science-geology</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-science-geology/semester/1</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-science-geology/semester/2</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-science-geology/semester/3</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-science-geology/semester/4</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-science-geology/semester/5</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-science-geology/semester/6</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -1491,67 +511,7 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-science-mathematics/semester/1</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-science-mathematics/semester/2</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-science-mathematics/semester/3</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-science-mathematics/semester/4</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-science-mathematics/semester/5</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-science-mathematics/semester/6</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
     <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-science-physics</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-science-physics/semester/1</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-science-physics/semester/2</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-science-physics/semester/3</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-science-physics/semester/4</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-science-physics/semester/5</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-science-physics/semester/6</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -1561,67 +521,7 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-science-zoology/semester/1</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-science-zoology/semester/2</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-science-zoology/semester/3</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-science-zoology/semester/4</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-science-zoology/semester/5</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-science-zoology/semester/6</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
     <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/bsc-ds</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/bsc-ds/semester/1</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/bsc-ds/semester/2</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/bsc-ds/semester/3</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/bsc-ds/semester/4</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/bsc-ds/semester/5</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/bsc-ds/semester/6</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -1631,67 +531,7 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/bsc-itm/semester/1</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/bsc-itm/semester/2</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/bsc-itm/semester/3</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/bsc-itm/semester/4</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/bsc-itm/semester/5</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/bsc-itm/semester/6</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
     <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-jmc-sfc</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-jmc-sfc/semester/1</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-jmc-sfc/semester/2</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-jmc-sfc/semester/3</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-jmc-sfc/semester/4</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-jmc-sfc/semester/5</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-jmc-sfc/semester/6</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -1701,67 +541,7 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-pmir-sfc/semester/1</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-pmir-sfc/semester/2</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-pmir-sfc/semester/3</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-pmir-sfc/semester/4</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-pmir-sfc/semester/5</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-pmir-sfc/semester/6</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
     <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-thm-sfc</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-thm-sfc/semester/1</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-thm-sfc/semester/2</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-thm-sfc/semester/3</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-thm-sfc/semester/4</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-thm-sfc/semester/5</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ug-thm-sfc/semester/6</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -1771,47 +551,7 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/pg-arts-anthropology/semester/1</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/pg-arts-anthropology/semester/2</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/pg-arts-anthropology/semester/3</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/pg-arts-anthropology/semester/4</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
     <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/pg-arts-economics</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/pg-arts-economics/semester/1</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/pg-arts-economics/semester/2</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/pg-arts-economics/semester/3</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/pg-arts-economics/semester/4</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -1821,47 +561,7 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/pg-arts-education/semester/1</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/pg-arts-education/semester/2</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/pg-arts-education/semester/3</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/pg-arts-education/semester/4</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
     <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/pg-arts-english</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/pg-arts-english/semester/1</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/pg-arts-english/semester/2</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/pg-arts-english/semester/3</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/pg-arts-english/semester/4</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -1871,47 +571,7 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/pg-arts-geography/semester/1</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/pg-arts-geography/semester/2</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/pg-arts-geography/semester/3</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/pg-arts-geography/semester/4</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
     <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/pg-arts-hindi</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/pg-arts-hindi/semester/1</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/pg-arts-hindi/semester/2</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/pg-arts-hindi/semester/3</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/pg-arts-hindi/semester/4</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -1921,47 +581,7 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/pg-arts-history/semester/1</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/pg-arts-history/semester/2</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/pg-arts-history/semester/3</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/pg-arts-history/semester/4</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
     <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/pg-arts-odia</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/pg-arts-odia/semester/1</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/pg-arts-odia/semester/2</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/pg-arts-odia/semester/3</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/pg-arts-odia/semester/4</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -1971,47 +591,7 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/pg-arts-philosophy/semester/1</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/pg-arts-philosophy/semester/2</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/pg-arts-philosophy/semester/3</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/pg-arts-philosophy/semester/4</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
     <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/pg-arts-political-science</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/pg-arts-political-science/semester/1</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/pg-arts-political-science/semester/2</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/pg-arts-political-science/semester/3</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/pg-arts-political-science/semester/4</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -2021,47 +601,7 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/pg-arts-psychology/semester/1</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/pg-arts-psychology/semester/2</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/pg-arts-psychology/semester/3</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/pg-arts-psychology/semester/4</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
     <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/pg-arts-public-administration</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/pg-arts-public-administration/semester/1</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/pg-arts-public-administration/semester/2</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/pg-arts-public-administration/semester/3</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/pg-arts-public-administration/semester/4</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -2071,47 +611,7 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/pg-arts-sanskrit/semester/1</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/pg-arts-sanskrit/semester/2</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/pg-arts-sanskrit/semester/3</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/pg-arts-sanskrit/semester/4</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
     <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/pg-arts-santali</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/pg-arts-santali/semester/1</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/pg-arts-santali/semester/2</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/pg-arts-santali/semester/3</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/pg-arts-santali/semester/4</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -2121,47 +621,7 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/pg-arts-sociology/semester/1</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/pg-arts-sociology/semester/2</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/pg-arts-sociology/semester/3</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/pg-arts-sociology/semester/4</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
     <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/pg-arts-statistics</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/pg-arts-statistics/semester/1</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/pg-arts-statistics/semester/2</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/pg-arts-statistics/semester/3</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/pg-arts-statistics/semester/4</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -2171,47 +631,7 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/msc-physics/semester/1</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/msc-physics/semester/2</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/msc-physics/semester/3</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/msc-physics/semester/4</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
     <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/msc-applied-physics</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/msc-applied-physics/semester/1</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/msc-applied-physics/semester/2</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/msc-applied-physics/semester/3</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/msc-applied-physics/semester/4</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -2221,47 +641,7 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/msc-biochemistry/semester/1</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/msc-biochemistry/semester/2</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/msc-biochemistry/semester/3</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/msc-biochemistry/semester/4</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
     <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ma-environmental-economics</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ma-environmental-economics/semester/1</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ma-environmental-economics/semester/2</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ma-environmental-economics/semester/3</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/ma-environmental-economics/semester/4</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -2271,47 +651,7 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/msc-industrial-chemistry/semester/1</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/msc-industrial-chemistry/semester/2</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/msc-industrial-chemistry/semester/3</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/msc-industrial-chemistry/semester/4</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
     <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/msc-itm-sfc</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/msc-itm-sfc/semester/1</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/msc-itm-sfc/semester/2</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/msc-itm-sfc/semester/3</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/msc-itm-sfc/semester/4</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -2321,47 +661,7 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/pg-jmc/semester/1</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/pg-jmc/semester/2</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/pg-jmc/semester/3</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/pg-jmc/semester/4</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
     <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/mcom-entrepreneurship</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/mcom-entrepreneurship/semester/1</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/mcom-entrepreneurship/semester/2</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/mcom-entrepreneurship/semester/3</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/mcom-entrepreneurship/semester/4</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -2371,47 +671,7 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/msc-cs/semester/1</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/msc-cs/semester/2</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/msc-cs/semester/3</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/msc-cs/semester/4</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
     <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/msw-sfc</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/msw-sfc/semester/1</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/msw-sfc/semester/2</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/msw-sfc/semester/3</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/msw-sfc/semester/4</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -2421,37 +681,7 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/msc-micro-biology/semester/1</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/msc-micro-biology/semester/2</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/msc-micro-biology/semester/3</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/msc-micro-biology/semester/4</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
     <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/pgdca</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/pgdca/semester/1</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/pgdca/semester/2</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -2461,27 +691,7 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/phd-commerce/semester/1</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/phd-commerce/semester/2</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
     <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/phd-philosophy</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/phd-philosophy/semester/1</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/phd-philosophy/semester/2</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -2491,27 +701,7 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/phd-history/semester/1</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/phd-history/semester/2</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
     <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/phd-political-science</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/phd-political-science/semester/1</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/phd-political-science/semester/2</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -2581,87 +771,7 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/ug-arts-economics/semester/1</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/ug-arts-economics/semester/2</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/ug-arts-economics/semester/3</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/ug-arts-economics/semester/4</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/ug-arts-economics/semester/5</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/ug-arts-economics/semester/6</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/ug-arts-economics/semester/7</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/ug-arts-economics/semester/8</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
     <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/ug-arts-education</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/ug-arts-education/semester/1</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/ug-arts-education/semester/2</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/ug-arts-education/semester/3</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/ug-arts-education/semester/4</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/ug-arts-education/semester/5</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/ug-arts-education/semester/6</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/ug-arts-education/semester/7</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/ug-arts-education/semester/8</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -2671,87 +781,7 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/ug-arts-english/semester/1</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/ug-arts-english/semester/2</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/ug-arts-english/semester/3</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/ug-arts-english/semester/4</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/ug-arts-english/semester/5</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/ug-arts-english/semester/6</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/ug-arts-english/semester/7</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/ug-arts-english/semester/8</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
     <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/ug-arts-history</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/ug-arts-history/semester/1</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/ug-arts-history/semester/2</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/ug-arts-history/semester/3</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/ug-arts-history/semester/4</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/ug-arts-history/semester/5</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/ug-arts-history/semester/6</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/ug-arts-history/semester/7</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/ug-arts-history/semester/8</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -2761,87 +791,7 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/ug-arts-odia/semester/1</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/ug-arts-odia/semester/2</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/ug-arts-odia/semester/3</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/ug-arts-odia/semester/4</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/ug-arts-odia/semester/5</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/ug-arts-odia/semester/6</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/ug-arts-odia/semester/7</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/ug-arts-odia/semester/8</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
     <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/ug-arts-philosophy</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/ug-arts-philosophy/semester/1</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/ug-arts-philosophy/semester/2</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/ug-arts-philosophy/semester/3</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/ug-arts-philosophy/semester/4</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/ug-arts-philosophy/semester/5</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/ug-arts-philosophy/semester/6</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/ug-arts-philosophy/semester/7</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/ug-arts-philosophy/semester/8</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -2851,87 +801,7 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/ug-arts-political-science/semester/1</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/ug-arts-political-science/semester/2</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/ug-arts-political-science/semester/3</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/ug-arts-political-science/semester/4</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/ug-arts-political-science/semester/5</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/ug-arts-political-science/semester/6</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/ug-arts-political-science/semester/7</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/ug-arts-political-science/semester/8</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
     <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/ug-arts-sanskrit</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/ug-arts-sanskrit/semester/1</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/ug-arts-sanskrit/semester/2</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/ug-arts-sanskrit/semester/3</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/ug-arts-sanskrit/semester/4</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/ug-arts-sanskrit/semester/5</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/ug-arts-sanskrit/semester/6</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/ug-arts-sanskrit/semester/7</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/ug-arts-sanskrit/semester/8</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -2941,87 +811,7 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/ug-arts-sociology/semester/1</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/ug-arts-sociology/semester/2</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/ug-arts-sociology/semester/3</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/ug-arts-sociology/semester/4</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/ug-arts-sociology/semester/5</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/ug-arts-sociology/semester/6</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/ug-arts-sociology/semester/7</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/ug-arts-sociology/semester/8</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
     <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/ug-arts-anthropology</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/ug-arts-anthropology/semester/1</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/ug-arts-anthropology/semester/2</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/ug-arts-anthropology/semester/3</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/ug-arts-anthropology/semester/4</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/ug-arts-anthropology/semester/5</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/ug-arts-anthropology/semester/6</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/ug-arts-anthropology/semester/7</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/ug-arts-anthropology/semester/8</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -3031,87 +821,7 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/ug-arts-psychology/semester/1</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/ug-arts-psychology/semester/2</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/ug-arts-psychology/semester/3</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/ug-arts-psychology/semester/4</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/ug-arts-psychology/semester/5</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/ug-arts-psychology/semester/6</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/ug-arts-psychology/semester/7</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/ug-arts-psychology/semester/8</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
     <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/ug-arts-geography</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/ug-arts-geography/semester/1</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/ug-arts-geography/semester/2</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/ug-arts-geography/semester/3</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/ug-arts-geography/semester/4</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/ug-arts-geography/semester/5</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/ug-arts-geography/semester/6</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/ug-arts-geography/semester/7</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/ug-arts-geography/semester/8</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -3121,87 +831,7 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/ug-arts-hindi/semester/1</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/ug-arts-hindi/semester/2</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/ug-arts-hindi/semester/3</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/ug-arts-hindi/semester/4</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/ug-arts-hindi/semester/5</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/ug-arts-hindi/semester/6</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/ug-arts-hindi/semester/7</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/ug-arts-hindi/semester/8</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
     <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/ug-science-physics</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/ug-science-physics/semester/1</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/ug-science-physics/semester/2</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/ug-science-physics/semester/3</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/ug-science-physics/semester/4</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/ug-science-physics/semester/5</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/ug-science-physics/semester/6</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/ug-science-physics/semester/7</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/ug-science-physics/semester/8</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -3211,87 +841,7 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/ug-science-chemistry/semester/1</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/ug-science-chemistry/semester/2</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/ug-science-chemistry/semester/3</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/ug-science-chemistry/semester/4</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/ug-science-chemistry/semester/5</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/ug-science-chemistry/semester/6</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/ug-science-chemistry/semester/7</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/ug-science-chemistry/semester/8</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
     <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/ug-science-mathematics</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/ug-science-mathematics/semester/1</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/ug-science-mathematics/semester/2</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/ug-science-mathematics/semester/3</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/ug-science-mathematics/semester/4</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/ug-science-mathematics/semester/5</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/ug-science-mathematics/semester/6</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/ug-science-mathematics/semester/7</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/ug-science-mathematics/semester/8</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -3301,87 +851,7 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/ug-science-botany/semester/1</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/ug-science-botany/semester/2</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/ug-science-botany/semester/3</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/ug-science-botany/semester/4</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/ug-science-botany/semester/5</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/ug-science-botany/semester/6</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/ug-science-botany/semester/7</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/ug-science-botany/semester/8</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
     <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/ug-science-zoology</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/ug-science-zoology/semester/1</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/ug-science-zoology/semester/2</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/ug-science-zoology/semester/3</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/ug-science-zoology/semester/4</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/ug-science-zoology/semester/5</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/ug-science-zoology/semester/6</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/ug-science-zoology/semester/7</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/ug-science-zoology/semester/8</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -3391,87 +861,7 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/ug-science-computer-science/semester/1</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/ug-science-computer-science/semester/2</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/ug-science-computer-science/semester/3</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/ug-science-computer-science/semester/4</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/ug-science-computer-science/semester/5</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/ug-science-computer-science/semester/6</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/ug-science-computer-science/semester/7</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/ug-science-computer-science/semester/8</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
     <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/bcom</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/bcom/semester/1</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/bcom/semester/2</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/bcom/semester/3</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/bcom/semester/4</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/bcom/semester/5</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/bcom/semester/6</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/bcom/semester/7</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/bcom/semester/8</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -3481,87 +871,7 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/bca/semester/1</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/bca/semester/2</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/bca/semester/3</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/bca/semester/4</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/bca/semester/5</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/bca/semester/6</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/bca/semester/7</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/bca/semester/8</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
     <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/bba</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/bba/semester/1</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/bba/semester/2</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/bba/semester/3</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/bba/semester/4</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/bba/semester/5</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/bba/semester/6</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/bba/semester/7</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/bba/semester/8</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -3571,67 +881,7 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/bsc-itm/semester/1</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/bsc-itm/semester/2</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/bsc-itm/semester/3</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/bsc-itm/semester/4</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/bsc-itm/semester/5</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/bsc-itm/semester/6</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/bsc-itm/semester/7</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/bsc-itm/semester/8</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
     <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/pg-arts-economics</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/pg-arts-economics/semester/1</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/pg-arts-economics/semester/2</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/pg-arts-economics/semester/3</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/pg-arts-economics/semester/4</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -3641,47 +891,7 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/pg-arts-english/semester/1</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/pg-arts-english/semester/2</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/pg-arts-english/semester/3</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/pg-arts-english/semester/4</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
     <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/pg-arts-history</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/pg-arts-history/semester/1</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/pg-arts-history/semester/2</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/pg-arts-history/semester/3</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/pg-arts-history/semester/4</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -3691,47 +901,7 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/pg-arts-odia/semester/1</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/pg-arts-odia/semester/2</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/pg-arts-odia/semester/3</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/pg-arts-odia/semester/4</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
     <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/pg-arts-political-science</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/pg-arts-political-science/semester/1</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/pg-arts-political-science/semester/2</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/pg-arts-political-science/semester/3</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/pg-arts-political-science/semester/4</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -3741,47 +911,7 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/pg-arts-philosophy/semester/1</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/pg-arts-philosophy/semester/2</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/pg-arts-philosophy/semester/3</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/pg-arts-philosophy/semester/4</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
     <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/pg-arts-sanskrit</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/pg-arts-sanskrit/semester/1</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/pg-arts-sanskrit/semester/2</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/pg-arts-sanskrit/semester/3</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/pg-arts-sanskrit/semester/4</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -3791,47 +921,7 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/pg-arts-sociology/semester/1</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/pg-arts-sociology/semester/2</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/pg-arts-sociology/semester/3</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/pg-arts-sociology/semester/4</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
     <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/pg-arts-education</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/pg-arts-education/semester/1</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/pg-arts-education/semester/2</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/pg-arts-education/semester/3</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/pg-arts-education/semester/4</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -3841,47 +931,7 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/msc-chem/semester/1</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/msc-chem/semester/2</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/msc-chem/semester/3</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/msc-chem/semester/4</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
     <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/msc-physics</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/msc-physics/semester/1</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/msc-physics/semester/2</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/msc-physics/semester/3</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/msc-physics/semester/4</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -3891,47 +941,7 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/msc-math/semester/1</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/msc-math/semester/2</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/msc-math/semester/3</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/msc-math/semester/4</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
     <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/msc-botany</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/msc-botany/semester/1</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/msc-botany/semester/2</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/msc-botany/semester/3</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/msc-botany/semester/4</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -3941,47 +951,7 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/msc-zoology/semester/1</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/msc-zoology/semester/2</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/msc-zoology/semester/3</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/msc-zoology/semester/4</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
     <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/mcom</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/mcom/semester/1</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/mcom/semester/2</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/mcom/semester/3</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/mcom/semester/4</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -3991,47 +961,7 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/msw-sfc/semester/1</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/msw-sfc/semester/2</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/msw-sfc/semester/3</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/msw-sfc/semester/4</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
     <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/msc-cs</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/msc-cs/semester/1</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/msc-cs/semester/2</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/msc-cs/semester/3</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/nc-autonomous-college/courses/msc-cs/semester/4</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>

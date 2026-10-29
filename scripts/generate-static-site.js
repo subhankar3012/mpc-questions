@@ -12,9 +12,14 @@
  * - Primary question paper canonical format: /questions/:id
  */
 
+import dns from "node:dns";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+
+if (dns && typeof dns.setDefaultResultOrder === "function") {
+  dns.setDefaultResultOrder("ipv4first");
+}
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -46,23 +51,31 @@ function escapeHtml(str) {
     .replace(/'/g, "&#039;");
 }
 
-async function fetchFromSupabase(endpoint) {
-  try {
-    const res = await fetch(`${SUPABASE_URL}/rest/v1/${endpoint}`, {
-      headers: {
-        apikey: ANON_KEY,
-        Authorization: `Bearer ${ANON_KEY}`,
-      },
-    });
-    if (!res.ok) {
-      console.warn(`[SSG] Supabase fetch failed for ${endpoint}: HTTP ${res.status}`);
-      return [];
+async function fetchFromSupabase(endpoint, retries = 3) {
+  for (let attempt = 1; attempt <= retries; attempt++) {
+    try {
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/${endpoint}`, {
+        headers: {
+          apikey: ANON_KEY,
+          Authorization: `Bearer ${ANON_KEY}`,
+        },
+      });
+      if (!res.ok) {
+        console.warn(`[SSG] Supabase fetch failed for ${endpoint}: HTTP ${res.status}`);
+        return [];
+      }
+      return await res.json();
+    } catch (err) {
+      if (attempt < retries) {
+        console.warn(`[SSG] Network warning fetching ${endpoint} (attempt ${attempt}/${retries}): ${err.message}. Retrying...`);
+        await new Promise((r) => setTimeout(r, 600 * attempt));
+      } else {
+        console.error(`[SSG] Network error fetching ${endpoint} after ${retries} attempts:`, err.message);
+        return [];
+      }
     }
-    return await res.json();
-  } catch (err) {
-    console.warn(`[SSG] Network error fetching ${endpoint}:`, err.message);
-    return [];
   }
+  return [];
 }
 
 function extractAssetTags(indexHtml) {
@@ -740,6 +753,9 @@ async function main() {
   writePage("colleges", collegesDirectoryHtml);
   sitemapUrls.push({ loc: `${SITE_URL}/colleges`, priority: "0.9", changefreq: "weekly" });
 
+  // Track legacy course redirects to prevent secondary colleges from overwriting the primary institution (VAL-008)
+  const writtenLegacyCourses = new Map();
+
   // 5B. Prerender Academic Hierarchy for Each College
   rawColleges.forEach(col => {
     const colSlug = col.slug;
@@ -911,8 +927,8 @@ async function main() {
     // 1. College Landing Page: /colleges/:collegeSlug
     const collegeLandingHtml = renderHtmlPage({
       title: isNCAC
-        ? `NC Autonomous College Previous Year Papers PDF | MPC Questions`
-        : `MPC Autonomous College Previous Year Papers PDF | MPC Questions`,
+        ? `NC Autonomous College Question Papers & Syllabi`
+        : `MPC Autonomous College Question Papers & Syllabi`,
       description: `Download authentic previous-year question papers, CBCS syllabi, and semester examination archives for ${col.name} (${col.short_name || "COLLEGE"}), ${col.city || "Odisha"}.`,
       canonicalUrl: `${SITE_URL}/colleges/${colSlug}`,
       jsonLd: collegeLandingJsonLd,
@@ -1166,7 +1182,7 @@ async function main() {
     };
 
     const collegeCoursesHtml = renderHtmlPage({
-      title: `Courses & Programmes | ${col.name} | MPC Questions`,
+      title: `Courses & Programmes | ${col.name}`,
       description: `Browse all ${colCourses.length} academic courses and programmes at ${col.name}.`,
       canonicalUrl: `${SITE_URL}/colleges/${colSlug}/courses`,
       jsonLd: collegeCoursesJsonLd,
@@ -1275,7 +1291,7 @@ async function main() {
       };
 
       const degreeHtml = renderHtmlPage({
-        title: `${dt.name} Question Papers | ${col.name} | MPC Questions`,
+        title: `${dt.name} Question Papers | ${col.name}`,
         description: `Browse ${dt.name} degree courses, streams, and archived examination question papers at ${col.name}.`,
         canonicalUrl: `${SITE_URL}/colleges/${colSlug}/degrees/${dt.slug}`,
         jsonLd: degreeJsonLd,
@@ -1378,7 +1394,7 @@ async function main() {
               "@type": "CollectionPage",
               "@id": `${SITE_URL}/colleges/${colSlug}/degrees/${dt.slug}/streams/${st.slug}#webpage`,
               "url": `${SITE_URL}/colleges/${colSlug}/degrees/${dt.slug}/streams/${st.slug}`,
-              "name": `${dt.name} ${st.name} | ${col.name} | MPC Questions`,
+              "name": `${dt.name} ${st.name} Papers | ${col.name}`,
               "description": `Access ${st.name} programmes and question papers under ${dt.name} at ${col.name}.`,
               "breadcrumb": {
                 "@type": "BreadcrumbList",
@@ -1395,7 +1411,7 @@ async function main() {
         };
 
         const streamHtml = renderHtmlPage({
-          title: `${dt.name} ${st.name} | ${col.name} | MPC Questions`,
+          title: `${dt.name} ${st.name} Papers | ${col.name}`,
           description: `Access ${st.name} programmes and question papers under ${dt.name} at ${col.name}.`,
           canonicalUrl: `${SITE_URL}/colleges/${colSlug}/degrees/${dt.slug}/streams/${st.slug}`,
           jsonLd: streamJsonLd,
@@ -1471,8 +1487,13 @@ async function main() {
       );
 
       // Canonical College Course Page: /colleges/:collegeSlug/courses/:courseSlug
+      const courseTitleCandidate = `${courseName} Question Papers | ${col.name}`;
+      const coursePageTitle = courseTitleCandidate.length <= 65
+        ? courseTitleCandidate
+        : `${courseShort} Question Papers | ${col.name}`;
+
       const collegeCourseHtml = renderHtmlPage({
-        title: `${courseName} Question Papers | ${col.name} | MPC Questions`,
+        title: coursePageTitle,
         description: `Browse authentic ${courseName} (${courseShort}) question papers by semester, subject, year, and exam type at ${col.name}.`,
         canonicalUrl: `${SITE_URL}/colleges/${colSlug}/courses/${c.slug}`,
         bodyContent: `
@@ -1579,25 +1600,31 @@ async function main() {
       sitemapUrls.push({ loc: `${SITE_URL}/colleges/${colSlug}/courses/${c.slug}`, priority: "0.8", changefreq: "weekly" });
 
       // Legacy Route Backwards Compatibility: /courses/:courseSlug -> client redirect + canonical to /colleges/:collegeSlug/courses/:courseSlug
-      const legacyCourseHtml = renderHtmlPage({
-        title: `${courseName} Question Papers | ${col.name} | MPC Questions`,
-        description: `Browse authentic ${courseName} question papers at ${col.name}.`,
-        canonicalUrl: `${SITE_URL}/colleges/${colSlug}/courses/${c.slug}`,
-        metaRefresh: `0; url=/colleges/${colSlug}/courses/${c.slug}`,
-        bodyContent: `
-          ${renderSiteHeader()}
-          <main class="py-16 text-center max-w-xl mx-auto px-4">
-            <h1 class="text-2xl font-bold text-[#081C2C]">Redirecting to canonical academic page...</h1>
-            <p class="text-sm text-[#667085] mt-2">
-              Viewing <a href="/colleges/${colSlug}/courses/${c.slug}" class="text-[#2563EB] underline font-bold">${escapeHtml(courseName)} at ${escapeHtml(col.name)}</a>
-            </p>
-          </main>
-          ${renderSiteFooter()}
-        `,
-        cssTag,
-        scriptTag,
-      });
-      writePage(`courses/${c.slug}`, legacyCourseHtml);
+      // Disambiguation rule (VAL-008): MPC Autonomous College is the founding/primary institution (DEFAULT_PUBLIC_COLLEGE_SLUG).
+      // If a legacy route already belongs to mpc-autonomous-college, subsequent colleges must not overwrite it.
+      const shouldWriteLegacy = !writtenLegacyCourses.has(c.slug) || (colSlug === "mpc-autonomous-college" && writtenLegacyCourses.get(c.slug) !== "mpc-autonomous-college");
+      if (shouldWriteLegacy) {
+        writtenLegacyCourses.set(c.slug, colSlug);
+        const legacyCourseHtml = renderHtmlPage({
+          title: coursePageTitle,
+          description: `Browse authentic ${courseName} question papers at ${col.name}.`,
+          canonicalUrl: `${SITE_URL}/colleges/${colSlug}/courses/${c.slug}`,
+          metaRefresh: `0; url=/colleges/${colSlug}/courses/${c.slug}`,
+          bodyContent: `
+            ${renderSiteHeader()}
+            <main class="py-16 text-center max-w-xl mx-auto px-4">
+              <h1 class="text-2xl font-bold text-[#081C2C]">Redirecting to canonical academic page...</h1>
+              <p class="text-sm text-[#667085] mt-2">
+                Viewing <a href="/colleges/${colSlug}/courses/${c.slug}" class="text-[#2563EB] underline font-bold">${escapeHtml(courseName)} at ${escapeHtml(col.name)}</a>
+              </p>
+            </main>
+            ${renderSiteFooter()}
+          `,
+          cssTag,
+          scriptTag,
+        });
+        writePage(`courses/${c.slug}`, legacyCourseHtml);
+      }
 
       // 6. For each Semester (1..duration) of this Course
       for (let semNum = 1; semNum <= duration; semNum++) {
@@ -1613,10 +1640,19 @@ async function main() {
           semSubjectsMap.set(pSlug, list);
         });
 
+        const semTitleCandidate = `${courseShort} Semester ${semNum} Papers | ${col.name}`;
+        const semPageTitle = semTitleCandidate.length <= 65
+          ? semTitleCandidate
+          : `${courseShort} Sem ${semNum} Papers | ${col.name}`;
+
+        const hasSemesterPapers = semPapers.length > 0;
+        const semRobots = hasSemesterPapers ? "index, follow" : "noindex, follow";
+
         const semHtml = renderHtmlPage({
-          title: `${courseName} Semester ${semNum} Question Papers | ${col.name} | MPC Questions`,
+          title: semPageTitle,
           description: `Previous year question papers for ${courseName} (${courseShort}) Semester ${semNum} at ${col.name}.`,
           canonicalUrl: `${SITE_URL}/colleges/${colSlug}/courses/${c.slug}/semester/${semNum}`,
+          robots: semRobots,
           bodyContent: `
             ${renderSiteHeader()}
             <main class="py-10 sm:py-14 max-w-6xl mx-auto px-4 sm:px-6">
@@ -1684,7 +1720,9 @@ async function main() {
           scriptTag,
         });
         writePage(`colleges/${colSlug}/courses/${c.slug}/semester/${semNum}`, semHtml);
-        sitemapUrls.push({ loc: `${SITE_URL}/colleges/${colSlug}/courses/${c.slug}/semester/${semNum}`, priority: "0.8", changefreq: "weekly" });
+        if (hasSemesterPapers) {
+          sitemapUrls.push({ loc: `${SITE_URL}/colleges/${colSlug}/courses/${c.slug}/semester/${semNum}`, priority: "0.8", changefreq: "weekly" });
+        }
 
         // 7. For each distinct Subject in this Semester
         semSubjectsMap.forEach((pList, pSlug) => {
@@ -1692,8 +1730,13 @@ async function main() {
           const paperName = firstPaper.papers?.name || firstPaper.paper_code || "Subject";
           const paperCode = firstPaper.paper_code || "";
 
+          const subTitleCandidate = `${paperName} | ${courseShort} Sem ${semNum} | ${col.name}`;
+          const subPageTitle = subTitleCandidate.length <= 65
+            ? subTitleCandidate
+            : `${paperName} | ${courseShort} Sem ${semNum} | ${col.short_name || 'MPC College'}`;
+
           const subjectPaperHtml = renderHtmlPage({
-            title: `${paperName} | ${courseShort} Semester ${semNum} | ${col.name} | MPC Questions`,
+            title: subPageTitle,
             description: `Download previous-year question papers for ${paperName} in ${courseName} Semester ${semNum} at ${col.name}.`,
             canonicalUrl: `${SITE_URL}/colleges/${colSlug}/courses/${c.slug}/semester/${semNum}/papers/${pSlug}`,
             bodyContent: `
@@ -1814,7 +1857,7 @@ async function main() {
       `;
 
     const yearHtml = renderHtmlPage({
-      title: `${year} Question Papers | MPC Autonomous College | MPC Questions`,
+      title: `${year} Question Papers | MPC Autonomous College`,
       description: `Authentic examination papers for the year ${year} from Maharaja Purna Chandra Autonomous College, Baripada.`,
       canonicalUrl: `${SITE_URL}/question-papers/${year}`,
       bodyContent: yearBodyContent,
@@ -1825,7 +1868,7 @@ async function main() {
     sitemapUrls.push({ loc: `${SITE_URL}/question-papers/${year}`, priority: "0.8", changefreq: "weekly" });
 
     const yearsSpecificHtml = renderHtmlPage({
-      title: `${year} Question Papers | MPC Autonomous College | MPC Questions`,
+      title: `${year} Question Papers | MPC Autonomous College`,
       description: `Browse all examination papers for academic year ${year} at MPC Autonomous College, Baripada.`,
       canonicalUrl: `${SITE_URL}/years/${year}`,
       bodyContent: yearBodyContent,
@@ -2198,8 +2241,14 @@ async function main() {
       ],
     };
 
+    const docTitleCandidate = `${doc.title} | Documentation | MPC Questions`;
+    let docPageTitle = docTitleCandidate.length <= 65 ? docTitleCandidate : `${doc.title} | MPC Questions`;
+    if (doc.title.includes("MPC Autonomous College") || doc.title.includes("NC Autonomous College")) {
+      docPageTitle = doc.title;
+    }
+
     const docDetailHtml = renderHtmlPage({
-      title: `${doc.title} | Documentation | MPC Questions`,
+      title: docPageTitle,
       description: doc.description || `Comprehensive guide on ${doc.title} for MPC Questions.`,
       canonicalUrl: `${SITE_URL}/docs/${section.slug}/${doc.slug}`,
       jsonLd: docJsonLd,
@@ -2362,7 +2411,7 @@ async function main() {
   };
 
   const globalSyllabusHtml = renderHtmlPage({
-    title: "Academic Syllabus Directory | Official Course Curricula & Regulations | MPC Questions",
+    title: "Academic Syllabus Directory | MPC Questions",
     description: "Browse and download official Choice Based Credit System (CBCS) and NEP course syllabi, semester paper structures, credits, and evaluation schemes across affiliated colleges and autonomous institutions.",
     canonicalUrl: `${SITE_URL}/syllabus`,
     jsonLd: globalSyllabusJsonLd,
@@ -2530,7 +2579,7 @@ async function main() {
     };
 
     const colSyllabusHtml = renderHtmlPage({
-      title: `Official CBCS Syllabi | ${colName} | MPC Questions`,
+      title: `Official CBCS Syllabi | ${colName}`,
       description: `Download official CBCS course syllabi for ${colName}. Access course structures, semester papers, credits, marks distribution and PDFs.`,
       canonicalUrl: `${SITE_URL}/colleges/${cSlug}/syllabus`,
       jsonLd: colSyllabusJsonLd,
@@ -2645,6 +2694,7 @@ async function main() {
   });
 
   // 3. Individual Course Syllabus Pages (/colleges/:collegeSlug/courses/:courseSlug/syllabus)
+  const writtenLegacySyllabus = new Map();
   rawCourses.forEach(c => {
     const col = rawColleges.find(cl => cl.id === c.college_id);
     if (!col) return;
@@ -2701,7 +2751,7 @@ async function main() {
     };
 
     const courseSyllabusHtml = renderHtmlPage({
-      title: `${c.name} (${courseCode}) Official CBCS Syllabus | ${colName} | MPC Questions`,
+      title: `${courseCode} Official Syllabus | ${colName}`,
       description: `Download official CBCS/NEP syllabus for ${c.name} (${courseCode}) at ${colName}. View semester subjects, credits, regulations, and course curriculum.`,
       canonicalUrl: courseSyllabusUrl,
       jsonLd: syllabusItemJsonLd,
@@ -2817,25 +2867,30 @@ async function main() {
     });
 
     // Also support direct course syllabus legacy alias: /courses/:courseSlug/syllabus
-    const legacySyllabusHtml = renderHtmlPage({
-      title: `${c.name} Syllabus | ${colName} | MPC Questions`,
-      description: `Official CBCS syllabus for ${c.name}.`,
-      canonicalUrl: courseSyllabusUrl,
-      metaRefresh: `0; url=/colleges/${colSlug}/courses/${c.slug}/syllabus`,
-      bodyContent: `
-        ${renderSiteHeader()}
-        <main class="py-16 text-center max-w-xl mx-auto px-4">
-          <h1 class="text-2xl font-bold text-[#081C2C]">Redirecting to official syllabus...</h1>
-          <p class="text-sm text-[#667085] mt-2">
-            Viewing <a href="/colleges/${colSlug}/courses/${c.slug}/syllabus" class="text-[#2563EB] underline font-bold">${escapeHtml(c.name)} Syllabus</a>
-          </p>
-        </main>
-        ${renderSiteFooter()}
-      `,
-      cssTag,
-      scriptTag,
-    });
-    writePage(`courses/${c.slug}/syllabus`, legacySyllabusHtml);
+    // Disambiguation rule (VAL-008): MPC Autonomous College takes precedence for legacy course syllabus aliases
+    const shouldWriteLegacySyllabus = !writtenLegacySyllabus.has(c.slug) || (colSlug === "mpc-autonomous-college" && writtenLegacySyllabus.get(c.slug) !== "mpc-autonomous-college");
+    if (shouldWriteLegacySyllabus) {
+      writtenLegacySyllabus.set(c.slug, colSlug);
+      const legacySyllabusHtml = renderHtmlPage({
+        title: `${courseCode} Syllabus | ${colName}`,
+        description: `Official CBCS syllabus for ${c.name}.`,
+        canonicalUrl: courseSyllabusUrl,
+        metaRefresh: `0; url=/colleges/${colSlug}/courses/${c.slug}/syllabus`,
+        bodyContent: `
+          ${renderSiteHeader()}
+          <main class="py-16 text-center max-w-xl mx-auto px-4">
+            <h1 class="text-2xl font-bold text-[#081C2C]">Redirecting to official syllabus...</h1>
+            <p class="text-sm text-[#667085] mt-2">
+              Viewing <a href="/colleges/${colSlug}/courses/${c.slug}/syllabus" class="text-[#2563EB] underline font-bold">${escapeHtml(c.name)} Syllabus</a>
+            </p>
+          </main>
+          ${renderSiteFooter()}
+        `,
+        cssTag,
+        scriptTag,
+      });
+      writePage(`courses/${c.slug}/syllabus`, legacySyllabusHtml);
+    }
   });
 
   // 10. Generate Prerendered HTML for /about
@@ -2948,7 +3003,7 @@ async function main() {
   // 12. Generate Prerendered HTML for /donate
   console.log("[SSG] Prerendering /donate...");
   const donateHtml = renderHtmlPage({
-    title: "Support MPC Questions | MPC Questions",
+    title: "Support the Archive | MPC Questions",
     description: "Support the MPC Questions server hosting, Cloudflare R2 storage, and scanning infrastructure for MPC Autonomous College students.",
     canonicalUrl: `${SITE_URL}/donate`,
     bodyContent: `
@@ -3369,6 +3424,19 @@ ${uniqueSitemapUrls.map(u => `  <url>
 
   fs.writeFileSync(path.join(DIST_DIR, "sitemap.xml"), sitemapXml, "utf-8");
   fs.writeFileSync(path.join(ROOT_DIR, "public", "sitemap.xml"), sitemapXml, "utf-8");
+
+  // Sync critical public files to dist (headers, redirects, IndexNow verification keys)
+  const publicDir = path.join(ROOT_DIR, "public");
+  if (fs.existsSync(publicDir) && fs.existsSync(DIST_DIR)) {
+    const filesToSync = fs.readdirSync(publicDir);
+    filesToSync.forEach(f => {
+      const srcPath = path.join(publicDir, f);
+      const destPath = path.join(DIST_DIR, f);
+      if (fs.statSync(srcPath).isFile()) {
+        fs.copyFileSync(srcPath, destPath);
+      }
+    });
+  }
 
   console.log("==================================================");
   console.log(`✓ SSG Complete! Generated static HTML for:`);

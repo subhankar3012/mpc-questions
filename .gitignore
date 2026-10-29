@@ -8,6 +8,7 @@ node_modules/
 # Production build outputs
 dist/
 build/
+out/
 
 # Local Environment Variables & Secrets (CRITICAL)
 .env
@@ -40,6 +41,8 @@ tmp_downloader/
 .cache/
 .system_generated/
 scratch/
+audit_output/
+repair_output/
 
 # Certificates & Private Keys
 *.pem
@@ -60,6 +63,7 @@ __pycache__/
 *.txt
 !public/robots.txt
 !public/ads.txt
+!public/4eae9fc0d023896d04f4dd5215f12a60.txt
 *.py
 remotion-studio/
 downloaded_questions/

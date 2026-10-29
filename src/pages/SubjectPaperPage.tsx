@@ -10,7 +10,6 @@ import {
 } from "lucide-react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { Container, Page } from "@/components/Layout";
-import { AdBanner } from "@/components/AdBanner";
 import { PaperList } from "@/components/PaperRow";
 import { CourseCardSkeleton, ErrorState } from "@/components/States";
 import { routes } from "@/config/routes";
@@ -55,11 +54,13 @@ export default function SubjectPaperPage() {
 
   usePageMeta(
     paper && course && college
-      ? `${paper.name} Question Papers | ${course.code} Sem ${semesterNum} | ${college.name}`
+      ? `${paper.name} | ${course.code} Sem ${semesterNum} | ${college.name}`
       : "Subject Question Papers | MPC Questions",
     paper && course && college
       ? `Download authentic ${paper.name} previous-year question papers for ${course.name} (${course.code}) Semester ${semesterNum} at ${college.name}.`
-      : "Download examination papers."
+      : "Download examination papers.",
+    undefined,
+    { isLoading: paperQuery.loading }
   );
 
   if (paperQuery.loading) {
@@ -196,7 +197,7 @@ export default function SubjectPaperPage() {
             {/* Quick Upload CTA */}
             <div className="shrink-0 flex items-center gap-3">
               <Link
-                to={`/upload?course=${course.id}&semester=${semesterNum}`}
+                to={`/upload?college=${college.slug || college.id}&course=${course.slug || course.id}&semester=${semesterNum}`}
                 className="inline-flex items-center gap-2 rounded-xl bg-[#081C2C] px-4 py-2.5 font-mono text-xs font-bold text-white shadow-paper hover:bg-[#2563EB] transition-colors"
               >
                 <UploadCloud className="h-4 w-4 text-emerald-400" />
@@ -218,9 +219,6 @@ export default function SubjectPaperPage() {
           </p>
         </div>
 
-        {/* Horizontal Advertisement */}
-        <AdBanner variant="horizontal" className="!my-6" />
-
         {questionPapers.length === 0 ? (
           <div className="rounded-2xl border border-[#D9DEE5] bg-white p-12 text-center shadow-paper space-y-3">
             <BookOpen className="mx-auto h-12 w-12 text-[#98A2B3]" />
@@ -232,7 +230,7 @@ export default function SubjectPaperPage() {
             </p>
             <div className="pt-2">
               <Link
-                to={`/upload?course=${course.id}&semester=${semesterNum}`}
+                to={`/upload?college=${college.slug || college.id}&course=${course.slug || course.id}&semester=${semesterNum}`}
                 className="inline-flex items-center gap-1.5 rounded-xl bg-[#081C2C] px-4 py-2 font-mono text-xs font-bold text-white hover:bg-[#2563EB] transition-colors"
               >
                 Upload {paper.name} Paper

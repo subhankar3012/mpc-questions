@@ -49,11 +49,13 @@ export default function SemesterPage() {
 
   usePageMeta(
     course && college
-      ? `${course.code} Semester ${semesterNum} Papers | ${college.name} | MPC Questions`
+      ? `${course.code} Semester ${semesterNum} Papers | ${college.name}`
       : "Semester Papers | MPC Questions",
     course && college
       ? `Browse subjects and previous-year examination papers for ${course.name} (${course.code}) Semester ${semesterNum} at ${college.name}.`
-      : "Browse semester question papers."
+      : "Browse semester question papers.",
+    undefined,
+    { isLoading: semesterQuery.loading, isNoindex: !semesterQuery.loading && papers.length === 0 }
   );
 
   if (semesterQuery.loading) {
@@ -167,7 +169,7 @@ export default function SemesterPage() {
             {/* Quick Upload CTA */}
             <div className="shrink-0 flex items-center gap-3">
               <Link
-                to={`/upload?course=${course.id}&semester=${semesterNum}`}
+                to={`/upload?college=${college.slug || college.id}&course=${course.slug || course.id}&semester=${semesterNum}`}
                 className="inline-flex items-center gap-2 rounded-xl bg-[#081C2C] px-4 py-2.5 font-mono text-xs font-bold text-white shadow-paper hover:bg-[#2563EB] transition-colors"
               >
                 <UploadCloud className="h-4 w-4 text-emerald-400" />
@@ -200,7 +202,7 @@ export default function SemesterPage() {
             </p>
             <div className="pt-2">
               <Link
-                to={`/upload?course=${course.id}&semester=${semesterNum}`}
+                to={`/upload?college=${college.slug || college.id}&course=${course.slug || course.id}&semester=${semesterNum}`}
                 className="inline-flex items-center gap-1.5 rounded-xl bg-[#081C2C] px-4 py-2 font-mono text-xs font-bold text-white hover:bg-[#2563EB] transition-colors"
               >
                 Upload a Paper for Sem {semesterNum}

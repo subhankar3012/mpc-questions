@@ -38,11 +38,13 @@ export default function DegreeTypePage() {
 
   usePageMeta(
     degree && college
-      ? `${degree.name} Programmes | ${college.name} | MPC Questions`
+      ? `${degree.name} Programmes | ${college.name}`
       : "Degree Programmes | MPC Questions",
     degree && college
       ? `Browse ${degree.name} academic streams and course question papers at ${college.name}.`
-      : "Explore degree programmes and courses."
+      : "Explore degree programmes and courses.",
+    undefined,
+    { isLoading: detailsQuery.loading }
   );
 
   const filteredCourses = useMemo(() => {

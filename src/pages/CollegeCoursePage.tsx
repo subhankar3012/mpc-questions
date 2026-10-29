@@ -76,11 +76,13 @@ export default function CollegeCoursePage() {
 
   usePageMeta(
     course && college
-      ? `${course.name} (${course.code}) Question Papers | ${college.name} | MPC Questions`
+      ? `${course.name.length > 28 ? course.code : course.name} Question Papers | ${college.name}`
       : "Course Question Papers | MPC Questions",
     course && college
       ? `Browse authentic ${course.name} (${course.code}) question papers by semester, subject, year, and exam type at ${college.name}.`
-      : "Browse degree course papers."
+      : "Browse degree course papers.",
+    undefined,
+    { isLoading: detailsQuery.loading }
   );
 
   if (detailsQuery.loading) {
@@ -223,7 +225,7 @@ export default function CollegeCoursePage() {
             {/* Quick Upload CTA */}
             <div className="shrink-0 flex items-center gap-3">
               <Link
-                to={`/upload?course=${course.id}`}
+                to={`/upload?college=${college.slug || college.id}&course=${course.slug || course.id}`}
                 className="inline-flex items-center gap-2 rounded-xl bg-[#081C2C] px-4 py-2.5 font-mono text-xs font-bold text-white shadow-paper hover:bg-[#2563EB] transition-colors"
               >
                 <UploadCloud className="h-4 w-4 text-emerald-400" />

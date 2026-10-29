@@ -27,7 +27,6 @@ import {
   X,
 } from "lucide-react";
 import { Container, Page } from "@/components/Layout";
-import { AdBanner } from "@/components/AdBanner";
 import { EmptyState, ErrorState, PaperRowSkeleton } from "@/components/States";
 import { useToast } from "@/components/Toast";
 import { usePageMeta } from "@/hooks/usePageMeta";
@@ -123,11 +122,13 @@ export default function CourseSyllabusPage() {
 
   usePageMeta(
     course && college
-      ? `${course.name} (${course.code}) Syllabus | ${college.name} | MPC Questions`
+      ? `${course.code} Official Syllabus | ${college.name}`
       : "Course Syllabus | MPC Questions",
     course && college
       ? `Download official syllabus for ${course.name} (${course.code}) at ${college.name}. Check regulation years, semester subjects, credits, and evaluation scheme.`
-      : "Download official college course syllabi."
+      : "Download official college course syllabi.",
+    undefined,
+    { isLoading: !course || !college }
   );
 
   const handleShare = () => {
@@ -649,9 +650,6 @@ export default function CourseSyllabusPage() {
                 </div>
               </div>
             </div>
-
-            {/* In-Content Horizontal Ad */}
-            <AdBanner variant="horizontal" className="my-8" />
 
             {/* Quick Link to Question Papers */}
             <div className="rounded-2xl border border-[#D9DEE5] bg-white p-6 shadow-paper flex flex-col sm:flex-row sm:items-center justify-between gap-4">

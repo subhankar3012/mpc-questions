@@ -57,6 +57,7 @@ export interface SubjectType {
 export interface Course {
   id: string; // UUID or slug
   collegeId: string;
+  collegeSlug?: string;
   courseTypeId?: string;
   subjectTypeId?: string | null;
   name: string;

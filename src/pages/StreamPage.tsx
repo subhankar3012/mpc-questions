@@ -45,11 +45,13 @@ export default function StreamPage() {
 
   usePageMeta(
     stream && college
-      ? `${stream.name} Courses | ${degree?.name || "Degree"} | ${college.name} | MPC Questions`
+      ? `${stream.name} Courses | ${college.name}`
       : "Academic Stream | MPC Questions",
     stream && college
       ? `Explore ${stream.name} courses and previous-year examination papers for ${degree?.name || ""} students at ${college.name}.`
-      : "Browse academic stream courses."
+      : "Browse academic stream courses.",
+    undefined,
+    { isLoading: detailsQuery.loading }
   );
 
   const filteredCourses = useMemo(() => {

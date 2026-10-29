@@ -94,10 +94,12 @@ export default function CollegeLandingPage() {
       ];
 
   usePageMeta(
-    college ? `${college.name} Question Papers & Semester Archives | MPC Questions` : "College | MPC Questions",
+    college ? `${college.name} Question Papers & Syllabi` : "College Question Papers | MPC Questions",
     college
       ? `Download authentic previous-year question papers, CBCS syllabi, and semester examination archives for ${college.name} (${college.shortName || "COLLEGE"}), ${college.city || "Odisha"}.`
-      : "Explore college previous-year question papers."
+      : "Explore college previous-year question papers.",
+    undefined,
+    { isLoading: overviewQuery.loading }
   );
 
   const handleSearchSubmit = (e: React.FormEvent) => {
