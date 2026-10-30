@@ -24,7 +24,10 @@ const DIST_DIR = path.resolve(ROOT_DIR, "dist");
 
 const HOST = "mpcquestions.com";
 const SITE_URL = `https://${HOST}`;
-const INDEXNOW_API_ENDPOINT = "https://api.indexnow.org/indexnow";
+const INDEXNOW_API_ENDPOINTS = [
+  "https://www.bing.com/indexnow",
+  "https://api.indexnow.org/indexnow",
+];
 
 function resolveIndexNowKey() {
   const publicFiles = fs.readdirSync(PUBLIC_DIR);
@@ -119,29 +122,37 @@ async function main() {
   }
 
   console.log("--------------------------------------------------");
-  console.log(`[SUBMIT MODE] Dispatching ${urlList.length} URLs to ${INDEXNOW_API_ENDPOINT}...`);
+  console.log(`[SUBMIT MODE] Dispatching ${urlList.length} URLs to IndexNow network...`);
 
-  try {
-    const response = await fetch(INDEXNOW_API_ENDPOINT, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json; charset=utf-8",
-      },
-      body: JSON.stringify(payload),
-    });
+  let dispatched = false;
+  for (const endpoint of INDEXNOW_API_ENDPOINTS) {
+    try {
+      console.log(`[SUBMIT] Trying endpoint: ${endpoint}`);
+      const response = await fetch(endpoint, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json; charset=utf-8",
+        },
+        body: JSON.stringify(payload),
+      });
 
-    console.log(`[RESPONSE] HTTP Status: ${response.status} ${response.statusText}`);
+      console.log(`[RESPONSE] HTTP Status: ${response.status} ${response.statusText}`);
 
-    if (response.status === 200) {
-      console.log("✓ Success! URLs submitted and acknowledged by IndexNow network.");
-    } else if (response.status === 202) {
-      console.log("✓ Accepted: URLs received by IndexNow. Key validation in progress.");
-    } else {
-      const responseText = await response.text();
-      console.warn(`[WARNING] Non-success response received:`, responseText);
+      if (response.status === 200 || response.status === 202) {
+        console.log(`✓ Success! URLs submitted and acknowledged by ${endpoint}.`);
+        dispatched = true;
+        break;
+      } else {
+        const responseText = await response.text();
+        console.warn(`[WARNING] Endpoint ${endpoint} returned:`, responseText);
+      }
+    } catch (err) {
+      console.warn(`[WARN] Failed to connect to ${endpoint}:`, err.message);
     }
-  } catch (err) {
-    console.error("[ERROR] Failed to dispatch request to IndexNow API:", err.message);
+  }
+
+  if (!dispatched) {
+    console.error("[ERROR] Failed to dispatch URLs to any IndexNow endpoint.");
     process.exit(1);
   }
 }
