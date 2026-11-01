@@ -28,6 +28,14 @@ Allow: /search
 Allow: /assets/*
 Allow: /ads.txt
 
+# Explicitly permit Google AdSense and ads.txt crawler
+User-agent: Mediapartners-Google
+Allow: /
+
+User-agent: Google-adstxt
+Allow: /ads.txt
+Allow: /
+
 # Explicitly disallow administrative paths and scanner traps
 Disallow: /admin
 Disallow: /admin/*
