@@ -91,6 +91,31 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://mpcquestions.com/questions/d6186ae3-617d-4c2b-99f4-d56b78d07875</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://mpcquestions.com/questions/13645438-8b7d-4964-9eb7-1eeeca1cf716</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://mpcquestions.com/questions/fc60ad4b-7d75-4610-8f4d-7bd8075d32ac</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://mpcquestions.com/questions/598be19c-5c06-46be-8b8f-5fa1d85e324b</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://mpcquestions.com/questions/ad87fa82-03e6-4489-8ac5-3c906c7a8a67</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://mpcquestions.com/questions/f95b2a43-031b-4e9e-b055-899625ba0e74</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
@@ -202,6 +227,31 @@
   </url>
   <url>
     <loc>https://mpcquestions.com/questions/6d5e1a2b-245a-4f13-9ab3-2d6973071402</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://mpcquestions.com/questions/109a0c89-0d60-4211-866f-d37de8734fed</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://mpcquestions.com/questions/3cae2611-11fd-40eb-a103-f7669106c826</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://mpcquestions.com/questions/f3cb0a00-5956-4f3f-aa67-501b7cb746ba</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://mpcquestions.com/questions/ae2ac502-8f17-48ad-8ee4-47e501d51721</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://mpcquestions.com/questions/03f04cf9-da70-4ea4-8832-0e60158b768c</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -361,17 +411,17 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/mca/semester/1/papers/operating-system</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/mca/semester/1/papers/data-structures</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/mca/semester/1/papers/object-oriented-programming-in-c</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/mca/semester/1/papers/operating-system</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -402,6 +452,36 @@
   </url>
   <url>
     <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/mca/semester/2/papers/computer-networks</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/mca/semester/3</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/mca/semester/3/papers/software-engineering</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/mca/semester/3/papers/artificial-intelligence</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/mca/semester/3/papers/java</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/mca/semester/3/papers/data-warehousing-and-data-mining</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/mca/semester/3/papers/elective-1</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -991,12 +1071,42 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://mpcquestions.com/question-papers/2024</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://mpcquestions.com/years/2024</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://mpcquestions.com/subjects/computer-system-architecture</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mpcquestions.com/subjects/design-and-analysis-of-algorithms</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://mpcquestions.com/subjects/discrete-mathematics</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://mpcquestions.com/subjects/operating-system</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://mpcquestions.com/subjects/software-engineering</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://mpcquestions.com/subjects/artificial-intelligence</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -1021,11 +1131,6 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://mpcquestions.com/subjects/discrete-mathematics</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
     <loc>https://mpcquestions.com/subjects/data-structures</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
@@ -1036,7 +1141,17 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://mpcquestions.com/subjects/operating-system</loc>
+    <loc>https://mpcquestions.com/subjects/java</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://mpcquestions.com/subjects/data-warehousing-and-data-mining</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://mpcquestions.com/subjects/elective-1</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
