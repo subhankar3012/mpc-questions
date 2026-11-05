@@ -45,6 +45,33 @@ export function IconInstagram({ size = 16, className, ...props }: IconProps) {
   );
 }
 
+export function IconInstagramColor({ size = 22, className, ...props }: IconProps) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      className={className}
+      {...props}
+    >
+      <defs>
+        <radialGradient id="ig-official-color" cx="15%" cy="100%" r="125%" fx="15%" fy="100%">
+          <stop offset="0%" stopColor="#fdf497" />
+          <stop offset="12%" stopColor="#fdf497" />
+          <stop offset="45%" stopColor="#fd5949" />
+          <stop offset="65%" stopColor="#d6249f" />
+          <stop offset="90%" stopColor="#285AEB" />
+        </radialGradient>
+      </defs>
+      <rect width="24" height="24" rx="6.5" fill="url(#ig-official-color)" />
+      <rect x="4.5" y="4.5" width="15" height="15" rx="4.2" stroke="#ffffff" strokeWidth="1.8" fill="none" />
+      <circle cx="12" cy="12" r="3.7" stroke="#ffffff" strokeWidth="1.8" fill="none" />
+      <circle cx="16.5" cy="7.5" r="1.15" fill="#ffffff" />
+    </svg>
+  );
+}
+
 export function IconLinkedin({ size = 16, className, ...props }: IconProps) {
   return (
     <svg

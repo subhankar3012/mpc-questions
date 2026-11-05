@@ -120,7 +120,7 @@ function renderHtmlPage({
   ogTitle,
   description,
   canonicalUrl,
-  ogImage = `${SITE_URL}/pwa-512x512.png`,
+  ogImage = `${SITE_URL}/og-image.png`,
   robots = "index, follow",
   jsonLd,
   metaRefresh,
@@ -129,6 +129,7 @@ function renderHtmlPage({
   scriptTag,
 }) {
   const effectiveOgTitle = ogTitle || title;
+  const isDefaultOgImage = ogImage.includes("og-image.png");
   return `<!doctype html>
 <html lang="en">
   <head>
@@ -148,6 +149,11 @@ function renderHtmlPage({
     <meta property="og:title" content="${escapeHtml(effectiveOgTitle)}" />
     <meta property="og:description" content="${escapeHtml(description)}" />
     <meta property="og:image" content="${escapeHtml(ogImage)}" />
+    <meta property="og:image:secure_url" content="${escapeHtml(ogImage)}" />
+    ${isDefaultOgImage ? `    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:alt" content="MPC Questions - Autonomous College Question Papers & Syllabi Archive" />` : ""}
 
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image" />
@@ -230,6 +236,33 @@ function renderSiteHeader() {
 function renderSiteFooter() {
   return `
     <footer class="border-t border-[#D9DEE5] bg-white py-8 text-center text-xs text-[#667085]">
+      <div class="flex justify-center items-center gap-4 mb-3">
+        <a
+          href="https://www.instagram.com/mpcquestions?srtk=MXB2dGVpZmMxdDZzcA=="
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Follow MPC Questions on Instagram"
+          class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-xl border border-[#D9DEE5] bg-white hover:border-[#d6249f]/50 shadow-2xs transition-all"
+        >
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" class="inline-block shrink-0">
+            <defs>
+              <radialGradient id="ig-static-grad" cx="15%" cy="100%" r="125%" fx="15%" fy="100%">
+                <stop offset="0%" stop-color="#fdf497" />
+                <stop offset="12%" stop-color="#fdf497" />
+                <stop offset="45%" stop-color="#fd5949" />
+                <stop offset="65%" stop-color="#d6249f" />
+                <stop offset="90%" stop-color="#285AEB" />
+              </radialGradient>
+            </defs>
+            <rect width="24" height="24" rx="6.5" fill="url(#ig-static-grad)"></rect>
+            <rect x="4.5" y="4.5" width="15" height="15" rx="4.2" stroke="#ffffff" stroke-width="1.8" fill="none"></rect>
+            <circle cx="12" cy="12" r="3.7" stroke="#ffffff" stroke-width="1.8" fill="none"></circle>
+            <circle cx="16.5" cy="7.5" r="1.15" fill="#ffffff"></circle>
+          </svg>
+          <span class="text-xs font-bold text-[#081C2C]">@mpcquestions</span>
+          <span class="text-[10px] text-[#667085]">• Follow on Instagram</span>
+        </a>
+      </div>
       <p>© ${new Date().getFullYear()} MPC Questions: Free academic resource for students of MPC Autonomous College, Baripada.</p>
     </footer>
   `;

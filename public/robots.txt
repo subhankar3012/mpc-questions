@@ -36,6 +36,25 @@ User-agent: Google-adstxt
 Allow: /ads.txt
 Allow: /
 
+# Explicitly permit Generative AI & Search Engine Crawlers (GEO Optimization)
+User-agent: GPTBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: Bingbot
+Allow: /
+
 # Explicitly disallow administrative paths and scanner traps
 Disallow: /admin
 Disallow: /admin/*

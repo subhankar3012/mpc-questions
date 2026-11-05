@@ -5,6 +5,7 @@ import { routes } from "@/config/routes";
 import {
   IconGithub,
   IconInstagram,
+  IconInstagramColor,
   IconLinkedin,
   IconX,
   IconYoutube,
@@ -174,7 +175,7 @@ export function Footer() {
 
   return (
     <footer className="mt-20 border-t border-line bg-surface">
-      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+      <div className="mx-auto w-full max-w-7xl xl:max-w-[1440px] 2xl:max-w-[1536px] px-4 py-12 sm:px-6 lg:px-8 xl:px-10">
         {/* Main Footer Grid */}
         <div className="grid grid-cols-1 gap-8 md:grid-cols-12 lg:gap-10">
           {/* Column 1: Brand & Identity (Span 4) */}
@@ -184,19 +185,45 @@ export function Footer() {
               Previous Year Questions, All in One Place. A digital, non-commercial academic repository built for students of MPC Autonomous College, Baripada.
             </p>
             {activeSocials.length > 0 && (
-              <div className="flex items-center gap-2 pt-2" aria-label="Social Media Links">
-                {activeSocials.map((s) => (
-                  <a
-                    key={s.name}
-                    href={s.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={s.ariaLabel}
-                    className="grid h-7 w-7 place-items-center rounded-lg border border-line bg-surface text-ink-muted hover:border-[#081C2C] hover:text-[#081C2C] transition-colors focus:outline-none focus:ring-1 focus:ring-[#081C2C]"
-                  >
-                    <SocialIcon icon={s.icon} />
-                  </a>
-                ))}
+              <div className="pt-3 flex flex-wrap items-center gap-2.5" aria-label="Social Media Links">
+                {activeSocials.map((s) => {
+                  if (s.icon === "instagram") {
+                    return (
+                      <a
+                        key={s.name}
+                        href={s.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={s.ariaLabel}
+                        className="group inline-flex items-center gap-2.5 px-3.5 py-2 rounded-xl border border-line bg-surface hover:border-[#d6249f]/40 hover:bg-gradient-to-r hover:from-amber-500/5 hover:via-pink-500/5 hover:to-purple-500/5 shadow-2xs hover:shadow-xs transition-all duration-200"
+                      >
+                        <div className="shrink-0 rounded-[7px] overflow-hidden shadow-xs group-hover:scale-105 transition-transform duration-200">
+                          <IconInstagramColor size={24} />
+                        </div>
+                        <div className="flex flex-col text-left">
+                          <span className="text-xs font-bold text-ink group-hover:text-[#d6249f] transition-colors leading-tight">
+                            @mpcquestions
+                          </span>
+                          <span className="text-[10px] font-medium text-ink-muted leading-tight">
+                            Follow on Instagram
+                          </span>
+                        </div>
+                      </a>
+                    );
+                  }
+                  return (
+                    <a
+                      key={s.name}
+                      href={s.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={s.ariaLabel}
+                      className="grid h-8 w-8 place-items-center rounded-lg border border-line bg-surface text-ink-muted hover:border-[#081C2C] hover:text-[#081C2C] transition-colors focus:outline-none focus:ring-1 focus:ring-[#081C2C]"
+                    >
+                      <SocialIcon icon={s.icon} />
+                    </a>
+                  );
+                })}
               </div>
             )}
           </div>

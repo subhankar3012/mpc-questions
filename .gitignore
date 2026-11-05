@@ -50,6 +50,11 @@ repair_output/
 *.cert
 
 # Local scratch data, archives & extraction scripts
+data/
+public/audio/
+public/capture/
+public/ref/
+templates/
 *.xlsx
 *.pdf
 syllabus_pdfs/

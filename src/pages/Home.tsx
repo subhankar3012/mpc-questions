@@ -76,7 +76,7 @@ export default function Home() {
               <p className="mt-3 text-xl font-bold text-[#2563EB] sm:text-2xl">
                 Previous-year question papers from MPC Autonomous College, Baripada
               </p>
-              <p className="mt-4 max-w-xl text-base text-[#4B5563] sm:text-lg leading-relaxed">
+              <p className="mt-4 max-w-2xl text-base text-[#4B5563] sm:text-lg leading-relaxed">
                 Find question papers by course, semester, subject, year, and exam type. Built to make previous-year papers accessible to every student.
               </p>
 
@@ -199,7 +199,9 @@ export default function Home() {
                 REPOSITORY SIZE
               </span>
               <p className="font-mono text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight">
-                {stats.totalPapers > 0 ? `${stats.totalPapers}+` : `${STATIC_FALLBACK_STATS.totalPapers}+`}
+                {stats.totalPapers > 0
+                  ? `${stats.totalPapers > 1 ? `${stats.totalPapers - 1}+` : stats.totalPapers}`
+                  : `${STATIC_FALLBACK_STATS.totalPapers}+`}
               </p>
               <p className="mt-1 text-xs text-[#98A2B3]">Question Papers Catalogued</p>
             </div>

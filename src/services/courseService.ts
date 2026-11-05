@@ -167,6 +167,7 @@ export const getCourses = async (
           durationSemesters: c.duration_semesters || 6,
           collegeId: c.college_id,
           collegeSlug: collegeObj?.slug || "mpc-autonomous-college",
+          collegeName: collegeObj?.name || (collegeObj?.slug === "nc-autonomous-college" ? "NC Autonomous College" : "MPC Autonomous College"),
           college: collegeObj?.short_name || collegeObj?.name || "MPC",
           courseTypeId: c.course_type_id,
           subjectTypeId: c.subject_type_id,

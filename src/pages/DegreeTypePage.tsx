@@ -246,35 +246,63 @@ export default function DegreeTypePage() {
               <p>No courses match your filter.</p>
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {filteredCourses.map((c) => {
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-1">
+              {filteredCourses.map((c, index) => {
+                const formattedIndex = String(index + 1).padStart(2, "0");
                 const courseTarget = routes.collegeCourse(college.slug || college.id, c.slug || c.id);
+
                 return (
                   <Link
                     key={c.id}
                     to={courseTarget}
-                    className="group rounded-xl border border-[#D9DEE5] bg-white p-4 shadow-2xs hover:border-[#2563EB] transition-all flex items-center justify-between"
+                    aria-label={`Browse ${c.code} (${c.name}) question papers`}
+                    className="group relative border-b border-[#D9DEE5] py-6 sm:py-7 transition-all hover:border-[#2563EB] cursor-pointer hover:bg-white/40 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] focus-visible:rounded-xl px-2 -mx-2 block"
                   >
-                    <div>
-                      <div className="flex items-center gap-2 mb-1">
-                        <span className="font-mono text-xs font-bold text-[#2563EB]">
-                          {c.code}
+                    <div className="flex items-start justify-between gap-4">
+                      {/* Index + Course Details */}
+                      <div className="flex items-start gap-4 sm:gap-5 min-w-0">
+                        <span className="font-mono text-sm sm:text-base font-bold text-[#2563EB] shrink-0 pt-0.5">
+                          {formattedIndex}
                         </span>
-                        {c.mode && (
-                          <span className="font-mono text-[10px] text-[#667085] bg-[#F1F3F5] px-1.5 py-0.5 rounded">
-                            {c.mode}
-                          </span>
-                        )}
-                      </div>
-                      <h3 className="text-sm font-bold text-[#081C2C] group-hover:text-[#2563EB] transition-colors">
-                        {c.name}
-                      </h3>
-                      <p className="font-mono text-[11px] text-[#667085] mt-0.5">
-                        {c.semesters} Semesters
-                      </p>
-                    </div>
 
-                    <ArrowRight className="h-4 w-4 text-[#98A2B3] group-hover:text-[#2563EB] group-hover:translate-x-0.5 transition-all shrink-0 ml-4" />
+                        <div className="min-w-0">
+                          {/* Course Code */}
+                          <h3 className="font-mono text-lg sm:text-xl font-extrabold tracking-tight text-[#081C2C] group-hover:text-[#2563EB] transition-colors">
+                            {c.code}
+                          </h3>
+
+                          {/* Full Course Name */}
+                          <p className="text-sm sm:text-base text-[#4B5563] mt-0.5 font-medium leading-snug">
+                            {c.name}
+                          </p>
+
+                          {/* Metadata */}
+                          <div className="mt-2 flex flex-wrap items-center gap-2 font-mono text-xs text-[#667085]">
+                            <span className="font-bold text-[#081C2C]">
+                              {c.semesters} Semesters
+                            </span>
+                            {c.mode && (
+                              <>
+                                <span>·</span>
+                                <span className="text-[#2563EB] font-medium">{c.mode}</span>
+                              </>
+                            )}
+                            <span>·</span>
+                            <span className="text-[#667085] font-semibold">
+                              {college.name || "Autonomous"}
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Right Arrow Navigation Indicator */}
+                      <div
+                        className="shrink-0 p-2 text-[#98A2B3] group-hover:text-[#2563EB] group-hover:translate-x-1 transition-all"
+                        aria-hidden="true"
+                      >
+                        <ArrowRight className="h-5 w-5" />
+                      </div>
+                    </div>
                   </Link>
                 );
               })}

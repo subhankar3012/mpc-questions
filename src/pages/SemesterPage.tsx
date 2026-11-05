@@ -210,8 +210,9 @@ export default function SemesterPage() {
             </div>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-1">
             {papers.map((paper, idx) => {
+              const formattedIndex = String(idx + 1).padStart(2, "0");
               const paperTarget = routes.collegeCourseSemesterPaper(
                 college.slug || college.id,
                 course.slug || course.id,
@@ -220,58 +221,76 @@ export default function SemesterPage() {
               );
 
               return (
-                <article
+                <Link
                   key={paper.id}
-                  className="group rounded-2xl border border-[#D9DEE5] bg-white p-6 shadow-paper hover:border-[#2563EB] transition-all flex flex-col justify-between"
+                  to={paperTarget}
+                  aria-label={`Browse ${paper.name} (${paper.code || `Subject ${idx + 1}`}) question papers`}
+                  className="group relative border-b border-[#D9DEE5] py-6 sm:py-7 transition-all hover:border-[#2563EB] cursor-pointer hover:bg-white/40 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] focus-visible:rounded-xl px-2 -mx-2 block"
                 >
-                  <div>
-                    <div className="flex items-center justify-between gap-2 mb-2">
-                      {paper.code ? (
-                        <span className="font-mono text-xs font-bold px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200">
-                          {paper.code}
-                        </span>
-                      ) : paper.shortTag ? (
-                        <span className="font-mono text-xs font-bold px-2 py-0.5 rounded bg-blue-50 text-[#2563EB] border border-blue-200">
-                          #{paper.shortTag}
-                        </span>
-                      ) : (
-                        <span className="font-mono text-xs text-[#667085]">
-                          Subject {idx + 1}
-                        </span>
-                      )}
-
-                      <span className="font-mono text-xs font-bold text-[#081C2C]">
-                        {paper.questionPaperCount} {paper.questionPaperCount === 1 ? "Paper" : "Papers"}
+                  <div className="flex items-start justify-between gap-4">
+                    {/* Index + Subject Details */}
+                    <div className="flex items-start gap-4 sm:gap-5 min-w-0">
+                      {/* Monospace editorial numbering 01, 02... */}
+                      <span className="font-mono text-sm sm:text-base font-bold text-[#2563EB] shrink-0 pt-0.5">
+                        {formattedIndex}
                       </span>
-                    </div>
 
-                    <h3 className="text-lg font-bold text-[#081C2C] group-hover:text-[#2563EB] transition-colors">
-                      <Link to={paperTarget} className="hover:underline">
-                        {paper.name}
-                      </Link>
-                    </h3>
+                      <div className="min-w-0">
+                        {/* Optional Paper Code Badge */}
+                        {paper.code && (
+                          <div className="mb-1.5 flex items-center gap-2">
+                            <span className="font-mono text-[11px] font-bold px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200">
+                              {paper.code}
+                            </span>
+                            {paper.shortTag && paper.shortTag !== paper.code && (
+                              <span className="font-mono text-[11px] text-[#667085]">
+                                #{paper.shortTag}
+                              </span>
+                            )}
+                          </div>
+                        )}
 
-                    {/* Metadata details */}
-                    <div className="mt-3 flex flex-wrap items-center gap-2 font-mono text-xs text-[#667085]">
-                      {paper.years.length > 0 && (
-                        <span>
-                          Years: <strong className="text-[#081C2C]">{paper.years.join(", ")}</strong>
-                        </span>
-                      )}
-                      {paper.examTypes.length > 0 && (
-                        <>
+                        {/* Subject Question Paper Name - Primary Title */}
+                        <h3 className="text-base sm:text-lg font-bold text-[#081C2C] group-hover:text-[#2563EB] transition-colors leading-snug">
+                          {paper.name}
+                        </h3>
+
+                        {/* Metadata line */}
+                        <div className="mt-2 flex flex-wrap items-center gap-2 font-mono text-xs text-[#667085]">
+                          <span className="font-bold text-[#081C2C]">
+                            {paper.questionPaperCount} {paper.questionPaperCount === 1 ? "Paper" : "Papers"}
+                          </span>
+                          {paper.years.length > 0 && (
+                            <>
+                              <span>·</span>
+                              <span>
+                                Years: <strong className="text-[#081C2C]">{paper.years.join(", ")}</strong>
+                              </span>
+                            </>
+                          )}
+                          {paper.examTypes.length > 0 && (
+                            <>
+                              <span>·</span>
+                              <span className="text-[#2563EB] font-medium">{paper.examTypes.join(" / ")}</span>
+                            </>
+                          )}
                           <span>·</span>
-                          <span>{paper.examTypes.join(" / ")}</span>
-                        </>
-                      )}
+                          <span className="text-[#667085] font-semibold">
+                            {college.shortName || college.name || "Autonomous"}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Right Arrow Navigation Indicator */}
+                    <div
+                      className="shrink-0 p-2 text-[#98A2B3] group-hover:text-[#2563EB] group-hover:translate-x-1 transition-all"
+                      aria-hidden="true"
+                    >
+                      <ArrowRight className="h-5 w-5" />
                     </div>
                   </div>
-
-                  <div className="mt-5 pt-3 border-t border-[#F1F3F5] flex items-center justify-between text-xs font-mono font-bold text-[#2563EB]">
-                    <span>VIEW PAPERS</span>
-                    <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
-                  </div>
-                </article>
+                </Link>
               );
             })}
           </div>

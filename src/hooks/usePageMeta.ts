@@ -8,6 +8,7 @@ export interface PageMetaOptions {
   isNotFound?: boolean;
   isNoindex?: boolean;
   preservePrerender?: boolean;
+  image?: string;
 }
 
 const GENERIC_FALLBACK_TITLES = new Set([
@@ -117,6 +118,16 @@ export function usePageMeta(
     setMeta("name", "twitter:title", ogFull);
     setMeta("name", "twitter:description", desc);
 
+    const ogImg = options?.image || "https://mpcquestions.com/og-image.png";
+    setMeta("property", "og:image", ogImg);
+    setMeta("property", "og:image:secure_url", ogImg);
+    setMeta("name", "twitter:image", ogImg);
+    if (!options?.image) {
+      setMeta("property", "og:image:width", "1200");
+      setMeta("property", "og:image:height", "630");
+      setMeta("property", "og:image:type", "image/png");
+    }
+
     if (options?.isNotFound || options?.isNoindex) {
       setMeta("name", "robots", "noindex, follow");
     }
@@ -131,5 +142,5 @@ export function usePageMeta(
       document.head.appendChild(canonicalLink);
     }
     canonicalLink.href = canonical;
-  }, [title, description, ogTitle, options?.isLoading, options?.isNotFound, options?.isNoindex]);
+  }, [title, description, ogTitle, options?.isLoading, options?.isNotFound, options?.isNoindex, options?.image]);
 }

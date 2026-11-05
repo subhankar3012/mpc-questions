@@ -57,7 +57,24 @@ export function Page({ children, className }: { children: ReactNode; className?:
 }
 
 export function Container({ children, className }: { children: ReactNode; className?: string }) {
-  return <div className={cn("mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8", className)}>{children}</div>;
+  const hasNarrowConstraint =
+    className && /\bmax-w-(?:xs|sm|md|lg|xl|2xl|3xl|4xl|5xl)\b/.test(className);
+
+  return (
+    <div
+      className={cn(
+        "mx-auto w-full px-4 sm:px-6 lg:px-8 xl:px-10",
+        hasNarrowConstraint
+          ? className
+          : cn(
+              "max-w-7xl xl:max-w-[1440px] 2xl:max-w-[1536px]",
+              (className || "").replace(/\bmax-w-7xl\b/g, "")
+            )
+      )}
+    >
+      {children}
+    </div>
+  );
 }
 
 export function PageHeader({ title, description, children }: { title: ReactNode; description?: ReactNode; children?: ReactNode }) {

@@ -11,5 +11,10 @@ export interface SocialPlatform {
  * No usernames or fake URLs are invented.
  */
 export const SOCIAL_LINKS: SocialPlatform[] = [
-  // Populate when user provides their actual profiles
+  {
+    name: "Instagram",
+    url: "https://www.instagram.com/mpcquestions?srtk=MXB2dGVpZmMxdDZzcA==",
+    icon: "instagram",
+    ariaLabel: "Follow MPC Questions on Instagram",
+  },
 ];

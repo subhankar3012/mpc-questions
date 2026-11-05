@@ -366,6 +366,10 @@ export default function Courses() {
                 c.collegeSlug ||
                 (typeof c.college === "object" && (c.college as any)?.slug) ||
                 "mpc-autonomous-college";
+              const collegeDisplayName =
+                c.collegeName ||
+                (typeof c.college === "object" ? (c.college as any)?.name : null) ||
+                (colSlug === "nc-autonomous-college" ? "NC Autonomous College" : "MPC Autonomous College");
               const courseTarget = routes.collegeCourse(colSlug, c.slug || c.id);
 
               return (
@@ -420,7 +424,7 @@ export default function Courses() {
                             </>
                           )}
                           <span>·</span>
-                          <span className="text-[#98A2B3]">Autonomous</span>
+                          <span className="text-[#667085] font-semibold">{collegeDisplayName}</span>
                         </div>
 
                         {/* Direct Semester Quick Links */}

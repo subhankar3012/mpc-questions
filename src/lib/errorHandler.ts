@@ -203,6 +203,7 @@ export function normalizeError(raw: unknown, context: ErrorContext = "general"):
     statusCode === 429 ||
     lower.includes("rate limit") ||
     lower.includes("too many requests") ||
+    lower.includes("too fast") ||
     lower.includes("429")
   ) {
     category = "RATE_LIMITED";
@@ -330,13 +331,16 @@ function buildSafeUserMessage(
 
   // 2. Rate Limiting
   if (category === "RATE_LIMITED") {
+    const isUpload = context === "upload" || context === "syllabus_upload";
     return {
       category,
-      title: "You're moving a little too fast",
-      message: "Please wait a moment and try again.",
+      title: isUpload ? "Upload limit reached" : "You're moving a little too fast",
+      message: isUpload
+        ? "Upload rate limit reached. Please try again after 10 minutes."
+        : "Please try again after 10 minutes.",
       referenceId,
-      canRetry: true,
-      actionLabel: "Try Again",
+      canRetry: false,
+      actionLabel: undefined,
       statusCode: 429,
     };
   }

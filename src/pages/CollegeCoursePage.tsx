@@ -315,8 +315,9 @@ export default function CollegeCoursePage() {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-          {semesters.map((sem) => {
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-1">
+          {semesters.map((sem, idx) => {
+            const formattedIndex = String(idx + 1).padStart(2, "0");
             const semesterTarget = routes.collegeCourseSemester(
               college.slug || college.id,
               course.slug || course.id,
@@ -327,36 +328,55 @@ export default function CollegeCoursePage() {
               <Link
                 key={sem.semesterNumber}
                 to={semesterTarget}
-                className="group rounded-2xl border border-[#D9DEE5] bg-white p-6 shadow-paper hover:border-[#2563EB] transition-all flex flex-col justify-between"
+                aria-label={`Browse ${course.code} Semester ${sem.semesterNumber} examination papers`}
+                className="group relative border-b border-[#D9DEE5] py-6 sm:py-7 transition-all hover:border-[#2563EB] cursor-pointer hover:bg-white/40 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] focus-visible:rounded-xl px-2 -mx-2 block"
               >
-                <div>
-                  <span className="rounded-md bg-blue-50 border border-blue-200 px-2.5 py-0.5 font-mono text-xs font-bold text-[#2563EB] inline-block mb-3">
-                    SEMESTER {sem.semesterNumber}
-                  </span>
+                <div className="flex items-start justify-between gap-4">
+                  {/* Index + Semester Details */}
+                  <div className="flex items-start gap-4 sm:gap-5 min-w-0">
+                    <span className="font-mono text-sm sm:text-base font-bold text-[#2563EB] shrink-0 pt-0.5">
+                      {formattedIndex}
+                    </span>
 
-                  <h3 className="text-xl font-bold text-[#081C2C] group-hover:text-[#2563EB] transition-colors">
-                    {course.code} Sem {sem.semesterNumber}
-                  </h3>
+                    <div className="min-w-0">
+                      {/* Semester Title */}
+                      <h3 className="font-mono text-lg sm:text-xl font-extrabold tracking-tight text-[#081C2C] group-hover:text-[#2563EB] transition-colors">
+                        Semester {sem.semesterNumber}
+                      </h3>
 
-                  <div className="mt-3 space-y-1 font-mono text-xs text-[#667085]">
-                    <p className="flex items-center gap-1.5">
-                      <FileText className="h-3.5 w-3.5 text-[#2563EB]" />
-                      <span className="font-bold text-[#081C2C]">
-                        {sem.paperCount > 0 ? `${sem.paperCount} Papers` : "Archive Seeded"}
-                      </span>
-                    </p>
-
-                    {sem.years.length > 0 && (
-                      <p className="text-[11px] text-[#98A2B3]">
-                        Years: {sem.years.slice(0, 3).join(", ")}
+                      {/* Course Name Subtitle */}
+                      <p className="text-sm sm:text-base text-[#4B5563] mt-0.5 font-medium leading-snug">
+                        {course.name} ({course.code})
                       </p>
-                    )}
-                  </div>
-                </div>
 
-                <div className="mt-6 pt-4 border-t border-[#F1F3F5] flex items-center justify-between text-xs font-mono font-bold text-[#2563EB]">
-                  <span>VIEW PAPERS</span>
-                  <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+                      {/* Paper count and college badge */}
+                      <div className="mt-2 flex flex-wrap items-center gap-2 font-mono text-xs text-[#667085]">
+                        <span className="font-bold text-[#081C2C]">
+                          {sem.paperCount > 0 ? `${sem.paperCount} Papers` : "Archive Seeded"}
+                        </span>
+                        {sem.years.length > 0 && (
+                          <>
+                            <span>·</span>
+                            <span>
+                              Years: <strong className="text-[#081C2C]">{sem.years.slice(0, 4).join(", ")}</strong>
+                            </span>
+                          </>
+                        )}
+                        <span>·</span>
+                        <span className="text-[#667085] font-semibold">
+                          {college.name || "MPC Autonomous College"}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Right Arrow Navigation Indicator */}
+                  <div
+                    className="shrink-0 p-2 text-[#98A2B3] group-hover:text-[#2563EB] group-hover:translate-x-1 transition-all"
+                    aria-hidden="true"
+                  >
+                    <ArrowRight className="h-5 w-5" />
+                  </div>
                 </div>
               </Link>
             );

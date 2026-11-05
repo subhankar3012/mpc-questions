@@ -442,29 +442,61 @@ export default function CollegeLandingPage() {
               </div>
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-              {data.popularCourses.map((c) => {
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-1">
+              {data.popularCourses.map((c, index) => {
+                const formattedIndex = String(index + 1).padStart(2, "0");
                 const courseTarget = routes.collegeCourse(college.slug || college.id, c.slug || c.id);
                 return (
                   <Link
                     key={c.id}
                     to={courseTarget}
-                    className="group rounded-xl border border-[#D9DEE5] bg-white p-4 shadow-2xs hover:border-[#2563EB] transition-all flex flex-col justify-between"
+                    aria-label={`Browse ${c.code} (${c.name}) question papers`}
+                    className="group relative border-b border-[#D9DEE5] py-6 sm:py-7 transition-all hover:border-[#2563EB] cursor-pointer hover:bg-white/40 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] focus-visible:rounded-xl px-2 -mx-2 block"
                   >
-                    <div>
-                      <span className="font-mono text-xs font-bold text-[#2563EB] block mb-1">
-                        {c.code}
-                      </span>
-                      <h3 className="text-sm font-bold text-[#081C2C] group-hover:text-[#2563EB] transition-colors line-clamp-1">
-                        {c.name}
-                      </h3>
-                      <p className="mt-1 font-mono text-[11px] text-[#667085]">
-                        {c.semesters} Semesters {c.mode ? `· ${c.mode}` : ""}
-                      </p>
-                    </div>
+                    <div className="flex items-start justify-between gap-4">
+                      {/* Index + Course Details */}
+                      <div className="flex items-start gap-4 sm:gap-5 min-w-0">
+                        <span className="font-mono text-sm sm:text-base font-bold text-[#2563EB] shrink-0 pt-0.5">
+                          {formattedIndex}
+                        </span>
 
-                    <div className="mt-3 pt-2 border-t border-[#F1F3F5] text-right font-mono text-[11px] font-bold text-[#2563EB]">
-                      PAPERS →
+                        <div className="min-w-0">
+                          {/* Course Code */}
+                          <h3 className="font-mono text-lg sm:text-xl font-extrabold tracking-tight text-[#081C2C] group-hover:text-[#2563EB] transition-colors">
+                            {c.code}
+                          </h3>
+
+                          {/* Full Course Name */}
+                          <p className="text-sm sm:text-base text-[#4B5563] mt-0.5 font-medium leading-snug">
+                            {c.name}
+                          </p>
+
+                          {/* Metadata */}
+                          <div className="mt-2 flex flex-wrap items-center gap-2 font-mono text-xs text-[#667085]">
+                            <span className="font-bold text-[#081C2C]">
+                              {c.semesters} Semesters
+                            </span>
+                            {c.mode && (
+                              <>
+                                <span>·</span>
+                                <span className="text-[#2563EB] font-medium">{c.mode}</span>
+                              </>
+                            )}
+                            <span>·</span>
+                            <span className="text-[#667085] font-semibold">
+                              {college.name || "Autonomous"}
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Right Arrow Navigation Indicator */}
+                      <div
+                        className="shrink-0 p-2 text-[#98A2B3] group-hover:text-[#2563EB] group-hover:translate-x-1 transition-all"
+                        aria-hidden="true"
+                      >
+                        <ArrowRight className="h-5 w-5" />
+                      </div>
                     </div>
                   </Link>
                 );

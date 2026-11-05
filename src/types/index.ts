@@ -58,6 +58,7 @@ export interface Course {
   id: string; // UUID or slug
   collegeId: string;
   collegeSlug?: string;
+  collegeName?: string;
   courseTypeId?: string;
   subjectTypeId?: string | null;
   name: string;

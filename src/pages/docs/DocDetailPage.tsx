@@ -7,6 +7,10 @@ import {
   ChevronRight,
   Home,
   Menu,
+  PanelLeftClose,
+  PanelLeftOpen,
+  PanelRightClose,
+  PanelRightOpen,
   Search,
   X,
 } from "lucide-react";
@@ -16,6 +20,7 @@ import { Container, Page } from "@/components/Layout";
 import { DocBlockRenderer } from "@/components/docs/DocBlockRenderer";
 import { DocSearchModal } from "@/components/docs/DocSearchModal";
 import { DocTOC } from "@/components/docs/DocTOC";
+import { cn } from "@/utils/cn";
 import {
   getPublicDocBySlug,
   type Doc,
@@ -35,6 +40,8 @@ export default function DocDetailPage() {
   const [loading, setLoading] = useState(true);
   const [searchOpen, setSearchOpen] = useState(false);
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
+  const [leftSidebarCollapsed, setLeftSidebarCollapsed] = useState(false);
+  const [rightTocCollapsed, setRightTocCollapsed] = useState(false);
 
   useEffect(() => {
     let isMounted = true;
@@ -131,15 +138,17 @@ export default function DocDetailPage() {
     );
   }
 
+  const hasHeadings = (doc?.content || []).some((b) => b.type === "heading");
+
   return (
     <Page className="py-6 sm:py-10">
-      <Container>
+      <div className="mx-auto w-full max-w-7xl xl:max-w-[1440px] 2xl:max-w-[1536px] px-4 sm:px-6 lg:px-8 xl:px-10">
         {/* Mobile Navigation Header & Toggle */}
         <div className="lg:hidden mb-6 flex items-center justify-between gap-3 border-b border-[#E5E7EB] pb-3">
           <button
             type="button"
             onClick={() => setMobileSidebarOpen(true)}
-            className="flex items-center gap-2 rounded-lg border border-[#D9DEE5] bg-white px-3 py-1.5 text-xs font-semibold text-[#081C2C] shadow-xs hover:bg-[#F9FAFB]"
+            className="flex items-center gap-2 rounded-lg border border-[#D9DEE5] bg-white px-3 py-1.5 text-xs font-semibold text-[#081C2C] shadow-2xs hover:bg-[#F9FAFB] cursor-pointer"
           >
             <Menu className="h-4 w-4" />
             <span>Guide Index ({section.title})</span>
@@ -148,88 +157,146 @@ export default function DocDetailPage() {
           <button
             type="button"
             onClick={() => setSearchOpen(true)}
-            className="grid h-8 w-8 place-items-center rounded-lg border border-[#D9DEE5] bg-white text-[#6B7280] hover:text-[#081C2C]"
+            className="grid h-8 w-8 place-items-center rounded-lg border border-[#D9DEE5] bg-white text-[#6B7280] hover:text-[#081C2C] cursor-pointer"
             aria-label="Search docs"
           >
             <Search className="h-4 w-4" />
           </button>
         </div>
 
-        {/* 3-Column Layout: Left Nav | Center Content | Right TOC */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+        {/* 3-Column Responsive Layout: Left Nav | Center Content | Right TOC */}
+        <div className="flex flex-col lg:flex-row gap-5 xl:gap-8 items-start relative w-full">
           {/* ========================================================
               LEFT COLUMN: Navigation Sidebar (Desktop)
              ======================================================== */}
-          <aside className="hidden lg:block lg:col-span-3 sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto pr-3 space-y-6">
-            {/* Search quick button */}
-            <button
-              type="button"
-              onClick={() => setSearchOpen(true)}
-              className="w-full flex items-center justify-between rounded-xl border border-[#D9DEE5] bg-white px-3.5 py-2 text-xs text-[#6B7280] shadow-xs hover:border-[#2563EB] hover:text-[#081C2C] transition-colors cursor-pointer"
-            >
-              <div className="flex items-center gap-2">
-                <Search className="h-3.5 w-3.5" />
-                <span>Search docs...</span>
-              </div>
-              <kbd className="rounded border border-[#E5E7EB] bg-[#F9FAFB] px-1.5 py-0.5 font-mono text-[10px] text-[#9CA3AF]">
-                Ctrl+K
-              </kbd>
-            </button>
-
-            {/* Tree Sections */}
-            <nav className="space-y-6" aria-label="Documentation sections">
-              {allSections.map((sec) => {
-                const isCurrentSec = sec.id === section.id;
-                const docsInSec = sec.docs || [];
-
-                return (
-                  <div key={sec.id} className="space-y-2">
-                    <h3 className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#6B7280]">
-                      {sec.title}
-                    </h3>
-
-                    <ul className="space-y-1 text-xs pl-2 border-l border-[#E5E7EB]">
-                      {docsInSec.map((d) => {
-                        const isCurrentDoc = d.slug === doc.slug && isCurrentSec;
-                        return (
-                          <li key={d.id}>
-                            <Link
-                              to={`/docs/${sec.slug}/${d.slug}`}
-                              className={`block py-1.5 px-2 rounded-lg transition-colors leading-snug ${
-                                isCurrentDoc
-                                  ? "bg-blue-50 text-[#2563EB] font-bold border-l-2 border-[#2563EB] -ml-[9px]"
-                                  : "text-[#4B5563] hover:text-[#081C2C] hover:bg-[#F9FAFB]"
-                              }`}
-                            >
-                              {d.title}
-                            </Link>
-                          </li>
-                        );
-                      })}
-                    </ul>
+          <aside
+            className={cn(
+              "hidden lg:block shrink-0 sticky top-24 h-[calc(100vh-7rem)] transition-all duration-300 ease-in-out border-r border-[#E5E7EB]/80 pr-4",
+              leftSidebarCollapsed
+                ? "w-0 opacity-0 overflow-hidden pr-0 border-r-0 pointer-events-none"
+                : "w-60 xl:w-64 opacity-100"
+            )}
+            aria-label="Documentation navigation"
+          >
+            <div className="flex flex-col h-full">
+              {/* STICKY TOP HEADER: Pinned Search & Collapse Button */}
+              <div className="shrink-0 pb-3 pt-0.5 sticky top-0 z-10 bg-white/80 backdrop-blur-xs flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setSearchOpen(true)}
+                  className="flex-1 flex items-center justify-between rounded-xl border border-[#D9DEE5] bg-white px-3 py-2 text-xs text-[#6B7280] shadow-2xs hover:border-[#2563EB] hover:text-[#081C2C] transition-colors cursor-pointer"
+                >
+                  <div className="flex items-center gap-2">
+                    <Search className="h-3.5 w-3.5 text-[#6B7280]" />
+                    <span>Search docs...</span>
                   </div>
-                );
-              })}
-            </nav>
+                  <kbd className="rounded border border-[#E5E7EB] bg-[#F9FAFB] px-1.5 py-0.5 font-mono text-[10px] text-[#9CA3AF]">
+                    Ctrl+K
+                  </kbd>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setLeftSidebarCollapsed(true)}
+                  className="p-2 rounded-xl border border-[#D9DEE5] bg-white text-[#6B7280] hover:text-[#081C2C] hover:border-[#2563EB] transition-colors cursor-pointer shrink-0 shadow-2xs"
+                  title="Collapse navigation sidebar"
+                  aria-label="Collapse navigation sidebar"
+                >
+                  <PanelLeftClose className="h-4 w-4" />
+                </button>
+              </div>
+
+              {/* SCROLLABLE NAVIGATION TREE (Custom Minimal Scrollbar) */}
+              <div className="flex-1 overflow-y-auto docs-scrollbar pr-2 space-y-6 pt-1">
+                <nav className="space-y-6" aria-label="Documentation sections">
+                  {allSections.map((sec) => {
+                    const isCurrentSec = sec.id === section.id;
+                    const docsInSec = sec.docs || [];
+
+                    return (
+                      <div key={sec.id} className="space-y-2">
+                        <h3 className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#6B7280]">
+                          {sec.title}
+                        </h3>
+
+                        <ul className="space-y-1 text-xs pl-2 border-l border-[#E5E7EB]">
+                          {docsInSec.map((d) => {
+                            const isCurrentDoc = d.slug === doc.slug && isCurrentSec;
+                            return (
+                              <li key={d.id}>
+                                <Link
+                                  to={`/docs/${sec.slug}/${d.slug}`}
+                                  className={`block py-1.5 px-2 rounded-lg transition-colors leading-snug ${
+                                    isCurrentDoc
+                                      ? "bg-blue-50 text-[#2563EB] font-bold border-l-2 border-[#2563EB] -ml-[9px]"
+                                      : "text-[#4B5563] hover:text-[#081C2C] hover:bg-[#F9FAFB]"
+                                  }`}
+                                >
+                                  {d.title}
+                                </Link>
+                              </li>
+                            );
+                          })}
+                        </ul>
+                      </div>
+                    );
+                  })}
+                </nav>
+              </div>
+            </div>
           </aside>
 
           {/* ========================================================
               CENTER COLUMN: Main Content
              ======================================================== */}
-          <main className="lg:col-span-6 min-w-0 space-y-6">
-            {/* Breadcrumb Navigation */}
-            <nav className="flex items-center gap-1.5 text-xs text-[#6B7280] font-medium">
-              <Link to="/" className="hover:text-[#081C2C] flex items-center gap-1">
-                <Home className="h-3 w-3" />
-                <span>Home</span>
-              </Link>
-              <ChevronRight className="h-3.5 w-3.5 text-[#9CA3AF]" />
-              <Link to="/docs" className="hover:text-[#081C2C]">
-                Docs
-              </Link>
-              <ChevronRight className="h-3.5 w-3.5 text-[#9CA3AF]" />
-              <span className="text-[#2563EB]">{section.title}</span>
-            </nav>
+          <main
+            className={cn(
+              "flex-1 min-w-0 space-y-6 transition-all duration-300 ease-in-out px-1 lg:px-2",
+              leftSidebarCollapsed && rightTocCollapsed && "max-w-5xl mx-auto"
+            )}
+          >
+            {/* Top Toolbar: Breadcrumbs + Sidebar Re-open Controls */}
+            <div className="flex items-center justify-between gap-3 border-b border-[#F1F3F5] pb-3">
+              <div className="flex items-center gap-2 min-w-0">
+                {leftSidebarCollapsed && (
+                  <button
+                    type="button"
+                    onClick={() => setLeftSidebarCollapsed(false)}
+                    className="hidden lg:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-[#D9DEE5] bg-white text-xs font-semibold text-[#081C2C] hover:border-[#2563EB] hover:text-[#2563EB] transition-colors shadow-2xs cursor-pointer shrink-0 mr-1"
+                    title="Open navigation index"
+                  >
+                    <PanelLeftOpen className="h-3.5 w-3.5 text-[#2563EB]" />
+                    <span>Guide Index</span>
+                  </button>
+                )}
+
+                {/* Breadcrumb Navigation */}
+                <nav className="flex items-center gap-1.5 text-xs text-[#6B7280] font-medium truncate" aria-label="Breadcrumb">
+                  <Link to="/" className="hover:text-[#081C2C] flex items-center gap-1 shrink-0">
+                    <Home className="h-3 w-3" />
+                    <span>Home</span>
+                  </Link>
+                  <ChevronRight className="h-3.5 w-3.5 text-[#9CA3AF] shrink-0" />
+                  <Link to="/docs" className="hover:text-[#081C2C] shrink-0">
+                    Docs
+                  </Link>
+                  <ChevronRight className="h-3.5 w-3.5 text-[#9CA3AF] shrink-0" />
+                  <span className="text-[#2563EB] truncate">{section.title}</span>
+                </nav>
+              </div>
+
+              {hasHeadings && rightTocCollapsed && (
+                <button
+                  type="button"
+                  onClick={() => setRightTocCollapsed(false)}
+                  className="hidden lg:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-[#D9DEE5] bg-white text-xs font-semibold text-[#081C2C] hover:border-[#2563EB] hover:text-[#2563EB] transition-colors shadow-2xs cursor-pointer shrink-0 ml-auto"
+                  title="Show table of contents"
+                >
+                  <PanelRightOpen className="h-3.5 w-3.5 text-[#2563EB]" />
+                  <span>On this page</span>
+                </button>
+              )}
+            </div>
 
             {/* Article Header */}
             <div className="border-b border-[#E5E7EB] pb-5">
@@ -305,9 +372,24 @@ export default function DocDetailPage() {
           {/* ========================================================
               RIGHT COLUMN: "On this page" TOC (Desktop)
              ======================================================== */}
-          <aside className="hidden lg:block lg:col-span-3 sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto pl-3 border-l border-[#E5E7EB] space-y-6">
-            <DocTOC blocks={doc.content} />
-          </aside>
+          {hasHeadings && (
+            <aside
+              className={cn(
+                "hidden lg:block shrink-0 sticky top-24 h-[calc(100vh-7rem)] transition-all duration-300 ease-in-out border-l border-[#E5E7EB]/80 pl-4",
+                rightTocCollapsed
+                  ? "w-0 opacity-0 overflow-hidden pl-0 border-l-0 pointer-events-none"
+                  : "w-48 xl:w-52 opacity-100"
+              )}
+              aria-label="Table of contents"
+            >
+              <div className="flex flex-col h-full">
+                <DocTOC
+                  blocks={doc.content}
+                  onCollapse={() => setRightTocCollapsed(true)}
+                />
+              </div>
+            </aside>
+          )}
         </div>
 
         {/* Mobile Navigation Drawer */}
@@ -363,7 +445,7 @@ export default function DocDetailPage() {
 
         {/* Live Search Modal */}
         <DocSearchModal isOpen={searchOpen} onClose={() => setSearchOpen(false)} />
-      </Container>
+      </div>
     </Page>
   );
 }

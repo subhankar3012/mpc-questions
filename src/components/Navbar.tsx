@@ -70,7 +70,7 @@ export function Navbar() {
           Skip to content
         </a>
 
-        <div className="mx-auto flex h-[68px] max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto flex h-[68px] w-full max-w-7xl xl:max-w-[1440px] 2xl:max-w-[1536px] items-center justify-between px-4 sm:px-6 lg:px-8 xl:px-10">
           {/* LEFT: University Brand Identity & Home Button */}
           <div className="flex items-center gap-6">
             <Logo onClick={() => setMobileMenuOpen(false)} />

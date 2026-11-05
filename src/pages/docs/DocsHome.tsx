@@ -27,7 +27,7 @@ export default function DocsHome() {
 
   return (
     <Page className="py-8 sm:py-12">
-      <Container>
+      <div className="mx-auto w-full max-w-7xl xl:max-w-[1440px] 2xl:max-w-[1536px] px-4 sm:px-6 lg:px-8 xl:px-10">
         {/* Editorial Header */}
         <div className="max-w-3xl">
           <div className="inline-flex items-center gap-2 rounded-full border border-blue-200 bg-blue-50/80 px-3 py-1 font-mono text-[11px] font-bold uppercase tracking-wider text-[#2563EB] mb-4">
@@ -190,7 +190,7 @@ export default function DocsHome() {
             </Link>
           </div>
         </div>
-      </Container>
+      </div>
 
       {/* Live Search Modal */}
       <DocSearchModal isOpen={searchOpen} onClose={() => setSearchOpen(false)} />

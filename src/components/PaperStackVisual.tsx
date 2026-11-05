@@ -10,7 +10,7 @@ export function PaperStackVisual({
   yearRange?: string;
 }) {
   return (
-    <div className="relative mx-auto w-full max-w-[440px] select-none py-6 sm:py-8">
+    <div className="relative mx-auto w-full max-w-[440px] xl:max-w-[480px] select-none py-6 sm:py-8">
       {/* Decorative vertical blue accent line */}
       <div className="absolute -left-6 top-8 bottom-8 w-[2px] bg-gradient-to-b from-transparent via-[#2563EB] to-transparent opacity-50 hidden sm:block" />
 
