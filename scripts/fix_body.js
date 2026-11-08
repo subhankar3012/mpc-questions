@@ -1,0 +1,14 @@
+const fs = require('fs');
+let sql = fs.readFileSync('scripts/batch1_papers.sql', 'utf8');
+sql = sql.replaceAll('SET extracted_questions_html = $<', 'SET extracted_questions_html = $BODY$<');
+sql = sql.replaceAll('</div>$,', '</div>$BODY$,');
+fs.writeFileSync('scripts/batch1_papers.sql', sql);
+console.log('Successfully fixed using .js file');
+const stmts = sql.split(/(?=-- Paper \d+:)/);
+console.log('Sample start:');
+console.log(stmts[2].slice(0, 150));
+console.log('Sample end:');
+console.log(stmts[2].slice(-150));
+fs.writeFileSync('scripts/batch1_partA.sql', stmts.slice(2, 8).join('\n'));
+fs.writeFileSync('scripts/batch1_partB.sql', stmts.slice(8).join('\n'));
+console.log('Wrote partA and partB successfully');

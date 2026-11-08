@@ -1,0 +1,1627 @@
+[
+  {
+    "id": "b80fda12-a07e-425e-949c-c0db216154ca",
+    "title": "MCA 2nd Semester Computer Networks",
+    "year": 2026,
+    "exam_type": "Regular",
+    "paper_code": "CA-2.3",
+    "semester": 2,
+    "courses": {
+      "name": "MCA",
+      "short_name": "MCA"
+    },
+    "papers": {
+      "name": "Computer Networks",
+      "short_tag": "CN"
+    },
+    "paper_images": [
+      {
+        "id": "eebb46fc-af7b-497b-9449-6fac1f80b52f",
+        "page_number": 1,
+        "storage_key": "question-papers/b80fda12-a07e-425e-949c-c0db216154ca/page-01.webp"
+      },
+      {
+        "id": "4a94d408-8546-4c02-9bab-4deb87b97b55",
+        "page_number": 2,
+        "storage_key": "question-papers/b80fda12-a07e-425e-949c-c0db216154ca/page-02.webp"
+      }
+    ]
+  },
+  {
+    "id": "6ecde9f7-5b9d-4f46-893f-f235fbc50400",
+    "title": "MCA 2nd Semester Design and Analysis of Algorithm",
+    "year": 2026,
+    "exam_type": "Regular",
+    "paper_code": "CA-2.4",
+    "semester": 2,
+    "courses": {
+      "name": "MCA",
+      "short_name": "MCA"
+    },
+    "papers": {
+      "name": "Design and Analysis of Algorithms",
+      "short_tag": "DAA"
+    },
+    "paper_images": [
+      {
+        "id": "6b34431e-a302-4897-9ed6-fe2c3fc94400",
+        "page_number": 1,
+        "storage_key": "question-papers/6ecde9f7-5b9d-4f46-893f-f235fbc50400/page-01.webp"
+      },
+      {
+        "id": "e7cf996e-41c2-4961-9a75-9abf6a87fef1",
+        "page_number": 2,
+        "storage_key": "question-papers/6ecde9f7-5b9d-4f46-893f-f235fbc50400/page-02.webp"
+      },
+      {
+        "id": "615379f6-2c42-49e4-92e8-ade2416d80d6",
+        "page_number": 3,
+        "storage_key": "question-papers/6ecde9f7-5b9d-4f46-893f-f235fbc50400/page-03.webp"
+      }
+    ]
+  },
+  {
+    "id": "6d5e1a2b-245a-4f13-9ab3-2d6973071402",
+    "title": "MCA 2nd Semester Numerical Methods",
+    "year": 2026,
+    "exam_type": "Regular",
+    "paper_code": "CA-2.5",
+    "semester": 2,
+    "courses": {
+      "name": "MCA",
+      "short_name": "MCA"
+    },
+    "papers": {
+      "name": "Numerical Methods",
+      "short_tag": "NM"
+    },
+    "paper_images": [
+      {
+        "id": "3b2156a7-0985-4d9a-8b34-b4ac6326fa71",
+        "page_number": 1,
+        "storage_key": "question-papers/6d5e1a2b-245a-4f13-9ab3-2d6973071402/page-01.webp"
+      },
+      {
+        "id": "fbac5931-8248-439f-b00b-76b962099ca0",
+        "page_number": 2,
+        "storage_key": "question-papers/6d5e1a2b-245a-4f13-9ab3-2d6973071402/page-02.webp"
+      },
+      {
+        "id": "c80c9359-d733-4b6c-ad70-1b51afe17b95",
+        "page_number": 3,
+        "storage_key": "question-papers/6d5e1a2b-245a-4f13-9ab3-2d6973071402/page-03.webp"
+      }
+    ]
+  },
+  {
+    "id": "c283ff04-118d-42b0-ad0d-3626494c6566",
+    "title": "M.SC ZOOL 2nd Semester Physiology, Endocrinology and Comparative Anatomy",
+    "year": 2026,
+    "exam_type": "Regular",
+    "paper_code": "CC-201",
+    "semester": 2,
+    "courses": {
+      "name": "Zoology",
+      "short_name": "M.SC ZOOL"
+    },
+    "papers": {
+      "name": "Physiology, Endocrinology and Comparative Anatomy",
+      "short_tag": "PECA"
+    },
+    "paper_images": [
+      {
+        "id": "f9260c49-4539-48b9-ada4-cca31fa5308a",
+        "page_number": 1,
+        "storage_key": "question-papers/c283ff04-118d-42b0-ad0d-3626494c6566/page-01.webp"
+      },
+      {
+        "id": "8bd2d460-947c-468b-ad39-f5e5ca58e7bc",
+        "page_number": 2,
+        "storage_key": "question-papers/c283ff04-118d-42b0-ad0d-3626494c6566/page-02.webp"
+      }
+    ]
+  },
+  {
+    "id": "6c31d3db-a70c-4f8d-a6a5-b16b5b42dd29",
+    "title": "M.SC ZOOL 2nd Semester Bioinstrumentation and Bioinformatics",
+    "year": 2026,
+    "exam_type": "Regular",
+    "paper_code": "CC-202",
+    "semester": 2,
+    "courses": {
+      "name": "Zoology",
+      "short_name": "M.SC ZOOL"
+    },
+    "papers": {
+      "name": "Bioinstrumentation and Bioinformatics",
+      "short_tag": "BB"
+    },
+    "paper_images": [
+      {
+        "id": "885ee160-13ac-41f7-98fa-58b44f9d9a00",
+        "page_number": 1,
+        "storage_key": "question-papers/6c31d3db-a70c-4f8d-a6a5-b16b5b42dd29/page-01.webp"
+      },
+      {
+        "id": "06f57888-3c79-4b2a-999c-50d9b0f34b67",
+        "page_number": 2,
+        "storage_key": "question-papers/6c31d3db-a70c-4f8d-a6a5-b16b5b42dd29/page-02.webp"
+      }
+    ]
+  },
+  {
+    "id": "f31774f1-72e7-4c0c-b8fa-4ef673cf70d5",
+    "title": "M.SC ZOOL 2nd Semester Chronobiology, Ecology and Evolution",
+    "year": 2026,
+    "exam_type": "Regular",
+    "paper_code": "CC-203",
+    "semester": 2,
+    "courses": {
+      "name": "Zoology",
+      "short_name": "M.SC ZOOL"
+    },
+    "papers": {
+      "name": "Chronobiology, Ecology and Evolution",
+      "short_tag": "CEE"
+    },
+    "paper_images": [
+      {
+        "id": "68a0e03e-58f7-46cf-adcd-bdc802821e89",
+        "page_number": 1,
+        "storage_key": "question-papers/f31774f1-72e7-4c0c-b8fa-4ef673cf70d5/page-01.webp"
+      },
+      {
+        "id": "e50fe430-3370-4a1f-814e-7afe8c8620b8",
+        "page_number": 2,
+        "storage_key": "question-papers/f31774f1-72e7-4c0c-b8fa-4ef673cf70d5/page-02.webp"
+      }
+    ]
+  },
+  {
+    "id": "61f183cf-04f3-4943-93e6-ce3b9a7ba119",
+    "title": "M.SC ZOOL 2nd Semester Immunology and Cancer Biology",
+    "year": 2026,
+    "exam_type": "Regular",
+    "paper_code": "CC-204",
+    "semester": 2,
+    "courses": {
+      "name": "Zoology",
+      "short_name": "M.SC ZOOL"
+    },
+    "papers": {
+      "name": "Immunology and Cancer Biology",
+      "short_tag": "ICB"
+    },
+    "paper_images": [
+      {
+        "id": "2803cf65-7f4e-437f-98a9-958f01f79726",
+        "page_number": 1,
+        "storage_key": "question-papers/61f183cf-04f3-4943-93e6-ce3b9a7ba119/page-01.webp"
+      },
+      {
+        "id": "2b065a6c-8132-431b-8a7b-6207ba6f2aaa",
+        "page_number": 2,
+        "storage_key": "question-papers/61f183cf-04f3-4943-93e6-ce3b9a7ba119/page-02.webp"
+      }
+    ]
+  },
+  {
+    "id": "f95b2a43-031b-4e9e-b055-899625ba0e74",
+    "title": "MCA 2nd Semester Theory of Computation",
+    "year": 2026,
+    "exam_type": "Regular",
+    "paper_code": "CA-2.1",
+    "semester": 2,
+    "courses": {
+      "name": "MCA",
+      "short_name": "MCA"
+    },
+    "papers": {
+      "name": "Theory of Computation",
+      "short_tag": "TC"
+    },
+    "paper_images": [
+      {
+        "id": "7c7467a8-4a53-424b-b076-c14f1fe1b217",
+        "page_number": 1,
+        "storage_key": "question-papers/f95b2a43-031b-4e9e-b055-899625ba0e74/page-01.webp"
+      },
+      {
+        "id": "998f60b7-287e-4902-933b-1aac91c11488",
+        "page_number": 2,
+        "storage_key": "question-papers/f95b2a43-031b-4e9e-b055-899625ba0e74/page-02.webp"
+      }
+    ]
+  },
+  {
+    "id": "8a666700-c5a8-4852-b159-75def60617a6",
+    "title": "MCA 2nd Semester Design and Analysis of Algorithms",
+    "year": 2026,
+    "exam_type": "Mid",
+    "paper_code": "CA-2.4",
+    "semester": 2,
+    "courses": {
+      "name": "MCA",
+      "short_name": "MCA"
+    },
+    "papers": {
+      "name": "Design and Analysis of Algorithms",
+      "short_tag": "DAA"
+    },
+    "paper_images": [
+      {
+        "id": "c654f15d-f8fb-4467-a14d-88acf3294053",
+        "page_number": 1,
+        "storage_key": "question-papers/qp-1790777154770-aq9ftc02/page-01.webp"
+      }
+    ]
+  },
+  {
+    "id": "734f39b3-0d71-4737-817c-7974107f1d67",
+    "title": "MCA 2nd Semester Numerical Methods",
+    "year": 2026,
+    "exam_type": "Mid",
+    "paper_code": "CA-2.5",
+    "semester": 2,
+    "courses": {
+      "name": "MCA",
+      "short_name": "MCA"
+    },
+    "papers": {
+      "name": "Numerical Methods",
+      "short_tag": "NM"
+    },
+    "paper_images": [
+      {
+        "id": "6c8fb487-95c0-4da7-bbc5-a55d3e92d9fb",
+        "page_number": 1,
+        "storage_key": "question-papers/qp-1790777302410-rl5qc1eg/page-01.webp"
+      }
+    ]
+  },
+  {
+    "id": "0f78e9c7-8a37-4774-8364-5579da57adbd",
+    "title": "MCA 2nd Semester Database management system Practical",
+    "year": 2026,
+    "exam_type": "Regular",
+    "paper_code": "CA-2.6",
+    "semester": 2,
+    "courses": {
+      "name": "MCA",
+      "short_name": "MCA"
+    },
+    "papers": {
+      "name": "Database management system Practical",
+      "short_tag": "DMSP"
+    },
+    "paper_images": [
+      {
+        "id": "9185c66c-daf1-4c35-bf89-f0b7cbda8b08",
+        "page_number": 1,
+        "storage_key": "question-papers/0f78e9c7-8a37-4774-8364-5579da57adbd/page-01.webp"
+      }
+    ]
+  },
+  {
+    "id": "90a1c3e6-c0d1-41f9-a878-7f35addf8db3",
+    "title": "MCA 2nd Semester Database Management Systems",
+    "year": 2026,
+    "exam_type": "Regular",
+    "paper_code": "CA-2.2",
+    "semester": 2,
+    "courses": {
+      "name": "MCA",
+      "short_name": "MCA"
+    },
+    "papers": {
+      "name": "Database Management Systems",
+      "short_tag": "DBMS"
+    },
+    "paper_images": [
+      {
+        "id": "b3c0357b-bcb0-4594-8c65-0b25c08aebda",
+        "page_number": 1,
+        "storage_key": "question-papers/90a1c3e6-c0d1-41f9-a878-7f35addf8db3/page-01.webp"
+      },
+      {
+        "id": "4ae90a2e-f94e-4dde-aad2-f8ca34c53099",
+        "page_number": 2,
+        "storage_key": "question-papers/90a1c3e6-c0d1-41f9-a878-7f35addf8db3/page-02.webp"
+      },
+      {
+        "id": "604a60cc-5fe8-4054-824e-4846f1af3b23",
+        "page_number": 3,
+        "storage_key": "question-papers/90a1c3e6-c0d1-41f9-a878-7f35addf8db3/page-03.webp"
+      }
+    ]
+  },
+  {
+    "id": "3fa62976-8fff-423c-b623-cb1d4bd38f0e",
+    "title": "MCA 2nd Semester Computer Networks",
+    "year": 2026,
+    "exam_type": "Mid",
+    "paper_code": "CA-2.3",
+    "semester": 2,
+    "courses": {
+      "name": "MCA",
+      "short_name": "MCA"
+    },
+    "papers": {
+      "name": "Computer Networks",
+      "short_tag": "CN"
+    },
+    "paper_images": [
+      {
+        "id": "d0ef6e6f-5b19-409d-a442-5e3e95b289ac",
+        "page_number": 1,
+        "storage_key": "question-papers/qp-1790777498123-7hsapb5k/page-01.webp"
+      }
+    ]
+  },
+  {
+    "id": "480c2833-4cce-4fbd-badc-89c3c1df2194",
+    "title": "MCA 2nd Semester Database Management Systems",
+    "year": 2026,
+    "exam_type": "Mid",
+    "paper_code": "CA-2.2",
+    "semester": 2,
+    "courses": {
+      "name": "MCA",
+      "short_name": "MCA"
+    },
+    "papers": {
+      "name": "Database Management Systems",
+      "short_tag": "DBMS"
+    },
+    "paper_images": [
+      {
+        "id": "855738eb-44ce-4c6c-916c-f4a964a32be7",
+        "page_number": 1,
+        "storage_key": "question-papers/qp-1790777450418-74anyvqu/page-01.webp"
+      }
+    ]
+  },
+  {
+    "id": "1b963085-c3fe-47c0-b0e3-1d8f1da24ea0",
+    "title": "MCA 2nd Semester Theory of Computation",
+    "year": 2026,
+    "exam_type": "Mid",
+    "paper_code": "CA-2.1",
+    "semester": 2,
+    "courses": {
+      "name": "MCA",
+      "short_name": "MCA"
+    },
+    "papers": {
+      "name": "Theory of Computation",
+      "short_tag": "TC"
+    },
+    "paper_images": [
+      {
+        "id": "c847f192-e875-4afa-a9ca-89011eb331ab",
+        "page_number": 1,
+        "storage_key": "question-papers/qp-1790777388012-cdsxn6pw/page-01.webp"
+      }
+    ]
+  },
+  {
+    "id": "a2a071aa-dd40-4685-b65a-e694f91c0a71",
+    "title": "M.SC ZOOL 1st Semester Biochemistry",
+    "year": 2025,
+    "exam_type": "Regular",
+    "paper_code": "CC-102",
+    "semester": 1,
+    "courses": {
+      "name": "Zoology",
+      "short_name": "M.SC ZOOL"
+    },
+    "papers": {
+      "name": "Biochemistry",
+      "short_tag": null
+    },
+    "paper_images": [
+      {
+        "id": "d60b6a4c-4737-4878-a868-a3c30c77b434",
+        "page_number": 1,
+        "storage_key": "question-papers/a2a071aa-dd40-4685-b65a-e694f91c0a71/page-01.webp"
+      },
+      {
+        "id": "665097c5-0d32-43f5-b787-b001598d2a08",
+        "page_number": 2,
+        "storage_key": "question-papers/a2a071aa-dd40-4685-b65a-e694f91c0a71/page-02.webp"
+      }
+    ]
+  },
+  {
+    "id": "598be19c-5c06-46be-8b8f-5fa1d85e324b",
+    "title": "MCA 3rd Semester Software Engineering",
+    "year": 2025,
+    "exam_type": "Regular",
+    "paper_code": "CA-3.2",
+    "semester": 3,
+    "courses": {
+      "name": "MCA",
+      "short_name": "MCA"
+    },
+    "papers": {
+      "name": "Software Engineering",
+      "short_tag": "SE"
+    },
+    "paper_images": [
+      {
+        "id": "e249ddf5-3ef0-4a22-8174-4b96640bb593",
+        "page_number": 1,
+        "storage_key": "question-papers/598be19c-5c06-46be-8b8f-5fa1d85e324b/page-01.webp"
+      },
+      {
+        "id": "652ebc3b-6238-4079-ba79-faf1b062cf9e",
+        "page_number": 2,
+        "storage_key": "question-papers/598be19c-5c06-46be-8b8f-5fa1d85e324b/page-02.webp"
+      }
+    ]
+  },
+  {
+    "id": "ad87fa82-03e6-4489-8ac5-3c906c7a8a67",
+    "title": "MCA 3rd Semester Artificial Intelligence",
+    "year": 2025,
+    "exam_type": "Regular",
+    "paper_code": "CA-3.4",
+    "semester": 3,
+    "courses": {
+      "name": "MCA",
+      "short_name": "MCA"
+    },
+    "papers": {
+      "name": "Artificial Intelligence",
+      "short_tag": "AI"
+    },
+    "paper_images": [
+      {
+        "id": "f4d395c7-e331-4b24-81fc-db00b4b3ed49",
+        "page_number": 1,
+        "storage_key": "question-papers/ad87fa82-03e6-4489-8ac5-3c906c7a8a67/page-01.webp"
+      },
+      {
+        "id": "2b65c899-856d-4533-9075-e0f75edfd3de",
+        "page_number": 2,
+        "storage_key": "question-papers/ad87fa82-03e6-4489-8ac5-3c906c7a8a67/page-02.webp"
+      }
+    ]
+  },
+  {
+    "id": "8f37b4c8-373f-45c0-81cb-77be0e76da60",
+    "title": "M.SC ZOOL 2nd Semester Bioinstrumentation and Bioinformatics",
+    "year": 2025,
+    "exam_type": "Mid-Sem",
+    "paper_code": "CC-202",
+    "semester": 2,
+    "courses": {
+      "name": "Zoology",
+      "short_name": "M.SC ZOOL"
+    },
+    "papers": {
+      "name": "Bioinstrumentation and Bioinformatics",
+      "short_tag": "BB"
+    },
+    "paper_images": [
+      {
+        "id": "2d56a12a-18a5-4ed5-902f-656b8a80f6ba",
+        "page_number": 1,
+        "storage_key": "question-papers/8f37b4c8-373f-45c0-81cb-77be0e76da60/page-01.webp"
+      }
+    ]
+  },
+  {
+    "id": "539e0d06-c8ae-4f3f-bdf4-b234ccd2c618",
+    "title": "M.SC ZOOL 2nd Semester Immunology and Cancer Biology",
+    "year": 2025,
+    "exam_type": "Mid-Sem",
+    "paper_code": "CC-204",
+    "semester": 2,
+    "courses": {
+      "name": "Zoology",
+      "short_name": "M.SC ZOOL"
+    },
+    "papers": {
+      "name": "Immunology and Cancer Biology",
+      "short_tag": "ICB"
+    },
+    "paper_images": [
+      {
+        "id": "dc70c60d-4aed-4670-b5f2-9173572efc35",
+        "page_number": 1,
+        "storage_key": "question-papers/539e0d06-c8ae-4f3f-bdf4-b234ccd2c618/page-01.webp"
+      }
+    ]
+  },
+  {
+    "id": "a130b263-3dae-4836-9004-ff01439d9d3c",
+    "title": "M.SC ZOOL 2nd Semester Bioinstrumentation and Bioinformatics",
+    "year": 2025,
+    "exam_type": "Regular",
+    "paper_code": "CC-202",
+    "semester": 2,
+    "courses": {
+      "name": "Zoology",
+      "short_name": "M.SC ZOOL"
+    },
+    "papers": {
+      "name": "Bioinstrumentation and Bioinformatics",
+      "short_tag": "BB"
+    },
+    "paper_images": [
+      {
+        "id": "a00bd192-72d5-44cf-bd70-fd3eadab7c1e",
+        "page_number": 1,
+        "storage_key": "question-papers/a130b263-3dae-4836-9004-ff01439d9d3c/page-01.webp"
+      },
+      {
+        "id": "6dbd49af-2707-481c-b0d4-7bda015b6274",
+        "page_number": 2,
+        "storage_key": "question-papers/a130b263-3dae-4836-9004-ff01439d9d3c/page-02.webp"
+      }
+    ]
+  },
+  {
+    "id": "9f51d2e5-9884-43e2-9c09-9b985172946f",
+    "title": "M.SC ZOOL 2nd Semester Immunology and Cancer Biology",
+    "year": 2025,
+    "exam_type": "Regular",
+    "paper_code": "CC-204",
+    "semester": 2,
+    "courses": {
+      "name": "Zoology",
+      "short_name": "M.SC ZOOL"
+    },
+    "papers": {
+      "name": "Immunology and Cancer Biology",
+      "short_tag": "ICB"
+    },
+    "paper_images": [
+      {
+        "id": "5f907f5f-9f0d-4848-9867-9521bdc6dcdc",
+        "page_number": 1,
+        "storage_key": "question-papers/9f51d2e5-9884-43e2-9c09-9b985172946f/page-01.webp"
+      },
+      {
+        "id": "ecb7aea7-e4e3-480b-9cb1-fba23cc201e7",
+        "page_number": 2,
+        "storage_key": "question-papers/9f51d2e5-9884-43e2-9c09-9b985172946f/page-02.webp"
+      }
+    ]
+  },
+  {
+    "id": "1c0d201b-37da-48e8-8c48-b6c3a4af336a",
+    "title": "M.SC ZOOL 1st Semester Animal Diversity (Non-chordates and Chordates) and Animal Behaviour",
+    "year": 2025,
+    "exam_type": "Regular",
+    "paper_code": "CC-101",
+    "semester": 1,
+    "courses": {
+      "name": "Zoology",
+      "short_name": "M.SC ZOOL"
+    },
+    "papers": {
+      "name": "Animal Diversity (Non-chordates and Chordates) and Animal Behaviour",
+      "short_tag": null
+    },
+    "paper_images": [
+      {
+        "id": "f94cfeff-223e-407e-afa8-20c59d134272",
+        "page_number": 1,
+        "storage_key": "question-papers/1c0d201b-37da-48e8-8c48-b6c3a4af336a/page-01.webp"
+      },
+      {
+        "id": "41494eaf-624a-448f-a254-d7a5f183721b",
+        "page_number": 2,
+        "storage_key": "question-papers/1c0d201b-37da-48e8-8c48-b6c3a4af336a/page-02.webp"
+      }
+    ]
+  },
+  {
+    "id": "08f9f452-4231-4deb-832f-82ffe33a368f",
+    "title": "M.SC ZOOL 1st Semester Cell Biology and Genetics",
+    "year": 2025,
+    "exam_type": "Regular",
+    "paper_code": "CC-103",
+    "semester": 1,
+    "courses": {
+      "name": "Zoology",
+      "short_name": "M.SC ZOOL"
+    },
+    "papers": {
+      "name": "Cell Biology and Genetics",
+      "short_tag": "CBG"
+    },
+    "paper_images": [
+      {
+        "id": "9ea82afb-a21c-4d1b-807e-cca690fb477a",
+        "page_number": 1,
+        "storage_key": "question-papers/08f9f452-4231-4deb-832f-82ffe33a368f/page-01.webp"
+      },
+      {
+        "id": "da49fd0f-915b-4b0b-bfc3-92f6da64b5aa",
+        "page_number": 2,
+        "storage_key": "question-papers/08f9f452-4231-4deb-832f-82ffe33a368f/page-02.webp"
+      }
+    ]
+  },
+  {
+    "id": "54b091bd-3bb2-4338-b5c7-80a455b7f73f",
+    "title": "M.SC ZOOL 1st Semester Microbiology and Bioethics",
+    "year": 2025,
+    "exam_type": "Regular",
+    "paper_code": "CC-104",
+    "semester": 1,
+    "courses": {
+      "name": "Zoology",
+      "short_name": "M.SC ZOOL"
+    },
+    "papers": {
+      "name": "Microbiology and Bioethics",
+      "short_tag": "MB"
+    },
+    "paper_images": [
+      {
+        "id": "8c0a3fe6-18f5-4521-a815-f9f92ba8a88b",
+        "page_number": 1,
+        "storage_key": "question-papers/54b091bd-3bb2-4338-b5c7-80a455b7f73f/page-01.webp"
+      },
+      {
+        "id": "144cfcaf-a2c5-491d-9eee-bf8f28cbe088",
+        "page_number": 2,
+        "storage_key": "question-papers/54b091bd-3bb2-4338-b5c7-80a455b7f73f/page-02.webp"
+      }
+    ]
+  },
+  {
+    "id": "248b8423-2353-4744-8535-0cf79565cf2e",
+    "title": "MCA 2nd Semester Theory of Computation",
+    "year": 2025,
+    "exam_type": "Regular",
+    "paper_code": "CA-2.1",
+    "semester": 2,
+    "courses": {
+      "name": "MCA",
+      "short_name": "MCA"
+    },
+    "papers": {
+      "name": "Theory of Computation",
+      "short_tag": "TC"
+    },
+    "paper_images": [
+      {
+        "id": "520c0ec2-8e68-4d94-8a4b-0cd68be94e30",
+        "page_number": 1,
+        "storage_key": "question-papers/248b8423-2353-4744-8535-0cf79565cf2e/page-01.webp"
+      },
+      {
+        "id": "e2ce831e-f66e-4570-ba44-d63603f4ffbd",
+        "page_number": 2,
+        "storage_key": "question-papers/248b8423-2353-4744-8535-0cf79565cf2e/page-02.webp"
+      }
+    ]
+  },
+  {
+    "id": "9c6995fd-2e0c-423b-b384-d3e9ad45dad4",
+    "title": "MCA 2nd Semester Computer Networks",
+    "year": 2025,
+    "exam_type": "Regular",
+    "paper_code": "CA-2.3",
+    "semester": 2,
+    "courses": {
+      "name": "MCA",
+      "short_name": "MCA"
+    },
+    "papers": {
+      "name": "Computer Networks",
+      "short_tag": "CN"
+    },
+    "paper_images": [
+      {
+        "id": "35dfe01f-ba21-4c9d-8f7b-be5db54ed844",
+        "page_number": 1,
+        "storage_key": "question-papers/9c6995fd-2e0c-423b-b384-d3e9ad45dad4/page-01.webp"
+      },
+      {
+        "id": "0646d2e7-2297-42d0-b868-3499c2b17b8d",
+        "page_number": 2,
+        "storage_key": "question-papers/9c6995fd-2e0c-423b-b384-d3e9ad45dad4/page-02.webp"
+      }
+    ]
+  },
+  {
+    "id": "ffd845db-9f5d-4563-9203-8f94a1c87b30",
+    "title": "MCA 2nd Semester Numerical Methods",
+    "year": 2025,
+    "exam_type": "Regular",
+    "paper_code": "CA-2.5",
+    "semester": 2,
+    "courses": {
+      "name": "MCA",
+      "short_name": "MCA"
+    },
+    "papers": {
+      "name": "Numerical Methods",
+      "short_tag": "NM"
+    },
+    "paper_images": [
+      {
+        "id": "e21bf107-b224-4889-95b4-5a105ade9d43",
+        "page_number": 1,
+        "storage_key": "question-papers/ffd845db-9f5d-4563-9203-8f94a1c87b30/page-01.webp"
+      },
+      {
+        "id": "9b7d967b-4965-4c56-840e-9a7ad625a3b8",
+        "page_number": 2,
+        "storage_key": "question-papers/ffd845db-9f5d-4563-9203-8f94a1c87b30/page-02.webp"
+      },
+      {
+        "id": "cd2b4ffe-4bb9-487b-a87b-31d83a096c45",
+        "page_number": 3,
+        "storage_key": "question-papers/ffd845db-9f5d-4563-9203-8f94a1c87b30/page-03.webp"
+      }
+    ]
+  },
+  {
+    "id": "7897ee81-7219-4efb-b1c9-05686655c276",
+    "title": "MCA 2nd Semester Design and Analysis of Algorithms",
+    "year": 2025,
+    "exam_type": "Regular",
+    "paper_code": "CA-2.4",
+    "semester": 2,
+    "courses": {
+      "name": "MCA",
+      "short_name": "MCA"
+    },
+    "papers": {
+      "name": "Design and Analysis of Algorithms",
+      "short_tag": "DAA"
+    },
+    "paper_images": [
+      {
+        "id": "f1d51de1-7b37-423e-b435-c86f0a159ce5",
+        "page_number": 1,
+        "storage_key": "question-papers/7897ee81-7219-4efb-b1c9-05686655c276/page-01.webp"
+      },
+      {
+        "id": "1b6e1d5a-c3f5-4240-a797-a4e66f47261a",
+        "page_number": 2,
+        "storage_key": "question-papers/7897ee81-7219-4efb-b1c9-05686655c276/page-02.webp"
+      }
+    ]
+  },
+  {
+    "id": "2e5b76fc-a250-40eb-a2b1-6cf5e38e4174",
+    "title": "MCA 1st Semester Operating System",
+    "year": 2025,
+    "exam_type": "Regular",
+    "paper_code": "CA-1.5",
+    "semester": 1,
+    "courses": {
+      "name": "MCA",
+      "short_name": "MCA"
+    },
+    "papers": {
+      "name": "Operating System",
+      "short_tag": "OS"
+    },
+    "paper_images": [
+      {
+        "id": "a84013c3-4951-4b83-b748-0d05609e2973",
+        "page_number": 1,
+        "storage_key": "question-papers/2e5b76fc-a250-40eb-a2b1-6cf5e38e4174/page-01.webp"
+      },
+      {
+        "id": "2eaa34f4-14b6-4199-8b2a-33acd05e9531",
+        "page_number": 2,
+        "storage_key": "question-papers/2e5b76fc-a250-40eb-a2b1-6cf5e38e4174/page-02.webp"
+      }
+    ]
+  },
+  {
+    "id": "f3cb0a00-5956-4f3f-aa67-501b7cb746ba",
+    "title": "MCA 3rd Semester java",
+    "year": 2025,
+    "exam_type": "Regular",
+    "paper_code": "CA-3.1",
+    "semester": 3,
+    "courses": {
+      "name": "MCA",
+      "short_name": "MCA"
+    },
+    "papers": {
+      "name": "java",
+      "short_tag": null
+    },
+    "paper_images": [
+      {
+        "id": "253da45c-e361-451e-bcba-85a7314f0eec",
+        "page_number": 1,
+        "storage_key": "question-papers/f3cb0a00-5956-4f3f-aa67-501b7cb746ba/page-01.webp"
+      },
+      {
+        "id": "60c66ed5-ac59-4c41-800d-10687752c03b",
+        "page_number": 2,
+        "storage_key": "question-papers/f3cb0a00-5956-4f3f-aa67-501b7cb746ba/page-02.webp"
+      }
+    ]
+  },
+  {
+    "id": "ae2ac502-8f17-48ad-8ee4-47e501d51721",
+    "title": "MCA 3rd Semester Data Warehousing and Data Mining",
+    "year": 2025,
+    "exam_type": "Regular",
+    "paper_code": "CA-3.3",
+    "semester": 3,
+    "courses": {
+      "name": "MCA",
+      "short_name": "MCA"
+    },
+    "papers": {
+      "name": "Data Warehousing and Data Mining",
+      "short_tag": "DWDM"
+    },
+    "paper_images": [
+      {
+        "id": "96813554-38fa-458b-94a1-0579f0770d2f",
+        "page_number": 1,
+        "storage_key": "question-papers/ae2ac502-8f17-48ad-8ee4-47e501d51721/page-01.webp"
+      },
+      {
+        "id": "1efa5133-8e1e-419e-b618-205a0d866497",
+        "page_number": 2,
+        "storage_key": "question-papers/ae2ac502-8f17-48ad-8ee4-47e501d51721/page-02.webp"
+      }
+    ]
+  },
+  {
+    "id": "03f04cf9-da70-4ea4-8832-0e60158b768c",
+    "title": "MCA 3rd Semester Elective 1",
+    "year": 2025,
+    "exam_type": "Regular",
+    "paper_code": "CA-3.5",
+    "semester": 3,
+    "courses": {
+      "name": "MCA",
+      "short_name": "MCA"
+    },
+    "papers": {
+      "name": "Elective 1",
+      "short_tag": "E1"
+    },
+    "paper_images": [
+      {
+        "id": "5a957f5a-320b-41b5-93a5-8579232df9bd",
+        "page_number": 1,
+        "storage_key": "question-papers/03f04cf9-da70-4ea4-8832-0e60158b768c/page-01.webp"
+      },
+      {
+        "id": "02b560c1-858b-4ba4-9dfd-8257b6cd5e7a",
+        "page_number": 2,
+        "storage_key": "question-papers/03f04cf9-da70-4ea4-8832-0e60158b768c/page-02.webp"
+      }
+    ]
+  },
+  {
+    "id": "689052da-d25a-47f9-bffd-9a5655c3092d",
+    "title": "M.SC ZOOL 2nd Semester Physiology, Endocrinology and Comparative Anatomy",
+    "year": 2025,
+    "exam_type": "Mid-Sem",
+    "paper_code": "CC-201",
+    "semester": 2,
+    "courses": {
+      "name": "Zoology",
+      "short_name": "M.SC ZOOL"
+    },
+    "papers": {
+      "name": "Physiology, Endocrinology and Comparative Anatomy",
+      "short_tag": "PECA"
+    },
+    "paper_images": [
+      {
+        "id": "d56213b5-ef40-44b3-8f5a-530ae78a9502",
+        "page_number": 1,
+        "storage_key": "question-papers/689052da-d25a-47f9-bffd-9a5655c3092d/page-01.webp"
+      }
+    ]
+  },
+  {
+    "id": "6227edbe-1467-496e-936c-3a28e741292d",
+    "title": "M.SC ZOOL 2nd Semester Chronobiology, Ecology and Evolution",
+    "year": 2025,
+    "exam_type": "Mid-Sem",
+    "paper_code": "CC-203",
+    "semester": 2,
+    "courses": {
+      "name": "Zoology",
+      "short_name": "M.SC ZOOL"
+    },
+    "papers": {
+      "name": "Chronobiology, Ecology and Evolution",
+      "short_tag": "CEE"
+    },
+    "paper_images": [
+      {
+        "id": "23473dd8-1de0-49d5-a695-db6e565e9ba7",
+        "page_number": 1,
+        "storage_key": "question-papers/6227edbe-1467-496e-936c-3a28e741292d/page-01.webp"
+      }
+    ]
+  },
+  {
+    "id": "3cec8086-3e47-44b2-af30-ec5688cf51bd",
+    "title": "M.SC ZOOL 2nd Semester Physiology, Endocrinology and Comparative Anatomy",
+    "year": 2025,
+    "exam_type": "Regular",
+    "paper_code": "CC-201",
+    "semester": 2,
+    "courses": {
+      "name": "Zoology",
+      "short_name": "M.SC ZOOL"
+    },
+    "papers": {
+      "name": "Physiology, Endocrinology and Comparative Anatomy",
+      "short_tag": "PECA"
+    },
+    "paper_images": [
+      {
+        "id": "80a854b5-d0e7-4105-83fb-2a70bd8faa73",
+        "page_number": 1,
+        "storage_key": "question-papers/3cec8086-3e47-44b2-af30-ec5688cf51bd/page-01.webp"
+      },
+      {
+        "id": "d8def78e-5f5c-4b13-9bd4-f249e9425aef",
+        "page_number": 2,
+        "storage_key": "question-papers/3cec8086-3e47-44b2-af30-ec5688cf51bd/page-02.webp"
+      }
+    ]
+  },
+  {
+    "id": "d87ca212-8ec3-42c3-aecc-2f42aaad7141",
+    "title": "M.SC ZOOL 2nd Semester Chronobiology, Ecology and Evolution",
+    "year": 2025,
+    "exam_type": "Regular",
+    "paper_code": "CC-203",
+    "semester": 2,
+    "courses": {
+      "name": "Zoology",
+      "short_name": "M.SC ZOOL"
+    },
+    "papers": {
+      "name": "Chronobiology, Ecology and Evolution",
+      "short_tag": "CEE"
+    },
+    "paper_images": [
+      {
+        "id": "5e58e317-ea87-4620-b784-53b8cda17932",
+        "page_number": 1,
+        "storage_key": "question-papers/d87ca212-8ec3-42c3-aecc-2f42aaad7141/page-01.webp"
+      },
+      {
+        "id": "70d98e76-cbb6-46e7-947b-a53da95d0311",
+        "page_number": 2,
+        "storage_key": "question-papers/d87ca212-8ec3-42c3-aecc-2f42aaad7141/page-02.webp"
+      }
+    ]
+  },
+  {
+    "id": "c89df97a-775a-41f3-8363-50a0e4cbcfea",
+    "title": "M.SC ZOOL 4th Semester Taxonomy and Biosystematics/Entomology and Applied Zoology",
+    "year": 2025,
+    "exam_type": "Regular",
+    "paper_code": "DEC-402B",
+    "semester": 4,
+    "courses": {
+      "name": "Zoology",
+      "short_name": "M.SC ZOOL"
+    },
+    "papers": {
+      "name": "Taxonomy and Biosystematics/Entomology and Applied Zoology",
+      "short_tag": "TBEAZ"
+    },
+    "paper_images": [
+      {
+        "id": "94fffa7a-d089-4ad1-82dd-952f2b2f46ef",
+        "page_number": 1,
+        "storage_key": "question-papers/c89df97a-775a-41f3-8363-50a0e4cbcfea/page-01.webp"
+      }
+    ]
+  },
+  {
+    "id": "1f037785-3e86-42e0-8be1-15d5ad2a36bc",
+    "title": "MCA 1st Semester Discrete Mathematics",
+    "year": 2025,
+    "exam_type": "Regular",
+    "paper_code": "CA-1.1",
+    "semester": 1,
+    "courses": {
+      "name": "MCA",
+      "short_name": "MCA"
+    },
+    "papers": {
+      "name": "Discrete Mathematics",
+      "short_tag": "DM"
+    },
+    "paper_images": [
+      {
+        "id": "83921de8-f659-4e71-b4c7-30cebf39b260",
+        "page_number": 1,
+        "storage_key": "question-papers/qp-1790777689397-a1cw1hvm/page-01.webp"
+      },
+      {
+        "id": "8d8b3cd4-2096-4773-905f-b68723186751",
+        "page_number": 2,
+        "storage_key": "question-papers/qp-1790777689397-a1cw1hvm/page-02.webp"
+      },
+      {
+        "id": "f4d8929e-75d4-4fce-8679-071dabcfdcf7",
+        "page_number": 3,
+        "storage_key": "question-papers/qp-1790777689397-a1cw1hvm/page-03.webp"
+      }
+    ]
+  },
+  {
+    "id": "be8b0d4f-32f8-472a-a89a-5e4f2fab8e2a",
+    "title": "MCA 1st Semester Data Structures",
+    "year": 2025,
+    "exam_type": "Regular",
+    "paper_code": "CA-1.4",
+    "semester": 1,
+    "courses": {
+      "name": "MCA",
+      "short_name": "MCA"
+    },
+    "papers": {
+      "name": "Data Structures",
+      "short_tag": "DS"
+    },
+    "paper_images": [
+      {
+        "id": "58fadd28-354f-4345-bcd9-d4fcf62c555f",
+        "page_number": 1,
+        "storage_key": "question-papers/qp-1790777869412-6cwgvh3e/page-01.webp"
+      },
+      {
+        "id": "284dafcd-d6a8-4264-8bf9-8d9dfa7db2f8",
+        "page_number": 2,
+        "storage_key": "question-papers/qp-1790777869412-6cwgvh3e/page-02.webp"
+      }
+    ]
+  },
+  {
+    "id": "5d6b6b7e-3680-42df-aee7-409bcb1fe0df",
+    "title": "MCA 2nd Semester Database Management Systems",
+    "year": 2025,
+    "exam_type": "Regular",
+    "paper_code": "CA-2.2",
+    "semester": 2,
+    "courses": {
+      "name": "MCA",
+      "short_name": "MCA"
+    },
+    "papers": {
+      "name": "Database Management Systems",
+      "short_tag": "DBMS"
+    },
+    "paper_images": [
+      {
+        "id": "6c78ce37-019c-4e3d-9b88-e20a0295b3cd",
+        "page_number": 1,
+        "storage_key": "question-papers/5d6b6b7e-3680-42df-aee7-409bcb1fe0df/page-01.webp"
+      },
+      {
+        "id": "ad724e85-25a0-410d-b8d1-ff7e4055f3e5",
+        "page_number": 2,
+        "storage_key": "question-papers/5d6b6b7e-3680-42df-aee7-409bcb1fe0df/page-02.webp"
+      }
+    ]
+  },
+  {
+    "id": "697a3fe1-b101-49ab-a193-a6de695ab0f3",
+    "title": "MCA 1st Semester Programming in C",
+    "year": 2025,
+    "exam_type": "Regular",
+    "paper_code": "CA-1.2",
+    "semester": 1,
+    "courses": {
+      "name": "MCA",
+      "short_name": "MCA"
+    },
+    "papers": {
+      "name": "Programming in C",
+      "short_tag": "C"
+    },
+    "paper_images": [
+      {
+        "id": "9830915e-f73d-40c6-a3bc-5890bc69e734",
+        "page_number": 1,
+        "storage_key": "question-papers/qp-1790778010400-4pudzsf9/page-01.webp"
+      },
+      {
+        "id": "b80e4388-0976-4eb9-bcae-4b36b51d1502",
+        "page_number": 2,
+        "storage_key": "question-papers/qp-1790778010400-4pudzsf9/page-02.webp"
+      }
+    ]
+  },
+  {
+    "id": "e1b1d356-f969-411a-b589-18c79072d5ca",
+    "title": "MCA 2nd Semester Numerical Methods",
+    "year": 2025,
+    "exam_type": "Mid",
+    "paper_code": "CA-2.5",
+    "semester": 2,
+    "courses": {
+      "name": "MCA",
+      "short_name": "MCA"
+    },
+    "papers": {
+      "name": "Numerical Methods",
+      "short_tag": "NM"
+    },
+    "paper_images": [
+      {
+        "id": "d3ead8cc-ea44-4910-b2c0-a01a9da8cf13",
+        "page_number": 1,
+        "storage_key": "question-papers/e1b1d356-f969-411a-b589-18c79072d5ca/page-01.webp"
+      }
+    ]
+  },
+  {
+    "id": "b66c6966-5d7f-4746-899b-d4026bfd0f50",
+    "title": "MCA 2nd Semester Design and Analysis of Algorithms",
+    "year": 2025,
+    "exam_type": "Mid",
+    "paper_code": "CA-2.4",
+    "semester": 2,
+    "courses": {
+      "name": "MCA",
+      "short_name": "MCA"
+    },
+    "papers": {
+      "name": "Design and Analysis of Algorithms",
+      "short_tag": "DAA"
+    },
+    "paper_images": [
+      {
+        "id": "e4e3bfbe-dabc-4bad-87ed-29bad7067aee",
+        "page_number": 1,
+        "storage_key": "question-papers/b66c6966-5d7f-4746-899b-d4026bfd0f50/page-01.webp"
+      }
+    ]
+  },
+  {
+    "id": "bcf2b2fc-bc02-491b-a63c-0610833bd52a",
+    "title": "MCA 2nd Semester Computer Networks",
+    "year": 2025,
+    "exam_type": "Mid",
+    "paper_code": "CA-2.3",
+    "semester": 2,
+    "courses": {
+      "name": "MCA",
+      "short_name": "MCA"
+    },
+    "papers": {
+      "name": "Computer Networks",
+      "short_tag": "CN"
+    },
+    "paper_images": [
+      {
+        "id": "8aa5486b-33b0-4160-a42d-9afe2cb9a1a3",
+        "page_number": 1,
+        "storage_key": "question-papers/bcf2b2fc-bc02-491b-a63c-0610833bd52a/page-01.webp"
+      }
+    ]
+  },
+  {
+    "id": "b911bf59-4905-4c1f-bdca-7a01a9c7366a",
+    "title": "MCA 2nd Semester Database Management Systems",
+    "year": 2025,
+    "exam_type": "Mid",
+    "paper_code": "CA-2.2",
+    "semester": 2,
+    "courses": {
+      "name": "MCA",
+      "short_name": "MCA"
+    },
+    "papers": {
+      "name": "Database Management Systems",
+      "short_tag": "DBMS"
+    },
+    "paper_images": [
+      {
+        "id": "71405f9d-1516-456c-9d25-34ddbcbba91d",
+        "page_number": 1,
+        "storage_key": "question-papers/b911bf59-4905-4c1f-bdca-7a01a9c7366a/page-01.webp"
+      }
+    ]
+  },
+  {
+    "id": "e0ba2557-31b9-406e-8fe9-3de0f76f47be",
+    "title": "MCA 2nd Semester Theory of Computation",
+    "year": 2025,
+    "exam_type": "Mid",
+    "paper_code": "CA-2.1",
+    "semester": 2,
+    "courses": {
+      "name": "MCA",
+      "short_name": "MCA"
+    },
+    "papers": {
+      "name": "Theory of Computation",
+      "short_tag": "TC"
+    },
+    "paper_images": [
+      {
+        "id": "b2ec17a6-bfb6-4819-9c23-292aab8881fa",
+        "page_number": 1,
+        "storage_key": "question-papers/e0ba2557-31b9-406e-8fe9-3de0f76f47be/page-01.webp"
+      }
+    ]
+  },
+  {
+    "id": "25a24f1f-3184-4fe1-8c23-dc180f8055ef",
+    "title": "M.SC ZOOL 3rd Semester Research Methodology",
+    "year": 2024,
+    "exam_type": "Regular",
+    "paper_code": "CC-304",
+    "semester": 3,
+    "courses": {
+      "name": "Zoology",
+      "short_name": "M.SC ZOOL"
+    },
+    "papers": {
+      "name": "Research Methodology",
+      "short_tag": "RM"
+    },
+    "paper_images": [
+      {
+        "id": "2ab81650-3d1e-4e85-a50b-55e4979d2173",
+        "page_number": 1,
+        "storage_key": "question-papers/25a24f1f-3184-4fe1-8c23-dc180f8055ef/page-01.webp"
+      },
+      {
+        "id": "acabc854-59d7-480b-aeb2-71046cd977ac",
+        "page_number": 2,
+        "storage_key": "question-papers/25a24f1f-3184-4fe1-8c23-dc180f8055ef/page-02.webp"
+      }
+    ]
+  },
+  {
+    "id": "05cc5d47-922b-4190-8dd5-e5da649a1080",
+    "title": "M.SC ZOOL 3rd Semester Open Elective",
+    "year": 2024,
+    "exam_type": "Regular",
+    "paper_code": "OEC-305",
+    "semester": 3,
+    "courses": {
+      "name": "Zoology",
+      "short_name": "M.SC ZOOL"
+    },
+    "papers": {
+      "name": "Open Elective",
+      "short_tag": "OE"
+    },
+    "paper_images": [
+      {
+        "id": "af752d95-5411-4135-b44d-321f827daf10",
+        "page_number": 1,
+        "storage_key": "question-papers/05cc5d47-922b-4190-8dd5-e5da649a1080/page-01.webp"
+      },
+      {
+        "id": "5a407840-9071-4ea0-97ad-34a1b6a5dbb7",
+        "page_number": 2,
+        "storage_key": "question-papers/05cc5d47-922b-4190-8dd5-e5da649a1080/page-02.webp"
+      }
+    ]
+  },
+  {
+    "id": "9e070542-b100-4c14-9ad0-01b32fdc8343",
+    "title": "M.SC ZOOL 2nd Semester Immunology and Cancer Biology",
+    "year": 2024,
+    "exam_type": "Regular",
+    "paper_code": "CC-204",
+    "semester": 2,
+    "courses": {
+      "name": "Zoology",
+      "short_name": "M.SC ZOOL"
+    },
+    "papers": {
+      "name": "Immunology and Cancer Biology",
+      "short_tag": "ICB"
+    },
+    "paper_images": [
+      {
+        "id": "6772ced9-ab54-4d2d-b170-4749777c1d23",
+        "page_number": 1,
+        "storage_key": "question-papers/9e070542-b100-4c14-9ad0-01b32fdc8343/page-01.webp"
+      },
+      {
+        "id": "fc057902-f9a3-431b-8d5e-4a5663e3c3b1",
+        "page_number": 2,
+        "storage_key": "question-papers/9e070542-b100-4c14-9ad0-01b32fdc8343/page-02.webp"
+      }
+    ]
+  },
+  {
+    "id": "1eb206c8-295c-40fc-bb0d-e35c86463ae8",
+    "title": "M.SC ZOOL 3rd Semester Molecular Biology and Genetic Engineering",
+    "year": 2024,
+    "exam_type": "Regular",
+    "paper_code": "CC-302",
+    "semester": 3,
+    "courses": {
+      "name": "Zoology",
+      "short_name": "M.SC ZOOL"
+    },
+    "papers": {
+      "name": "Molecular Biology and Genetic Engineering",
+      "short_tag": "MBGE"
+    },
+    "paper_images": [
+      {
+        "id": "bbb94ddd-9f04-463d-a94c-5edab1f53d57",
+        "page_number": 1,
+        "storage_key": "question-papers/1eb206c8-295c-40fc-bb0d-e35c86463ae8/page-01.webp"
+      },
+      {
+        "id": "0c028e3c-e402-4fe6-86d9-da381b6c5481",
+        "page_number": 2,
+        "storage_key": "question-papers/1eb206c8-295c-40fc-bb0d-e35c86463ae8/page-02.webp"
+      }
+    ]
+  },
+  {
+    "id": "d6186ae3-617d-4c2b-99f4-d56b78d07875",
+    "title": "MCA 1st Semester Discrete Mathematics",
+    "year": 2024,
+    "exam_type": "Regular",
+    "paper_code": "CA-1.1",
+    "semester": 1,
+    "courses": {
+      "name": "MCA",
+      "short_name": "MCA"
+    },
+    "papers": {
+      "name": "Discrete Mathematics",
+      "short_tag": "DM"
+    },
+    "paper_images": [
+      {
+        "id": "6b93ef13-87d6-47b2-a4c5-6f9b0bd3bd50",
+        "page_number": 1,
+        "storage_key": "question-papers/d6186ae3-617d-4c2b-99f4-d56b78d07875/page-01.webp"
+      },
+      {
+        "id": "fb9931ba-98d9-41aa-8d33-bb987eb8e5ee",
+        "page_number": 2,
+        "storage_key": "question-papers/d6186ae3-617d-4c2b-99f4-d56b78d07875/page-02.webp"
+      }
+    ]
+  },
+  {
+    "id": "56449189-a2f7-4b68-9f9e-7f4c3fda8c6c",
+    "title": "M.SC ZOOL 2nd Semester Physiology, Endocrinology and Comparative Anatomy",
+    "year": 2024,
+    "exam_type": "Regular",
+    "paper_code": "CC-201",
+    "semester": 2,
+    "courses": {
+      "name": "Zoology",
+      "short_name": "M.SC ZOOL"
+    },
+    "papers": {
+      "name": "Physiology, Endocrinology and Comparative Anatomy",
+      "short_tag": "PECA"
+    },
+    "paper_images": [
+      {
+        "id": "6105e621-edac-4626-bf30-2f6eb8d502dc",
+        "page_number": 1,
+        "storage_key": "question-papers/56449189-a2f7-4b68-9f9e-7f4c3fda8c6c/page-01.webp"
+      },
+      {
+        "id": "1d937351-81ea-40c1-ab5f-f6fcdbf170bd",
+        "page_number": 2,
+        "storage_key": "question-papers/56449189-a2f7-4b68-9f9e-7f4c3fda8c6c/page-02.webp"
+      }
+    ]
+  },
+  {
+    "id": "4cb07123-c9cd-4876-ab95-cdfc131327a8",
+    "title": "M.SC ZOOL 2nd Semester Bioinstrumentation and Bioinformatics",
+    "year": 2024,
+    "exam_type": "Regular",
+    "paper_code": "CC-202",
+    "semester": 2,
+    "courses": {
+      "name": "Zoology",
+      "short_name": "M.SC ZOOL"
+    },
+    "papers": {
+      "name": "Bioinstrumentation and Bioinformatics",
+      "short_tag": "BB"
+    },
+    "paper_images": [
+      {
+        "id": "7c221b4d-0d92-40af-bcb6-21fcba25d2b7",
+        "page_number": 1,
+        "storage_key": "question-papers/4cb07123-c9cd-4876-ab95-cdfc131327a8/page-01.webp"
+      },
+      {
+        "id": "f825a37b-d3d5-4235-99eb-f2f8eab79dcf",
+        "page_number": 2,
+        "storage_key": "question-papers/4cb07123-c9cd-4876-ab95-cdfc131327a8/page-02.webp"
+      }
+    ]
+  },
+  {
+    "id": "b48bf632-3cfe-4e2d-afe0-93e4a5b0c2e2",
+    "title": "M.SC ZOOL 2nd Semester Chronobiology, Ecology and Evolution",
+    "year": 2024,
+    "exam_type": "Regular",
+    "paper_code": "CC-203",
+    "semester": 2,
+    "courses": {
+      "name": "Zoology",
+      "short_name": "M.SC ZOOL"
+    },
+    "papers": {
+      "name": "Chronobiology, Ecology and Evolution",
+      "short_tag": "CEE"
+    },
+    "paper_images": [
+      {
+        "id": "7986dc92-27f9-4f6f-b547-922045589c51",
+        "page_number": 1,
+        "storage_key": "question-papers/b48bf632-3cfe-4e2d-afe0-93e4a5b0c2e2/page-01.webp"
+      },
+      {
+        "id": "efef1e61-f268-48df-a5d1-ba068b0b5fd6",
+        "page_number": 2,
+        "storage_key": "question-papers/b48bf632-3cfe-4e2d-afe0-93e4a5b0c2e2/page-02.webp"
+      }
+    ]
+  },
+  {
+    "id": "a890eea1-112d-406e-b958-87a2139b2a7c",
+    "title": "M.SC ZOOL 3rd Semester Developmental Biology and Animal Biotechnology",
+    "year": 2024,
+    "exam_type": "Regular",
+    "paper_code": "CC-301",
+    "semester": 3,
+    "courses": {
+      "name": "Zoology",
+      "short_name": "M.SC ZOOL"
+    },
+    "papers": {
+      "name": "Developmental Biology and Animal Biotechnology",
+      "short_tag": "DBAB"
+    },
+    "paper_images": [
+      {
+        "id": "39215554-cd93-4aaa-91cd-998793e3bea9",
+        "page_number": 1,
+        "storage_key": "question-papers/a890eea1-112d-406e-b958-87a2139b2a7c/page-01.webp"
+      },
+      {
+        "id": "98992936-303b-4f3a-b7f9-34ce30ea9232",
+        "page_number": 2,
+        "storage_key": "question-papers/a890eea1-112d-406e-b958-87a2139b2a7c/page-02.webp"
+      }
+    ]
+  },
+  {
+    "id": "fc60ad4b-7d75-4610-8f4d-7bd8075d32ac",
+    "title": "MCA 1st Semester Operating System",
+    "year": 2024,
+    "exam_type": "Regular",
+    "paper_code": "CA-1.5",
+    "semester": 1,
+    "courses": {
+      "name": "MCA",
+      "short_name": "MCA"
+    },
+    "papers": {
+      "name": "Operating System",
+      "short_tag": "OS"
+    },
+    "paper_images": [
+      {
+        "id": "daf8225e-5ce9-4285-81e2-0d0cccd13e4c",
+        "page_number": 1,
+        "storage_key": "question-papers/fc60ad4b-7d75-4610-8f4d-7bd8075d32ac/page-01.webp"
+      },
+      {
+        "id": "6878ac69-5761-401c-a8fb-af4a5eb8c842",
+        "page_number": 2,
+        "storage_key": "question-papers/fc60ad4b-7d75-4610-8f4d-7bd8075d32ac/page-02.webp"
+      }
+    ]
+  },
+  {
+    "id": "13645438-8b7d-4964-9eb7-1eeeca1cf716",
+    "title": "MCA 1st Semester Computer System Architecture",
+    "year": 2024,
+    "exam_type": "Regular",
+    "paper_code": "CA-1.3",
+    "semester": 1,
+    "courses": {
+      "name": "MCA",
+      "short_name": "MCA"
+    },
+    "papers": {
+      "name": "Computer System Architecture",
+      "short_tag": "CSA"
+    },
+    "paper_images": [
+      {
+        "id": "38b41d23-d989-44d0-9fe9-861b71f15bbd",
+        "page_number": 1,
+        "storage_key": "question-papers/13645438-8b7d-4964-9eb7-1eeeca1cf716/page-01.webp"
+      },
+      {
+        "id": "db0333c1-3faf-4ae4-9342-74273cc33a09",
+        "page_number": 2,
+        "storage_key": "question-papers/13645438-8b7d-4964-9eb7-1eeeca1cf716/page-02.webp"
+      }
+    ]
+  },
+  {
+    "id": "109a0c89-0d60-4211-866f-d37de8734fed",
+    "title": "MCA 1st Semester Programming in C",
+    "year": 2024,
+    "exam_type": "Regular",
+    "paper_code": "CA-1.2",
+    "semester": 1,
+    "courses": {
+      "name": "MCA",
+      "short_name": "MCA"
+    },
+    "papers": {
+      "name": "Programming in C",
+      "short_tag": "C"
+    },
+    "paper_images": [
+      {
+        "id": "0d809619-54fb-4520-9c4b-e31ae4744719",
+        "page_number": 1,
+        "storage_key": "question-papers/109a0c89-0d60-4211-866f-d37de8734fed/page-01.webp"
+      },
+      {
+        "id": "6b7c28ba-e89f-4310-99f6-07129aaf1a4b",
+        "page_number": 2,
+        "storage_key": "question-papers/109a0c89-0d60-4211-866f-d37de8734fed/page-02.webp"
+      }
+    ]
+  },
+  {
+    "id": "3cae2611-11fd-40eb-a103-f7669106c826",
+    "title": "MCA 1st Semester Data Structure",
+    "year": 2024,
+    "exam_type": "Regular",
+    "paper_code": "CA-1.4",
+    "semester": 1,
+    "courses": {
+      "name": "MCA",
+      "short_name": "MCA"
+    },
+    "papers": {
+      "name": "Data Structures",
+      "short_tag": "DS"
+    },
+    "paper_images": [
+      {
+        "id": "e4514cdf-cde0-48a6-8ac2-89b00d68ad62",
+        "page_number": 1,
+        "storage_key": "question-papers/3cae2611-11fd-40eb-a103-f7669106c826/page-01.webp"
+      },
+      {
+        "id": "d2d6bb42-d1fd-4e70-8063-cd7047ee2f03",
+        "page_number": 2,
+        "storage_key": "question-papers/3cae2611-11fd-40eb-a103-f7669106c826/page-02.webp"
+      }
+    ]
+  }
+]

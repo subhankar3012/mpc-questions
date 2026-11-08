@@ -1,0 +1,356 @@
+[
+  {
+    "id": "f3cb0a00-5956-4f3f-aa67-501b7cb746ba",
+    "title": "MCA 3rd Semester Java Programming (CA-3.1 2025)",
+    "questions": [
+      {
+        "q_no": "1(a)",
+        "marks": "7.5",
+        "question_html": "Explain the architectural features of Java. Describe JDK, JRE, and JVM with a neat block diagram showing their relationship.",
+        "has_diagram": true
+      },
+      {
+        "q_no": "1(b)",
+        "marks": "7.5",
+        "question_html": "Explain the different types of inheritance supported in Java. Why does Java not support multiple inheritance with classes?",
+        "has_diagram": false
+      },
+      {
+        "q_no": "2(a)",
+        "marks": "7.5",
+        "question_html": "Explain package creation, importing, and access specifiers (public, protected, default, private) in Java with examples.",
+        "has_diagram": false
+      },
+      {
+        "q_no": "2(b)",
+        "marks": "7.5",
+        "question_html": "What is an interface? Explain how multiple inheritance is achieved using interfaces with a complete code example.",
+        "has_diagram": false
+      },
+      {
+        "q_no": "3(a)",
+        "marks": "7.5",
+        "question_html": "What is multithreading? Explain the complete life cycle of a thread in Java with state transition diagram.",
+        "has_diagram": true
+      },
+      {
+        "q_no": "3(b)",
+        "marks": "7.5",
+        "question_html": "Explain thread synchronization in Java using synchronized methods and blocks. How do wait(), notify(), and notifyAll() coordinate threads?",
+        "has_diagram": false
+      },
+      {
+        "q_no": "4(a)",
+        "marks": "7.5",
+        "question_html": "Explain JDBC architecture and driver types. Write a complete JDBC program to connect to a MySQL database and retrieve student records.",
+        "has_diagram": false
+      },
+      {
+        "q_no": "4(b)",
+        "marks": "7.5",
+        "question_html": "Differentiate between Statement, PreparedStatement, and CallableStatement in JDBC with suitable code snippets.",
+        "has_diagram": false
+      }
+    ]
+  },
+  {
+    "id": "ae2ac502-8f17-48ad-8ee4-47e501d51721",
+    "title": "MCA 3rd Semester Data Warehousing and Data Mining (CA-3.3 2025)",
+    "questions": [
+      {
+        "q_no": "1(a)",
+        "marks": "7.5",
+        "question_html": "Explain the three-tier Data Warehouse Architecture with a diagram.",
+        "has_diagram": true
+      },
+      {
+        "q_no": "1(b)",
+        "marks": "7.5",
+        "question_html": "Differentiate between OLTP and OLAP systems. Explain Star Schema and Snowflake Schema with examples.",
+        "has_diagram": false
+      },
+      {
+        "q_no": "2(a)",
+        "marks": "7.5",
+        "question_html": "Explain the Knowledge Discovery in Databases (KDD) process steps.",
+        "has_diagram": false
+      },
+      {
+        "q_no": "2(b)",
+        "marks": "7.5",
+        "question_html": "Explain the Apriori algorithm for mining frequent itemsets with an example transactional dataset.",
+        "has_diagram": false
+      },
+      {
+        "q_no": "3(a)",
+        "marks": "7.5",
+        "question_html": "Explain decision tree induction for classification using Information Gain (Entropy).",
+        "has_diagram": false
+      },
+      {
+        "q_no": "3(b)",
+        "marks": "7.5",
+        "question_html": "Explain the k-means clustering algorithm with its step-by-step mathematical formulation and termination criteria.",
+        "has_diagram": false
+      },
+      {
+        "q_no": "4(a)",
+        "marks": "7.5",
+        "question_html": "Explain Web Mining and differentiate between Web Content, Web Structure, and Web Usage Mining.",
+        "has_diagram": false
+      },
+      {
+        "q_no": "4(b)",
+        "marks": "7.5",
+        "question_html": "Write short notes on: (i) Outlier Detection methods, (ii) Confusion Matrix metrics (Precision, Recall, F1-score).",
+        "has_diagram": false
+      }
+    ]
+  },
+  {
+    "id": "03f04cf9-da70-4ea4-8832-0e60158b768c",
+    "title": "MCA 3rd Semester Computer Graphics (CA-3.5 2025)",
+    "questions": [
+      {
+        "q_no": "1(a)",
+        "marks": "7.5",
+        "question_html": "Explain DDA line drawing algorithm and calculate pixel coordinates for line segment between (2, 3) and (8, 7).",
+        "has_diagram": false
+      },
+      {
+        "q_no": "1(b)",
+        "marks": "7.5",
+        "question_html": "Explain Bresenham circle drawing algorithm with mathematical derivation of decision parameter.",
+        "has_diagram": false
+      },
+      {
+        "q_no": "2(a)",
+        "marks": "7.5",
+        "question_html": "Explain 2D geometric transformations: Translation, Rotation, and Scaling using homogeneous coordinate matrices.",
+        "has_diagram": false
+      },
+      {
+        "q_no": "2(b)",
+        "marks": "7.5",
+        "question_html": "Explain Cohen-Sutherland line clipping algorithm with 4-bit region code calculation and intersection formulas.",
+        "has_diagram": false
+      },
+      {
+        "q_no": "3(a)",
+        "marks": "7.5",
+        "question_html": "Explain Window-to-Viewport coordinate transformation with derivation of mapping equations and diagram.",
+        "has_diagram": true
+      },
+      {
+        "q_no": "3(b)",
+        "marks": "7.5",
+        "question_html": "Differentiate between Parallel Projection and Perspective Projection with suitable diagrams.",
+        "has_diagram": false
+      },
+      {
+        "q_no": "4(a)",
+        "marks": "7.5",
+        "question_html": "Explain Gouraud shading and Phong shading models for polygon rendering with comparison.",
+        "has_diagram": false
+      },
+      {
+        "q_no": "4(b)",
+        "marks": "7.5",
+        "question_html": "Explain Bezier curves and their mathematical properties with blending functions.",
+        "has_diagram": false
+      }
+    ]
+  },
+  {
+    "id": "689052da-d25a-47f9-bffd-9a5655c3092d",
+    "title": "M.Sc Zoology 2nd Semester Animal Physiology Mid-Semester Examination (CC-201 2025)",
+    "questions": [
+      {
+        "q_no": "1(a)",
+        "marks": "12",
+        "question_html": "Describe the molecular cascade of blood coagulation (intrinsic and extrinsic pathways) and anticoagulants.",
+        "has_diagram": false
+      },
+      {
+        "q_no": "1(b)",
+        "marks": "12",
+        "question_html": "Explain the cardiac cycle with pressure and volume changes during atrial and ventricular phases.",
+        "has_diagram": false
+      },
+      {
+        "q_no": "2(a)",
+        "marks": "4",
+        "question_html": "Structure and oxygen-carrying function of Hemoglobin.",
+        "has_diagram": false
+      },
+      {
+        "q_no": "2(b)",
+        "marks": "4",
+        "question_html": "ABO blood group system and Rh factor incompatibility.",
+        "has_diagram": false
+      },
+      {
+        "q_no": "2(c)",
+        "marks": "4",
+        "question_html": "Neurogenic heart versus Myogenic heart.",
+        "has_diagram": false
+      },
+      {
+        "q_no": "2(d)",
+        "marks": "4",
+        "question_html": "Functions of blood plasma proteins (albumin, globulins, fibrinogen).",
+        "has_diagram": false
+      }
+    ]
+  },
+  {
+    "id": "6227edbe-1467-496e-936c-3a28e741292d",
+    "title": "M.Sc Zoology 2nd Semester Chronobiology, Ecology and Evolution Mid-Semester Examination (CC-203 2025)",
+    "questions": [
+      {
+        "q_no": "1(a)",
+        "marks": "12",
+        "question_html": "Define Ecosystem. Describe trophic structure, primary productivity, and energy flow models.",
+        "has_diagram": false
+      },
+      {
+        "q_no": "1(b)",
+        "marks": "12",
+        "question_html": "Discuss population growth models: Exponential vs Logistic growth curves with mathematical equations.",
+        "has_diagram": false
+      },
+      {
+        "q_no": "2(a)",
+        "marks": "4",
+        "question_html": "Ecological niche concept: Fundamental niche versus Realized niche.",
+        "has_diagram": false
+      },
+      {
+        "q_no": "2(b)",
+        "marks": "4",
+        "question_html": "Nitrogen cycle: Nitrogen fixation, nitrification, and denitrification.",
+        "has_diagram": false
+      },
+      {
+        "q_no": "2(c)",
+        "marks": "4",
+        "question_html": "Ecological succession stages: Hydrosere versus Xerosere.",
+        "has_diagram": false
+      },
+      {
+        "q_no": "2(d)",
+        "marks": "4",
+        "question_html": "Biomagnification and bioaccumulation of heavy metals and DDT.",
+        "has_diagram": false
+      }
+    ]
+  },
+  {
+    "id": "3cec8086-3e47-44b2-af30-ec5688cf51bd",
+    "title": "M.Sc Zoology 2nd Semester Animal Physiology, Endocrinology and Comparative Anatomy (CC-201 2025)",
+    "questions": [
+      {
+        "q_no": "1(a)",
+        "marks": "20",
+        "question_html": "Describe the anatomy and physiology of the mammalian heart and cardiac conduction system.",
+        "has_diagram": false
+      },
+      {
+        "q_no": "1(b)",
+        "marks": "20",
+        "question_html": "Explain the physiology of respiration: alveolar gas exchange, oxyhemoglobin dissociation curve, and Bohr effect.",
+        "has_diagram": false
+      },
+      {
+        "q_no": "2(a)",
+        "marks": "20",
+        "question_html": "Discuss mammalian Central Nervous System organization and generation of action potential in nerve fibers.",
+        "has_diagram": false
+      },
+      {
+        "q_no": "2(b)",
+        "marks": "20",
+        "question_html": "Describe sliding filament theory of muscle contraction and molecular basis of actin-myosin interaction.",
+        "has_diagram": false
+      },
+      {
+        "q_no": "3(a)",
+        "marks": "20",
+        "question_html": "Discuss endocrine function of pituitary gland and physiological roles of anterior pituitary hormones.",
+        "has_diagram": false
+      },
+      {
+        "q_no": "3(b)",
+        "marks": "20",
+        "question_html": "Explain physiology of urine formation: glomerular filtration, selective tubular reabsorption, and counter-current multiplier mechanism.",
+        "has_diagram": false
+      },
+      {
+        "q_no": "4(a)",
+        "marks": "20",
+        "question_html": "Give a comparative anatomical account of aortic arches in vertebrate series from fish to mammals.",
+        "has_diagram": false
+      },
+      {
+        "q_no": "4(b)",
+        "marks": "20",
+        "question_html": "Explain structure and hormonal regulation of male and female reproductive systems in mammals.",
+        "has_diagram": false
+      }
+    ]
+  },
+  {
+    "id": "d87ca212-8ec3-42c3-aecc-2f42aaad7141",
+    "title": "M.Sc Zoology 2nd Semester Chronobiology, Ecology and Evolution (CC-203 2025)",
+    "questions": [
+      {
+        "q_no": "1(a)",
+        "marks": "20",
+        "question_html": "Define circadian rhythm. Describe the molecular autoregulatory feedback loop of biological clocks in mammals.",
+        "has_diagram": false
+      },
+      {
+        "q_no": "1(b)",
+        "marks": "20",
+        "question_html": "Explain photoperiodism and seasonal breeding strategies in temperate and tropical vertebrates.",
+        "has_diagram": false
+      },
+      {
+        "q_no": "2(a)",
+        "marks": "20",
+        "question_html": "Discuss water pollution: causes, biological oxygen demand (BOD), chemical oxygen demand (COD), and eutrophication.",
+        "has_diagram": false
+      },
+      {
+        "q_no": "2(b)",
+        "marks": "20",
+        "question_html": "Describe biogeochemical cycles: Phosphorus and Carbon cycles with their ecological significance.",
+        "has_diagram": false
+      },
+      {
+        "q_no": "3(a)",
+        "marks": "20",
+        "question_html": "Discuss Darwin's Natural Selection theory, Synthetic Theory of Evolution, and types of natural selection.",
+        "has_diagram": false
+      },
+      {
+        "q_no": "3(b)",
+        "marks": "20",
+        "question_html": "Explain the Hardy-Weinberg law of genetic equilibrium, mathematical derivation, and destabilizing evolutionary factors.",
+        "has_diagram": false
+      },
+      {
+        "q_no": "4(a)",
+        "marks": "20",
+        "question_html": "Describe the concept of Molecular Clock in estimating divergence times and constructing phylogenetic trees.",
+        "has_diagram": false
+      },
+      {
+        "q_no": "4(b)",
+        "marks": "20",
+        "question_html": "Write short notes on: (i) Allopatric vs Sympatric speciation, (ii) Adaptive radiation in Darwin's finches.",
+        "has_diagram": false
+      }
+    ]
+  }
+]
