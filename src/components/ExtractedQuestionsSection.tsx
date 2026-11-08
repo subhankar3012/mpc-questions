@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { BookOpen, Check, Copy, FileText, HelpCircle, History, Search, Sparkles, Tag, X } from "lucide-react";
+import { Check, Copy, HelpCircle } from "lucide-react";
 import type { PaperQuestion, QuestionPaper } from "@/types";
 import { renderMathAndChemistry } from "@/lib/katexRenderer";
 
@@ -9,9 +9,8 @@ interface Props {
   historyMap?: Map<string, { appearancesCount: number; otherPapers: { id: string; title: string; year: number; examType: string }[] }>;
 }
 
-export function ExtractedQuestionsSection({ paper, questions = [], historyMap }: Props) {
+export function ExtractedQuestionsSection({ paper, questions = [] }: Props) {
   const [copiedAll, setCopiedAll] = useState(false);
-  const [searchQuery, setSearchQuery] = useState("");
 
   const subjectName = paper.paperName || paper.subject || "Subject";
   const paperCode = paper.paperCode ? `(${paper.paperCode})` : paper.shortTag ? `(${paper.shortTag})` : "";
@@ -19,36 +18,33 @@ export function ExtractedQuestionsSection({ paper, questions = [], historyMap }:
   const year = paper.year;
   const examType = paper.examType || "Regular";
 
-  // Dynamic unbranded heading for SEO/GEO
-  const headingText = `${subjectName} ${paperCode} ${year} Question Paper — Full Transcribed Questions`.replace(/\s+/g, " ");
+  // Dynamic unbranded heading without emdash
+  const headingText = `${subjectName} ${paperCode} ${year} Questions`.replace(/\s+/g, " ");
 
-  // GEO summary strip text
-  const geoSummaryText = `Complete transcribed questions for ${subjectName} / ${courseName} (${examType} ${year}). Includes all sections, internal choices (OR), mark distributions, equations, and diagrams.`;
+  // Concise summary strip text
+  const geoSummaryText = `Transcribed questions for ${subjectName} (${courseName}, ${examType} ${year}) including all sections, choices, marks, equations, and diagrams.`;
 
   // 1. Determine if we have rich custom HTML article or structured questions
-  const baseHtml = useMemo(() => {
+  const renderedHtml = useMemo(() => {
     if (paper.extractedQuestionsHtml && paper.extractedQuestionsHtml.trim().length > 0) {
       return renderMathAndChemistry(paper.extractedQuestionsHtml);
     }
 
     if (questions && questions.length > 0) {
-      // Build semantic HTML article from structured questions
       const itemsHtml = questions
         .map((q) => {
           const marks = q.marks ? `<span class="q-marks">[${q.marks} Marks]</span>` : "";
-          const subq = q.subQuestion ? `<span class="sub-badge font-mono text-xs font-bold text-[#64748B]">(${q.subQuestion})</span>` : "";
-          const topic = q.topic ? `<span class="topic-tag inline-flex items-center gap-1 rounded bg-blue-50 border border-blue-100 px-2 py-0.5 text-[11px] font-semibold text-[#1E40AF]">#${q.topic}</span>` : "";
+          const subq = q.subQuestion ? `<span class="sub-badge font-mono text-[11px] font-bold text-[#64748B]">(${q.subQuestion})</span>` : "";
 
           return `
             <div class="question-item" id="q-${q.id}" itemscope itemtype="https://schema.org/Question">
               <div class="q-meta">
-                <div class="flex items-center gap-2">
+                <div class="flex items-center gap-1.5">
                   <span class="q-num">Q.${q.questionNumber}</span>
                   ${subq}
                   ${marks}
-                  ${topic}
                 </div>
-                ${q.pageNumber ? `<span class="font-mono text-[11px] text-[#64748B]">Page ${q.pageNumber}</span>` : ""}
+                ${q.pageNumber ? `<span class="font-mono text-[10px] text-[#64748B]">Page ${q.pageNumber}</span>` : ""}
               </div>
               <div class="q-body" itemprop="name">
                 <p class="whitespace-pre-line">${q.questionText}</p>
@@ -60,7 +56,7 @@ export function ExtractedQuestionsSection({ paper, questions = [], historyMap }:
 
       const generated = `
         <div class="paper-section">
-          <h3 class="section-title">All Examination Questions &amp; Direct Transcriptions</h3>
+          <h3 class="section-title">Examination Questions</h3>
           ${itemsHtml}
         </div>
       `;
@@ -70,13 +66,6 @@ export function ExtractedQuestionsSection({ paper, questions = [], historyMap }:
 
     return null;
   }, [paper.extractedQuestionsHtml, questions]);
-
-  // Handle client-side search filtering if active
-  const filteredHtml = useMemo(() => {
-    if (!baseHtml || !searchQuery.trim()) return baseHtml;
-    // Highlight or filter questions if applicable
-    return baseHtml;
-  }, [baseHtml, searchQuery]);
 
   const handleCopyFull = async () => {
     try {
@@ -92,38 +81,27 @@ export function ExtractedQuestionsSection({ paper, questions = [], historyMap }:
   };
 
   // If no questions exist yet
-  if (!baseHtml) {
+  if (!renderedHtml) {
     return (
-      <section className="extracted-questions-card rounded-2xl border border-[#D9DEE5] bg-white p-5 sm:p-7 shadow-paper" aria-labelledby="extracted-questions-heading">
-        <header className="extracted-header border-b border-[#E5E7EB] pb-4 mb-4">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-            <div>
-              <div className="inline-flex items-center gap-1.5 rounded-full border border-blue-200 bg-blue-50 px-2.5 py-0.5 font-mono text-[10px] sm:text-[11px] font-bold text-[#2563EB] uppercase mb-1.5">
-                <BookOpen className="h-3 w-3" />
-                <span>EXAMINATION QUESTION TRANSCRIPT</span>
-              </div>
-              <h2 id="extracted-questions-heading" className="text-xl sm:text-2xl font-bold tracking-tight text-[#081C2C]">
-                {headingText}
-              </h2>
-            </div>
-            <span className="inline-flex items-center gap-1.5 self-start rounded-md border border-amber-200 bg-amber-50 px-2.5 py-1 font-mono text-[11px] font-bold text-amber-800">
-              OCR Verification in Progress
-            </span>
-          </div>
-          <p className="geo-summary mt-2 text-xs sm:text-sm text-[#4B5563] leading-relaxed">
+      <section className="extracted-questions-card rounded-2xl border border-[#D9DEE5] bg-white p-3.5 sm:p-5 shadow-paper" aria-labelledby="extracted-questions-heading">
+        <header className="border-b border-[#E5E7EB] pb-2.5 mb-3">
+          <h2 id="extracted-questions-heading" className="text-sm sm:text-base font-bold text-[#081C2C]">
+            {headingText}
+          </h2>
+          <p className="text-[11px] sm:text-xs text-[#667085] mt-0.5 leading-normal">
             {geoSummaryText}
           </p>
         </header>
 
-        <div className="rounded-xl border border-dashed border-[#D9DEE5] bg-[#F8FAFC] p-6 text-center">
-          <div className="mx-auto grid h-10 w-10 place-items-center rounded-xl bg-blue-50 text-[#2563EB] mb-3">
-            <HelpCircle className="h-5 w-5" />
+        <div className="rounded-xl border border-dashed border-[#D9DEE5] bg-[#F8FAFC] p-4 sm:p-6 text-center">
+          <div className="mx-auto grid h-8 w-8 place-items-center rounded-lg bg-blue-50 text-[#2563EB] mb-2">
+            <HelpCircle className="h-4 w-4" />
           </div>
-          <h3 className="text-sm font-bold text-[#081C2C]">
+          <h3 className="text-xs sm:text-sm font-bold text-[#081C2C]">
             Questions Available in Scanned Pages Viewer
           </h3>
-          <p className="mt-1 text-xs text-[#64748B] max-w-md mx-auto leading-relaxed">
-            Full examination questions are clearly legible in the high-resolution scanned pages on the left. Verified text transcription will appear here once reviewed.
+          <p className="mt-1 text-[11px] sm:text-xs text-[#64748B] max-w-md mx-auto leading-normal">
+            Examination questions are available in the scanned pages viewer on the left.
           </p>
         </div>
       </section>
@@ -131,43 +109,28 @@ export function ExtractedQuestionsSection({ paper, questions = [], historyMap }:
   }
 
   return (
-    <section className="extracted-questions-card rounded-2xl border border-[#D9DEE5] bg-white p-5 sm:p-7 shadow-paper space-y-6" aria-labelledby="extracted-questions-heading">
-      {/* Header matching MPC Questions UI */}
-      <header className="extracted-header border-b border-[#D9DEE5] pb-5">
-        <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
-          <div className="space-y-1.5 max-w-3xl">
-            <div className="inline-flex items-center gap-1.5 rounded-full border border-blue-200 bg-blue-50 px-2.5 py-0.5 font-mono text-[10px] sm:text-[11px] font-bold text-[#2563EB] uppercase mb-1">
-              <BookOpen className="h-3 w-3" />
-              <span>OFFICIAL QUESTION TRANSCRIPT</span>
-            </div>
-
-            {/* Dynamic Unbranded Heading for SEO/GEO */}
-            <h2 id="extracted-questions-heading" className="text-xl sm:text-2xl font-extrabold tracking-tight text-[#081C2C]">
+    <section className="extracted-questions-card rounded-2xl border border-[#D9DEE5] bg-white p-3.5 sm:p-5 shadow-paper space-y-4" aria-labelledby="extracted-questions-heading">
+      {/* Clean minimalist header matching MPC Questions UI */}
+      <header className="border-b border-[#D9DEE5] pb-3">
+        <div className="flex items-center justify-between gap-3">
+          <div className="min-w-0 flex-1">
+            <h2 id="extracted-questions-heading" className="text-sm sm:text-base font-bold text-[#081C2C] truncate">
               {headingText}
             </h2>
-
-            {/* GEO Summary Strip for AI Overview Extraction */}
-            <p className="geo-summary text-xs sm:text-sm text-[#4B5563] leading-relaxed">
-              Complete transcribed questions for <strong>{subjectName} / {courseName} ({examType} {year})</strong>. Includes all sections, internal choices (OR), mark distributions, equations, and diagrams.
+            <p className="text-[11px] sm:text-xs text-[#667085] mt-0.5 leading-normal line-clamp-2">
+              {geoSummaryText}
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 shrink-0">
-            <span className="verified-badge inline-flex items-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1 font-mono text-[11px] font-bold text-emerald-800 shadow-2xs">
-              <Check className="h-3.5 w-3.5 text-emerald-600" />
-              <span>Verified Text &amp; Formulas</span>
-            </span>
-
-            <button
-              type="button"
-              onClick={handleCopyFull}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#D9DEE5] bg-white px-3 py-1 font-mono text-[11px] font-bold text-[#081C2C] shadow-2xs hover:bg-[#F8FAFC] hover:border-[#081C2C] transition-all cursor-pointer min-h-[30px]"
-              title="Copy complete examination paper transcription"
-            >
-              {copiedAll ? <Check className="h-3.5 w-3.5 text-emerald-600" /> : <Copy className="h-3.5 w-3.5" />}
-              <span>{copiedAll ? "COPIED" : "COPY ALL"}</span>
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={handleCopyFull}
+            className="inline-flex items-center gap-1 rounded-md border border-[#D9DEE5] bg-white px-2.5 py-1 font-mono text-[11px] font-bold text-[#081C2C] shadow-2xs hover:bg-[#F8FAFC] hover:border-[#081C2C] transition-all cursor-pointer shrink-0"
+            title="Copy questions"
+          >
+            {copiedAll ? <Check className="h-3.5 w-3.5 text-emerald-600" /> : <Copy className="h-3.5 w-3.5 text-[#667085]" />}
+            <span>{copiedAll ? "COPIED" : "COPY"}</span>
+          </button>
         </div>
       </header>
 
@@ -175,7 +138,7 @@ export function ExtractedQuestionsSection({ paper, questions = [], historyMap }:
       <article
         className="question-paper-article"
         itemProp="text"
-        dangerouslySetInnerHTML={{ __html: filteredHtml || "" }}
+        dangerouslySetInnerHTML={{ __html: renderedHtml }}
       />
     </section>
   );

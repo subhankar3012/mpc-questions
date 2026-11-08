@@ -88,7 +88,7 @@ export default function PaperViewerPage() {
   }, [historyQuery.data, p?.id]);
 
   const unbrandedTitle = p
-    ? `${p.paperName || p.subject}${p.paperCode ? ` (${p.paperCode})` : ""} ${p.year} Question Paper — Full Questions & PDF`
+    ? `${p.paperName || p.subject}${p.paperCode ? ` (${p.paperCode})` : ""} ${p.year} Question Paper: Full Questions & PDF`
     : "Question Paper | MPC Questions";
   const unbrandedDescription = p
     ? `Complete transcribed questions and original scanned PDF for ${p.paperName || p.subject} (${p.course} Semester ${p.semester}, ${p.year} ${p.examType}). Includes all sections, choices, marks, and formulas.`
@@ -516,21 +516,11 @@ export default function PaperViewerPage() {
             <div
               className={cn(
                 layoutMode === "split"
-                  ? "lg:col-span-6 xl:col-span-6 lg:sticky lg:top-20 lg:self-start lg:max-h-[calc(100vh-5.5rem)] lg:overflow-y-auto space-y-3"
-                  : "w-full space-y-3"
+                  ? "lg:col-span-6 xl:col-span-6 lg:sticky lg:top-20 lg:self-start lg:max-h-[calc(100vh-5.5rem)] lg:overflow-y-auto"
+                  : "w-full"
               )}
             >
-              <div className="flex items-center justify-between px-1">
-                <div className="inline-flex items-center gap-2 font-mono text-xs font-bold text-[#081C2C] uppercase tracking-wider">
-                  <span className="h-2 w-2 rounded-full bg-[#2563EB]" />
-                  <span>Original Examination Scans ({pages.length} {pages.length === 1 ? "Page" : "Pages"})</span>
-                </div>
-                <span className="text-[11px] font-mono text-[#667085] hidden sm:inline">
-                  Scroll &amp; zoom paper
-                </span>
-              </div>
-
-              <div className="rounded-2xl border border-[#D9DEE5] bg-white p-2.5 sm:p-5 shadow-paper-elevated">
+              <div className="rounded-2xl border border-[#D9DEE5] bg-white p-2 sm:p-4 shadow-paper-elevated">
                 <PaperViewer
                   key={p.id}
                   pages={pages}
@@ -545,20 +535,10 @@ export default function PaperViewerPage() {
             <div
               className={cn(
                 layoutMode === "split"
-                  ? "lg:col-span-6 xl:col-span-6 space-y-3"
-                  : "w-full space-y-3"
+                  ? "lg:col-span-6 xl:col-span-6"
+                  : "w-full"
               )}
             >
-              <div className="flex items-center justify-between px-1">
-                <div className="inline-flex items-center gap-2 font-mono text-xs font-bold text-[#081C2C] uppercase tracking-wider">
-                  <span className="h-2 w-2 rounded-full bg-emerald-500" />
-                  <span>Transcribed Question Article</span>
-                </div>
-                <span className="text-[11px] font-mono text-emerald-800 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full font-semibold">
-                  OCR Verified Text
-                </span>
-              </div>
-
               <ExtractedQuestionsSection
                 paper={p}
                 questions={questionsQuery.data || []}

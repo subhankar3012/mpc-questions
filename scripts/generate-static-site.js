@@ -398,7 +398,7 @@ async function main() {
     );
 
     const codeTag = p.paper_code || (p.papers && p.papers.short_tag) || "PYQ";
-    const pageTitle = `${paperName} (${codeTag}) ${year} Question Paper — Full Questions & PDF`;
+    const pageTitle = `${paperName} (${codeTag}) ${year} Question Paper: Full Questions & PDF`;
     const pageDescription = `Complete transcribed question paper for ${paperName} (${codeTag}) ${year} (${courseShort} Semester ${sem}). View full questions verbatim, equations, diagrams, and download high-resolution scanned PDF.`;
     const canonicalUrl = `${SITE_URL}/questions/${p.id}`;
 
@@ -578,19 +578,13 @@ async function main() {
             </section>
 
             <!-- Right: Extracted Questions -->
-            <section class="extracted-questions-card bg-white rounded-2xl border border-[#D9DEE5] p-6 shadow-sm" aria-labelledby="extracted-questions-heading">
-              <header class="extracted-header border-b border-[#E5E7EB] pb-4 mb-6">
-                <div class="header-title-row flex flex-wrap items-center justify-between gap-3 mb-2">
-                  <h2 id="extracted-questions-heading" class="text-xl sm:text-2xl font-bold text-[#081C2C]">
-                    ${escapeHtml(paperName)} (${escapeHtml(codeTag)}) ${year} Question Paper — Full Transcribed Questions
-                  </h2>
-                  <span class="verified-badge inline-flex items-center gap-1.5 rounded-full bg-emerald-50 border border-emerald-200 px-3 py-1 text-xs font-semibold text-emerald-800">
-                    <svg class="w-3.5 h-3.5 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>
-                    ✓ Verified Text &amp; Formulas
-                  </span>
-                </div>
-                <p class="geo-summary text-sm text-[#475467] leading-relaxed">
-                  Complete transcribed questions for <strong>${escapeHtml(paperName)} (${escapeHtml(examType)} ${year})</strong>. Includes all sections, internal choices (OR), mark distributions, equations, and diagrams.
+            <section class="extracted-questions-card bg-white rounded-2xl border border-[#D9DEE5] p-3.5 sm:p-5 shadow-sm space-y-4" aria-labelledby="extracted-questions-heading">
+              <header class="border-b border-[#D9DEE5] pb-3">
+                <h2 id="extracted-questions-heading" class="text-sm sm:text-base font-bold text-[#081C2C]">
+                  ${escapeHtml(paperName)} (${escapeHtml(codeTag)}) ${year} Questions
+                </h2>
+                <p class="text-[11px] sm:text-xs text-[#667085] mt-0.5 leading-normal">
+                  Transcribed questions for ${escapeHtml(paperName)} (${escapeHtml(courseShort)}, ${escapeHtml(examType)} ${year}) including all sections, choices, marks, equations, and diagrams.
                 </p>
               </header>
 
