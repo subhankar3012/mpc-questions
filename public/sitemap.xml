@@ -81,11 +81,6 @@
     <priority>0.4</priority>
   </url>
   <url>
-    <loc>https://mpcquestions.com/questions/24ad575c-f725-4c18-95c2-151f16e5d541</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
     <loc>https://mpcquestions.com/questions/6ecde9f7-5b9d-4f46-893f-f235fbc50400</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
@@ -192,6 +187,11 @@
   </url>
   <url>
     <loc>https://mpcquestions.com/questions/61f183cf-04f3-4943-93e6-ce3b9a7ba119</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://mpcquestions.com/questions/24ad575c-f725-4c18-95c2-151f16e5d541</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -876,12 +876,12 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/mca/semester/1/papers/computer-system-architecture</loc>
+    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/mca/semester/1/papers/discrete-mathematics</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/mca/semester/1/papers/discrete-mathematics</loc>
+    <loc>https://mpcquestions.com/colleges/mpc-autonomous-college/courses/mca/semester/1/papers/computer-system-architecture</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -1301,17 +1301,17 @@
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://mpcquestions.com/subjects/computer-system-architecture</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
     <loc>https://mpcquestions.com/subjects/design-and-analysis-of-algorithms</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mpcquestions.com/subjects/discrete-mathematics</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://mpcquestions.com/subjects/computer-system-architecture</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>

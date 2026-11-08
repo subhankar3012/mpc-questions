@@ -509,7 +509,7 @@ async function main() {
     const bodyContent = `
       ${renderSiteHeader()}
       <main class="py-8 sm:py-12">
-        <div class="mx-auto max-w-5xl px-4 sm:px-6">
+        <div class="mx-auto max-w-[1600px] px-4 sm:px-6 lg:px-8">
           <nav class="flex items-center gap-2 text-xs font-mono text-[#667085] mb-6" aria-label="Breadcrumb">
             <a href="/" class="hover:text-[#2563EB]">HOME</a>
             <span>/</span>
@@ -551,47 +551,54 @@ async function main() {
             </dl>
           </article>
 
-          <section class="extracted-questions-card bg-white rounded-2xl border border-[#D9DEE5] p-6 sm:p-8 shadow-sm mb-8" aria-labelledby="extracted-questions-heading">
-            <header class="extracted-header border-b border-[#E5E7EB] pb-4 mb-6">
-              <div class="header-title-row flex flex-wrap items-center justify-between gap-3 mb-2">
-                <h2 id="extracted-questions-heading" class="text-xl sm:text-2xl font-bold text-[#081C2C]">
-                  ${escapeHtml(paperName)} (${escapeHtml(codeTag)}) ${year} Question Paper — Full Transcribed Questions
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start mb-8">
+            <!-- Left: Scanned Pages (Sticky on Desktop) -->
+            <section class="lg:sticky lg:top-20 lg:self-start lg:max-h-[calc(100vh-6rem)] lg:overflow-y-auto space-y-4 bg-white rounded-2xl border border-[#D9DEE5] p-5 shadow-sm" aria-labelledby="pages-heading">
+              <div class="flex items-center justify-between border-b border-[#E5E7EB] pb-3 mb-4">
+                <h2 id="pages-heading" class="text-lg font-bold text-[#081C2C]">
+                  Original Examination Scans (${images.length})
                 </h2>
-                <span class="verified-badge inline-flex items-center gap-1.5 rounded-full bg-emerald-50 border border-emerald-200 px-3 py-1 text-xs font-semibold text-emerald-800">
-                  <svg class="w-3.5 h-3.5 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>
-                  ✓ Verified Text &amp; Formulas
-                </span>
+                <span class="text-xs font-mono text-[#667085]">Verified Pages</span>
               </div>
-              <p class="geo-summary text-sm text-[#475467] leading-relaxed">
-                Complete transcribed questions for <strong>${escapeHtml(paperName)} (${escapeHtml(examType)} ${year})</strong>. Includes all sections, internal choices (OR), mark distributions, equations, and diagrams.
-              </p>
-            </header>
+              <div class="space-y-4">
+                ${images.map((img) => `
+                  <figure class="rounded-xl border border-[#D9DEE5] overflow-hidden bg-[#F7F7F4] p-2.5 text-center">
+                    <img
+                      src="${R2_BASE}/${escapeHtml(img.storage_key)}"
+                      alt="${escapeHtml(year)} ${escapeHtml(paperName)} question paper page ${img.page_number}, MPC Autonomous College, Baripada"
+                      loading="lazy"
+                      class="mx-auto rounded-lg shadow-sm max-w-full"
+                    />
+                    <figcaption class="mt-2 text-xs font-mono text-[#667085]">
+                      Page ${img.page_number}: ${escapeHtml(paperName)} (${year})
+                    </figcaption>
+                  </figure>
+                `).join("")}
+              </div>
+            </section>
 
-            <article class="question-paper-article" itemprop="text">
-              ${renderedArticleHtml}
-            </article>
-          </section>
+            <!-- Right: Extracted Questions -->
+            <section class="extracted-questions-card bg-white rounded-2xl border border-[#D9DEE5] p-6 shadow-sm" aria-labelledby="extracted-questions-heading">
+              <header class="extracted-header border-b border-[#E5E7EB] pb-4 mb-6">
+                <div class="header-title-row flex flex-wrap items-center justify-between gap-3 mb-2">
+                  <h2 id="extracted-questions-heading" class="text-xl sm:text-2xl font-bold text-[#081C2C]">
+                    ${escapeHtml(paperName)} (${escapeHtml(codeTag)}) ${year} Question Paper — Full Transcribed Questions
+                  </h2>
+                  <span class="verified-badge inline-flex items-center gap-1.5 rounded-full bg-emerald-50 border border-emerald-200 px-3 py-1 text-xs font-semibold text-emerald-800">
+                    <svg class="w-3.5 h-3.5 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>
+                    ✓ Verified Text &amp; Formulas
+                  </span>
+                </div>
+                <p class="geo-summary text-sm text-[#475467] leading-relaxed">
+                  Complete transcribed questions for <strong>${escapeHtml(paperName)} (${escapeHtml(examType)} ${year})</strong>. Includes all sections, internal choices (OR), mark distributions, equations, and diagrams.
+                </p>
+              </header>
 
-          <section class="bg-white rounded-2xl border border-[#D9DEE5] p-6 sm:p-8 shadow-sm mb-8" aria-labelledby="pages-heading">
-            <h2 id="pages-heading" class="text-xl font-bold text-[#081C2C] mb-4">
-              Scanned Question Paper Pages (${images.length})
-            </h2>
-            <div class="space-y-6">
-              ${images.map((img) => `
-                <figure class="rounded-xl border border-[#D9DEE5] overflow-hidden bg-[#F7F7F4] p-3 text-center">
-                  <img
-                    src="${R2_BASE}/${escapeHtml(img.storage_key)}"
-                    alt="${escapeHtml(year)} ${escapeHtml(paperName)} question paper page ${img.page_number}, MPC Autonomous College, Baripada"
-                    loading="lazy"
-                    class="mx-auto rounded-lg shadow-sm max-w-full"
-                  />
-                  <figcaption class="mt-2 text-xs font-mono text-[#667085]">
-                    Page ${img.page_number}: ${escapeHtml(paperName)} (${year})
-                  </figcaption>
-                </figure>
-              `).join("")}
-            </div>
-          </section>
+              <article class="question-paper-article" itemprop="text">
+                ${renderedArticleHtml}
+              </article>
+            </section>
+          </div>
         </div>
       </main>
       ${renderSiteFooter()}

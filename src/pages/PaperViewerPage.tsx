@@ -1,4 +1,4 @@
-import { ArrowLeft, Bookmark, BookmarkCheck, Check, Download, FileText, Flag, Home, Share2 } from "lucide-react";
+import { ArrowLeft, Bookmark, BookmarkCheck, Check, Columns2, Download, FileText, Flag, Home, Rows, Share2 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { BrandLogo } from "@/components/BrandLogo";
@@ -32,6 +32,7 @@ export default function PaperViewerPage() {
   const [showReportModal, setShowReportModal] = useState(false);
   const { isSaved, toggleSave } = useUserLibrary();
   const saved = p ? isSaved(p.id) : false;
+  const [layoutMode, setLayoutMode] = useState<"split" | "stacked">("split");
 
   useEffect(() => {
     if (p) {
@@ -456,31 +457,119 @@ export default function PaperViewerPage() {
         </Container>
       </div>
 
-      {/* Main Document Viewer Canvas: Large paper sitting on off-white workspace */}
-      <section className="bg-[#F7F7F4] py-8 sm:py-12 border-b border-[#D9DEE5]">
-        <Container className="max-w-5xl">
-          <div className="rounded-2xl border border-[#D9DEE5] bg-white p-3 sm:p-6 shadow-paper-elevated">
-            <PaperViewer
-              key={p.id}
-              pages={pages}
-              title={`${p.subject} (${p.year} ${p.examType})`}
-              onDownload={onDownload}
-              downloading={downloading}
-            />
+      {/* Main Document Viewer Canvas: Split-Screen on Desktop, Stacked List on Mobile */}
+      <section className="bg-[#F7F7F4] py-6 sm:py-10 border-b border-[#D9DEE5]">
+        <Container className="max-w-[1680px] px-3 sm:px-6 lg:px-8">
+          {/* Desktop Layout Mode Switcher */}
+          <div className="hidden lg:flex items-center justify-between gap-4 mb-5 pb-3 border-b border-[#D9DEE5]">
+            <div className="flex items-center gap-2">
+              <span className="font-mono text-xs font-bold text-[#081C2C] uppercase tracking-wider">
+                Reading View
+              </span>
+              <span className="text-xs text-[#667085]">
+                • Side-by-side synchronized original scan &amp; verified questions
+              </span>
+            </div>
+
+            <div className="flex items-center gap-1.5 bg-white p-1 rounded-xl border border-[#D9DEE5] shadow-2xs text-xs font-mono">
+              <button
+                type="button"
+                onClick={() => setLayoutMode("split")}
+                className={cn(
+                  "inline-flex items-center gap-1.5 px-3 py-1 rounded-lg font-bold transition-all cursor-pointer",
+                  layoutMode === "split"
+                    ? "bg-[#081C2C] text-white shadow-xs"
+                    : "text-[#667085] hover:text-[#081C2C] hover:bg-[#F1F3F5]"
+                )}
+                title="Split screen side-by-side view"
+              >
+                <Columns2 className="h-3.5 w-3.5" />
+                <span>SPLIT VIEW</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setLayoutMode("stacked")}
+                className={cn(
+                  "inline-flex items-center gap-1.5 px-3 py-1 rounded-lg font-bold transition-all cursor-pointer",
+                  layoutMode === "stacked"
+                    ? "bg-[#081C2C] text-white shadow-xs"
+                    : "text-[#667085] hover:text-[#081C2C] hover:bg-[#F1F3F5]"
+                )}
+                title="Stacked full-width view"
+              >
+                <Rows className="h-3.5 w-3.5" />
+                <span>STACKED VIEW</span>
+              </button>
+            </div>
           </div>
 
-          {/* Extracted Questions & Examination Text */}
-          <div className="mt-8">
-            <ExtractedQuestionsSection
-              paper={p}
-              questions={questionsQuery.data || []}
-              historyMap={historyMap}
-            />
+          {/* Split Screen or Stacked Layout */}
+          <div
+            className={cn(
+              layoutMode === "split"
+                ? "grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start"
+                : "flex flex-col gap-8 max-w-5xl mx-auto"
+            )}
+          >
+            {/* Left Column: Scanned Question Paper Viewer (Sticky Pinned on Desktop) */}
+            <div
+              className={cn(
+                layoutMode === "split"
+                  ? "lg:col-span-6 xl:col-span-6 lg:sticky lg:top-20 lg:self-start lg:max-h-[calc(100vh-5.5rem)] lg:overflow-y-auto space-y-3"
+                  : "w-full space-y-3"
+              )}
+            >
+              <div className="flex items-center justify-between px-1">
+                <div className="inline-flex items-center gap-2 font-mono text-xs font-bold text-[#081C2C] uppercase tracking-wider">
+                  <span className="h-2 w-2 rounded-full bg-[#2563EB]" />
+                  <span>Original Examination Scans ({pages.length} {pages.length === 1 ? "Page" : "Pages"})</span>
+                </div>
+                <span className="text-[11px] font-mono text-[#667085] hidden sm:inline">
+                  Scroll &amp; zoom paper
+                </span>
+              </div>
+
+              <div className="rounded-2xl border border-[#D9DEE5] bg-white p-2.5 sm:p-5 shadow-paper-elevated">
+                <PaperViewer
+                  key={p.id}
+                  pages={pages}
+                  title={`${p.subject} (${p.year} ${p.examType})`}
+                  onDownload={onDownload}
+                  downloading={downloading}
+                />
+              </div>
+            </div>
+
+            {/* Right Column: Extracted Questions (Scrolls smoothly alongside) */}
+            <div
+              className={cn(
+                layoutMode === "split"
+                  ? "lg:col-span-6 xl:col-span-6 space-y-3"
+                  : "w-full space-y-3"
+              )}
+            >
+              <div className="flex items-center justify-between px-1">
+                <div className="inline-flex items-center gap-2 font-mono text-xs font-bold text-[#081C2C] uppercase tracking-wider">
+                  <span className="h-2 w-2 rounded-full bg-emerald-500" />
+                  <span>Transcribed Question Article</span>
+                </div>
+                <span className="text-[11px] font-mono text-emerald-800 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full font-semibold">
+                  OCR Verified Text
+                </span>
+              </div>
+
+              <ExtractedQuestionsSection
+                paper={p}
+                questions={questionsQuery.data || []}
+                historyMap={historyMap}
+              />
+            </div>
           </div>
 
           {/* Sibling Examination Years for Same Subject */}
           {otherYears.length > 0 && (
-            <div className="mt-10 rounded-2xl border border-[#D9DEE5] bg-white p-6 shadow-paper">
+            <div className="mt-12 rounded-2xl border border-[#D9DEE5] bg-white p-6 shadow-paper">
               <div className="font-mono text-xs font-bold uppercase tracking-wider text-[#2563EB] mb-1">
                 Examination History
               </div>
