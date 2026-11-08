@@ -1,4 +1,5 @@
 import {
+  ArrowLeft,
   Award,
   Bell,
   BookMarked,
@@ -37,7 +38,7 @@ import {
   User,
   X,
 } from "lucide-react";
-import { useCallback, useEffect, useState, useSyncExternalStore, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { Logo } from "@/components/Logo";
 import { useToast } from "@/components/Toast";
@@ -101,6 +102,38 @@ export default function AdminLayout() {
   const [mfaCode, setMfaCode] = useState("");
   const [mfaError, setMfaError] = useState("");
   const [mfaBusy, setMfaBusy] = useState(false);
+
+  // References to track active in-flight login and MFA status across renders & navigation
+  const isLocalLoginActiveRef = useRef(false);
+  const mfaStepRef = useRef(mfaStep);
+
+  useEffect(() => {
+    mfaStepRef.current = mfaStep;
+  }, [mfaStep]);
+
+  // Zero-Trust Browser Navigation / Back Button listener (popstate)
+  // If the user reaches Step 2 (OTP) and hits the browser's Back button or swipe-back,
+  // cancel the incomplete MFA session, discard the credentials, and start fresh from Step 1.
+  useEffect(() => {
+    const handlePopState = () => {
+      if (mfaStepRef.current) {
+        handleCancelMfa();
+      }
+    };
+    window.addEventListener("popstate", handlePopState);
+    return () => window.removeEventListener("popstate", handlePopState);
+  }, []);
+
+  // Unmount cleanup: If the user navigates away or closes without completing OTP verification,
+  // discard the incomplete AAL1 session from Supabase local storage.
+  useEffect(() => {
+    return () => {
+      if (mfaStepRef.current) {
+        supabase.auth.signOut().catch(() => {});
+        clearAdminActivity();
+      }
+    };
+  }, []);
 
   // Forgot Password state during login
   const [forgotPasswordMode, setForgotPasswordMode] = useState(false);
@@ -251,6 +284,24 @@ export default function AdminLayout() {
       try {
         const mfaStatus = await checkMfaRequirement();
         if (mfaStatus.isMfaEnforced && mfaStatus.factorId) {
+          // Zero-Trust security guarantee:
+          // If this session check is occurring on page mount/refresh/return and NOT during an active
+          // in-flight login on this page, an unverified AAL1 session indicates an abandoned login attempt.
+          // Discard it immediately so returning to the Admin Portal always starts fresh from Step 1.
+          if (!isLocalLoginActiveRef.current) {
+            console.info("[AdminAuth] Discarding incomplete/abandoned AAL1 session. Starting fresh from Step 1.");
+            await supabase.auth.signOut().catch(() => {});
+            clearAdminActivity();
+            setSession(null);
+            setPendingSession(null);
+            setMfaStep(false);
+            setMfaFactorId("");
+            setMfaCode("");
+            setMfaError("");
+            setAuthLoading(false);
+            return;
+          }
+
           setPendingSession(s);
           setMfaFactorId(mfaStatus.factorId);
           setMfaStep(true);
@@ -366,12 +417,18 @@ export default function AdminLayout() {
         const mfaStatus = await checkMfaRequirement();
         if (mfaStatus.isMfaEnforced && mfaStatus.factorId) {
           // Require Step-Up Authenticator Code
+          isLocalLoginActiveRef.current = true;
           setPendingSession(data.session);
           setMfaFactorId(mfaStatus.factorId);
           setMfaStep(true);
           setMfaCode("");
           setMfaError("");
           setSession(null);
+
+          // Push browser history state so clicking browser Back button cleanly returns to Step 1
+          if (typeof window !== "undefined") {
+            window.history.pushState({ mfaStep: true }, "");
+          }
         } else {
           resetAdminLoginLock();
           touchAdminActivity();
@@ -400,6 +457,7 @@ export default function AdminLayout() {
     try {
       const res = await verifyMfaChallenge(mfaFactorId, mfaCode);
       if (res.success) {
+        isLocalLoginActiveRef.current = false;
         resetAdminLoginLock();
         touchAdminActivity();
         setLoginEmail("");
@@ -433,8 +491,9 @@ export default function AdminLayout() {
   };
 
   const handleCancelMfa = async () => {
+    isLocalLoginActiveRef.current = false;
     clearAdminActivity();
-    await supabase.auth.signOut();
+    await supabase.auth.signOut().catch(() => {});
     setPendingSession(null);
     setMfaStep(false);
     setMfaFactorId("");
@@ -444,6 +503,11 @@ export default function AdminLayout() {
     setLoginPassword("");
     setShowPassword(false);
     setLoginError("");
+
+    // If browser history had pushed the MFA step state, pop it cleanly
+    if (typeof window !== "undefined" && window.history.state?.mfaStep) {
+      window.history.back();
+    }
   };
 
   const handleLogout = async () => {
@@ -722,6 +786,17 @@ export default function AdminLayout() {
                 {/* Step Indicator Header */}
                 <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-5 mb-8">
                   <div>
+                    {mfaStep && (
+                      <button
+                        type="button"
+                        onClick={handleCancelMfa}
+                        className="group inline-flex items-center gap-1.5 text-xs font-mono font-bold text-[#2563EB] hover:text-[#1D4ED8] transition-colors cursor-pointer mb-2"
+                        title="Cancel incomplete login and return to Step 1"
+                      >
+                        <ArrowLeft className="h-3.5 w-3.5 transition-transform group-hover:-translate-x-0.5" />
+                        <span>Back to Credentials (Start Over)</span>
+                      </button>
+                    )}
                     <h2 className="text-xl sm:text-2xl font-bold text-[#081C2C] tracking-tight">
                       {forgotPasswordMode
                         ? "Password Recovery"
@@ -895,9 +970,10 @@ export default function AdminLayout() {
                       <button
                         type="button"
                         onClick={handleCancelMfa}
-                        className="w-full py-2 text-xs font-semibold text-[#64748B] hover:text-[#081C2C] transition-colors cursor-pointer"
+                        className="flex items-center justify-center gap-1.5 w-full py-2.5 text-xs font-mono font-bold text-[#64748B] hover:text-[#081C2C] hover:bg-[#F8FAFC] rounded-xl border border-transparent hover:border-[#E2E8F0] transition-all cursor-pointer"
                       >
-                        Cancel & Return to Login
+                        <ArrowLeft className="h-3.5 w-3.5" />
+                        <span>Cancel & Start Over from Beginning</span>
                       </button>
                     </div>
                   </form>
