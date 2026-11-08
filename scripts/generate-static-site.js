@@ -16,6 +16,7 @@ import dns from "node:dns";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import katex from "katex";
 
 if (dns && typeof dns.setDefaultResultOrder === "function") {
   dns.setDefaultResultOrder("ipv4first");
@@ -32,6 +33,26 @@ const ANON_KEY =
   "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndrcmRpeXJ0eWx3eWh1aHVtY2lrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODcwMjE5NTQsImV4cCI6MjEwMjU5Nzk1NH0.wrAhqlYMP4VLvdgke3mdGg2_rwbdEEN9roxdMnypfsg";
 
 const R2_BASE = "https://pub-ca460f094fec4b0d9566c50cc2847595.r2.dev";
+
+function renderServerSideMath(html) {
+  if (!html) return "";
+  let rendered = html.replace(/\$\$([\s\S]+?)\$\$/g, (match, formula) => {
+    try {
+      const math = katex.renderToString(formula.trim(), { displayMode: true, throwOnError: false });
+      return `<div class="katex-block-wrapper overflow-x-auto my-3">${math}</div>`;
+    } catch {
+      return match;
+    }
+  });
+  rendered = rendered.replace(/\$([^\$\n\r]+?)\$/g, (match, formula) => {
+    try {
+      return katex.renderToString(formula.trim(), { displayMode: false, throwOnError: false });
+    } catch {
+      return match;
+    }
+  });
+  return rendered;
+}
 
 function slugify(text) {
   return String(text || "")
@@ -181,10 +202,13 @@ function renderHtmlPage({
     <!-- Google AdSense -->
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6478099902530820" crossorigin="anonymous"></script>
 
-    <!-- Web Fonts -->
+    <!-- KaTeX Math Rendering CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
+
+    <!-- Web Fonts (Latin, Odia, Devanagari, Math) -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Sans+Math&family=Noto+Sans+Oriya:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
 
     ${jsonLd ? `<script type="application/ld+json">${JSON.stringify(jsonLd)}</script>` : ""}
     ${cssTag}
@@ -302,7 +326,7 @@ async function main() {
     "courses?select=id,college_id,course_type_id,subject_type_id,name,short_name,slug,description,duration_semesters,is_active,mode,sort_order&is_active=eq.true"
   );
   const rawPapers = await fetchFromSupabase(
-    "question_papers?select=id,college_id,course_id,paper_id,title,year,exam_type,semester,paper_code,created_at,uploaded_by_name,courses(id,name,short_name,slug),papers(id,name,slug,short_tag),paper_images(id,page_number,storage_key,ocr_text),paper_questions(id,question_number,sub_question,question_text,marks,page_number,topic,tags)&status=eq.approved"
+    "question_papers?select=id,college_id,course_id,paper_id,title,year,exam_type,semester,paper_code,extracted_questions_html,extracted_questions_json,ocr_status,created_at,uploaded_by_name,courses(id,name,short_name,slug),papers(id,name,slug,short_tag),paper_images(id,page_number,storage_key,ocr_text),paper_questions(id,question_number,sub_question,question_text,marks,page_number,topic,tags)&status=eq.approved"
   );
 
   console.log(`[SSG] Loaded ${rawColleges.length} colleges, ${rawCourseTypes.length} degree types, ${rawSubjectTypes.length} streams, ${rawCollegeDegreeTypes.length} degree mappings, ${rawCollegeDegreeSubjectTypes.length} stream mappings, ${rawCourses.length} active courses, ${rawPapers.length} question papers.`);
@@ -373,20 +397,51 @@ async function main() {
       (a, b) => a.page_number - b.page_number
     );
 
-    // Phase 9 title format: {Paper Name} | {Course Name} | MPC Questions
-    const pageTitle = `${paperName} | ${courseShort} | MPC Questions`;
-    const pageDescription = `Download the ${year} ${examType} ${paperName} question paper for ${courseShort} Semester ${sem} at MPC Autonomous College, Baripada.`;
+    const codeTag = p.paper_code || (p.papers && p.papers.short_tag) || "PYQ";
+    const pageTitle = `${paperName} (${codeTag}) ${year} Question Paper — Full Questions & PDF`;
+    const pageDescription = `Complete transcribed question paper for ${paperName} (${codeTag}) ${year} (${courseShort} Semester ${sem}). View full questions verbatim, equations, diagrams, and download high-resolution scanned PDF.`;
     const canonicalUrl = `${SITE_URL}/questions/${p.id}`;
+
+    let structuredQuestionsList = [];
+    if (p.extracted_questions_json) {
+      try {
+        const parsed = typeof p.extracted_questions_json === "string" ? JSON.parse(p.extracted_questions_json) : p.extracted_questions_json;
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          structuredQuestionsList = parsed;
+        }
+      } catch (e) {}
+    }
+
+    const questionNodes = (structuredQuestionsList.length > 0 ? structuredQuestionsList : questions).map((q, idx) => ({
+      "@type": "Question",
+      position: idx + 1,
+      name: q.q_no ? `Question ${q.q_no}` : (q.question_number ? `Question ${q.question_number}` : `Question ${idx + 1}`),
+      text: q.question_html ? q.question_html.replace(/<[^>]*>?/gm, "").trim() : (q.question_text || ""),
+      eduQuestionType: "Examination Problem",
+      isPartOf: `${canonicalUrl}#quiz`,
+    }));
 
     const jsonLd = {
       "@context": "https://schema.org",
       "@graph": [
         {
-          "@type": "CreativeWork",
-          name: p.title,
-          headline: `${paperName} Question Paper, ${courseShort} Semester ${sem}, ${year}`,
-          about: paperName,
+          "@type": "BreadcrumbList",
+          itemListElement: [
+            { "@type": "ListItem", "position": 1, "name": "Home", "item": `${SITE_URL}/` },
+            { "@type": "ListItem", "position": 2, "name": "Question Papers", "item": `${SITE_URL}/question-papers` },
+            { "@type": "ListItem", "position": 3, "name": `${year} Papers`, "item": `${SITE_URL}/question-papers/${year}` },
+            { "@type": "ListItem", "position": 4, "name": `${year} ${paperName}`, "item": canonicalUrl },
+          ],
+        },
+        {
+          "@type": "LearningResource",
+          "@id": `${canonicalUrl}#learning-resource`,
+          name: pageTitle,
+          description: pageDescription,
+          learningResourceType: "Past Examination Question Paper",
           educationalLevel: `${courseShort} Semester ${sem}`,
+          assesses: paperName,
+          inLanguage: ["en", "or", "hi"],
           provider: {
             "@type": "EducationalOrganization",
             name: "MPC Autonomous College, Baripada",
@@ -397,24 +452,59 @@ async function main() {
             url: SITE_URL,
           },
           datePublished: p.created_at,
-          hasPart: questions.map((q) => ({
-            "@type": "Question",
-            name: `Question ${q.question_number}`,
-            text: q.question_text,
-            eduQuestionType: "Examination Question",
-          })),
         },
         {
-          "@type": "BreadcrumbList",
-          itemListElement: [
-            { "@type": "ListItem", "position": 1, "name": "Home", "item": `${SITE_URL}/` },
-            { "@type": "ListItem", "position": 2, "name": "Question Papers", "item": `${SITE_URL}/question-papers` },
-            { "@type": "ListItem", "position": 3, "name": `${year} Papers`, "item": `${SITE_URL}/question-papers/${year}` },
-            { "@type": "ListItem", "position": 4, "name": `${year} ${paperName}`, "item": canonicalUrl },
-          ],
+          "@type": "Quiz",
+          "@id": `${canonicalUrl}#quiz`,
+          name: `${paperName} Examination Paper ${year}`,
+          about: {
+            "@type": "Thing",
+            name: paperName,
+          },
+          hasPart: questionNodes,
         },
       ],
     };
+
+    let renderedArticleHtml = "";
+    if (p.extracted_questions_html && p.extracted_questions_html.trim().length > 0) {
+      renderedArticleHtml = renderServerSideMath(p.extracted_questions_html);
+    } else if (questions.length > 0) {
+      renderedArticleHtml = `
+        <div class="paper-section">
+          <h3 class="section-title">Group-A / Long &amp; Short Answer Questions</h3>
+          ${questions.map((q) => {
+            const topicItem = q.topic ? topicFrequency.get(q.topic.toLowerCase().trim()) : null;
+            const otherYears = topicItem ? topicItem.filter(it => it.paperId !== p.id) : [];
+            return `
+              <div class="question-item" id="q-${escapeHtml(q.question_number)}" itemscope itemtype="https://schema.org/Question">
+                <div class="q-meta">
+                  <span class="q-num">Q.${escapeHtml(q.question_number)}</span>
+                  ${q.marks ? `<span class="q-marks">[${escapeHtml(q.marks)} Marks]</span>` : ""}
+                  ${q.page_number ? `<span class="text-xs text-[#667085]">Page ${q.page_number}</span>` : ""}
+                </div>
+                <div class="q-body" itemprop="name">
+                  <p>${renderServerSideMath(escapeHtml(q.question_text))}</p>
+                  ${otherYears.length > 0 ? `
+                    <div class="mt-3 pt-2 text-xs text-amber-900 bg-amber-50/70 p-2.5 rounded-lg border border-amber-200">
+                      <strong>Previously asked:</strong> in ${otherYears.map(oy => `<a href="/questions/${oy.paperId}" class="underline font-semibold font-mono">${oy.year} ${oy.examType}</a>`).join(", ")}
+                    </div>
+                  ` : ""}
+                </div>
+              </div>
+            `;
+          }).join("")}
+        </div>
+      `;
+    } else {
+      renderedArticleHtml = `
+        <div class="rounded-xl border border-dashed border-[#D9DEE5] bg-[#F7F7F4] p-6 text-center">
+          <p class="text-sm text-[#667085] leading-relaxed">
+            Questions for this examination paper are currently available in the high-resolution scanned pages below. OCR transcription is actively being verified by student contributors.
+          </p>
+        </div>
+      `;
+    }
 
     const bodyContent = `
       ${renderSiteHeader()}
@@ -461,50 +551,25 @@ async function main() {
             </dl>
           </article>
 
-          <section class="bg-white rounded-2xl border border-[#D9DEE5] p-6 sm:p-8 shadow-sm mb-8" aria-labelledby="questions-heading">
-            <div class="border-b border-[#E5E7EB] pb-4 mb-6 flex items-center justify-between">
-              <div>
-                <h2 id="questions-heading" class="text-xl font-bold text-[#081C2C]">
-                  Extracted Questions (${questions.length})
+          <section class="extracted-questions-card bg-white rounded-2xl border border-[#D9DEE5] p-6 sm:p-8 shadow-sm mb-8" aria-labelledby="extracted-questions-heading">
+            <header class="extracted-header border-b border-[#E5E7EB] pb-4 mb-6">
+              <div class="header-title-row flex flex-wrap items-center justify-between gap-3 mb-2">
+                <h2 id="extracted-questions-heading" class="text-xl sm:text-2xl font-bold text-[#081C2C]">
+                  ${escapeHtml(paperName)} (${escapeHtml(codeTag)}) ${year} Question Paper — Full Transcribed Questions
                 </h2>
-                <p class="text-xs text-[#667085] mt-1">
-                  Full transcript of questions from the examination paper. OCR verified & crawlable text.
-                </p>
+                <span class="verified-badge inline-flex items-center gap-1.5 rounded-full bg-emerald-50 border border-emerald-200 px-3 py-1 text-xs font-semibold text-emerald-800">
+                  <svg class="w-3.5 h-3.5 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>
+                  ✓ Verified Text &amp; Formulas
+                </span>
               </div>
-              <span class="rounded bg-emerald-50 text-emerald-800 border border-emerald-200 px-2.5 py-1 text-[11px] font-mono font-bold">
-                CRAWLABLE TEXT
-              </span>
-            </div>
+              <p class="geo-summary text-sm text-[#475467] leading-relaxed">
+                Complete transcribed questions for <strong>${escapeHtml(paperName)} (${escapeHtml(examType)} ${year})</strong>. Includes all sections, internal choices (OR), mark distributions, equations, and diagrams.
+              </p>
+            </header>
 
-            <div class="space-y-4">
-              ${questions.length === 0 ? `
-                <p class="text-xs text-[#667085]">Questions for this paper are transcribed in the document pages below.</p>
-              ` : questions.map((q) => {
-                const topicItem = q.topic ? topicFrequency.get(q.topic.toLowerCase().trim()) : null;
-                const otherYears = topicItem ? topicItem.filter(it => it.paperId !== p.id) : [];
-
-                return `
-                  <article class="bg-[#F7F7F4] rounded-xl border border-[#D9DEE5] p-4 sm:p-5">
-                    <div class="flex items-center justify-between border-b border-[#E5E7EB] pb-2 mb-3">
-                      <div class="flex items-center gap-2">
-                        <h3 class="font-mono text-sm font-bold text-[#081C2C]">Question ${escapeHtml(q.question_number)}</h3>
-                        ${q.marks ? `<span class="bg-white border border-[#D9DEE5] px-2 py-0.5 rounded font-mono text-[10px] font-bold text-[#2563EB]">[${q.marks} Marks]</span>` : ""}
-                        ${q.topic ? `<span class="bg-blue-50 border border-blue-100 text-[#1E40AF] px-2 py-0.5 rounded text-[10px] font-semibold">${escapeHtml(q.topic)}</span>` : ""}
-                      </div>
-                      ${q.page_number ? `<span class="font-mono text-[11px] text-[#667085]">Page ${q.page_number}</span>` : ""}
-                    </div>
-                    <p class="text-sm text-[#1F2937] leading-relaxed">${escapeHtml(q.question_text)}</p>
-
-                    ${otherYears.length > 0 ? `
-                      <div class="mt-3 pt-2.5 border-t border-[#E5E7EB] text-xs text-amber-900 bg-amber-50/70 p-2.5 rounded-lg border border-amber-200">
-                        <span class="font-bold">Appeared in previous papers:</span>
-                        <span>Previously asked in ${otherYears.map(oy => `<a href="/questions/${oy.paperId}" class="underline font-semibold font-mono">${oy.year} ${oy.examType}</a>`).join(", ")}</span>
-                      </div>
-                    ` : ""}
-                  </article>
-                `;
-              }).join("")}
-            </div>
+            <article class="question-paper-article" itemprop="text">
+              ${renderedArticleHtml}
+            </article>
           </section>
 
           <section class="bg-white rounded-2xl border border-[#D9DEE5] p-6 sm:p-8 shadow-sm mb-8" aria-labelledby="pages-heading">

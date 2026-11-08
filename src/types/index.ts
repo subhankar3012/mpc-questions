@@ -185,6 +185,19 @@ export interface PaperUpload {
 // UI Compatibility Layer (Frontend-facing structures)
 // --------------------------------------------------------------------
 
+// Structured Question item for OCR and GEO/SEO indexing (Module 2)
+export interface StructuredQuestion {
+  q_no: string;
+  section?: string;
+  marks?: number | string | null;
+  question_html: string;
+  has_diagram?: boolean;
+  diagram_alt?: string;
+  topic_tags?: string[];
+  sub_questions?: { label: string; text: string }[];
+  is_or_choice?: boolean;
+}
+
 export type QuestionPaper = {
   id: string; // UUID or slug
   courseId: string;
@@ -204,6 +217,11 @@ export type QuestionPaper = {
   uploadedAt: string;
   uploadedByName?: string; // e.g. "Rahul Kumar"
   fileSize?: number;
+  // Extracted Question Article (Modules 1-5)
+  extractedQuestionsHtml?: string | null;
+  extractedQuestionsJson?: StructuredQuestion[] | null;
+  ocrStatus?: "pending" | "auto_extracted" | "admin_verified";
+  lastVerifiedAt?: string | null;
   // Backward compatibility aliases:
   subject: string; // = paperName
   subjectShort: string; // = shortTag || paperName

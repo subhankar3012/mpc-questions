@@ -86,9 +86,16 @@ export default function PaperViewerPage() {
     return map;
   }, [historyQuery.data, p?.id]);
 
+  const unbrandedTitle = p
+    ? `${p.paperName || p.subject}${p.paperCode ? ` (${p.paperCode})` : ""} ${p.year} Question Paper — Full Questions & PDF`
+    : "Question Paper | MPC Questions";
+  const unbrandedDescription = p
+    ? `Complete transcribed questions and original scanned PDF for ${p.paperName || p.subject} (${p.course} Semester ${p.semester}, ${p.year} ${p.examType}). Includes all sections, choices, marks, and formulas.`
+    : undefined;
+
   usePageMeta(
-    p ? `${p.paperName || p.subject} | ${p.course} | MPC Questions` : "Question Paper | MPC Questions",
-    p ? `Download the ${p.year} ${p.examType} ${p.paperName || p.subject} question paper for ${p.course} Semester ${p.semester} at MPC Autonomous College, Baripada.` : undefined,
+    unbrandedTitle,
+    unbrandedDescription,
     undefined,
     { isLoading: !p }
   );
@@ -98,14 +105,30 @@ export default function PaperViewerPage() {
   const jsonLd = useMemo(() => {
     if (!p) return null;
     const paperName = p.paperName || p.subject;
+    const questionsList = (p.extractedQuestionsJson && p.extractedQuestionsJson.length > 0)
+      ? p.extractedQuestionsJson.map((q) => ({
+          "@type": "Question",
+          name: q.q_no || "Question",
+          text: q.question_html.replace(/<[^>]+>/g, " ").trim(),
+          eduQuestionType: "Examination Question",
+        }))
+      : (questionsQuery.data || []).map((q) => ({
+          "@type": "Question",
+          name: `Question ${q.questionNumber}`,
+          text: q.questionText,
+          eduQuestionType: "Examination Question",
+        }));
+
     return {
       "@context": "https://schema.org",
       "@graph": [
         {
-          "@type": "CreativeWork",
-          name: p.title,
+          "@type": "LearningResource",
+          "@id": `https://mpcquestions.com/questions/${p.id}#resource`,
+          name: `${paperName} (${p.paperCode || p.year}) Question Paper`,
           headline: `${paperName} Question Paper, ${p.course} Semester ${p.semester}, ${p.year}`,
           educationalLevel: `${p.course} Semester ${p.semester}`,
+          learningResourceType: "Examination Paper",
           about: paperName,
           provider: {
             "@type": "EducationalOrganization",
@@ -117,20 +140,20 @@ export default function PaperViewerPage() {
             url: "https://mpcquestions.com",
           },
           datePublished: p.uploadedAt,
-          hasPart: (questionsQuery.data || []).map((q) => ({
-            "@type": "Question",
-            name: `Question ${q.questionNumber}`,
-            text: q.questionText,
-            eduQuestionType: "Examination Question",
-          })),
+          hasPart: questionsList,
+        },
+        {
+          "@type": "Quiz",
+          name: `${paperName} Examination Questions`,
+          hasPart: questionsList,
         },
         {
           "@type": "BreadcrumbList",
           itemListElement: [
-            { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://mpcquestions.com/" },
-            { "@type": "ListItem", "position": 2, "name": "Question Papers", "item": "https://mpcquestions.com/questions" },
-            { "@type": "ListItem", "position": 3, "name": p.course, "item": `https://mpcquestions.com/courses/${p.courseId || ""}` },
-            { "@type": "ListItem", "position": 4, "name": `${p.year} ${paperName}`, "item": `https://mpcquestions.com/questions/${p.id}` }
+            { "@type": "ListItem", position: 1, name: "Home", item: "https://mpcquestions.com/" },
+            { "@type": "ListItem", position: 2, name: "Question Papers", item: "https://mpcquestions.com/questions" },
+            { "@type": "ListItem", position: 3, name: p.course, item: `https://mpcquestions.com/courses/${p.courseId || ""}` },
+            { "@type": "ListItem", position: 4, name: `${p.year} ${paperName}`, item: `https://mpcquestions.com/questions/${p.id}` }
           ]
         }
       ]
@@ -449,8 +472,8 @@ export default function PaperViewerPage() {
           {/* Extracted Questions & Examination Text */}
           <div className="mt-8">
             <ExtractedQuestionsSection
+              paper={p}
               questions={questionsQuery.data || []}
-              paperTitle={p.title}
               historyMap={historyMap}
             />
           </div>

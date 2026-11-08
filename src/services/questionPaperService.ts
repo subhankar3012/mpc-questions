@@ -272,6 +272,10 @@ export async function getQuestion(id: string): Promise<QuestionPaper> {
           status,
           created_at,
           uploaded_by_name,
+          extracted_questions_html,
+          extracted_questions_json,
+          ocr_status,
+          last_verified_at,
           colleges ( id, name, short_name, slug ),
           courses ( id, name, short_name, slug, course_type_id, subject_type_id ),
           papers ( id, name, code, slug, short_tag, normalized_name ),
@@ -316,6 +320,10 @@ export async function getQuestion(id: string): Promise<QuestionPaper> {
         pages: pages.length > 0 ? pages : [`${R2_PUBLIC_BASE}/question-papers/${row.id}/page-01.webp`],
         pageCount: pages.length,
         uploadedAt: row.created_at,
+        extractedQuestionsHtml: row.extracted_questions_html || null,
+        extractedQuestionsJson: row.extracted_questions_json || null,
+        ocrStatus: row.ocr_status || "pending",
+        lastVerifiedAt: row.last_verified_at || null,
         subject: paperName,
         subjectShort: shortTag || paperName,
         subjectId: row.papers?.id || row.paper_id,
@@ -743,5 +751,55 @@ export async function deletePaper(id: string): Promise<void> {
   store.update((db) => {
     db.papers = db.papers.filter((x) => x.id !== id);
   });
+}
+
+/**
+ * Updates the extracted question text article and structured JSON for a question paper (Module 2).
+ */
+export async function saveExtractedQuestionsArticle(
+  paperId: string,
+  data: {
+    html: string;
+    json?: any[];
+    ocrStatus?: "pending" | "auto_extracted" | "admin_verified";
+  }
+): Promise<{ success: boolean; message?: string }> {
+  try {
+    const ocrStatus = data.ocrStatus || "admin_verified";
+    const lastVerifiedAt = new Date().toISOString();
+
+    const { error } = await supabase
+      .from("question_papers")
+      .update({
+        extracted_questions_html: data.html,
+        extracted_questions_json: data.json || [],
+        ocr_status: ocrStatus,
+        last_verified_at: lastVerifiedAt,
+      })
+      .eq("id", paperId);
+
+    if (error) {
+      console.error("[QuestionPaperService] Error saving extracted questions:", error);
+      return { success: false, message: error.message };
+    }
+
+    // Update store cache
+    store.update((db) => {
+      db.papers = db.papers.map((p) => {
+        if (p.id !== paperId) return p;
+        return {
+          ...p,
+          extractedQuestionsHtml: data.html,
+          extractedQuestionsJson: data.json || [],
+          ocrStatus,
+          lastVerifiedAt,
+        };
+      });
+    });
+
+    return { success: true };
+  } catch (err: any) {
+    return { success: false, message: err.message || "Failed to save questions" };
+  }
 }
 

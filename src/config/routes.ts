@@ -101,6 +101,7 @@ export const routes = {
     courses: () => `${ADMIN_BASE_PATH}/courses`,
     semesters: () => `${ADMIN_BASE_PATH}/semesters`,
     papers: () => `${ADMIN_BASE_PATH}/papers`,
+    paperQuestions: (id: string) => `${ADMIN_BASE_PATH}/papers/${id}/questions`,
     examTypes: () => `${ADMIN_BASE_PATH}/exam-types`,
     donations: () => `${ADMIN_BASE_PATH}/donations`,
     contacts: () => `${ADMIN_BASE_PATH}/contacts`,

@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
+import { routes } from "@/config/routes";
 import { Button } from "@/components/Button";
 import { Modal } from "@/components/Modal";
 import { CollegeSelector } from "@/components/CollegeSelector";
@@ -592,15 +593,14 @@ export default function ManagePapers() {
                             <ExternalLink className="h-3.5 w-3.5" />
                           </Link>
 
-                          {/* Manage Extracted Questions */}
-                          <button
-                            type="button"
-                            onClick={() => setManagingQuestionsPaper(p)}
-                            className="grid h-7 w-7 place-items-center rounded text-[#667085] hover:bg-[#F1F3F5] hover:text-[#2563EB] transition-colors cursor-pointer"
-                            title="Catalogue & manage extracted questions"
+                          {/* Manage Extracted Questions Article */}
+                          <Link
+                            to={routes.admin.paperQuestions(p.id)}
+                            className="grid h-7 w-7 place-items-center rounded text-[#667085] hover:bg-[#F1F3F5] hover:text-[#2563EB] transition-colors"
+                            title="Edit & Verify Extracted Questions Article (Multimodal OCR & Math)"
                           >
                             <ListOrdered className="h-3.5 w-3.5" />
-                          </button>
+                          </Link>
 
                           {/* Edit Details & Scans */}
                           <button

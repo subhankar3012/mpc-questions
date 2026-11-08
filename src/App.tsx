@@ -15,6 +15,7 @@ import ManageDonations from "@/pages/admin/ManageDonations";
 import ManageExamTypes from "@/pages/admin/ManageExamTypes";
 import ManageNotices from "@/pages/admin/ManageNotices";
 import ManagePapers from "@/pages/admin/ManagePapers";
+import AdminPaperQuestionsEditor from "@/pages/admin/AdminPaperQuestionsEditor";
 import ManageReports from "@/pages/admin/ManageReports";
 import ManageSemesters from "@/pages/admin/ManageSemesters";
 import ManageStreams from "@/pages/admin/ManageStreams";
@@ -67,6 +68,8 @@ export default function App() {
               <Route index element={<Dashboard />} />
               <Route path="uploads" element={<PendingUploads />} />
               <Route path="questions" element={<ManagePapers />} />
+              <Route path="papers/:id/questions" element={<AdminPaperQuestionsEditor />} />
+              <Route path="questions/:id/questions" element={<AdminPaperQuestionsEditor />} />
               <Route path="syllabus" element={<ManageSyllabus />} />
               <Route path="notices" element={<ManageNotices />} />
               <Route path="docs" element={<ManageDocs />} />
