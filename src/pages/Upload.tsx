@@ -21,12 +21,20 @@ import {
   Pencil,
   Plus,
   RotateCcw,
-  ShieldCheck,
-  Sparkles,
+  Search,
   Trash2,
   User,
   X,
 } from "lucide-react";
+import {
+  LordiconAcademic,
+  LordiconDetails,
+  LordiconGuidelines,
+  LordiconShield,
+  LordiconSparkle,
+  LordiconSuccess,
+  LordiconTicket,
+} from "@/components/UploadIcons";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   useCallback,
@@ -53,11 +61,9 @@ import { fileSize, formatQuestionPaperTitle } from "@/lib/format";
 import {
   checkDuplicateQuestionPaper,
   findSimilarPaper,
-  getAcademicCategoriesForDegree,
   getColleges,
   getCourses,
-  getDegreeTypes,
-  getExamTypes,
+  getPapersForCourse,
   getSemesters,
   submitUpload,
 } from "@/services/api";
@@ -71,13 +77,13 @@ import { verifyTurnstileToken } from "@/lib/turnstile";
 import type { ExamType, PaperTag } from "@/types";
 
 const YEARS = Array.from({ length: 9 }, (_, i) => 2026 - i);
+const EXAM_TYPES = ["Regular", "Back", "Mid-Sem", "Practical"] as const;
+type FormExamType = (typeof EXAM_TYPES)[number];
 
 type Errors = Partial<
   Record<
     | "files"
     | "college"
-    | "courseType"
-    | "subjectType"
     | "course"
     | "semester"
     | "paperName"
@@ -86,6 +92,7 @@ type Errors = Partial<
     | "uploadedByName"
     | "year"
     | "examType"
+    | "turnstile"
     | "duplicate",
     string
   >
@@ -94,7 +101,7 @@ type Errors = Partial<
 export default function Upload() {
   usePageMeta(
     "Upload a Question Paper",
-    "Contribute previous-year question papers to the question bank archive."
+    "Contribute previous-year question papers to the question bank archive for MPC Autonomous College."
   );
   const [params] = useSearchParams();
   const navigate = useNavigate();
@@ -103,13 +110,13 @@ export default function Upload() {
   // Wizard Step State: 1 = Upload, 2 = Academic Details, 3 = Paper Details, 4 = Review & Submit
   const [currentStep, setCurrentStep] = useState<1 | 2 | 3 | 4>(1);
 
-  // 1. Canonical UUID Pipeline Session & Managed Pages
+  // 1. Session & Managed Pages
   const [paperSessionId, setPaperSessionId] = useState<string>(() => generateUuid());
   const [managedPages, setManagedPages] = useState<ManagedPageItem[]>([]);
   const promisesRef = useRef<Map<string, Promise<ManagedPageItem>>>(new Map());
   const [turnstileToken, setTurnstileToken] = useState("");
 
-  // Eager page processing handler: inspects format, converts if needed, and uploads immediately to Cloudflare R2
+  // Eager upload handler: inspects format, converts to WebP, and uploads immediately to Cloudflare R2
   const handleAddFiles = (newFiles: File[]) => {
     const newItems = newFiles.map(createManagedPageItem);
     const startSlot = managedPages.length;
@@ -179,31 +186,31 @@ export default function Upload() {
     promisesRef.current.set(page.id, p);
   };
 
-  // 2. Academic Details Cascading States (All start unselected / empty by default)
+  // 2. Academic & Paper Details State
   const [collegeId, setCollegeId] = useState<string>(
     params.get("college") ?? params.get("collegeId") ?? ""
   );
-  const [courseType, setCourseType] = useState<string>(params.get("courseType") ?? "");
-  const [subjectType, setSubjectType] = useState<string>(params.get("subjectType") ?? "");
   const [course, setCourse] = useState<string>(params.get("course") ?? "");
-
-  // 3. Semester (Mandatory)
   const [semester, setSemester] = useState<string>(params.get("semester") ?? "");
   const [semesterId, setSemesterId] = useState<string>("");
 
-  // 4. Paper Details
+  // Paper Details (Input field with debounced suggestions)
   const [paperName, setPaperName] = useState("");
   const [paperCode, setPaperCode] = useState("");
-  const [paperShortTag, setPaperShortTag] = useState("");
-  const [suggestedPaper, setSuggestedPaper] = useState<PaperTag | null>(null);
   const [confirmedPaper, setConfirmedPaper] = useState<PaperTag | null>(null);
 
-  // 5. Question Paper & Contributor Details (Unselected / empty placeholders by default)
+  // Debounced search for suggestions while typing in the subject input field
+  const [debouncedSubjectQuery, setDebouncedSubjectQuery] = useState("");
+  const [isSubjectSuggestionsOpen, setIsSubjectSuggestionsOpen] = useState(false);
+  const debounceSubjectTimerRef = useRef<NodeJS.Timeout | null>(null);
+  const subjectInputContainerRef = useRef<HTMLDivElement>(null);
+
+  // Meta & Contributor
   const [title, setTitle] = useState("");
   const [userEditedTitle, setUserEditedTitle] = useState(false);
   const [uploadedByName, setUploadedByName] = useState("");
-  const [year, setYear] = useState<string>(params.get("year") ?? "");
-  const [examType, setExamType] = useState<string>(params.get("exam") ?? "");
+  const [year, setYear] = useState<string>(params.get("year") ?? "2026");
+  const [examType, setExamType] = useState<string>(params.get("exam") ?? "Regular");
   const [note, setNote] = useState("");
 
   // Duplicate Check
@@ -213,7 +220,7 @@ export default function Upload() {
     title?: string;
   }>({ exists: false });
 
-  // Form Submission Status
+  // Submission Status
   const [errors, setErrors] = useState<Errors>({});
   const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
   const [normalizedError, setNormalizedError] = useState<NormalizedError | null>(null);
@@ -227,6 +234,7 @@ export default function Upload() {
     setTurnstileToken(token);
     setStatus((prev) => (prev === "error" ? "idle" : prev));
     setNormalizedError(null);
+    setErrors((prev) => ({ ...prev, turnstile: undefined }));
   }, []);
 
   const handleTurnstileExpire = useCallback(() => {
@@ -234,56 +242,40 @@ export default function Upload() {
     setNormalizedError(null);
   }, []);
 
-  // 1. Fetch active colleges
+  // 1. Fetch Colleges
   const collegesQuery = useQuery(getColleges);
 
-  // If a URL parameter for college was explicitly provided (e.g. ?college=mpc), resolve its UUID
+  // Auto-default college to MPC Autonomous College if none selected
   useEffect(() => {
-    const paramVal = (params.get("college") || params.get("collegeId") || "").toLowerCase();
-    if (paramVal && collegesQuery.data && collegesQuery.data.length > 0) {
-      const match = collegesQuery.data.find(
-        (c) =>
-          c.id.toLowerCase() === paramVal ||
-          c.slug.toLowerCase() === paramVal ||
-          c.code?.toLowerCase() === paramVal ||
-          c.shortName?.toLowerCase() === paramVal
-      );
-      if (match && collegeId !== match.id) {
-        setCollegeId(match.id);
+    if (!collegeId && collegesQuery.data && collegesQuery.data.length > 0) {
+      const paramVal = (params.get("college") || params.get("collegeId") || "").toLowerCase();
+      if (paramVal) {
+        const match = collegesQuery.data.find(
+          (c) =>
+            c.id.toLowerCase() === paramVal ||
+            c.slug.toLowerCase() === paramVal ||
+            c.code?.toLowerCase() === paramVal ||
+            c.shortName?.toLowerCase() === paramVal
+        );
+        if (match) {
+          setCollegeId(match.id);
+          return;
+        }
       }
+      const mpcCol = collegesQuery.data.find(
+        (c) => c.slug.includes("mpc") || c.name.toLowerCase().includes("mpc")
+      );
+      setCollegeId(mpcCol ? mpcCol.id : collegesQuery.data[0].id);
     }
   }, [collegesQuery.data, collegeId, params]);
 
-  // 2. Degree Types: strictly scoped to the selected college
-  const degreeTypesQuery = useQuery(
-    () => (collegeId ? getDegreeTypes({ collegeId, isActive: true }) : Promise.resolve([])),
+  // 2. Fetch all courses for selected college
+  const coursesQuery = useQuery(
+    () => (collegeId ? getCourses({ collegeId, isActive: true }) : Promise.resolve([])),
     [collegeId]
   );
 
-  // 3. Streams / Academic Categories: strictly scoped to this college and selected degree type
-  const streamsQuery = useQuery(
-    () =>
-      collegeId && courseType
-        ? getAcademicCategoriesForDegree({ collegeId, courseTypeId: courseType, isActive: true })
-        : Promise.resolve([]),
-    [collegeId, courseType]
-  );
-
-  // 4. Courses: strictly scoped to this college, degree type, and stream
-  const coursesQuery = useQuery(
-    () =>
-      collegeId
-        ? getCourses({
-            collegeId,
-            courseTypeId: courseType || undefined,
-            subjectTypeId: subjectType || undefined,
-            isActive: true,
-          })
-        : Promise.resolve([]),
-    [collegeId, courseType, subjectType]
-  );
-
-  // If a URL parameter for course was provided, resolve its cascading degree & stream and canonical course slug
+  // If a URL parameter for course was provided, match it
   useEffect(() => {
     if (!coursesQuery.data || coursesQuery.data.length === 0) return;
     const initialCourseParam = params.get("course");
@@ -297,27 +289,143 @@ export default function Upload() {
     );
 
     if (matchedCourse) {
-      if (!courseType && matchedCourse.courseTypeId) {
-        setCourseType(matchedCourse.courseTypeId);
-      }
-      if (!subjectType && matchedCourse.subjectTypeId) {
-        setSubjectType(matchedCourse.subjectTypeId);
-      }
       const canonicalCourseVal = matchedCourse.slug || matchedCourse.id;
       if (course !== canonicalCourseVal) {
         setCourse(canonicalCourseVal);
       }
     }
-  }, [coursesQuery.data, courseType, subjectType, course, params]);
+  }, [coursesQuery.data, course, params]);
 
-  // 5. Semesters: dynamically loaded for the selected course
+  // Derive selected course metadata (Degree Type, Stream, Max Semesters)
+  const selectedCourseObj = useMemo(() => {
+    if (!course || !coursesQuery.data) return null;
+    return (
+      coursesQuery.data.find(
+        (c) =>
+          c.slug?.toLowerCase() === course.toLowerCase() ||
+          c.id?.toLowerCase() === course.toLowerCase() ||
+          c.code?.toLowerCase() === course.toLowerCase()
+      ) || null
+    );
+  }, [course, coursesQuery.data]);
+
+  const selectedCollegeObj = useMemo(() => {
+    if (!collegeId || !collegesQuery.data) return null;
+    return collegesQuery.data.find((c) => c.id === collegeId) || null;
+  }, [collegeId, collegesQuery.data]);
+
+  // 3. Semesters Query: dynamically loaded for the selected course
   const semestersQuery = useQuery(
     () => (course ? getSemesters(course, collegeId) : Promise.resolve([])),
     [course, collegeId]
   );
 
-  // 6. Exam Types list
-  const examTypesQuery = useQuery(getExamTypes);
+  // 4. Fetch existing paper tags / subjects for this course
+  const coursePapersQuery = useQuery(
+    () => (course ? getPapersForCourse(course) : Promise.resolve([])),
+    [course]
+  );
+
+  // Clamp semester if course changes (e.g. switching from BCA with 6 sems to MCA with 4 sems)
+  useEffect(() => {
+    if (selectedCourseObj && semester) {
+      const maxSem = selectedCourseObj.durationSemesters || selectedCourseObj.semesters || 6;
+      if (Number(semester) > maxSem) {
+        setSemester("");
+        setSemesterId("");
+      }
+    }
+  }, [selectedCourseObj, semester]);
+
+  // Auto-generate canonical Question Paper Title
+  useEffect(() => {
+    if (!course || !semester || !paperName.trim()) {
+      if (!userEditedTitle) setTitle("");
+      return;
+    }
+    if (userEditedTitle) return;
+
+    const courseCode = selectedCourseObj?.code || selectedCourseObj?.name || course;
+    const cleanPaper = paperName.trim();
+    const cleanCode = paperCode.trim();
+
+    const baseTitle = formatQuestionPaperTitle(courseCode, Number(semester) || 1, cleanPaper);
+    const suffix = [cleanCode, year, examType].filter(Boolean).join(" · ");
+    const generated = suffix ? `${baseTitle} (${suffix})` : baseTitle;
+    setTitle(generated);
+  }, [course, semester, paperName, paperCode, year, examType, selectedCourseObj, userEditedTitle]);
+
+  // Check for duplicate question paper whenever course, paper, year, or examType changes
+  useEffect(() => {
+    const activePaperId = confirmedPaper?.id || paperName.trim();
+    if (!course || !activePaperId || !year || !examType) {
+      setDuplicateWarning({ exists: false });
+      return;
+    }
+    let cancelled = false;
+    checkDuplicateQuestionPaper(course, activePaperId, Number(year), examType).then((res) => {
+      if (!cancelled) {
+        setDuplicateWarning(res);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [course, confirmedPaper, paperName, year, examType]);
+
+  // Close subject suggestions dropdown on outside click
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (
+        subjectInputContainerRef.current &&
+        !subjectInputContainerRef.current.contains(e.target as Node)
+      ) {
+        setIsSubjectSuggestionsOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
+  // Filter subject suggestions based on debounced typed query
+  const filteredSubjectSuggestions = useMemo(() => {
+    if (!debouncedSubjectQuery || !coursePapersQuery.data) return [];
+    const q = debouncedSubjectQuery.toLowerCase();
+    return coursePapersQuery.data
+      .filter(
+        (p) =>
+          p.name.toLowerCase().includes(q) ||
+          (p.code && p.code.toLowerCase().includes(q)) ||
+          (p.shortTag && p.shortTag.toLowerCase().includes(q))
+      )
+      .slice(0, 8); // Top 8 relevant suggestions
+  }, [debouncedSubjectQuery, coursePapersQuery.data]);
+
+  // Handle typing in the Subject / Paper Name input field with debounce
+  const handlePaperNameInputChange = (val: string) => {
+    setPaperName(val);
+    setConfirmedPaper(null);
+    if (errors.paperName) setErrors((prev) => ({ ...prev, paperName: undefined }));
+
+    // Reset debounce timer
+    if (debounceSubjectTimerRef.current) {
+      clearTimeout(debounceSubjectTimerRef.current);
+    }
+
+    // Debounce: Wait 250ms after user pauses typing before searching and showing suggestions
+    debounceSubjectTimerRef.current = setTimeout(() => {
+      const trimmed = val.trim();
+      setDebouncedSubjectQuery(trimmed);
+      setIsSubjectSuggestionsOpen(trimmed.length >= 1);
+    }, 250);
+  };
+
+  const handleSelectSubjectSuggestion = (p: PaperTag) => {
+    setPaperName(p.name);
+    if (p.code) setPaperCode(p.code);
+    setConfirmedPaper(p);
+    setIsSubjectSuggestionsOpen(false);
+  };
 
   // Cascading Dropdown Options
   const collegeOptions: DropdownOption[] = useMemo(() => [
@@ -329,59 +437,21 @@ export default function Upload() {
     })),
   ], [collegesQuery.data]);
 
-  const courseTypeOptions: DropdownOption[] = useMemo(() => {
-    if (!collegeId) {
-      return [{ value: "", label: "Select college first..." }];
-    }
-    const types = degreeTypesQuery.data ?? [];
-    if (types.length === 0 && !degreeTypesQuery.loading) {
-      return [{ value: "", label: "No degree types configured for this college" }];
-    }
-    return [
-      { value: "", label: "Select degree type..." },
-      ...types.map((ct) => ({
-        value: ct.id,
-        label: ct.name,
-        badge: ct.slug.toUpperCase(),
-      })),
-    ];
-  }, [collegeId, degreeTypesQuery.data, degreeTypesQuery.loading]);
-
-  const subjectTypeOptions: DropdownOption[] = useMemo(() => {
-    if (!collegeId) {
-      return [{ value: "", label: "Select college first..." }];
-    }
-    if (!courseType) {
-      return [{ value: "", label: "Select degree type first..." }];
-    }
-    const streams = streamsQuery.data ?? [];
-    if (streams.length === 0 && !streamsQuery.loading) {
-      return [{ value: "", label: "All streams / No stream division" }];
-    }
-    return [
-      { value: "", label: "Select stream / category..." },
-      ...streams.map((st) => ({
-        value: st.id,
-        label: st.name,
-        badge: st.slug,
-      })),
-    ];
-  }, [collegeId, courseType, streamsQuery.data, streamsQuery.loading]);
-
   const courseOptions: DropdownOption[] = useMemo(() => {
     if (!collegeId) {
       return [{ value: "", label: "Select college first..." }];
     }
     const courses = coursesQuery.data ?? [];
     if (courses.length === 0 && !coursesQuery.loading) {
-      return [{ value: "", label: "No courses found for this selection" }];
+      return [{ value: "", label: "No courses found for this college" }];
     }
     return [
-      { value: "", label: "Select course programme..." },
+      { value: "", label: "Search or select course programme..." },
       ...courses.map((c) => ({
         value: c.slug || c.id,
         label: c.code && c.code !== c.name ? `${c.code}: ${c.name}` : c.name,
-        badge: `${c.semesters || 6} Sem`,
+        sublabel: c.courseType?.name ? `${c.courseType.name} · ${c.subjectType?.name || c.mode || ""}` : undefined,
+        badge: `${c.semesters || c.durationSemesters || 6} Sem`,
       })),
     ];
   }, [collegeId, coursesQuery.data, coursesQuery.loading]);
@@ -390,16 +460,29 @@ export default function Upload() {
     if (!course) {
       return [{ value: "", label: "Select course first..." }];
     }
+    const maxSem = selectedCourseObj?.durationSemesters || selectedCourseObj?.semesters || 6;
     const semesters = semestersQuery.data ?? [];
+
+    if (semesters.length > 0) {
+      return [
+        { value: "", label: "Select semester..." },
+        ...semesters.map((s) => ({
+          value: String(s.semesterNumber),
+          label: s.name || `Semester ${s.semesterNumber}`,
+          badge: `Sem ${s.semesterNumber}`,
+        })),
+      ];
+    }
+
     return [
       { value: "", label: "Select semester..." },
-      ...semesters.map((s) => ({
-        value: String(s.semesterNumber),
-        label: s.name || `Semester ${s.semesterNumber}`,
-        badge: `Sem ${s.semesterNumber}`,
+      ...Array.from({ length: maxSem }, (_, i) => ({
+        value: String(i + 1),
+        label: `Semester ${i + 1}`,
+        badge: `Sem ${i + 1}`,
       })),
     ];
-  }, [course, semestersQuery.data]);
+  }, [course, selectedCourseObj, semestersQuery.data]);
 
   const yearOptions: DropdownOption[] = useMemo(() => [
     { value: "", label: "Select examination year..." },
@@ -410,141 +493,31 @@ export default function Upload() {
     })),
   ], []);
 
-  const examTypeOptions: DropdownOption[] = useMemo(() => [
-    { value: "", label: "Select exam type..." },
-    ...(examTypesQuery.data ?? []).map((et) => ({
-      value: et,
-      label: et,
-    })),
-  ], [examTypesQuery.data]);
-
-  // Cascading Selection Resets
+  // Handlers
   const handleCollegeChange = (newColId: string) => {
     setCollegeId(newColId);
-    setCourseType("");
-    setSubjectType("");
-    setCourse("");
-    setSemester("");
-    setSemesterId("");
-    setPaperName("");
-    setPaperCode("");
-    setPaperShortTag("");
-    setConfirmedPaper(null);
-    setSuggestedPaper(null);
-    setTitle("");
-    setUserEditedTitle(false);
-    if (errors.college) setErrors((prev) => ({ ...prev, college: undefined }));
-    if (errors.courseType) setErrors((prev) => ({ ...prev, courseType: undefined }));
-    if (errors.subjectType) setErrors((prev) => ({ ...prev, subjectType: undefined }));
-    if (errors.course) setErrors((prev) => ({ ...prev, course: undefined }));
-    if (errors.semester) setErrors((prev) => ({ ...prev, semester: undefined }));
-  };
-
-  const handleCourseTypeChange = (newCourseType: string) => {
-    setCourseType(newCourseType);
-    setSubjectType("");
     setCourse("");
     setSemester("");
     setSemesterId("");
     setPaperName("");
     setPaperCode("");
     setConfirmedPaper(null);
-    setSuggestedPaper(null);
     setTitle("");
     setUserEditedTitle(false);
-    if (errors.courseType) setErrors((prev) => ({ ...prev, courseType: undefined }));
-    if (errors.subjectType) setErrors((prev) => ({ ...prev, subjectType: undefined }));
-    if (errors.course) setErrors((prev) => ({ ...prev, course: undefined }));
-    if (errors.semester) setErrors((prev) => ({ ...prev, semester: undefined }));
-  };
-
-  const handleSubjectTypeChange = (newSubjectType: string) => {
-    setSubjectType(newSubjectType);
-    setCourse("");
-    setSemester("");
-    setSemesterId("");
-    if (errors.subjectType) setErrors((prev) => ({ ...prev, subjectType: undefined }));
-    if (errors.course) setErrors((prev) => ({ ...prev, course: undefined }));
-    if (errors.semester) setErrors((prev) => ({ ...prev, semester: undefined }));
+    setErrors({});
   };
 
   const handleCourseChange = (newCourse: string) => {
     setCourse(newCourse);
     setSemester("");
     setSemesterId("");
+    setPaperName("");
+    setPaperCode("");
+    setConfirmedPaper(null);
+    setTitle("");
+    setUserEditedTitle(false);
     if (errors.course) setErrors((prev) => ({ ...prev, course: undefined }));
-    if (errors.semester) setErrors((prev) => ({ ...prev, semester: undefined }));
   };
-
-  // Auto-generate suggested Question Paper Title if user has not manually customized it
-  useEffect(() => {
-    if (userEditedTitle) return;
-
-    if (!course || !semester || !paperName.trim()) {
-      return;
-    }
-
-    const selectedCourseObj = (coursesQuery.data ?? []).find(
-      (c) => c.slug === course || c.id === course
-    );
-    const courseCode =
-      (selectedCourseObj as any)?.short_name ||
-      selectedCourseObj?.shortName ||
-      selectedCourseObj?.code ||
-      selectedCourseObj?.name ||
-      course.toUpperCase();
-    const cleanPaper = paperName.trim();
-
-    if (courseCode && cleanPaper) {
-      const generated = formatQuestionPaperTitle(courseCode, semester, cleanPaper);
-      if (generated) {
-        setTitle(generated);
-      }
-    }
-  }, [course, semester, paperName, coursesQuery.data, userEditedTitle]);
-
-  // Lightweight search against existing papers for convenience matching
-  useEffect(() => {
-    const trimmed = paperName.trim();
-    if (trimmed.length < 2) {
-      setSuggestedPaper(null);
-      return;
-    }
-
-    if (confirmedPaper && confirmedPaper.name.toLowerCase() === trimmed.toLowerCase()) {
-      setSuggestedPaper(null);
-      return;
-    }
-
-    const timer = setTimeout(async () => {
-      const match = await findSimilarPaper(trimmed);
-      if (match && (!confirmedPaper || confirmedPaper.id !== match.id)) {
-        setSuggestedPaper(match);
-      } else {
-        setSuggestedPaper(null);
-      }
-    }, 250);
-
-    return () => clearTimeout(timer);
-  }, [paperName, confirmedPaper]);
-
-  // Check for duplicate question paper whenever course, paper, year, or examType changes
-  useEffect(() => {
-    const activePaperId = confirmedPaper?.id;
-    if (!course || !activePaperId || !year || !examType) {
-      setDuplicateWarning({ exists: false });
-      return;
-    }
-
-    let isMounted = true;
-    checkDuplicateQuestionPaper(course, activePaperId, Number(year), examType).then((res) => {
-      if (isMounted) setDuplicateWarning(res);
-    });
-
-    return () => {
-      isMounted = false;
-    };
-  }, [course, confirmedPaper, year, examType]);
 
   // Step 1 readiness indicators
   const isStep1UploadingOrConverting = managedPages.some(
@@ -554,7 +527,7 @@ export default function Upload() {
   const isStep1Verified = Boolean(turnstileToken);
   const isStep1AllPagesReady =
     managedPages.length > 0 &&
-    managedPages.every((p) => p.status === "ready");
+    managedPages.every((p) => p.status === "ready" && Boolean(p.storageKey));
 
   const canContinueStep1 =
     managedPages.length > 0 &&
@@ -563,92 +536,59 @@ export default function Upload() {
     !hasStep1Errors &&
     !isStep1UploadingOrConverting;
 
-  // Step Validation Helpers
+  // Step Validations
   const validateStep1 = () => {
-    const e: Errors = {};
     if (managedPages.length === 0) {
-      e.files = "Please upload at least one page of the question paper.";
+      setErrors((prev) => ({ ...prev, files: "Please upload at least one page image." }));
+      return false;
     } else if (!isStep1Verified) {
-      e.files = "Please complete the security check below before continuing.";
+      setErrors((prev) => ({ ...prev, files: "Please complete the security check to continue." }));
+      return false;
     } else if (isStep1UploadingOrConverting) {
-      e.files = "Please wait for pages to finish WebP conversion & uploading to R2.";
+      setErrors((prev) => ({ ...prev, files: "Please wait until all pages finish converting and uploading." }));
+      return false;
     } else if (!isStep1AllPagesReady) {
-      e.files = "Pages are still being processed. Please wait for them to finish.";
-    } else {
-      const errorPage = managedPages.find((p) => p.status === "error");
-      if (errorPage) {
-        e.files =
-          errorPage.errorMessage ||
-          "One or more pages failed to process. Please retry or remove them.";
-      }
+      setErrors((prev) => ({ ...prev, files: "Some pages encountered processing errors. Please retry or remove them." }));
+      return false;
     }
-    setErrors((prev) => ({ ...prev, ...e }));
-    return Object.keys(e).length === 0;
+    return true;
   };
 
   const validateStep2 = () => {
     const e: Errors = {};
-    if (!collegeId) {
-      e.college = "College selection is required.";
-    }
-    if (!courseType) {
-      e.courseType = "Degree type is required.";
-    }
-    const availableStreams = streamsQuery.data ?? [];
-    if (availableStreams.length > 0 && !subjectType) {
-      e.subjectType = "Stream / category is required.";
-    }
-    if (!course) {
-      e.course = "Course programme is required.";
-    }
-    if (!semester) {
-      e.semester = "Semester selection is required.";
-    }
+    if (!collegeId) e.college = "College is required.";
+    if (!course) e.course = "Course programme is required.";
+    if (!semester) e.semester = "Semester is required.";
 
+    setErrors((prev) => ({
+      ...prev,
+      college: e.college,
+      course: e.course,
+      semester: e.semester,
+    }));
+    return Object.keys(e).length === 0;
+  };
+
+  const validateStep3 = () => {
+    const e: Errors = {};
     const trimmedPaperName = paperName.trim();
     if (!trimmedPaperName) {
-      e.paperName = "Paper name is required.";
+      e.paperName = "Subject / paper name is required.";
     } else if (trimmedPaperName.length < 2) {
       e.paperName = "At least 2 characters required.";
     } else if (trimmedPaperName.length > 150) {
       e.paperName = "Max 150 characters allowed.";
     }
 
-    const trimmedCode = paperCode.trim();
-    if (trimmedCode.length > 50) {
-      e.paperCode = "Max 50 characters allowed.";
-    }
-
-    setErrors((prev) => ({ ...prev, ...e }));
-    return Object.keys(e).length === 0;
-  };
-
-  const validateStep3 = () => {
-    const e: Errors = {};
-    const trimmedTitle = title.trim();
-    if (!trimmedTitle) {
-      e.title = "Question paper title is required.";
-    } else if (trimmedTitle.length < 3) {
-      e.title = "At least 3 characters required.";
-    }
-
-    const trimmedName = uploadedByName.trim();
-    if (!trimmedName) {
-      e.uploadedByName = "Your name is required.";
-    } else if (trimmedName.length < 2) {
-      e.uploadedByName = "At least 2 characters required.";
-    } else if (trimmedName.length > 100) {
-      e.uploadedByName = "Max 100 characters allowed.";
-    }
-
-    if (!year) e.year = "Exam year is required.";
+    if (!year) e.year = "Year is required.";
     if (!examType) e.examType = "Exam type is required.";
 
-    if (duplicateWarning.exists) {
-      e.duplicate = "A question paper for this subject, year, and exam type already exists.";
-    }
-
-    setErrors((prev) => ({ ...prev, ...e }));
+    setErrors((prev) => ({
+      ...prev,
+      paperName: e.paperName,
+      year: e.year,
+      examType: e.examType,
+    }));
     return Object.keys(e).length === 0;
   };
 
@@ -656,37 +596,18 @@ export default function Upload() {
   const handleContinueStep1 = () => {
     if (!canContinueStep1) return;
     if (validateStep1()) {
-      setErrors((prev) => ({ ...prev, files: undefined }));
       setCurrentStep(2);
     }
   };
 
   const handleContinueStep2 = () => {
     if (validateStep2()) {
-      setErrors((prev) => ({
-        ...prev,
-        college: undefined,
-        courseType: undefined,
-        subjectType: undefined,
-        course: undefined,
-        semester: undefined,
-        paperName: undefined,
-        paperCode: undefined,
-      }));
       setCurrentStep(3);
     }
   };
 
   const handleContinueStep3 = () => {
     if (validateStep3()) {
-      setErrors((prev) => ({
-        ...prev,
-        title: undefined,
-        uploadedByName: undefined,
-        year: undefined,
-        examType: undefined,
-        duplicate: undefined,
-      }));
       setCurrentStep(4);
     }
   };
@@ -697,17 +618,14 @@ export default function Upload() {
       setCurrentStep(targetStep);
       return;
     }
-    // Jumping forward requires validating earlier steps
     if (currentStep === 1 && (!canContinueStep1 || !validateStep1())) return;
     if (currentStep === 2 && !validateStep2()) return;
     if (currentStep === 3 && !validateStep3()) return;
     setCurrentStep(targetStep);
   };
 
-  // Final Submission Pipeline
-  const handleFinalSubmit = async (ev?: FormEvent) => {
-    if (ev) ev.preventDefault();
-
+  // Final Submit Handler
+  const handleFinalSubmit = async () => {
     if (!validateStep1() || !validateStep2() || !validateStep3()) {
       return;
     }
@@ -717,22 +635,7 @@ export default function Upload() {
     if (!turnstileToken) {
       setNormalizedError(
         normalizeError(
-          new Error("Please complete the security check before submitting the question paper."),
-          "upload"
-        )
-      );
-      setStatus("error");
-      return;
-    }
-
-    const errorPage = managedPages.find((p) => p.status === "error");
-    if (errorPage) {
-      setNormalizedError(
-        normalizeError(
-          new Error(
-            errorPage.errorMessage ||
-              "Unsupported file or image processing issue. Please upload a JPG, PNG, or WebP image."
-          ),
+          new Error("Please complete the security check before submitting."),
           "upload"
         )
       );
@@ -743,77 +646,24 @@ export default function Upload() {
     setStatus("submitting");
     setSubmitProgressText("Verifying security check...");
 
-    // Server-side Turnstile verification
-    const isLocalhost =
-      typeof window !== "undefined" &&
-      (window.location.hostname === "localhost" ||
-        window.location.hostname === "127.0.0.1");
-
-    if (turnstileToken && turnstileToken !== "local-dev-verified" && !isLocalhost) {
-      const verifyRes = await verifyTurnstileToken(turnstileToken, "upload");
-      if (!verifyRes.success) {
-        setNormalizedError(
-          normalizeError(
-            new Error(
-              verifyRes.error ||
-                "Security verification failed. Please complete the verification check again."
-            ),
-            "upload"
-          )
-        );
-        setStatus("error");
-        setTurnstileToken("");
-        return;
-      }
-    }
-
-    // Check if any pages are still being inspected, converted, or uploaded to R2
-    const hasPending = managedPages.some(
-      (p) => p.status === "inspecting" || p.status === "converting" || p.status === "uploading"
-    );
-
-    if (hasPending) {
-      setSubmitProgressText("Optimizing pages and uploading to Cloudflare R2...");
-      try {
-        const promises = managedPages.map((p) => promisesRef.current.get(p.id) || Promise.resolve(p));
-        await Promise.all(promises);
-      } catch (waitErr: any) {
-        setNormalizedError(normalizeError(waitErr, "upload"));
-        setStatus("error");
-        return;
-      }
-    }
-
-    // Re-check after awaiting: All pages must be READY
-    const postErrorPage = managedPages.find((p) => p.status === "error");
-    if (postErrorPage) {
-      setNormalizedError(
-        normalizeError(
-          new Error("A page image failed to upload to storage. Please retry or re-select the image."),
-          "upload"
-        )
-      );
-      setStatus("error");
-      return;
-    }
-
-    const unreadyPage = managedPages.find((p) => p.status !== "ready" || !p.storageKey);
-    if (unreadyPage) {
+    const verifyRes = await verifyTurnstileToken(turnstileToken, "upload");
+    if (!verifyRes.success) {
       setNormalizedError(
         normalizeError(
           new Error(
-            "Some pages have not completed uploading to Cloudflare R2. Please wait a moment and try again."
+            verifyRes.error ||
+              "Security verification failed. Please complete the verification check again."
           ),
           "upload"
         )
       );
       setStatus("error");
+      setTurnstileToken("");
       return;
     }
 
     setSubmitProgressText("Archiving question paper to repository...");
 
-    // All pages are verified READY in Cloudflare R2! Finalize question paper
     try {
       const readyPages = managedPages.map((p, idx) => ({
         storageKey: p.storageKey!,
@@ -841,10 +691,6 @@ export default function Upload() {
         files: managedPages.map((p) => p.file),
         paperSessionId,
         readyPages,
-        newPaperShortTag:
-          !confirmedPaper && paperShortTag.trim()
-            ? paperShortTag.trim().replace(/^#/, "")
-            : undefined,
       });
 
       setCreatedPaperId(res.id);
@@ -860,29 +706,12 @@ export default function Upload() {
     }
   };
 
-  // Helper metadata lookups for Step 4 Review
-  const selectedCollegeObj = useMemo(() => {
-    return (collegesQuery.data ?? []).find((c) => c.id === collegeId);
-  }, [collegesQuery.data, collegeId]);
-
-  const selectedCourseTypeObj = useMemo(() => {
-    return (degreeTypesQuery.data ?? []).find((ct) => ct.id === courseType);
-  }, [degreeTypesQuery.data, courseType]);
-
-  const selectedSubjectTypeObj = useMemo(() => {
-    return (streamsQuery.data ?? []).find((st) => st.id === subjectType);
-  }, [streamsQuery.data, subjectType]);
-
-  const selectedCourseObj = useMemo(() => {
-    return (coursesQuery.data ?? []).find((c) => c.slug === course || c.id === course);
-  }, [coursesQuery.data, course]);
-
-  // Progress bar steps definition
+  // Progress bar steps definition with enhanced titles & subtitles
   const wizardSteps = [
-    { number: 1, title: "Paper Files", shortTitle: "Files" },
-    { number: 2, title: "Academic Course", shortTitle: "Course" },
-    { number: 3, title: "Paper Details", shortTitle: "Details" },
-    { number: 4, title: "Review & Submit", shortTitle: "Review" },
+    { number: 1, title: "Upload Pages", subtitle: "Scans & Photos", shortTitle: "Pages" },
+    { number: 2, title: "Classification", subtitle: "Course & Stream", shortTitle: "Academic" },
+    { number: 3, title: "Paper Details", subtitle: "Subject & Year", shortTitle: "Details" },
+    { number: 4, title: "Review & Archive", subtitle: "Verify Ticket", shortTitle: "Review" },
   ];
 
   // Success view: Direct live publication OR Pending moderation view
@@ -892,11 +721,11 @@ export default function Upload() {
     return (
       <Page>
         <Container className="max-w-xl py-12 sm:py-16 text-center">
-          <div className="rounded-2xl border border-[#D9DEE5] bg-white p-8 shadow-paper">
+          <div className="rounded-2xl border border-[#D9DEE5] bg-white p-6 sm:p-8 shadow-paper">
             {isLive ? (
               <>
-                <div className="mx-auto mb-4 grid h-14 w-14 place-items-center rounded-2xl bg-emerald-50 text-emerald-600 shadow-2xs">
-                  <CheckCircle2 className="h-8 w-8" />
+                <div className="mx-auto mb-4 flex items-center justify-center">
+                  <LordiconSuccess className="h-16 w-16" />
                 </div>
 
                 <div className="inline-flex items-center gap-2 rounded-md border border-emerald-200 bg-emerald-50/50 px-2.5 py-0.5 font-mono text-[11px] font-bold text-emerald-800 mb-3">
@@ -974,25 +803,20 @@ export default function Upload() {
                 onClick={() => {
                   setStatus("idle");
                   setCurrentStep(1);
-                  setManagedPages([]);
+                  handleClearAllPages();
                   setPaperSessionId(generateUuid());
                   setTurnstileToken("");
-                  setCollegeId("");
-                  setCourseType("");
-                  setSubjectType("");
                   setCourse("");
                   setSemester("");
                   setSemesterId("");
                   setPaperName("");
                   setPaperCode("");
-                  setPaperShortTag("");
-                  setSuggestedPaper(null);
                   setConfirmedPaper(null);
                   setTitle("");
                   setUserEditedTitle(false);
                   setUploadedByName("");
-                  setYear("");
-                  setExamType("");
+                  setYear("2026");
+                  setExamType("Regular");
                   setNote("");
                   setCreatedPaperId("");
                   setErrors({});
@@ -1012,52 +836,52 @@ export default function Upload() {
   return (
     <Page>
       {/* Editorial Header */}
-      <section className="border-b border-[#D9DEE5] bg-[#F7F7F4] py-8 sm:py-12 bg-archive-grid">
+      <section className="border-b border-[#D9DEE5] bg-[#F7F7F4] py-6 sm:py-10 bg-archive-grid">
         <Container className="max-w-7xl">
           {/* Breadcrumb Navigation & Back to Home */}
-          <div className="flex items-center justify-between gap-4 mb-6">
-            <nav className="flex items-center gap-2 text-xs font-mono font-semibold text-[#667085]" aria-label="Breadcrumb">
-              <Link to="/" className="inline-flex items-center gap-1.5 hover:text-[#2563EB] transition-colors">
-                <Home className="h-3.5 w-3.5" />
+          <div className="flex items-center justify-between gap-3 sm:gap-4 mb-4 sm:mb-6">
+            <nav className="flex items-center gap-1.5 sm:gap-2 text-[11px] sm:text-xs font-mono font-semibold text-[#667085] overflow-x-auto no-scrollbar" aria-label="Breadcrumb">
+              <Link to="/" className="inline-flex items-center gap-1 hover:text-[#2563EB] transition-colors shrink-0">
+                <Home className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
                 <span>HOME</span>
               </Link>
               <span>/</span>
-              <span className="text-[#081C2C] font-bold">UPLOAD QUESTION PAPER</span>
+              <span className="text-[#081C2C] font-bold shrink-0">UPLOAD QUESTION PAPER</span>
             </nav>
 
             <button
               type="button"
               onClick={() => navigate("/")}
-              className="group inline-flex items-center gap-1.5 rounded-lg border border-[#D9DEE5] bg-white px-3 py-1.5 font-mono text-xs font-bold text-[#081C2C] shadow-2xs hover:bg-[#F1F3F5] hover:text-[#2563EB] transition-all cursor-pointer"
+              className="group inline-flex items-center gap-1 sm:gap-1.5 rounded-lg border border-[#D9DEE5] bg-white px-2.5 py-1 sm:px-3 sm:py-1.5 font-mono text-[11px] sm:text-xs font-bold text-[#081C2C] shadow-2xs hover:bg-[#F1F3F5] hover:text-[#2563EB] transition-all cursor-pointer min-h-[34px] sm:min-h-0 shrink-0"
               title="Go back to Home"
             >
-              <ArrowLeft className="h-3.5 w-3.5 transition-transform group-hover:-translate-x-0.5" />
+              <ArrowLeft className="h-3 w-3 sm:h-3.5 sm:w-3.5 transition-transform group-hover:-translate-x-0.5" />
               <span>BACK TO HOME</span>
             </button>
           </div>
 
           <div className="max-w-3xl">
-            <div className="inline-flex items-center gap-2 rounded-xl border border-[#D9DEE5] bg-white px-3 py-1 font-mono text-xs font-bold text-[#081C2C] shadow-2xs mb-3">
-              <BrandLogo variant="symbol" className="h-4 w-4 object-contain" />
+            <div className="inline-flex items-center gap-1.5 sm:gap-2 rounded-xl border border-[#D9DEE5] bg-white px-2.5 py-0.5 sm:px-3 sm:py-1 font-mono text-[11px] sm:text-xs font-bold text-[#081C2C] shadow-2xs mb-2.5 sm:mb-3">
+              <BrandLogo variant="symbol" className="h-3.5 w-3.5 sm:h-4 sm:w-4 object-contain" />
               <span>QUESTION ARCHIVE</span>
               <span className="text-[#CBD5E1]">|</span>
               <span className="text-[#667085]">COMMUNITY UPLOAD</span>
             </div>
 
-            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-[#081C2C]">
+            <h1 className="text-2xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-[#081C2C] leading-tight">
               Upload a Question Paper
             </h1>
-            <p className="mt-2 text-base text-[#4B5563] sm:text-lg leading-relaxed">
-              Upload clear previous-year question papers for your college. Papers publish to the archive for all students to discover and download.
+            <p className="mt-1.5 sm:mt-2 text-xs text-[#4B5563] sm:text-base leading-relaxed">
+              Upload clear previous-year question papers for MPC Autonomous College. Four guided steps to archive your paper accurately.
             </p>
           </div>
         </Container>
       </section>
 
-      <Container className="max-w-4xl py-8 sm:py-12 pb-28 sm:pb-16">
+      <Container className="max-w-4xl py-5 sm:py-10 pb-24 sm:pb-16">
         {settings.maintenanceMode && (
-          <div className="mb-8 rounded-2xl border border-amber-300 bg-amber-50 p-5 text-xs text-amber-950 flex items-start gap-3.5 shadow-xs">
-            <AlertTriangle className="h-5 w-5 text-amber-600 shrink-0 mt-0.5" />
+          <div className="mb-5 rounded-xl border border-amber-300 bg-amber-50 p-4 text-xs text-amber-950 flex items-start gap-3 shadow-xs">
+            <AlertTriangle className="h-4 w-4 text-amber-600 shrink-0 mt-0.5" />
             <div className="space-y-1">
               <h3 className="font-bold uppercase tracking-wider text-amber-950 font-mono text-xs">
                 Uploads Paused During Scheduled Maintenance
@@ -1065,101 +889,162 @@ export default function Upload() {
               <p className="text-amber-900 leading-relaxed text-xs">
                 {settings.maintenanceMessage}
               </p>
-              <p className="text-[11px] text-amber-800 font-medium">
-                You can still browse, search, and download existing question papers in the archive while maintenance is underway.
-              </p>
             </div>
           </div>
         )}
 
+        {normalizedError && (
+          <div className="mb-5">
+            <HumanErrorAlert error={normalizedError} />
+          </div>
+        )}
+
         {/* LOCKED WIZARD SHELL (STRICT ZERO-LAYOUT-SHIFT APP FRAME) */}
-        <div className="w-full rounded-3xl border border-[#D9DEE5] bg-white shadow-paper overflow-hidden flex flex-col">
-          {/* 1. LOCKED WIZARD HEADER & PROGRESS STEPPER */}
-          <header className="border-b border-[#D9DEE5] bg-[#F7F7F4] p-5 sm:p-6 shrink-0 relative">
-            <div className="flex items-center justify-between gap-4 mb-4">
-              <div className="inline-flex items-center gap-2 font-mono text-[11px] font-bold text-[#081C2C]">
-                <span className="text-[#2563EB]">●</span>
+        <div className="w-full rounded-2xl sm:rounded-3xl border border-[#D9DEE5] bg-white shadow-paper overflow-hidden flex flex-col">
+          {/* 1. PROGRESS STEPPER HEADER */}
+          <header className="border-b border-[#D9DEE5] bg-[#F7F7F4] p-4 sm:p-6 shrink-0 relative">
+            <div className="flex items-center justify-between gap-3 sm:gap-4 mb-4 sm:mb-5">
+              <div className="inline-flex items-center gap-2 font-mono text-[11px] sm:text-xs font-bold text-[#081C2C]">
+                <span className="relative flex h-2.5 w-2.5">
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75" />
+                  <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-[#2563EB]" />
+                </span>
                 <span>MPC QUESTIONS ARCHIVE</span>
                 <span className="text-[#CBD5E1]">|</span>
-                <span className="text-[#667085]">INGESTION PIPELINE</span>
+                <span className="text-[#667085] hidden xs:inline">INGESTION PIPELINE</span>
               </div>
-              <div className="font-mono text-xs font-bold text-[#2563EB] bg-blue-50 border border-blue-200 px-2.5 py-1 rounded-md">
-                STEP {currentStep} OF 4
+              <div className="inline-flex items-center gap-1.5 font-mono text-[11px] sm:text-xs font-bold text-[#2563EB] bg-blue-50 border border-blue-200/90 px-3 py-1 rounded-full shadow-2xs">
+                <span>STAGE {currentStep} OF 4</span>
               </div>
             </div>
 
             {/* Desktop & Tablet Stepper */}
-            <nav aria-label="Upload progress" className="relative">
-              {/* Connecting progress track */}
-              <div className="absolute top-[18px] left-6 right-6 h-1 bg-[#E2E8F0] -z-0">
+            <nav aria-label="Upload progress" className="hidden sm:block relative">
+              {/* Connecting Track between Column Centers (12.5% to 87.5%) */}
+              <div className="absolute top-[20px] left-[12.5%] right-[12.5%] h-1 bg-[#E2E8F0] rounded-full z-0">
                 <div
-                  className="h-full bg-gradient-to-r from-blue-600 via-[#2563EB] to-indigo-600 transition-all duration-300 rounded-full"
+                  className="h-full bg-gradient-to-r from-blue-600 via-[#2563EB] to-indigo-600 transition-all duration-300 rounded-full shadow-xs"
                   style={{
                     width:
                       currentStep === 1
                         ? "0%"
                         : currentStep === 2
-                        ? "33.3%"
+                        ? "33.33%"
                         : currentStep === 3
-                        ? "66.6%"
+                        ? "66.66%"
                         : "100%",
                   }}
                 />
               </div>
 
-              <ol className="relative z-10 flex items-center justify-between">
+              {/* 4 Evenly Balanced Columns */}
+              <ol className="relative z-10 grid grid-cols-4">
                 {wizardSteps.map((s) => {
                   const isCurrent = currentStep === s.number;
                   const isCompleted = currentStep > s.number;
                   const canClick = s.number < currentStep;
 
                   return (
-                    <li key={s.number} className="flex-1 flex justify-center first:justify-start last:justify-end">
+                    <li key={s.number} className="flex flex-col items-center">
                       <button
                         type="button"
                         disabled={!canClick}
                         onClick={() => handleGoToStep(s.number as 1 | 2 | 3 | 4)}
                         className={cn(
-                          "group flex flex-col items-center gap-1.5 transition-all text-center",
+                          "group flex flex-col items-center gap-2 transition-all text-center w-full max-w-[170px]",
                           canClick ? "cursor-pointer" : "cursor-default"
                         )}
                       >
+                        {/* Stepper Node Circle */}
                         <div
                           className={cn(
-                            "grid h-9 w-9 place-items-center rounded-xl font-mono text-xs font-bold transition-all duration-200 border",
+                            "grid h-10 w-10 place-items-center rounded-2xl font-mono text-xs font-bold transition-all duration-200 border-2",
                             isCompleted
-                              ? "bg-[#081C2C] text-white border-[#081C2C] shadow-xs"
+                              ? "bg-[#081C2C] text-white border-[#081C2C] shadow-sm group-hover:scale-105"
                               : isCurrent
-                              ? "bg-[#2563EB] text-white border-blue-600 ring-4 ring-blue-500/20 shadow-md scale-105"
+                              ? "bg-[#2563EB] text-white border-blue-600 ring-4 ring-blue-500/20 shadow-paper scale-110"
                               : "bg-white text-[#667085] border-[#D9DEE5]"
                           )}
                         >
-                          {isCompleted ? <Check className="h-4 w-4" /> : <span>{s.number}</span>}
-                        </div>
-                        <span
-                          className={cn(
-                            "font-mono text-[11px] font-bold uppercase tracking-wider hidden sm:inline whitespace-nowrap",
-                            isCurrent
-                              ? "text-[#2563EB]"
-                              : isCompleted
-                              ? "text-[#081C2C]"
-                              : "text-[#94A3B8]"
+                          {isCompleted ? (
+                            <Check className="h-4.5 w-4.5 stroke-[2.5] text-emerald-400" />
+                          ) : (
+                            <span>{s.number}</span>
                           )}
-                        >
-                          {s.title}
-                        </span>
+                        </div>
+
+                        {/* Node Label & Subtitle */}
+                        <div className="flex flex-col items-center">
+                          <span
+                            className={cn(
+                              "font-sans text-xs font-bold tracking-tight transition-colors whitespace-nowrap",
+                              isCurrent
+                                ? "text-[#081C2C] font-extrabold"
+                                : isCompleted
+                                ? "text-[#081C2C]"
+                                : "text-[#94A3B8]"
+                            )}
+                          >
+                            {s.title}
+                          </span>
+                          <span
+                            className={cn(
+                              "font-mono text-[10px] uppercase tracking-wider",
+                              isCurrent
+                                ? "text-[#2563EB] font-bold"
+                                : isCompleted
+                                ? "text-emerald-700 font-semibold"
+                                : "text-[#94A3B8]"
+                            )}
+                          >
+                            {isCompleted ? "Completed" : s.subtitle}
+                          </span>
+                        </div>
                       </button>
                     </li>
                   );
                 })}
               </ol>
             </nav>
+
+            {/* Mobile-Optimized Stepper Bar (< 640px) */}
+            <div className="sm:hidden space-y-2">
+              <div className="flex items-center justify-between text-xs">
+                <span className="font-bold text-[#081C2C]">
+                  {wizardSteps[currentStep - 1].title}
+                </span>
+                <span className="font-mono text-[11px] font-bold text-[#2563EB]">
+                  {wizardSteps[currentStep - 1].subtitle}
+                </span>
+              </div>
+              <div className="grid grid-cols-4 gap-1.5">
+                {wizardSteps.map((s) => {
+                  const isCurrent = currentStep === s.number;
+                  const isCompleted = currentStep > s.number;
+
+                  return (
+                    <div
+                      key={s.number}
+                      className={cn(
+                        "h-1.5 rounded-full transition-all duration-300",
+                        isCurrent
+                          ? "bg-[#2563EB] shadow-xs"
+                          : isCompleted
+                          ? "bg-[#081C2C]"
+                          : "bg-slate-200"
+                      )}
+                    />
+                  );
+                })}
+              </div>
+            </div>
           </header>
 
-          {/* 2. LOCKED WORKSPACE VIEWPORT (Height locked: exactly 540px on Desktop, smooth internal scroll) */}
-          <main className="h-[520px] sm:h-[540px] overflow-y-auto px-5 py-5 sm:px-8 sm:py-6 relative scrollbar-thin bg-white">
+          {/* 2. RESPONSIVE WORKSPACE VIEWPORT */}
+          <main className="min-h-[440px] px-4 py-5 sm:px-8 sm:py-6 relative bg-white">
             <AnimatePresence mode="wait">
-              {/* SEGMENT 1: UPLOAD QUESTION PAPER */}
+              
+              {/* SEGMENT 1: UPLOAD QUESTION PAPER PAGES */}
               {currentStep === 1 && (
                 <motion.div
                   key="step-1"
@@ -1175,15 +1060,14 @@ export default function Upload() {
                         SEGMENT 1 OF 4
                       </span>
                       <h2 className="text-base sm:text-lg font-extrabold text-[#081C2C] tracking-tight">
-                        Upload Question Paper Pages
+                        Attach Question Paper Pages
                       </h2>
                     </div>
-                    <span className="font-mono text-xs text-[#667085] bg-[#F7F7F4] border border-[#D9DEE5] px-2.5 py-1 rounded-lg">
-                      JPG, PNG, WEBP
+                    <span className="font-mono text-xs text-[#2563EB] font-bold bg-blue-50 border border-blue-200 px-2.5 py-1 rounded-lg">
+                      {managedPages.length} {managedPages.length === 1 ? "Page" : "Pages"}
                     </span>
                   </div>
 
-                  {/* Upgraded In-Place Morphing Dropzone (Exact 260px Height) */}
                   <UploadDropzone
                     pages={managedPages}
                     onAddFiles={handleAddFiles}
@@ -1193,28 +1077,57 @@ export default function Upload() {
                     onPreviewPage={(idx) => setActiveInspectIndex(idx)}
                     onClearAll={handleClearAllPages}
                     error={errors.files}
-                    isProcessing={status === "submitting"}
+                    isProcessing={isStep1UploadingOrConverting}
                   />
 
-                  {/* Reserved Fixed-Height Turnstile Slot (Exact 72px) */}
-                  <div className="h-[72px] w-full rounded-2xl border border-[#D9DEE5] bg-[#F7F7F4]/60 flex items-center justify-center p-2 overflow-hidden">
-                    {isStep1Verified ? (
-                      <div className="flex items-center justify-center gap-2 text-xs font-semibold text-emerald-800">
-                        <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
-                        <span>Security Check Verified (Cloudflare Turnstile)</span>
+                  {/* Security Verification & Guidelines */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+                    <div className="rounded-2xl border border-[#D9DEE5] bg-[#F7F7F4] p-4 flex flex-col justify-between">
+                      <div>
+                        <div className="flex items-center gap-2 font-mono text-[11px] font-bold text-[#081C2C] uppercase tracking-wider mb-1">
+                          <LordiconShield className="h-5 w-5" />
+                          <span>Human Security Verification</span>
+                        </div>
+                        <p className="text-[11px] text-[#667085] leading-relaxed mb-3">
+                          Verify human submission to protect the community archive from automated bots.
+                        </p>
                       </div>
-                    ) : (
-                      <TurnstileWidget
-                        action="upload"
-                        onSuccess={handleTurnstileSuccess}
-                        onExpire={handleTurnstileExpire}
-                      />
-                    )}
+
+                      <div className="flex justify-center w-full py-1">
+                        <TurnstileWidget
+                          onSuccess={handleTurnstileSuccess}
+                          onExpire={handleTurnstileExpire}
+                        />
+                      </div>
+                    </div>
+
+                    <div className="rounded-2xl border border-[#D9DEE5] bg-[#F7F7F4] p-4 text-xs flex flex-col justify-between">
+                      <div>
+                        <div className="font-mono text-[11px] font-bold text-[#081C2C] uppercase tracking-wider flex items-center gap-2 mb-2.5">
+                          <LordiconGuidelines className="h-5 w-5" />
+                          <span>Quality Guidelines</span>
+                        </div>
+                        <ul className="space-y-2 text-[11px] text-[#4B5563] leading-relaxed">
+                          <li className="flex items-start gap-2">
+                            <span className="shrink-0 flex h-4 w-4 items-center justify-center rounded-full bg-blue-100 font-mono text-[9px] font-bold text-blue-700">1</span>
+                            <span>Capture pages in natural lighting with flat, clear printed text.</span>
+                          </li>
+                          <li className="flex items-start gap-2">
+                            <span className="shrink-0 flex h-4 w-4 items-center justify-center rounded-full bg-blue-100 font-mono text-[9px] font-bold text-blue-700">2</span>
+                            <span>Ensure questions, marks, and formulas are fully legible.</span>
+                          </li>
+                          <li className="flex items-start gap-2">
+                            <span className="shrink-0 flex h-4 w-4 items-center justify-center rounded-full bg-blue-100 font-mono text-[9px] font-bold text-blue-700">3</span>
+                            <span>Multi-page papers can be reordered using arrow handles.</span>
+                          </li>
+                        </ul>
+                      </div>
+                    </div>
                   </div>
                 </motion.div>
               )}
 
-              {/* SEGMENT 2: ACADEMIC & COURSE CLASSIFICATION */}
+              {/* SEGMENT 2: ACADEMIC CLASSIFICATION */}
               {currentStep === 2 && (
                 <motion.div
                   key="step-2"
@@ -1225,240 +1138,114 @@ export default function Upload() {
                   className="space-y-4"
                 >
                   <div className="flex items-center justify-between border-b border-[#D9DEE5] pb-3 mb-2">
-                    <div>
-                      <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#2563EB]">
-                        SEGMENT 2 OF 4
-                      </span>
-                      <h2 className="text-base sm:text-lg font-extrabold text-[#081C2C] tracking-tight">
-                        Academic &amp; Course Classification
-                      </h2>
+                    <div className="flex items-center gap-2.5">
+                      <LordiconAcademic className="h-7 w-7 shrink-0 hidden sm:block" />
+                      <div>
+                        <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#2563EB]">
+                          SEGMENT 2 OF 4
+                        </span>
+                        <h2 className="text-base sm:text-lg font-extrabold text-[#081C2C] tracking-tight">
+                          Academic Classification
+                        </h2>
+                      </div>
                     </div>
                     <span className="font-mono text-xs text-[#2563EB] font-bold bg-blue-50 border border-blue-200 px-2.5 py-1 rounded-lg">
-                      Syllabus Filter
+                      Auto-Linked Scheme
                     </span>
                   </div>
 
-                  {/* Strict 2-Column CSS Grid with Pre-Reserved Header Rows */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-5 gap-y-3.5">
-                    {/* 1. College */}
-                    <div className="flex flex-col">
-                      <div className="h-5 flex items-center justify-between mb-1.5">
-                        <label className="block text-xs font-mono font-bold uppercase tracking-wider text-[#081C2C]">
-                          1. College *
-                        </label>
-                        <div className="h-5 flex items-center justify-end shrink-0 pl-2">
-                          {errors.college ? (
-                            <span className="inline-flex items-center gap-1 font-mono text-[10px] font-bold text-red-600 bg-red-50 border border-red-200 px-1.5 py-0.5 rounded animate-fadeIn">
-                              <AlertCircle className="h-3 w-3" />
-                              <span className="truncate max-w-[140px]">{errors.college}</span>
-                            </span>
-                          ) : (
-                            <span className="font-mono text-[10px] text-[#98A2B3]">Required</span>
-                          )}
-                        </div>
-                      </div>
+                  <div className="space-y-4">
+                    {/* College */}
+                    <div>
+                      <label className="block text-xs font-mono font-bold uppercase tracking-wider text-[#081C2C] mb-1.5">
+                        College / Institution *
+                      </label>
                       <SelectDropdown
-                        label=""
+                        label="College"
+                        placeholder="Select college..."
                         value={collegeId}
                         options={collegeOptions}
                         onChange={handleCollegeChange}
-                        searchable
+                        icon={<Building2 className="h-4 w-4 text-[#667085]" />}
                       />
+                      {errors.college && (
+                        <span className="mt-1 text-xs font-semibold text-red-600 font-mono block">
+                          {errors.college}
+                        </span>
+                      )}
                     </div>
 
-                    {/* 2. Degree Type */}
-                    <div className="flex flex-col">
-                      <div className="h-5 flex items-center justify-between mb-1.5">
-                        <label className="block text-xs font-mono font-bold uppercase tracking-wider text-[#081C2C]">
-                          2. Degree Type *
-                        </label>
-                        <div className="h-5 flex items-center justify-end shrink-0 pl-2">
-                          {errors.courseType ? (
-                            <span className="inline-flex items-center gap-1 font-mono text-[10px] font-bold text-red-600 bg-red-50 border border-red-200 px-1.5 py-0.5 rounded animate-fadeIn">
-                              <AlertCircle className="h-3 w-3" />
-                              <span className="truncate max-w-[140px]">{errors.courseType}</span>
-                            </span>
-                          ) : (
-                            <span className="font-mono text-[10px] text-[#98A2B3]">Required</span>
-                          )}
-                        </div>
-                      </div>
+                    {/* Course / Programme Searchable Dropdown */}
+                    <div>
+                      <label className="block text-xs font-mono font-bold uppercase tracking-wider text-[#081C2C] mb-1.5">
+                        Course / Programme *
+                      </label>
                       <SelectDropdown
-                        label=""
-                        value={courseType}
-                        options={courseTypeOptions}
-                        onChange={handleCourseTypeChange}
-                        disabled={!collegeId}
-                      />
-                    </div>
-
-                    {/* 3. Stream / Category */}
-                    <div className="flex flex-col">
-                      <div className="h-5 flex items-center justify-between mb-1.5">
-                        <label className="block text-xs font-mono font-bold uppercase tracking-wider text-[#081C2C]">
-                          3. Stream / Category *
-                        </label>
-                        <div className="h-5 flex items-center justify-end shrink-0 pl-2">
-                          {errors.subjectType ? (
-                            <span className="inline-flex items-center gap-1 font-mono text-[10px] font-bold text-red-600 bg-red-50 border border-red-200 px-1.5 py-0.5 rounded animate-fadeIn">
-                              <AlertCircle className="h-3 w-3" />
-                              <span className="truncate max-w-[140px]">{errors.subjectType}</span>
-                            </span>
-                          ) : (
-                            <span className="font-mono text-[10px] text-[#98A2B3]">Required</span>
-                          )}
-                        </div>
-                      </div>
-                      <SelectDropdown
-                        label=""
-                        value={subjectType}
-                        options={subjectTypeOptions}
-                        onChange={handleSubjectTypeChange}
-                        disabled={!collegeId || !courseType}
-                      />
-                    </div>
-
-                    {/* 4. Course / Programme */}
-                    <div className="flex flex-col">
-                      <div className="h-5 flex items-center justify-between mb-1.5">
-                        <label className="block text-xs font-mono font-bold uppercase tracking-wider text-[#081C2C]">
-                          4. Course Programme *
-                        </label>
-                        <div className="h-5 flex items-center justify-end shrink-0 pl-2">
-                          {errors.course ? (
-                            <span className="inline-flex items-center gap-1 font-mono text-[10px] font-bold text-red-600 bg-red-50 border border-red-200 px-1.5 py-0.5 rounded animate-fadeIn">
-                              <AlertCircle className="h-3 w-3" />
-                              <span className="truncate max-w-[140px]">{errors.course}</span>
-                            </span>
-                          ) : (
-                            <span className="font-mono text-[10px] text-[#98A2B3]">Required</span>
-                          )}
-                        </div>
-                      </div>
-                      <SelectDropdown
-                        label=""
+                        label="Course / Programme"
+                        placeholder="Search or select course (e.g. MCA, BCA, Physics, Zoology)..."
                         value={course}
                         options={courseOptions}
                         onChange={handleCourseChange}
-                        searchable
-                        disabled={!collegeId}
+                        searchable={true}
+                        clearable={true}
+                        icon={<GraduationCap className="h-4 w-4 text-[#667085]" />}
                       />
-                    </div>
+                      {errors.course && (
+                        <span className="mt-1 text-xs font-semibold text-red-600 font-mono block">
+                          {errors.course}
+                        </span>
+                      )}
 
-                    {/* 5. Semester * with 100% Clickable Tactile Chips (Span 2) */}
-                    <div className="sm:col-span-2 flex flex-col">
-                      <div className="h-5 flex items-center justify-between mb-1.5">
-                        <label className="block text-xs font-mono font-bold uppercase tracking-wider text-[#081C2C]">
-                          5. Semester (Term) *
-                        </label>
-                        <div className="h-5 flex items-center justify-end shrink-0 pl-2">
-                          {errors.semester ? (
-                            <span className="inline-flex items-center gap-1 font-mono text-[10px] font-bold text-red-600 bg-red-50 border border-red-200 px-1.5 py-0.5 rounded animate-fadeIn">
-                              <AlertCircle className="h-3 w-3" />
-                              <span className="truncate max-w-[140px]">{errors.semester}</span>
+                      {/* Auto-associated Degree Type, Stream, & Duration Badges */}
+                      {selectedCourseObj && (
+                        <div className="mt-2.5 flex flex-wrap items-center gap-2 font-mono text-xs">
+                          {selectedCourseObj.courseType?.name && (
+                            <span className="inline-flex items-center gap-1 rounded-md bg-blue-50 border border-blue-200 px-2.5 py-1 text-blue-700 font-bold">
+                              <GraduationCap className="h-3.5 w-3.5 text-blue-600" />
+                              <span>Degree: {selectedCourseObj.courseType.name}</span>
                             </span>
-                          ) : semester ? (
-                            <span className="font-mono text-[10px] font-bold text-[#2563EB]">
-                              Semester {semester} Selected
-                            </span>
-                          ) : (
-                            <span className="font-mono text-[10px] text-[#98A2B3]">Tap a semester pill</span>
                           )}
-                        </div>
-                      </div>
-
-                      {/* Tactile 8-Pill Matrix (100% Full-Surface Clickable) */}
-                      <div className="grid grid-cols-4 sm:grid-cols-8 gap-1.5">
-                        {Array.from({ length: 8 }, (_, i) => i + 1).map((semNum) => {
-                          const valStr = String(semNum);
-                          const isSelected = semester === valStr;
-                          return (
-                            <button
-                              key={semNum}
-                              type="button"
-                              onClick={() => {
-                                setSemester(valStr);
-                                const sObj = (semestersQuery.data ?? []).find(
-                                  (item) => item.semesterNumber === semNum
-                                );
-                                setSemesterId(sObj?.id || "");
-                                if (errors.semester) {
-                                  setErrors((prev) => ({ ...prev, semester: undefined }));
-                                }
-                              }}
-                              className={cn(
-                                "h-10 w-full rounded-xl border font-mono text-xs font-bold transition-all cursor-pointer flex items-center justify-center select-none",
-                                isSelected
-                                  ? "bg-[#2563EB] text-white border-blue-600 shadow-xs ring-2 ring-blue-500/20"
-                                  : "bg-[#F7F7F4] hover:bg-white text-[#081C2C] border-[#D9DEE5] hover:border-[#2563EB]"
-                              )}
-                            >
-                              Sem {semNum}
-                            </button>
-                          );
-                        })}
-                      </div>
-                    </div>
-
-                    {/* 6. Paper / Subject Name */}
-                    <div className="flex flex-col">
-                      <div className="h-5 flex items-center justify-between mb-1.5">
-                        <label className="block text-xs font-mono font-bold uppercase tracking-wider text-[#081C2C]">
-                          6. Subject Name *
-                        </label>
-                        <div className="h-5 flex items-center justify-end shrink-0 pl-2">
-                          {errors.paperName ? (
-                            <span className="inline-flex items-center gap-1 font-mono text-[10px] font-bold text-red-600 bg-red-50 border border-red-200 px-1.5 py-0.5 rounded animate-fadeIn">
-                              <AlertCircle className="h-3 w-3" />
-                              <span className="truncate max-w-[140px]">{errors.paperName}</span>
+                          {selectedCourseObj.subjectType?.name && (
+                            <span className="inline-flex items-center gap-1 rounded-md bg-emerald-50 border border-emerald-200 px-2.5 py-1 text-emerald-700 font-bold">
+                              <Layers className="h-3.5 w-3.5 text-emerald-600" />
+                              <span>Stream: {selectedCourseObj.subjectType.name}</span>
                             </span>
-                          ) : (
-                            <span className="font-mono text-[10px] text-[#98A2B3]">Required</span>
                           )}
+                          <span className="inline-flex items-center gap-1 rounded-md bg-slate-100 border border-slate-200 px-2.5 py-1 text-slate-700 font-bold">
+                            <span>{selectedCourseObj.durationSemesters || selectedCourseObj.semesters || 6} Semesters</span>
+                          </span>
                         </div>
-                      </div>
-                      <input
-                        type="text"
-                        value={paperName}
-                        onChange={(e) => {
-                          setPaperName(e.target.value);
-                          if (errors.paperName) {
-                            setErrors((prev) => ({ ...prev, paperName: undefined }));
-                          }
-                        }}
-                        placeholder="e.g. Operating Systems, Financial Accounting"
-                        className="h-11 w-full rounded-xl border border-[#D9DEE5] bg-[#F7F7F4] px-3.5 text-xs font-semibold text-[#081C2C] placeholder:text-[#98A2B3] focus:border-[#2563EB] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#2563EB] transition-colors"
-                      />
+                      )}
                     </div>
 
-                    {/* 7. Paper Code */}
-                    <div className="flex flex-col">
-                      <div className="h-5 flex items-center justify-between mb-1.5">
-                        <label className="block text-xs font-mono font-bold uppercase tracking-wider text-[#081C2C]">
-                          7. Paper Code (Optional)
-                        </label>
-                        <div className="h-5 flex items-center justify-end shrink-0 pl-2">
-                          <span className="font-mono text-[10px] text-[#98A2B3]">Optional</span>
-                        </div>
-                      </div>
-                      <input
-                        type="text"
-                        value={paperCode}
-                        onChange={(e) => {
-                          setPaperCode(e.target.value);
-                          if (errors.paperCode) {
-                            setErrors((prev) => ({ ...prev, paperCode: undefined }));
-                          }
+                    {/* Semester Selection (Dynamically Capped) */}
+                    <div>
+                      <label className="block text-xs font-mono font-bold uppercase tracking-wider text-[#081C2C] mb-1.5">
+                        Semester *
+                      </label>
+                      <SelectDropdown
+                        label="Semester"
+                        placeholder={course ? "Select semester..." : "Select course first..."}
+                        value={semester}
+                        options={semesterOptions}
+                        onChange={(val) => {
+                          setSemester(val);
+                          if (errors.semester) setErrors((prev) => ({ ...prev, semester: undefined }));
                         }}
-                        placeholder="e.g. CA-1.5, PHY-CC-101"
-                        className="h-11 w-full rounded-xl border border-[#D9DEE5] bg-[#F7F7F4] px-3.5 font-mono text-xs font-semibold text-[#081C2C] placeholder:text-[#98A2B3] focus:border-[#2563EB] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#2563EB] transition-colors"
+                        disabled={!course}
+                        icon={<Layers className="h-4 w-4 text-[#667085]" />}
                       />
+                      {errors.semester && (
+                        <span className="mt-1 text-xs font-semibold text-red-600 font-mono block">
+                          {errors.semester}
+                        </span>
+                      )}
                     </div>
                   </div>
                 </motion.div>
               )}
 
-              {/* SEGMENT 3: EXAMINATION & CONTRIBUTOR DETAILS */}
+              {/* SEGMENT 3: PAPER & EXAM DETAILS */}
               {currentStep === 3 && (
                 <motion.div
                   key="step-3"
@@ -1469,218 +1256,231 @@ export default function Upload() {
                   className="space-y-4"
                 >
                   <div className="flex items-center justify-between border-b border-[#D9DEE5] pb-3 mb-2">
-                    <div>
-                      <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#2563EB]">
-                        SEGMENT 3 OF 4
-                      </span>
-                      <h2 className="text-base sm:text-lg font-extrabold text-[#081C2C] tracking-tight">
-                        Examination &amp; Contributor Details
-                      </h2>
+                    <div className="flex items-center gap-2.5">
+                      <LordiconDetails className="h-7 w-7 shrink-0 hidden sm:block" />
+                      <div>
+                        <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#2563EB]">
+                          SEGMENT 3 OF 4
+                        </span>
+                        <h2 className="text-base sm:text-lg font-extrabold text-[#081C2C] tracking-tight">
+                          Paper &amp; Examination Details
+                        </h2>
+                      </div>
                     </div>
                     <span className="font-mono text-xs text-[#2563EB] font-bold bg-blue-50 border border-blue-200 px-2.5 py-1 rounded-lg">
-                      Metadata
+                      Paper Metadata
                     </span>
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-5 gap-y-3.5">
-                    {/* 1. Paper Title (Span 2) */}
-                    <div className="sm:col-span-2 flex flex-col">
-                      <div className="h-5 flex items-center justify-between mb-1.5">
-                        <label className="block text-xs font-mono font-bold uppercase tracking-wider text-[#081C2C]">
-                          1. Question Paper Title *
+                  <div className="space-y-4">
+                    {/* Subject / Paper Name: Real Input field with debounced suggestions */}
+                    <div ref={subjectInputContainerRef} className="relative">
+                      <div className="flex items-center justify-between mb-1.5">
+                        <label className="font-mono text-xs font-bold uppercase tracking-wider text-[#081C2C] flex items-center gap-1.5">
+                          <BookOpen className="h-3.5 w-3.5 text-[#2563EB]" />
+                          <span>Subject / Paper Name *</span>
                         </label>
-                        <div className="h-5 flex items-center justify-end shrink-0 pl-2">
-                          {errors.title ? (
-                            <span className="inline-flex items-center gap-1 font-mono text-[10px] font-bold text-red-600 bg-red-50 border border-red-200 px-1.5 py-0.5 rounded animate-fadeIn">
-                              <AlertCircle className="h-3 w-3" />
-                              <span className="truncate max-w-[180px]">{errors.title}</span>
-                            </span>
-                          ) : (
-                            <span className="font-mono text-[10px] text-[#98A2B3]">Auto-Generated</span>
+                        <span className="text-[10px] text-[#667085] font-sans">
+                          Type name; suggestions appear automatically
+                        </span>
+                      </div>
+
+                      <div className="relative">
+                        <input
+                          type="text"
+                          value={paperName}
+                          onChange={(e) => handlePaperNameInputChange(e.target.value)}
+                          onFocus={() => {
+                            if (debouncedSubjectQuery.trim() && filteredSubjectSuggestions.length > 0) {
+                              setIsSubjectSuggestionsOpen(true);
+                            }
+                          }}
+                          placeholder="e.g. Design and Analysis of Algorithms, Computer Networks..."
+                          className={cn(
+                            "w-full rounded-lg border bg-white px-3.5 py-2.5 text-sm font-semibold text-[#081C2C] placeholder:text-[#98A2B3] focus:border-[#2563EB] focus:ring-2 focus:ring-blue-500/15 transition-all outline-none",
+                            errors.paperName ? "border-red-300 bg-red-50/20" : "border-[#D9DEE5]"
                           )}
-                        </div>
-                      </div>
-                      <input
-                        type="text"
-                        value={title}
-                        onChange={(e) => {
-                          setTitle(e.target.value);
-                          setUserEditedTitle(true);
-                          if (errors.title) {
-                            setErrors((prev) => ({ ...prev, title: undefined }));
-                          }
-                        }}
-                        placeholder="e.g. MCA 2nd Semester Database Management Systems"
-                        className="h-11 w-full rounded-xl border border-[#D9DEE5] bg-[#F7F7F4] px-3.5 text-xs font-semibold text-[#081C2C] placeholder:text-[#98A2B3] focus:border-[#2563EB] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#2563EB] transition-colors"
-                      />
-                    </div>
-
-                    {/* 2. Contributor Name */}
-                    <div className="flex flex-col">
-                      <div className="h-5 flex items-center justify-between mb-1.5">
-                        <label className="block text-xs font-mono font-bold uppercase tracking-wider text-[#081C2C]">
-                          2. Your Name (Contributor) *
-                        </label>
-                        <div className="h-5 flex items-center justify-end shrink-0 pl-2">
-                          {errors.uploadedByName ? (
-                            <span className="inline-flex items-center gap-1 font-mono text-[10px] font-bold text-red-600 bg-red-50 border border-red-200 px-1.5 py-0.5 rounded animate-fadeIn">
-                              <AlertCircle className="h-3 w-3" />
-                              <span className="truncate max-w-[140px]">{errors.uploadedByName}</span>
-                            </span>
-                          ) : (
-                            <span className="font-mono text-[10px] text-[#98A2B3]">Public Attribution</span>
-                          )}
-                        </div>
-                      </div>
-                      <input
-                        type="text"
-                        value={uploadedByName}
-                        onChange={(e) => {
-                          setUploadedByName(e.target.value);
-                          if (errors.uploadedByName) {
-                            setErrors((prev) => ({ ...prev, uploadedByName: undefined }));
-                          }
-                        }}
-                        placeholder="e.g. Priya Sharma, Rahul Sahu"
-                        className="h-11 w-full rounded-xl border border-[#D9DEE5] bg-[#F7F7F4] px-3.5 text-xs text-[#081C2C] placeholder:text-[#98A2B3] focus:border-[#2563EB] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#2563EB] transition-colors"
-                      />
-                    </div>
-
-                    {/* 3. Additional Note */}
-                    <div className="flex flex-col">
-                      <div className="h-5 flex items-center justify-between mb-1.5">
-                        <label className="block text-xs font-mono font-bold uppercase tracking-wider text-[#081C2C]">
-                          3. Additional Note (Optional)
-                        </label>
-                        <div className="h-5 flex items-center justify-end shrink-0 pl-2">
-                          <span className="font-mono text-[10px] text-[#98A2B3]">Optional</span>
-                        </div>
-                      </div>
-                      <input
-                        type="text"
-                        value={note}
-                        onChange={(e) => setNote(e.target.value)}
-                        placeholder="e.g. Morning Session, Model Syllabus"
-                        className="h-11 w-full rounded-xl border border-[#D9DEE5] bg-[#F7F7F4] px-3.5 text-xs text-[#081C2C] placeholder:text-[#98A2B3] focus:border-[#2563EB] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#2563EB] transition-colors"
-                      />
-                    </div>
-
-                    {/* 4. Exam Year with 100% Clickable Tactile Chips */}
-                    <div className="flex flex-col">
-                      <div className="h-5 flex items-center justify-between mb-1.5">
-                        <label className="block text-xs font-mono font-bold uppercase tracking-wider text-[#081C2C]">
-                          4. Exam Year *
-                        </label>
-                        <div className="h-5 flex items-center justify-end shrink-0 pl-2">
-                          {errors.year ? (
-                            <span className="inline-flex items-center gap-1 font-mono text-[10px] font-bold text-red-600 bg-red-50 border border-red-200 px-1.5 py-0.5 rounded animate-fadeIn">
-                              <AlertCircle className="h-3 w-3" />
-                              <span className="truncate max-w-[120px]">{errors.year}</span>
-                            </span>
-                          ) : (
-                            <span className="font-mono text-[10px] text-[#98A2B3]">Tap year pill</span>
-                          )}
-                        </div>
-                      </div>
-                      <div className="grid grid-cols-4 gap-1.5">
-                        {YEARS.slice(0, 8).map((y) => {
-                          const yStr = String(y);
-                          const isSelected = year === yStr;
-                          return (
-                            <button
-                              key={y}
-                              type="button"
-                              onClick={() => {
-                                setYear(yStr);
-                                if (errors.year) {
-                                  setErrors((prev) => ({ ...prev, year: undefined }));
-                                }
-                              }}
-                              className={cn(
-                                "h-10 w-full rounded-xl border font-mono text-xs font-bold transition-all cursor-pointer flex items-center justify-center select-none",
-                                isSelected
-                                  ? "bg-[#2563EB] text-white border-blue-600 shadow-xs ring-2 ring-blue-500/20"
-                                  : "bg-[#F7F7F4] hover:bg-white text-[#081C2C] border-[#D9DEE5] hover:border-[#2563EB]"
-                              )}
-                            >
-                              {y}
-                            </button>
-                          );
-                        })}
-                      </div>
-                    </div>
-
-                    {/* 5. Exam Type with 100% Clickable Tactile Chips */}
-                    <div className="flex flex-col">
-                      <div className="h-5 flex items-center justify-between mb-1.5">
-                        <label className="block text-xs font-mono font-bold uppercase tracking-wider text-[#081C2C]">
-                          5. Exam Type *
-                        </label>
-                        <div className="h-5 flex items-center justify-end shrink-0 pl-2">
-                          {errors.examType ? (
-                            <span className="inline-flex items-center gap-1 font-mono text-[10px] font-bold text-red-600 bg-red-50 border border-red-200 px-1.5 py-0.5 rounded animate-fadeIn">
-                              <AlertCircle className="h-3 w-3" />
-                              <span className="truncate max-w-[120px]">{errors.examType}</span>
-                            </span>
-                          ) : (
-                            <span className="font-mono text-[10px] text-[#98A2B3]">Tap type pill</span>
-                          )}
-                        </div>
-                      </div>
-                      <div className="grid grid-cols-2 gap-1.5">
-                        {["Regular", "Back", "Mid-Sem", "Improvement"].map((et) => {
-                          const isSelected = examType === et;
-                          return (
-                            <button
-                              key={et}
-                              type="button"
-                              onClick={() => {
-                                setExamType(et);
-                                if (errors.examType) {
-                                  setErrors((prev) => ({ ...prev, examType: undefined }));
-                                }
-                              }}
-                              className={cn(
-                                "h-10 w-full rounded-xl border text-xs font-bold transition-all cursor-pointer flex items-center justify-center select-none",
-                                isSelected
-                                  ? "bg-[#2563EB] text-white border-blue-600 shadow-xs ring-2 ring-blue-500/20"
-                                  : "bg-[#F7F7F4] hover:bg-white text-[#081C2C] border-[#D9DEE5] hover:border-[#2563EB]"
-                              )}
-                            >
-                              {et}
-                            </button>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Duplicate Question Paper Warning Banner */}
-                  {duplicateWarning.exists && (
-                    <div className="flex items-start gap-3 rounded-xl border border-red-300 bg-red-50 p-3 text-xs text-red-900 mt-2">
-                      <AlertCircle className="h-4 w-4 text-red-600 shrink-0 mt-0.5" />
-                      <div>
-                        <p className="font-bold text-xs">Duplicate Question Paper Detected</p>
-                        <p className="mt-0.5 leading-relaxed text-[11px]">
-                          A question paper for this subject, year ({year}), and exam type ({examType}) has already been archived.
-                        </p>
-                        {duplicateWarning.existingId && (
-                          <Link
-                            to={`/questions/${duplicateWarning.existingId}`}
-                            target="_blank"
-                            className="mt-1 inline-flex items-center gap-1 font-semibold text-red-700 underline text-[11px]"
+                        />
+                        {paperName && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setPaperName("");
+                              setPaperCode("");
+                              setConfirmedPaper(null);
+                              setIsSubjectSuggestionsOpen(false);
+                            }}
+                            className="absolute right-3 top-1/2 -translate-y-1/2 text-[#98A2B3] hover:text-[#081C2C] p-0.5 rounded cursor-pointer"
+                            title="Clear input"
                           >
-                            <span>View existing archived paper</span>
-                            <ArrowRight className="h-3 w-3" />
-                          </Link>
+                            <X className="h-4 w-4" />
+                          </button>
+                        )}
+                      </div>
+
+                      {errors.paperName && (
+                        <span className="mt-1 text-xs font-semibold text-red-600 font-mono block">
+                          {errors.paperName}
+                        </span>
+                      )}
+
+                      {/* Debounced Suggestion Dropdown Popup */}
+                      {isSubjectSuggestionsOpen && filteredSubjectSuggestions.length > 0 && (
+                        <div className="absolute left-0 right-0 top-full mt-1.5 z-50 rounded-xl border border-[#D9DEE5] bg-white shadow-popover overflow-hidden animate-fadeIn">
+                          <div className="bg-[#F7F7F4] px-3 py-1.5 border-b border-[#D9DEE5] flex items-center justify-between text-[10px] font-mono font-bold text-[#667085]">
+                            <span>MATCHING SUBJECTS FOR {selectedCourseObj?.name || course}</span>
+                            <span>{filteredSubjectSuggestions.length} found</span>
+                          </div>
+                          <ul className="max-h-52 overflow-y-auto divide-y divide-slate-100">
+                            {filteredSubjectSuggestions.map((item) => (
+                              <li key={item.id}>
+                                <button
+                                  type="button"
+                                  onClick={() => handleSelectSubjectSuggestion(item)}
+                                  className="w-full text-left px-3.5 py-2.5 hover:bg-blue-50 flex items-center justify-between gap-2 transition-colors cursor-pointer group"
+                                >
+                                  <div className="min-w-0">
+                                    <div className="text-xs font-bold text-[#081C2C] group-hover:text-[#2563EB] truncate">
+                                      {item.name}
+                                    </div>
+                                    {item.shortTag && (
+                                      <span className="text-[10px] font-mono text-[#667085]">
+                                        #{item.shortTag}
+                                      </span>
+                                    )}
+                                  </div>
+                                  {item.code && (
+                                    <span className="shrink-0 rounded bg-blue-50 border border-blue-200 px-2 py-0.5 font-mono text-[10px] font-bold text-blue-700">
+                                      {item.code}
+                                    </span>
+                                  )}
+                                </button>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Paper Code (Optional) */}
+                    <div>
+                      <div className="flex items-center justify-between mb-1.5">
+                        <label className="font-mono text-xs font-bold uppercase tracking-wider text-[#081C2C] flex items-center gap-1.5">
+                          <Hash className="h-3.5 w-3.5 text-[#2563EB]" />
+                          <span>Paper Code (Optional)</span>
+                        </label>
+                        <span className="text-[10px] text-[#667085] font-sans">
+                          Auto-filled or manual (e.g. MCA-302, CS-401)
+                        </span>
+                      </div>
+                      <input
+                        type="text"
+                        value={paperCode}
+                        onChange={(e) => setPaperCode(e.target.value)}
+                        placeholder="e.g. MCA-302, CS-401, CORE-XI"
+                        className="w-full rounded-lg border border-[#D9DEE5] bg-white px-3.5 py-2 text-sm font-semibold text-[#081C2C] placeholder:text-[#98A2B3] focus:border-[#2563EB] focus:ring-2 focus:ring-blue-500/15 transition-all outline-none"
+                      />
+                    </div>
+
+                    {/* Exam Year & Exam Type Grid */}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <div>
+                        <label className="block text-xs font-mono font-bold uppercase tracking-wider text-[#081C2C] mb-1.5">
+                          Examination Year *
+                        </label>
+                        <SelectDropdown
+                          label="Year"
+                          placeholder="Select year..."
+                          value={year}
+                          options={yearOptions}
+                          onChange={(val) => {
+                            setYear(val);
+                            if (errors.year) setErrors((prev) => ({ ...prev, year: undefined }));
+                          }}
+                          icon={<Calendar className="h-4 w-4 text-[#667085]" />}
+                        />
+                        {errors.year && (
+                          <span className="mt-1 text-xs font-semibold text-red-600 font-mono block">
+                            {errors.year}
+                          </span>
+                        )}
+                      </div>
+
+                      <div>
+                        <label className="block text-xs font-mono font-bold uppercase tracking-wider text-[#081C2C] mb-1.5">
+                          Examination Type *
+                        </label>
+                        <div className="grid grid-cols-2 gap-1.5">
+                          {EXAM_TYPES.map((et) => {
+                            const isSelected = examType === et;
+                            return (
+                              <button
+                                key={et}
+                                type="button"
+                                onClick={() => {
+                                  setExamType(et);
+                                  if (errors.examType) setErrors((prev) => ({ ...prev, examType: undefined }));
+                                }}
+                                className={cn(
+                                  "rounded-lg border px-2.5 py-2 font-mono text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-1 text-center min-h-[38px]",
+                                  isSelected
+                                    ? "border-[#2563EB] bg-[#2563EB] text-white shadow-2xs"
+                                    : "border-[#D9DEE5] bg-white text-[#081C2C] hover:border-[#CBD5E1] hover:bg-[#F7F7F4]"
+                                )}
+                              >
+                                {isSelected && <Check className="h-3 w-3" />}
+                                <span>{et}</span>
+                              </button>
+                            );
+                          })}
+                        </div>
+                        {errors.examType && (
+                          <span className="mt-1 text-xs font-semibold text-red-600 font-mono block">
+                            {errors.examType}
+                          </span>
                         )}
                       </div>
                     </div>
-                  )}
+
+                    {/* Contributor Name (Optional) */}
+                    <div>
+                      <label className="font-mono text-xs font-bold uppercase tracking-wider text-[#081C2C] flex items-center justify-between mb-1.5">
+                        <span className="flex items-center gap-1.5">
+                          <User className="h-3.5 w-3.5 text-[#2563EB]" />
+                          <span>Contributor Name (Optional)</span>
+                        </span>
+                        <span className="text-[10px] text-[#667085] font-sans">
+                          Recognized in public paper archive
+                        </span>
+                      </label>
+                      <input
+                        type="text"
+                        value={uploadedByName}
+                        onChange={(e) => setUploadedByName(e.target.value)}
+                        placeholder="e.g. Rahul Sahu, MCA 2026 Batch"
+                        className="w-full rounded-lg border border-[#D9DEE5] bg-white px-3.5 py-2 text-sm font-semibold text-[#081C2C] placeholder:text-[#98A2B3] focus:border-[#2563EB] focus:ring-2 focus:ring-blue-500/15 transition-all outline-none"
+                      />
+                    </div>
+
+                    {/* Note / Remarks (Optional) */}
+                    <div>
+                      <label className="font-mono text-xs font-bold uppercase tracking-wider text-[#081C2C] flex items-center gap-1.5 mb-1.5">
+                        <FileText className="h-3.5 w-3.5 text-[#2563EB]" />
+                        <span>Notes / Paper Remarks (Optional)</span>
+                      </label>
+                      <textarea
+                        rows={2}
+                        value={note}
+                        onChange={(e) => setNote(e.target.value)}
+                        placeholder="e.g. Complete question paper with Section A, B, and C."
+                        className="w-full rounded-lg border border-[#D9DEE5] bg-white px-3.5 py-2 text-sm text-[#081C2C] placeholder:text-[#98A2B3] focus:border-[#2563EB] focus:ring-2 focus:ring-blue-500/15 transition-all outline-none resize-none"
+                      />
+                    </div>
+                  </div>
                 </motion.div>
               )}
 
-              {/* SEGMENT 4: ARCHIVE VERIFICATION TICKET & REVIEW */}
+              {/* SEGMENT 4: REVIEW & ARCHIVE (ALL INPUT INFORMATION DISPLAYED) */}
               {currentStep === 4 && (
                 <motion.div
                   key="step-4"
@@ -1691,78 +1491,127 @@ export default function Upload() {
                   className="space-y-4"
                 >
                   <div className="flex items-center justify-between border-b border-[#D9DEE5] pb-3 mb-2">
-                    <div>
-                      <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#2563EB]">
-                        SEGMENT 4 OF 4
-                      </span>
-                      <h2 className="text-base sm:text-lg font-extrabold text-[#081C2C] tracking-tight">
-                        Archive Verification Ticket
-                      </h2>
+                    <div className="flex items-center gap-2.5">
+                      <LordiconTicket className="h-7 w-7 shrink-0 hidden sm:block" />
+                      <div>
+                        <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#2563EB]">
+                          SEGMENT 4 OF 4
+                        </span>
+                        <h2 className="text-base sm:text-lg font-extrabold text-[#081C2C] tracking-tight">
+                          Archive Verification Ticket
+                        </h2>
+                      </div>
                     </div>
-                    <span className="font-mono text-[11px] text-[#667085] bg-[#F7F7F4] border border-[#D9DEE5] px-2 py-0.5 rounded">
+                    <span className="font-mono text-[11px] text-[#667085] bg-[#F7F7F4] border border-[#D9DEE5] px-2 py-0.5 rounded font-bold">
                       SESSION {paperSessionId.slice(0, 6)}
                     </span>
                   </div>
 
-                  {/* High-Craft Boarding-Pass Verification Summary */}
-                  <div className="rounded-2xl border border-[#D9DEE5] bg-[#F7F7F4] p-4.5 space-y-4">
-                    {/* 2x3 Metadata Grid */}
+                  {/* Comprehensive Input Information Review Grid */}
+                  <div className="rounded-2xl border border-[#D9DEE5] bg-[#F7F7F4] p-4 sm:p-5 space-y-4">
+                    
+                    {/* Repository Title Banner */}
+                    <div className="rounded-xl border border-blue-200 bg-blue-50/70 p-3.5">
+                      <div className="flex items-center justify-between mb-1">
+                        <span className="font-mono text-[10px] font-bold uppercase text-[#2563EB] flex items-center gap-1.5">
+                          <LordiconSparkle className="h-3.5 w-3.5" />
+                          <span>Generated Repository Title</span>
+                        </span>
+                        <span className="font-mono text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded">
+                          Ready for Indexing
+                        </span>
+                      </div>
+                      <p className="font-bold text-[#081C2C] text-sm sm:text-base leading-snug">
+                        {title || "Question Paper"}
+                      </p>
+                    </div>
+
+                    {/* All Input Information Details */}
                     <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-xs font-mono">
-                      <div className="rounded-xl border border-[#D9DEE5] bg-white p-2.5">
+                      
+                      {/* College */}
+                      <div className="rounded-xl border border-[#D9DEE5] bg-white p-2.5 sm:p-3">
                         <span className="text-[#667085] block text-[10px] font-bold uppercase">COLLEGE</span>
                         <span className="font-bold text-[#081C2C] truncate block mt-0.5">
-                          {selectedCollegeObj?.shortName || selectedCollegeObj?.name || "College"}
+                          {selectedCollegeObj?.shortName || selectedCollegeObj?.name || "MPC College"}
                         </span>
                       </div>
 
-                      <div className="rounded-xl border border-[#D9DEE5] bg-white p-2.5">
+                      {/* Course */}
+                      <div className="rounded-xl border border-[#D9DEE5] bg-white p-2.5 sm:p-3">
                         <span className="text-[#667085] block text-[10px] font-bold uppercase">PROGRAMME</span>
                         <span className="font-bold text-[#081C2C] truncate block mt-0.5">
                           {selectedCourseObj?.name || course}
                         </span>
                       </div>
 
-                      <div className="rounded-xl border border-[#D9DEE5] bg-white p-2.5">
+                      {/* Degree Type (Auto) */}
+                      <div className="rounded-xl border border-[#D9DEE5] bg-white p-2.5 sm:p-3">
+                        <span className="text-[#667085] block text-[10px] font-bold uppercase">DEGREE TYPE</span>
+                        <span className="font-bold text-blue-700 block mt-0.5">
+                          {selectedCourseObj?.courseType?.name || "Post Graduate / UG"}
+                        </span>
+                      </div>
+
+                      {/* Stream (Auto) */}
+                      <div className="rounded-xl border border-[#D9DEE5] bg-white p-2.5 sm:p-3">
+                        <span className="text-[#667085] block text-[10px] font-bold uppercase">STREAM / MODE</span>
+                        <span className="font-bold text-emerald-700 truncate block mt-0.5">
+                          {selectedCourseObj?.subjectType?.name || selectedCourseObj?.mode || "Standard"}
+                        </span>
+                      </div>
+
+                      {/* Semester */}
+                      <div className="rounded-xl border border-[#D9DEE5] bg-white p-2.5 sm:p-3">
                         <span className="text-[#667085] block text-[10px] font-bold uppercase">SEMESTER</span>
                         <span className="font-bold text-[#2563EB] block mt-0.5">
                           Semester {semester}
                         </span>
                       </div>
 
-                      <div className="rounded-xl border border-[#D9DEE5] bg-white p-2.5">
+                      {/* Exam Cycle */}
+                      <div className="rounded-xl border border-[#D9DEE5] bg-white p-2.5 sm:p-3">
                         <span className="text-[#667085] block text-[10px] font-bold uppercase">EXAM CYCLE</span>
                         <span className="font-bold text-[#081C2C] block mt-0.5">
                           {year} · {examType}
                         </span>
                       </div>
 
-                      <div className="rounded-xl border border-[#D9DEE5] bg-white p-2.5">
+                      {/* Subject Name */}
+                      <div className="rounded-xl border border-[#D9DEE5] bg-white p-2.5 sm:p-3 col-span-2">
+                        <span className="text-[#667085] block text-[10px] font-bold uppercase">SUBJECT / PAPER NAME</span>
+                        <span className="font-bold text-[#081C2C] truncate block mt-0.5">
+                          {paperName}
+                        </span>
+                      </div>
+
+                      {/* Paper Code */}
+                      <div className="rounded-xl border border-[#D9DEE5] bg-white p-2.5 sm:p-3">
+                        <span className="text-[#667085] block text-[10px] font-bold uppercase">PAPER CODE</span>
+                        <span className="font-bold text-[#081C2C] block mt-0.5">
+                          {paperCode || "None Specified"}
+                        </span>
+                      </div>
+
+                      {/* Contributor */}
+                      <div className="rounded-xl border border-[#D9DEE5] bg-white p-2.5 sm:p-3">
                         <span className="text-[#667085] block text-[10px] font-bold uppercase">CONTRIBUTOR</span>
                         <span className="font-bold text-[#081C2C] truncate block mt-0.5">
-                          {uploadedByName}
+                          {uploadedByName || "Anonymous"}
                         </span>
                       </div>
 
-                      <div className="rounded-xl border border-[#D9DEE5] bg-white p-2.5">
-                        <span className="text-[#667085] block text-[10px] font-bold uppercase">ATTACHED PAGES</span>
-                        <span className="font-bold text-emerald-600 block mt-0.5">
-                          {managedPages.length} Pages Verified
+                      {/* Notes / Remarks */}
+                      <div className="rounded-xl border border-[#D9DEE5] bg-white p-2.5 sm:p-3 col-span-2">
+                        <span className="text-[#667085] block text-[10px] font-bold uppercase">REMARKS</span>
+                        <span className="text-[#4B5563] truncate block mt-0.5">
+                          {note || "No additional remarks"}
                         </span>
                       </div>
                     </div>
 
-                    {/* Paper Title Banner */}
-                    <div className="rounded-xl border border-blue-200 bg-blue-50/60 p-3">
-                      <span className="font-mono text-[10px] font-bold uppercase text-[#2563EB] block">
-                        FINAL REPOSITORY TITLE
-                      </span>
-                      <p className="font-bold text-[#081C2C] text-sm mt-0.5">
-                        {title}
-                      </p>
-                    </div>
-
-                    {/* Clickable Page Thumbnails Strip (100% Clickable to Inspect) */}
-                    <div>
+                    {/* Attached Pages Gallery */}
+                    <div className="pt-2">
                       <div className="flex items-center justify-between mb-2">
                         <span className="font-mono text-[11px] font-bold text-[#081C2C] uppercase">
                           Attached Pages ({managedPages.length})
@@ -1770,68 +1619,88 @@ export default function Upload() {
                         <button
                           type="button"
                           onClick={() => setCurrentStep(1)}
-                          className="font-mono text-[11px] font-bold text-[#2563EB] hover:underline cursor-pointer"
+                          className="font-mono text-xs text-[#2563EB] hover:underline cursor-pointer flex items-center gap-1"
                         >
-                          Modify Pages
+                          <Pencil className="h-3 w-3" />
+                          <span>Edit Pages</span>
                         </button>
                       </div>
 
-                      <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-thin">
+                      <div className="flex items-center gap-2.5 overflow-x-auto pb-2 scrollbar-thin">
                         {managedPages.map((page, idx) => (
-                          <button
+                          <div
                             key={page.id}
-                            type="button"
+                            role="button"
+                            tabIndex={0}
                             onClick={() => setActiveInspectIndex(idx)}
-                            className="w-14 h-18 shrink-0 rounded-lg border border-[#D9DEE5] bg-white overflow-hidden relative group cursor-pointer shadow-2xs hover:border-[#2563EB]"
-                            title={`Inspect Page ${idx + 1}`}
+                            onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && setActiveInspectIndex(idx)}
+                            className="group relative w-20 h-28 shrink-0 rounded-lg border border-[#D9DEE5] overflow-hidden bg-slate-100 cursor-pointer shadow-2xs hover:border-[#2563EB] transition-all"
+                            title={`Inspect page ${idx + 1}`}
                           >
-                            <img
-                              src={page.previewUrl || ""}
-                              alt={`Page ${idx + 1}`}
-                              className="h-full w-full object-cover"
-                            />
-                            <div className="absolute inset-x-0 bottom-0 bg-black/70 p-0.5 text-center">
-                              <span className="font-mono text-[8px] font-bold text-white">
-                                P{idx + 1}
-                              </span>
+                            {page.previewUrl ? (
+                              <img
+                                src={page.previewUrl}
+                                alt={`Page ${idx + 1}`}
+                                className="h-full w-full object-cover transition-transform group-hover:scale-105"
+                              />
+                            ) : (
+                              <div className="grid h-full place-items-center text-slate-400">
+                                <FileImage className="h-5 w-5" />
+                              </div>
+                            )}
+                            <div className="absolute top-1 left-1 rounded bg-[#081C2C]/80 px-1 font-mono text-[8px] font-bold text-white">
+                              P{idx + 1}
                             </div>
-                          </button>
+                            <div className="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 flex items-center justify-center text-white transition-opacity">
+                              <Eye className="h-4 w-4" />
+                            </div>
+                          </div>
                         ))}
                       </div>
                     </div>
-                  </div>
 
-                  {/* Submission Error Banner */}
-                  {status === "error" && normalizedError && (
-                    <HumanErrorAlert
-                      error={normalizedError}
-                      onRetry={normalizedError.canRetry ? () => handleFinalSubmit() : undefined}
-                      onDismiss={() => {
-                        setNormalizedError(null);
-                        setStatus("idle");
-                      }}
-                    />
-                  )}
+                    {/* Duplicate Warning Indicator */}
+                    {duplicateWarning.exists && (
+                      <div className="rounded-xl border border-red-200 bg-red-50 p-3 text-xs text-red-700 flex items-start gap-2 shadow-2xs">
+                        <AlertCircle className="h-4 w-4 shrink-0 mt-0.5 text-red-600" />
+                        <div>
+                          <div className="font-bold">Duplicate Question Paper Found</div>
+                          <div className="mt-0.5 text-[11px] text-red-600">
+                            A question paper for this subject, year ({year}), and exam type ({examType}) has already been archived.
+                          </div>
+                          {duplicateWarning.existingId && (
+                            <Link
+                              to={`/questions/${duplicateWarning.existingId}`}
+                              className="mt-1.5 inline-flex items-center gap-1 font-semibold text-red-800 underline hover:text-red-900"
+                            >
+                              View existing paper <ArrowRight className="h-3 w-3" />
+                            </Link>
+                          )}
+                        </div>
+                      </div>
+                    )}
+                  </div>
                 </motion.div>
               )}
+
             </AnimatePresence>
           </main>
 
-          {/* 3. LOCKED FOOTER ACTION BAR (Pinned at exact coordinates across all 4 steps) */}
-          <footer className="border-t border-[#D9DEE5] bg-[#F7F7F4] px-5 py-3.5 sm:px-8 sm:py-4 flex items-center justify-between gap-4 shrink-0">
-            <div className="flex items-center gap-3">
+          {/* 3. LOCKED FOOTER ACTION BAR */}
+          <footer className="border-t border-[#D9DEE5] bg-[#F7F7F4] px-4 py-3.5 sm:px-8 sm:py-4 flex items-center justify-between gap-3 sm:gap-4 shrink-0">
+            <div className="flex items-center gap-2 sm:gap-3">
               {currentStep > 1 ? (
                 <button
                   type="button"
                   onClick={() => setCurrentStep((prev) => (prev > 1 ? ((prev - 1) as any) : prev))}
                   disabled={status === "submitting"}
-                  className="h-11 min-w-[110px] sm:min-w-[130px] rounded-xl border border-[#D9DEE5] bg-white text-[#081C2C] font-mono text-xs font-bold uppercase tracking-wider shadow-2xs hover:bg-slate-100 transition-all cursor-pointer flex items-center justify-center gap-1.5 disabled:opacity-50"
+                  className="h-10 sm:h-11 min-w-[90px] sm:min-w-[120px] rounded-xl border border-[#D9DEE5] bg-white text-[#081C2C] font-mono text-xs font-bold uppercase tracking-wider shadow-2xs hover:bg-slate-100 transition-all cursor-pointer flex items-center justify-center gap-1.5 disabled:opacity-50"
                 >
                   <ArrowLeft className="h-4 w-4" />
                   <span>Back</span>
                 </button>
               ) : (
-                <div className="h-11 min-w-[110px] sm:min-w-[130px] invisible" />
+                <div className="h-10 sm:h-11 min-w-[90px] sm:min-w-[120px] invisible" />
               )}
 
               <div className="hidden sm:flex items-center gap-2 font-mono text-xs text-[#667085]">
@@ -1842,14 +1711,14 @@ export default function Upload() {
             </div>
 
             <div className="flex items-center gap-3">
-              {/* Step 1 Primary CTA */}
+              {/* Step 1 CTA */}
               {currentStep === 1 && (
                 <button
                   type="button"
                   onClick={handleContinueStep1}
                   disabled={!canContinueStep1}
                   className={cn(
-                    "h-11 min-w-[200px] sm:min-w-[250px] rounded-xl px-5 font-mono text-xs font-bold uppercase tracking-wider text-white shadow-paper transition-all cursor-pointer flex items-center justify-center gap-2 tabular-nums",
+                    "h-10 sm:h-11 min-w-[180px] sm:min-w-[240px] rounded-xl px-4 sm:px-5 font-mono text-xs font-bold uppercase tracking-wider text-white shadow-paper transition-all cursor-pointer flex items-center justify-center gap-2 tabular-nums",
                     canContinueStep1
                       ? "bg-[#081C2C] hover:bg-[#2563EB]"
                       : "bg-[#94A3B8] opacity-60 cursor-not-allowed"
@@ -1862,8 +1731,8 @@ export default function Upload() {
                     </>
                   ) : !isStep1Verified ? (
                     <>
-                      <ShieldCheck className="h-4 w-4 text-amber-300" />
-                      <span>Complete Security Check</span>
+                      <LordiconShield className="h-4 w-4" />
+                      <span>Security Check</span>
                     </>
                   ) : isStep1UploadingOrConverting ? (
                     <>
@@ -1879,32 +1748,32 @@ export default function Upload() {
                 </button>
               )}
 
-              {/* Step 2 Primary CTA */}
+              {/* Step 2 CTA */}
               {currentStep === 2 && (
                 <button
                   type="button"
                   onClick={handleContinueStep2}
-                  className="h-11 min-w-[200px] sm:min-w-[250px] rounded-xl bg-[#081C2C] hover:bg-[#2563EB] px-5 font-mono text-xs font-bold uppercase tracking-wider text-white shadow-paper transition-all cursor-pointer flex items-center justify-center gap-2 tabular-nums"
+                  className="h-10 sm:h-11 min-w-[180px] sm:min-w-[240px] rounded-xl bg-[#081C2C] hover:bg-[#2563EB] px-4 sm:px-5 font-mono text-xs font-bold uppercase tracking-wider text-white shadow-paper transition-all cursor-pointer flex items-center justify-center gap-2"
                 >
                   <span>Continue to Details</span>
                   <ArrowRight className="h-4 w-4" />
                 </button>
               )}
 
-              {/* Step 3 Primary CTA */}
+              {/* Step 3 CTA */}
               {currentStep === 3 && (
                 <button
                   type="button"
                   onClick={handleContinueStep3}
                   disabled={duplicateWarning.exists}
-                  className="h-11 min-w-[200px] sm:min-w-[250px] rounded-xl bg-[#081C2C] hover:bg-[#2563EB] px-5 font-mono text-xs font-bold uppercase tracking-wider text-white shadow-paper transition-all cursor-pointer flex items-center justify-center gap-2 tabular-nums disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="h-10 sm:h-11 min-w-[180px] sm:min-w-[240px] rounded-xl bg-[#081C2C] hover:bg-[#2563EB] px-4 sm:px-5 font-mono text-xs font-bold uppercase tracking-wider text-white shadow-paper transition-all cursor-pointer flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   <span>Review Submission</span>
                   <ArrowRight className="h-4 w-4" />
                 </button>
               )}
 
-              {/* Step 4 Primary CTA */}
+              {/* Step 4 Final Submit CTA */}
               {currentStep === 4 && (
                 <button
                   type="button"
@@ -1915,7 +1784,7 @@ export default function Upload() {
                     !turnstileToken ||
                     settings.maintenanceMode
                   }
-                  className="h-11 min-w-[200px] sm:min-w-[250px] rounded-xl bg-[#081C2C] hover:bg-[#2563EB] px-5 font-mono text-xs font-bold uppercase tracking-wider text-white shadow-paper transition-all cursor-pointer flex items-center justify-center gap-2 tabular-nums disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="h-10 sm:h-11 min-w-[180px] sm:min-w-[240px] rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] px-4 sm:px-5 font-mono text-xs font-bold uppercase tracking-wider text-white shadow-paper transition-all cursor-pointer flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   {status === "submitting" ? (
                     <>
@@ -1970,7 +1839,7 @@ export default function Upload() {
                 </>
               ) : !isStep1Verified ? (
                 <>
-                  <ShieldCheck className="h-4 w-4 text-amber-300" />
+                  <LordiconShield className="h-4 w-4" />
                   <span>Security Check</span>
                 </>
               ) : isStep1UploadingOrConverting ? (
@@ -2020,7 +1889,7 @@ export default function Upload() {
                 !turnstileToken ||
                 settings.maintenanceMode
               }
-              className="flex h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-[#081C2C] px-4 font-mono text-xs font-bold uppercase tracking-wider text-white shadow-paper hover:bg-[#2563EB] transition-all disabled:opacity-50 cursor-pointer"
+              className="flex h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] px-4 font-mono text-xs font-bold uppercase tracking-wider text-white shadow-paper transition-all disabled:opacity-50 cursor-pointer"
             >
               <FileUp className="h-4 w-4" />
               <span className="truncate">

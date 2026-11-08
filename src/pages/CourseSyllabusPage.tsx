@@ -204,19 +204,19 @@ export default function CourseSyllabusPage() {
   return (
     <Page>
       {/* 1. Header Banner (Matching Question Bank Style) */}
-      <section className="border-b border-[#D9DEE5] bg-[#F7F7F4] py-8 sm:py-12 bg-archive-grid">
+      <section className="border-b border-[#D9DEE5] bg-[#F7F7F4] py-6 sm:py-12 bg-archive-grid">
         <Container className="max-w-7xl">
           {/* Breadcrumb Navigation & Back to Syllabus Directory */}
-          <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
+          <div className="flex flex-wrap items-center justify-between gap-2.5 sm:gap-3 mb-4 sm:mb-6">
             <nav
-              className="flex flex-wrap items-center gap-1.5 sm:gap-2 text-[11px] sm:text-xs font-mono font-semibold text-[#667085] min-w-0"
+              className="flex flex-wrap items-center gap-1.5 sm:gap-2 text-[10px] sm:text-xs font-mono font-semibold text-[#667085] min-w-0"
               aria-label="Breadcrumb"
             >
               <Link
                 to="/"
                 className="inline-flex items-center gap-1 hover:text-[#2563EB] transition-colors shrink-0"
               >
-                <Home className="h-3.5 w-3.5" />
+                <Home className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
                 <span>HOME</span>
               </Link>
               <span>/</span>
@@ -251,48 +251,48 @@ export default function CourseSyllabusPage() {
               onClick={() =>
                 navigate(routes.syllabus({ college: college?.slug || collegeSlug }))
               }
-              className="group inline-flex items-center gap-1.5 rounded-lg border border-[#D9DEE5] bg-white px-2.5 sm:px-3 py-1.5 font-mono text-xs font-bold text-[#081C2C] shadow-2xs hover:bg-[#F1F3F5] hover:text-[#2563EB] transition-all cursor-pointer shrink-0"
+              className="group inline-flex items-center gap-1 sm:gap-1.5 rounded-lg border border-[#D9DEE5] bg-white px-2.5 sm:px-3 py-1 sm:py-1.5 font-mono text-[11px] sm:text-xs font-bold text-[#081C2C] shadow-2xs hover:bg-[#F1F3F5] hover:text-[#2563EB] transition-all cursor-pointer shrink-0 min-h-[34px] sm:min-h-0"
               title="Return to Syllabus Directory"
             >
-              <ArrowLeft className="h-3.5 w-3.5 transition-transform group-hover:-translate-x-0.5" />
+              <ArrowLeft className="h-3 w-3 sm:h-3.5 sm:w-3.5 transition-transform group-hover:-translate-x-0.5" />
               <span className="hidden sm:inline">SYLLABUS DIRECTORY</span>
               <span className="sm:hidden">DIRECTORY</span>
             </button>
           </div>
 
-          <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6">
+          <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-4 sm:gap-6">
             <div className="max-w-3xl min-w-0">
               {/* Top Insignia Tag */}
-              <div className="inline-flex flex-wrap items-center gap-1.5 sm:gap-2 rounded-md border border-[#D9DEE5] bg-white px-2.5 sm:px-3 py-1 font-mono text-[11px] sm:text-xs font-bold text-[#081C2C] shadow-2xs mb-3 max-w-full">
+              <div className="inline-flex flex-wrap items-center gap-1.5 sm:gap-2 rounded-md border border-[#D9DEE5] bg-white px-2 sm:px-3 py-0.5 sm:py-1 font-mono text-[10px] sm:text-xs font-bold text-[#081C2C] shadow-2xs mb-2 sm:mb-3 max-w-full">
                 <span className="text-[#2563EB]">●</span>
                 <span className="truncate max-w-[200px] sm:max-w-none">{college?.name || "INSTITUTION"}</span>
                 <span className="text-[#CBD5E1]">|</span>
                 <span className="text-[#667085] shrink-0">OFFICIAL CURRICULUM</span>
               </div>
 
-              <h1 className="text-2xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-[#081C2C] break-words">
+              <h1 className="text-xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-[#081C2C] break-words leading-tight">
                 {course?.name || courseSlug}
               </h1>
 
-              <p className="mt-2 text-sm sm:text-lg font-bold text-[#2563EB] font-mono break-words">
+              <p className="mt-1 sm:mt-2 text-xs sm:text-lg font-bold text-[#2563EB] font-mono break-words">
                 {course?.code} · {course?.semesters || 6} Semesters · {college?.name}
               </p>
 
               {course?.description && (
-                <p className="mt-3 text-sm sm:text-base text-[#4B5563] leading-relaxed">
+                <p className="mt-2 text-xs sm:text-base text-[#4B5563] leading-relaxed">
                   {course.description}
                 </p>
               )}
             </div>
 
             {/* Quick Actions (Matching Question Bank Style) */}
-            <div className="shrink-0 flex flex-col sm:flex-row lg:flex-col gap-2.5 w-full sm:w-auto">
+            <div className="shrink-0 flex flex-col sm:flex-row lg:flex-col gap-2 w-full sm:w-auto">
               {activeSyllabus ? (
                 <button
                   type="button"
                   onClick={handleDownload}
                   disabled={isDownloading}
-                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#081C2C] px-5 py-3 font-mono text-xs font-bold text-white shadow-paper hover:bg-[#2563EB] transition-colors cursor-pointer disabled:opacity-75"
+                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#081C2C] px-4 py-2.5 sm:px-5 sm:py-3 font-mono text-xs font-bold text-white shadow-paper hover:bg-[#2563EB] transition-colors cursor-pointer disabled:opacity-75 min-h-[40px]"
                 >
                   {isDownloading ? (
                     <Loader2 className="h-4 w-4 animate-spin text-emerald-400" />
@@ -312,7 +312,7 @@ export default function CourseSyllabusPage() {
                     course: course?.slug || courseSlug,
                     year: selectedYear,
                   })}
-                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#2563EB] px-5 py-3 font-mono text-xs font-bold text-white shadow-paper hover:bg-blue-700 transition-colors"
+                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#2563EB] px-4 py-2.5 sm:px-5 sm:py-3 font-mono text-xs font-bold text-white shadow-paper hover:bg-blue-700 transition-colors min-h-[40px]"
                 >
                   <Plus className="h-4 w-4" />
                   <span>Upload {selectedYear} Syllabus</span>
@@ -322,7 +322,7 @@ export default function CourseSyllabusPage() {
               <div className="flex items-center gap-2">
                 <Link
                   to={collegeCourseUrl}
-                  className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#D9DEE5] bg-white px-3.5 py-2 font-mono text-xs font-bold text-[#081C2C] hover:bg-[#F1F3F5] hover:text-[#2563EB] transition-colors shadow-2xs"
+                  className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#D9DEE5] bg-white px-3 py-2 sm:px-3.5 sm:py-2 font-mono text-xs font-bold text-[#081C2C] hover:bg-[#F1F3F5] hover:text-[#2563EB] transition-colors shadow-2xs min-h-[38px]"
                 >
                   <BookOpen className="h-3.5 w-3.5 text-[#2563EB]" />
                   <span>Question Papers</span>
@@ -331,7 +331,7 @@ export default function CourseSyllabusPage() {
                 <button
                   type="button"
                   onClick={handleShare}
-                  className="inline-flex items-center justify-center rounded-xl border border-[#D9DEE5] bg-white p-2 text-[#081C2C] hover:bg-[#F1F3F5] hover:text-[#2563EB] transition-colors shadow-2xs cursor-pointer"
+                  className="inline-flex items-center justify-center rounded-xl border border-[#D9DEE5] bg-white p-2 text-[#081C2C] hover:bg-[#F1F3F5] hover:text-[#2563EB] transition-colors shadow-2xs cursor-pointer min-h-[38px] min-w-[38px]"
                   title="Share Syllabus Link"
                 >
                   <Share2 className="h-4 w-4" />
@@ -349,11 +349,11 @@ export default function CourseSyllabusPage() {
       </section>
 
       {/* 2. Tactile Year Bar (PURE NUMBERS ONLY) */}
-      <div className="border-b border-[#D9DEE5] bg-white py-4 shadow-xs">
+      <div className="border-b border-[#D9DEE5] bg-white py-2.5 sm:py-4 shadow-xs">
         <Container className="max-w-7xl">
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <div className="flex flex-wrap items-center gap-1.5">
-              <span className="font-mono text-xs font-bold text-[#667085] mr-2">
+          <div className="flex flex-wrap items-center justify-between gap-3 sm:gap-4">
+            <div className="flex flex-wrap items-center gap-1 sm:gap-1.5">
+              <span className="font-mono text-[11px] sm:text-xs font-bold text-[#667085] mr-1.5 sm:mr-2">
                 REGULATION YEAR:
               </span>
               {COMMON_YEARS.map((yr) => {
@@ -365,7 +365,7 @@ export default function CourseSyllabusPage() {
                     type="button"
                     onClick={() => setSelectedYear(yr)}
                     className={cn(
-                      "relative rounded-lg px-3 py-1 font-mono text-xs font-bold transition-all cursor-pointer",
+                      "relative rounded-lg px-2.5 py-1 sm:px-3 sm:py-1 font-mono text-[11px] sm:text-xs font-bold transition-all cursor-pointer min-h-[32px] sm:min-h-0",
                       isSelected
                         ? "bg-[#081C2C] text-white shadow-2xs"
                         : isUploaded
@@ -388,7 +388,7 @@ export default function CourseSyllabusPage() {
                 course: course?.slug || courseSlug,
                 year: selectedYear,
               })}
-              className="inline-flex items-center gap-1.5 text-xs font-mono font-bold text-[#2563EB] hover:underline"
+              className="inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-mono font-bold text-[#2563EB] hover:underline"
             >
               <Plus className="h-3.5 w-3.5" />
               <span>Contribute / Upload Year Syllabus</span>
@@ -398,29 +398,29 @@ export default function CourseSyllabusPage() {
       </div>
 
       {/* 3. Main Syllabus Viewer & Metadata Card */}
-      <Container className="max-w-7xl py-10 sm:py-14">
+      <Container className="max-w-7xl py-6 sm:py-14">
         {courseDetailsQuery.loading || syllabiQuery.loading ? (
           <div className="space-y-4">
             <PaperRowSkeleton count={4} />
           </div>
         ) : activeSyllabus ? (
-          <div className="space-y-8">
+          <div className="space-y-5 sm:space-y-8">
             {/* Active Document Card (Question Bank Styled Container) */}
-            <div className="rounded-2xl border border-[#D9DEE5] bg-white p-4 sm:p-8 shadow-paper">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#F1F3F5] pb-5 sm:pb-6 mb-5 sm:mb-6">
+            <div className="rounded-xl sm:rounded-2xl border border-[#D9DEE5] bg-white p-3.5 sm:p-8 shadow-paper">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 border-b border-[#F1F3F5] pb-3.5 sm:pb-6 mb-3.5 sm:mb-6">
                 <div className="min-w-0">
-                  <div className="flex flex-wrap items-center gap-2 mb-2">
-                    <span className="rounded bg-blue-50 border border-blue-200 px-2.5 py-0.5 font-mono text-xs font-bold text-[#2563EB]">
+                  <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 mb-1.5 sm:mb-2">
+                    <span className="rounded bg-blue-50 border border-blue-200 px-2 py-0.5 font-mono text-[11px] sm:text-xs font-bold text-[#2563EB]">
                       REGULATION {activeSyllabus.regulationYear}
                     </span>
-                    <span className="rounded bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 font-mono text-xs font-bold text-emerald-700">
+                    <span className="rounded bg-emerald-50 border border-emerald-200 px-2 py-0.5 font-mono text-[11px] sm:text-xs font-bold text-emerald-700">
                       VERIFIED CURRICULUM
                     </span>
                   </div>
-                  <h2 className="text-xl sm:text-2xl font-bold text-[#081C2C] break-words">
+                  <h2 className="text-lg sm:text-2xl font-bold text-[#081C2C] break-words">
                     {activeSyllabus.title}
                   </h2>
-                  <p className="mt-1 text-xs font-mono text-[#667085] break-words">
+                  <p className="mt-0.5 sm:mt-1 text-[11px] sm:text-xs font-mono text-[#667085] break-words">
                     Prescribed by {college?.name}
                     {activeSyllabus.uploadedByName && (
                       <span> · Uploaded by {activeSyllabus.uploadedByName}</span>
@@ -428,12 +428,12 @@ export default function CourseSyllabusPage() {
                   </p>
                 </div>
 
-                <div className="flex items-center gap-3 shrink-0">
+                <div className="flex items-center gap-2 sm:gap-3 shrink-0">
                   <button
                     type="button"
                     onClick={handleDownload}
                     disabled={isDownloading}
-                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-[#081C2C] px-4 py-2.5 font-mono text-xs font-bold text-white hover:bg-[#2563EB] transition-colors shadow-2xs cursor-pointer disabled:opacity-75"
+                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-[#081C2C] px-3.5 py-2 sm:px-4 sm:py-2.5 font-mono text-xs font-bold text-white hover:bg-[#2563EB] transition-colors shadow-2xs cursor-pointer disabled:opacity-75 min-h-[38px]"
                   >
                     {isDownloading ? (
                       <Loader2 className="h-4 w-4 animate-spin text-white" />
@@ -446,53 +446,53 @@ export default function CourseSyllabusPage() {
               </div>
 
               {/* 4 Architectural Fact Tiles */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                <div className="rounded-xl border border-[#D9DEE5] bg-[#F7F7F4] p-4 text-xs font-mono">
-                  <span className="text-[#667085] uppercase block text-[10px] font-bold">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3">
+                <div className="rounded-lg sm:rounded-xl border border-[#D9DEE5] bg-[#F7F7F4] p-3 sm:p-4 text-xs font-mono">
+                  <span className="text-[#667085] uppercase block text-[9px] sm:text-[10px] font-bold">
                     Regulation Year
                   </span>
-                  <span className="font-extrabold text-lg text-[#081C2C] mt-1 block">
+                  <span className="font-extrabold text-base sm:text-lg text-[#081C2C] mt-0.5 sm:mt-1 block">
                     {activeSyllabus.regulationYear}
                   </span>
                 </div>
 
-                <div className="rounded-xl border border-[#D9DEE5] bg-[#F7F7F4] p-4 text-xs font-mono">
-                  <span className="text-[#667085] uppercase block text-[10px] font-bold">
+                <div className="rounded-lg sm:rounded-xl border border-[#D9DEE5] bg-[#F7F7F4] p-3 sm:p-4 text-xs font-mono">
+                  <span className="text-[#667085] uppercase block text-[9px] sm:text-[10px] font-bold">
                     Total Duration
                   </span>
-                  <span className="font-extrabold text-lg text-[#081C2C] mt-1 block">
+                  <span className="font-extrabold text-base sm:text-lg text-[#081C2C] mt-0.5 sm:mt-1 block">
                     {course?.semesters || 6} Semesters
                   </span>
                 </div>
 
-                <div className="rounded-xl border border-[#D9DEE5] bg-[#F7F7F4] p-4 text-xs font-mono">
-                  <span className="text-[#667085] uppercase block text-[10px] font-bold">
+                <div className="rounded-lg sm:rounded-xl border border-[#D9DEE5] bg-[#F7F7F4] p-3 sm:p-4 text-xs font-mono">
+                  <span className="text-[#667085] uppercase block text-[9px] sm:text-[10px] font-bold">
                     Document Size
                   </span>
-                  <span className="font-extrabold text-lg text-[#2563EB] mt-1 block">
+                  <span className="font-extrabold text-base sm:text-lg text-[#2563EB] mt-0.5 sm:mt-1 block">
                     {activeSyllabus.fileSize || "Official PDF"}
                   </span>
                 </div>
 
-                <div className="rounded-xl border border-[#D9DEE5] bg-[#F7F7F4] p-4 text-xs font-mono">
-                  <span className="text-[#667085] uppercase block text-[10px] font-bold">
+                <div className="rounded-lg sm:rounded-xl border border-[#D9DEE5] bg-[#F7F7F4] p-3 sm:p-4 text-xs font-mono">
+                  <span className="text-[#667085] uppercase block text-[9px] sm:text-[10px] font-bold">
                     Curriculum System
                   </span>
-                  <span className="font-extrabold text-lg text-[#081C2C] mt-1 block">
+                  <span className="font-extrabold text-base sm:text-lg text-[#081C2C] mt-0.5 sm:mt-1 block">
                     CBCS / NEP
                   </span>
                 </div>
               </div>
 
               {activeSyllabus.description && (
-                <div className="mt-6 pt-6 border-t border-[#F1F3F5] text-xs text-[#4B5563] leading-relaxed">
+                <div className="mt-4 sm:mt-6 pt-4 sm:pt-6 border-t border-[#F1F3F5] text-xs text-[#4B5563] leading-relaxed">
                   <p>{activeSyllabus.description}</p>
                 </div>
               )}
             </div>
 
             {/* 4. Interactive Embedded PDF Reader Canvas */}
-            <div className="rounded-2xl border border-[#D9DEE5] bg-white shadow-paper overflow-hidden">
+            <div className="rounded-xl sm:rounded-2xl border border-[#D9DEE5] bg-white shadow-paper overflow-hidden">
               {/* Reader Header Toolbar */}
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#D9DEE5] bg-[#F7F7F4] p-3 sm:px-6 sm:py-3.5">
                 <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
@@ -652,48 +652,48 @@ export default function CourseSyllabusPage() {
             </div>
 
             {/* Quick Link to Question Papers */}
-            <div className="rounded-2xl border border-[#D9DEE5] bg-white p-6 shadow-paper flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="rounded-xl sm:rounded-2xl border border-[#D9DEE5] bg-white p-4 sm:p-6 shadow-paper flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
               <div>
-                <h3 className="text-base font-bold text-[#081C2C]">
+                <h3 className="text-sm sm:text-base font-bold text-[#081C2C]">
                   Practice with Authentic Previous Year Question Papers
                 </h3>
-                <p className="mt-1 text-xs text-[#667085]">
+                <p className="mt-0.5 sm:mt-1 text-[11px] sm:text-xs text-[#667085]">
                   Browse semester-by-semester exam papers, mid-sem tests, and solutions for {course?.name}.
                 </p>
               </div>
 
               <Link
                 to={collegeCourseUrl}
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#081C2C] px-4 py-2 font-mono text-xs font-bold text-white hover:bg-[#2563EB] transition-colors shadow-2xs shrink-0"
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#081C2C] px-3.5 py-2 sm:px-4 sm:py-2 font-mono text-xs font-bold text-white hover:bg-[#2563EB] transition-colors shadow-2xs shrink-0 min-h-[38px]"
               >
                 <span>OPEN QUESTION BANK</span>
-                <ArrowRight className="h-4 w-4" />
+                <ArrowRight className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
               </Link>
             </div>
           </div>
         ) : (
           /* Empty State when no syllabus exists for this selected year */
-          <div className="rounded-2xl border border-dashed border-[#D9DEE5] bg-white p-10 sm:p-14 text-center max-w-2xl mx-auto shadow-paper">
-            <div className="w-14 h-14 mx-auto rounded-2xl bg-blue-50 border border-blue-200 text-[#2563EB] flex items-center justify-center mb-4">
-              <FileUp className="h-7 w-7" />
+          <div className="rounded-xl sm:rounded-2xl border border-dashed border-[#D9DEE5] bg-white p-6 sm:p-14 text-center max-w-2xl mx-auto shadow-paper">
+            <div className="w-12 h-12 sm:w-14 sm:h-14 mx-auto rounded-xl sm:rounded-2xl bg-blue-50 border border-blue-200 text-[#2563EB] flex items-center justify-center mb-3 sm:mb-4">
+              <FileUp className="h-6 w-6 sm:h-7 sm:w-7" />
             </div>
 
-            <h2 className="text-xl font-bold text-[#081C2C]">
+            <h2 className="text-lg sm:text-xl font-bold text-[#081C2C]">
               No Syllabus Uploaded for {selectedYear}
             </h2>
 
-            <p className="mt-2 text-xs sm:text-sm text-[#667085] leading-relaxed">
+            <p className="mt-1.5 sm:mt-2 text-xs sm:text-sm text-[#667085] leading-relaxed">
               The syllabus document for {course?.name} ({course?.code}) under regulation year {selectedYear} has not been contributed to the archive yet.
             </p>
 
-            <div className="mt-6 flex flex-wrap justify-center gap-3">
+            <div className="mt-4 sm:mt-6 flex flex-wrap justify-center gap-2.5 sm:gap-3">
               <Link
                 to={routes.syllabusUpload({
                   college: college?.slug || collegeSlug,
                   course: course?.slug || courseSlug,
                   year: selectedYear,
                 })}
-                className="inline-flex items-center gap-2 rounded-xl bg-[#2563EB] px-5 py-2.5 font-mono text-xs font-bold text-white hover:bg-blue-700 transition-colors shadow-paper"
+                className="inline-flex items-center gap-2 rounded-xl bg-[#2563EB] px-4 py-2 sm:px-5 sm:py-2.5 font-mono text-xs font-bold text-white hover:bg-blue-700 transition-colors shadow-paper min-h-[38px]"
               >
                 <Plus className="h-4 w-4" />
                 <span>Upload {selectedYear} Syllabus</span>
@@ -701,7 +701,7 @@ export default function CourseSyllabusPage() {
 
               <Link
                 to={collegeCourseUrl}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-[#D9DEE5] bg-white px-4 py-2.5 font-mono text-xs font-bold text-[#081C2C] hover:bg-[#F1F3F5] transition-colors shadow-2xs"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-[#D9DEE5] bg-white px-3.5 py-2 sm:px-4 sm:py-2.5 font-mono text-xs font-bold text-[#081C2C] hover:bg-[#F1F3F5] transition-colors shadow-2xs min-h-[38px]"
               >
                 <span>View Question Papers</span>
               </Link>

@@ -47,20 +47,20 @@ export function Logo({
       title="MPC Questions: Home"
       aria-label="MPC Questions: Home"
     >
-      <LogoMark className="h-9 w-9 sm:h-10 sm:w-10" />
+      <LogoMark className="h-8 w-8 sm:h-10 sm:w-10" />
       <div className="flex flex-col justify-center">
         <div className="flex items-center gap-1.5 leading-tight">
-          <span className="text-[17px] font-extrabold tracking-tight text-[#081C2C] transition-colors duration-150 group-hover:text-[#2563EB]">
+          <span className="text-[15px] sm:text-[17px] font-extrabold tracking-tight text-[#081C2C] transition-colors duration-150 group-hover:text-[#2563EB]">
             MPC <span className="text-[#2563EB]">Questions</span>
           </span>
           {suffix && (
-            <span className="rounded bg-[#081C2C] px-1.5 py-0.5 text-[10px] font-mono font-bold text-white tracking-wider">
+            <span className="rounded bg-[#081C2C] px-1.5 py-0.5 text-[9px] sm:text-[10px] font-mono font-bold text-white tracking-wider">
               {suffix}
             </span>
           )}
         </div>
         {showSubtext && (
-          <span className="text-[10px] font-mono uppercase tracking-wider text-[#667085]">
+          <span className="text-[9px] sm:text-[10px] font-mono uppercase tracking-wider text-[#667085]">
             MPC Autonomous College • Archive
           </span>
         )}

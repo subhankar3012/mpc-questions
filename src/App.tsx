@@ -60,6 +60,32 @@ export default function App() {
       <ErrorBoundary>
         <ToastProvider>
           <Routes>
+            {/* Dedicated Authentication & Administration Routes */}
+            <Route path="reset-password" element={<ResetPasswordPage />} />
+            <Route path={`${ADMIN_PATH_SEGMENT}/reset-password`} element={<ResetPasswordPage />} />
+            <Route path={ADMIN_PATH_SEGMENT} element={<AdminLayout />}>
+              <Route index element={<Dashboard />} />
+              <Route path="uploads" element={<PendingUploads />} />
+              <Route path="questions" element={<ManagePapers />} />
+              <Route path="syllabus" element={<ManageSyllabus />} />
+              <Route path="notices" element={<ManageNotices />} />
+              <Route path="docs" element={<ManageDocs />} />
+              <Route path="colleges" element={<ManageColleges />} />
+              <Route path="colleges/:collegeId" element={<CollegeDetailPage />} />
+              <Route path="categories" element={<ManageCategories />} />
+              <Route path="streams" element={<ManageStreams />} />
+              <Route path="courses" element={<ManageCourses />} />
+              <Route path="semesters" element={<ManageSemesters />} />
+              <Route path="papers" element={<ManageSubjects />} />
+              <Route path="exam-types" element={<ManageExamTypes />} />
+              <Route path="donations" element={<ManageDonations />} />
+              <Route path="contacts" element={<ManageContacts />} />
+              <Route path="reports" element={<ManageReports />} />
+              <Route path="security" element={<SecuritySettings />} />
+              <Route path="settings" element={<SystemSettings />} />
+            </Route>
+
+            {/* Public Website Routes */}
             <Route element={<SiteLayout />}>
               <Route index element={<Home />} />
               <Route path="questions" element={<QuestionBank />} />
@@ -104,29 +130,6 @@ export default function App() {
               <Route path="dashboard" element={<NotFound />} />
               <Route path="dashboard/*" element={<NotFound />} />
               <Route path="*" element={<NotFound />} />
-            </Route>
-            <Route path="reset-password" element={<ResetPasswordPage />} />
-            <Route path={`${ADMIN_PATH_SEGMENT}/reset-password`} element={<ResetPasswordPage />} />
-            <Route path={ADMIN_PATH_SEGMENT} element={<AdminLayout />}>
-              <Route index element={<Dashboard />} />
-              <Route path="uploads" element={<PendingUploads />} />
-              <Route path="questions" element={<ManagePapers />} />
-              <Route path="syllabus" element={<ManageSyllabus />} />
-              <Route path="notices" element={<ManageNotices />} />
-              <Route path="docs" element={<ManageDocs />} />
-              <Route path="colleges" element={<ManageColleges />} />
-              <Route path="colleges/:collegeId" element={<CollegeDetailPage />} />
-              <Route path="categories" element={<ManageCategories />} />
-              <Route path="streams" element={<ManageStreams />} />
-              <Route path="courses" element={<ManageCourses />} />
-              <Route path="semesters" element={<ManageSemesters />} />
-              <Route path="papers" element={<ManageSubjects />} />
-              <Route path="exam-types" element={<ManageExamTypes />} />
-              <Route path="donations" element={<ManageDonations />} />
-              <Route path="contacts" element={<ManageContacts />} />
-              <Route path="reports" element={<ManageReports />} />
-              <Route path="security" element={<SecuritySettings />} />
-              <Route path="settings" element={<SystemSettings />} />
             </Route>
           </Routes>
         </ToastProvider>

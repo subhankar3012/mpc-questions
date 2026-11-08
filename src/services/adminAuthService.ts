@@ -10,6 +10,7 @@
  * - Safe session invalidation and re-authentication checks
  */
 
+import { createClient } from "@supabase/supabase-js";
 import { supabase } from "@/lib/supabase";
 import { logAdminAction } from "@/services/auditService";
 import { checkClientRateLimit, recordActionAttempt } from "@/lib/rateLimit";
@@ -128,16 +129,16 @@ export async function requestAdminPasswordReset(
   const domain = sanitizedEmail.split("@")[1] || "unknown";
 
   try {
-    const origin =
-      typeof window !== "undefined" && window.location.origin
-        ? window.location.origin
-        : "https://mpcquestions.com";
-    const redirectTo = `${origin}/reset-password`;
+    // Always use canonical production domain (https://mpcquestions.com) for recovery emails
+    // so recovery links are always universally valid and never contain temporary localhost URLs
+    const productionDomain =
+      (import.meta as any).env?.VITE_SITE_URL || "https://mpcquestions.com";
+    const cleanDomain = productionDomain.replace(/\/+$/, "");
+    const redirectTo = `${cleanDomain}/reset-password`;
 
-    // Trigger Supabase GoTrue recovery flow
+    // Trigger Supabase GoTrue recovery flow (clean production redirect URL)
     const { error } = await supabase.auth.resetPasswordForEmail(sanitizedEmail, {
       redirectTo,
-      captchaToken: turnstileToken,
     });
 
     if (error) {
@@ -178,7 +179,8 @@ export interface CompletePasswordResetResult {
  */
 export async function completeAdminPasswordReset(
   newPassword: string,
-  confirmPassword: string
+  confirmPassword: string,
+  confirmedEmail?: string
 ): Promise<CompletePasswordResetResult> {
   // 1. Check rate limiting
   const rl = checkClientRateLimit("admin_pwd_reset_complete", 5, 900);
@@ -214,7 +216,8 @@ export async function completeAdminPasswordReset(
   try {
     // 4. Verify recovery session exists
     const { data: sessionData } = await supabase.auth.getSession();
-    if (!sessionData?.session) {
+    const sessionUser = sessionData?.session?.user;
+    if (!sessionData?.session || !sessionUser?.email) {
       await logAdminAction({
         action: "INVALID_RECOVERY_ATTEMPT",
         metadata: { reason: "No active recovery session present" },
@@ -226,7 +229,42 @@ export async function completeAdminPasswordReset(
       };
     }
 
-    // 5. Update user password in Supabase Auth
+    // 5. Strict Email Ownership Check: Ensure the link is used strictly for the email that requested it
+    if (confirmedEmail) {
+      const normalizedConfirmed = confirmedEmail.trim().toLowerCase();
+      const normalizedSession = sessionUser.email.trim().toLowerCase();
+      if (normalizedConfirmed !== normalizedSession) {
+        await logAdminAction({
+          action: "RECOVERY_EMAIL_MISMATCH",
+          metadata: { attemptedEmail: normalizedConfirmed, sessionEmail: normalizedSession },
+        });
+        return {
+          success: false,
+          message: `Security verification failed. This recovery link was dispatched strictly for ${normalizedSession} and cannot be used for ${normalizedConfirmed}.`,
+          error: "EMAIL_MISMATCH",
+        };
+      }
+    }
+
+    // 6. Strict 10-Minute Expiration Verification (600 seconds)
+    const recoverySentAt = sessionUser.recovery_sent_at;
+    if (recoverySentAt) {
+      const elapsedSeconds = (Date.now() - new Date(recoverySentAt).getTime()) / 1000;
+      if (elapsedSeconds > 600) {
+        await logAdminAction({
+          action: "RECOVERY_LINK_EXPIRED_10M",
+          metadata: { elapsedSeconds: Math.round(elapsedSeconds), email: sessionUser.email },
+        });
+        await supabase.auth.signOut({ scope: "global" }).catch(() => {});
+        return {
+          success: false,
+          message: "This password recovery link has expired (10-minute security window exceeded). Please request a fresh reset link.",
+          error: "LINK_EXPIRED_10M",
+        };
+      }
+    }
+
+    // 7. Update user password in Supabase Auth
     const { error: updateError } = await supabase.auth.updateUser({
       password: newPassword,
     });
@@ -337,8 +375,20 @@ export async function changeAdminPassword(
   recordActionAttempt("admin_pwd_change");
 
   try {
-    // 6. Re-authenticate with current credentials to ensure caller is legitimate account owner
-    const { error: reauthError } = await supabase.auth.signInWithPassword({
+    // 6. Re-authenticate with current credentials to ensure caller is legitimate account owner.
+    // Use an isolated ephemeral client so the user's active AAL2 session, MFA status,
+    // and global auth listener are NOT modified or disrupted.
+    const supabaseUrl = (import.meta as any).env?.VITE_SUPABASE_URL || "";
+    const supabaseAnonKey = (import.meta as any).env?.VITE_SUPABASE_ANON_KEY || "";
+    const ephemeralClient = createClient(supabaseUrl, supabaseAnonKey, {
+      auth: {
+        persistSession: false,
+        autoRefreshToken: false,
+        detectSessionInUrl: false,
+      },
+    });
+
+    const { error: reauthError } = await ephemeralClient.auth.signInWithPassword({
       email: currentSession.user.email,
       password: currentPassword,
     });

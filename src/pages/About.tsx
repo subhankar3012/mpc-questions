@@ -10,42 +10,42 @@ export default function About() {
   return (
     <Page>
       {/* Editorial Header */}
-      <section className="border-b border-[#D9DEE5] bg-[#F7F7F4] py-8 sm:py-12 bg-archive-grid">
+      <section className="border-b border-[#D9DEE5] bg-[#F7F7F4] py-6 sm:py-12 bg-archive-grid">
         <Container className="max-w-7xl">
           {/* Breadcrumb Navigation & Back to Home - Spans full width of container */}
-          <div className="flex items-center justify-between gap-4 mb-6">
-            <nav className="flex items-center gap-2 text-xs font-mono font-semibold text-[#667085]" aria-label="Breadcrumb">
-              <Link to="/" className="inline-flex items-center gap-1.5 hover:text-[#2563EB] transition-colors">
-                <Home className="h-3.5 w-3.5" />
+          <div className="flex items-center justify-between gap-3 sm:gap-4 mb-4 sm:mb-6">
+            <nav className="flex items-center gap-1.5 sm:gap-2 text-[11px] sm:text-xs font-mono font-semibold text-[#667085] overflow-x-auto no-scrollbar" aria-label="Breadcrumb">
+              <Link to="/" className="inline-flex items-center gap-1 hover:text-[#2563EB] transition-colors shrink-0">
+                <Home className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
                 <span>HOME</span>
               </Link>
               <span>/</span>
-              <span className="text-[#081C2C] font-bold">ABOUT THE REPOSITORY</span>
+              <span className="text-[#081C2C] font-bold shrink-0">ABOUT THE REPOSITORY</span>
             </nav>
 
             <button
               type="button"
               onClick={() => navigate("/")}
-              className="group inline-flex items-center gap-1.5 rounded-lg border border-[#D9DEE5] bg-white px-3 py-1.5 font-mono text-xs font-bold text-[#081C2C] shadow-2xs hover:bg-[#F1F3F5] hover:text-[#2563EB] transition-all cursor-pointer"
+              className="group inline-flex items-center gap-1 sm:gap-1.5 rounded-lg border border-[#D9DEE5] bg-white px-2.5 py-1 sm:px-3 sm:py-1.5 font-mono text-[11px] sm:text-xs font-bold text-[#081C2C] shadow-2xs hover:bg-[#F1F3F5] hover:text-[#2563EB] transition-all cursor-pointer min-h-[34px] sm:min-h-0 shrink-0"
               title="Go back to Home"
             >
-              <ArrowLeft className="h-3.5 w-3.5 transition-transform group-hover:-translate-x-0.5" />
+              <ArrowLeft className="h-3 w-3 sm:h-3.5 sm:w-3.5 transition-transform group-hover:-translate-x-0.5" />
               <span>BACK TO HOME</span>
             </button>
           </div>
 
           <div className="max-w-3xl">
-            <div className="inline-flex items-center gap-2 rounded-md border border-[#D9DEE5] bg-white px-3 py-1 font-mono text-xs font-bold text-[#081C2C] shadow-2xs mb-4">
+            <div className="inline-flex items-center gap-1.5 sm:gap-2 rounded-md border border-[#D9DEE5] bg-white px-2.5 py-0.5 sm:px-3 sm:py-1 font-mono text-[11px] sm:text-xs font-bold text-[#081C2C] shadow-2xs mb-2.5 sm:mb-4">
               <span className="text-[#2563EB]">●</span>
               <span>ARCHIVE MISSION / 18</span>
               <span className="text-[#CBD5E1]">|</span>
               <span className="text-[#667085]">ABOUT THE REPOSITORY</span>
             </div>
 
-            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-[#081C2C]">
+            <h1 className="text-2xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-[#081C2C] leading-tight">
               About MPC Questions
             </h1>
-            <p className="mt-3 text-base text-[#4B5563] sm:text-lg leading-relaxed">
+            <p className="mt-1.5 sm:mt-3 text-xs sm:text-lg leading-relaxed text-[#4B5563]">
               A digital academic repository built specifically for students of MPC Autonomous College, Baripada.
             </p>
           </div>
@@ -53,17 +53,17 @@ export default function About() {
       </section>
 
       {/* Structured Editorial Content */}
-      <Container className="max-w-4xl py-10 sm:py-16">
-        <article className="space-y-12 text-base leading-relaxed text-[#4B5563]">
+      <Container className="max-w-4xl py-6 sm:py-16">
+        <article className="space-y-8 sm:space-y-12 text-xs sm:text-base leading-relaxed text-[#4B5563]">
           {/* Section 18: The Problem */}
           <div>
-            <span className="font-mono text-xs font-bold uppercase tracking-wider text-[#2563EB] block mb-1">
+            <span className="font-mono text-[11px] sm:text-xs font-bold uppercase tracking-wider text-[#2563EB] block mb-1">
               01 / CONTEXT
             </span>
-            <h2 className="text-2xl font-bold tracking-tight text-[#081C2C] mb-3">
+            <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-[#081C2C] mb-2 sm:mb-3">
               The Problem
             </h2>
-            <p className="mb-4">
+            <p className="mb-3 sm:mb-4">
               Every semester before mid-term and end-term examinations, thousands of students scramble to find previous-year question papers. In most cases, preparation materials are scattered across chaotic WhatsApp groups, inactive Telegram channels, broken Google Drive links, and photocopy binders passed around college corridors.
             </p>
             <p>
@@ -72,14 +72,14 @@ export default function About() {
           </div>
 
           {/* Section 18: The Goal */}
-          <div className="rounded-2xl border border-[#D9DEE5] bg-white p-6 sm:p-8 shadow-paper">
-            <span className="font-mono text-xs font-bold uppercase tracking-wider text-[#2563EB] block mb-1">
+          <div className="rounded-xl sm:rounded-2xl border border-[#D9DEE5] bg-white p-4 sm:p-8 shadow-paper">
+            <span className="font-mono text-[11px] sm:text-xs font-bold uppercase tracking-wider text-[#2563EB] block mb-1">
               02 / PRINCIPLE
             </span>
-            <h2 className="text-2xl font-bold tracking-tight text-[#081C2C] mb-3">
+            <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-[#081C2C] mb-2 sm:mb-3">
               The Goal: One Organized Place
             </h2>
-            <p className="text-[#081C2C] font-semibold text-lg mb-3">
+            <p className="text-[#081C2C] font-semibold text-sm sm:text-lg mb-2 sm:mb-3">
               MPC Questions was established with a singular, information-first mission: help any student find the exact question paper they need within seconds.
             </p>
             <p className="text-[#4B5563]">
@@ -89,13 +89,13 @@ export default function About() {
 
           {/* How It Works */}
           <div>
-            <span className="font-mono text-xs font-bold uppercase tracking-wider text-[#2563EB] block mb-1">
+            <span className="font-mono text-[11px] sm:text-xs font-bold uppercase tracking-wider text-[#2563EB] block mb-1">
               03 / COMMUNITY
             </span>
-            <h2 className="text-2xl font-bold tracking-tight text-[#081C2C] mb-3">
+            <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-[#081C2C] mb-2 sm:mb-3">
               Community Contributions & Standards
             </h2>
-            <p className="mb-4">
+            <p className="mb-3 sm:mb-4">
               The repository grows through student contributions. Whenever a student has access to an examination paper that isn't yet catalogued, they can photograph or scan it and upload it directly.
             </p>
             <p>
@@ -104,10 +104,10 @@ export default function About() {
           </div>
 
           {/* Action CTAs */}
-          <div className="flex flex-wrap items-center gap-3.5 border-t border-[#D9DEE5] pt-8">
+          <div className="flex flex-wrap items-center gap-2.5 sm:gap-3.5 border-t border-[#D9DEE5] pt-6 sm:pt-8">
             <Link
               to="/questions"
-              className="group inline-flex items-center gap-2 rounded-xl bg-[#081C2C] px-5 py-3 font-mono text-xs font-bold text-white shadow-paper hover:bg-[#2563EB] transition-all"
+              className="group inline-flex items-center gap-2 rounded-xl bg-[#081C2C] px-4 py-2.5 sm:px-5 sm:py-3 font-mono text-xs font-bold text-white shadow-paper hover:bg-[#2563EB] transition-all min-h-[38px]"
             >
               <span>EXPLORE QUESTION BANK</span>
               <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
@@ -115,7 +115,7 @@ export default function About() {
 
             <Link
               to="/upload"
-              className="inline-flex items-center gap-2 rounded-xl border border-[#D9DEE5] bg-white px-5 py-3 font-mono text-xs font-semibold text-[#081C2C] hover:border-[#081C2C] transition-colors shadow-2xs"
+              className="inline-flex items-center gap-2 rounded-xl border border-[#D9DEE5] bg-white px-4 py-2.5 sm:px-5 sm:py-3 font-mono text-xs font-semibold text-[#081C2C] hover:border-[#081C2C] transition-colors shadow-2xs min-h-[38px]"
             >
               <FileUp className="h-4 w-4 text-[#667085]" />
               <span>CONTRIBUTE A PAPER</span>

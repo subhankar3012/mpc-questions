@@ -236,12 +236,12 @@ export default function PaperViewerPage() {
         />
       )}
       {/* 14. Document Header: Academic Archive Header */}
-      <div className="border-b border-[#D9DEE5] bg-[#F7F7F4] py-8 sm:py-10 bg-archive-grid">
+      <div className="border-b border-[#D9DEE5] bg-[#F7F7F4] py-5 sm:py-10 bg-archive-grid">
         <Container className="max-w-6xl">
           {/* Breadcrumb Navigation & Back buttons */}
-          <div className="flex flex-wrap items-center justify-between gap-4 mb-4">
-            <nav className="flex items-center gap-2 text-xs font-mono font-semibold text-[#667085]" aria-label="Breadcrumb">
-              <Link to="/" className="inline-flex items-center gap-1.5 hover:text-[#2563EB] transition-colors">
+          <div className="flex flex-wrap items-center justify-between gap-3 sm:gap-4 mb-3 sm:mb-4">
+            <nav className="flex items-center gap-1.5 sm:gap-2 text-[11px] sm:text-xs font-mono font-semibold text-[#667085] flex-wrap" aria-label="Breadcrumb">
+              <Link to="/" className="inline-flex items-center gap-1 sm:gap-1.5 hover:text-[#2563EB] transition-colors">
                 <Home className="h-3.5 w-3.5" />
                 <span>HOME</span>
               </Link>
@@ -266,10 +266,10 @@ export default function PaperViewerPage() {
                 </>
               )}
               <span>/</span>
-              <span className="text-[#081C2C] font-bold truncate max-w-[200px]">{p.subjectShort || p.paperName}</span>
+              <span className="text-[#081C2C] font-bold truncate max-w-[160px] sm:max-w-[200px]">{p.subjectShort || p.paperName}</span>
             </nav>
 
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1.5 sm:gap-2">
               <button
                 type="button"
                 onClick={() => {
@@ -279,7 +279,7 @@ export default function PaperViewerPage() {
                     navigate("/questions");
                   }
                 }}
-                className="group inline-flex items-center gap-1.5 rounded-lg border border-[#D9DEE5] bg-white px-3 py-1.5 font-mono text-xs font-bold text-[#081C2C] shadow-2xs hover:bg-[#F1F3F5] hover:text-[#2563EB] transition-all cursor-pointer"
+                className="group inline-flex items-center gap-1 sm:gap-1.5 rounded-lg border border-[#D9DEE5] bg-white px-2.5 py-1 sm:px-3 sm:py-1.5 font-mono text-[11px] sm:text-xs font-bold text-[#081C2C] shadow-2xs hover:bg-[#F1F3F5] hover:text-[#2563EB] transition-all cursor-pointer min-h-[34px]"
                 title="Go back"
               >
                 <ArrowLeft className="h-3.5 w-3.5 transition-transform group-hover:-translate-x-0.5" />
@@ -288,7 +288,7 @@ export default function PaperViewerPage() {
 
               <Link
                 to="/"
-                className="inline-flex items-center gap-1.5 rounded-lg border border-[#D9DEE5] bg-white px-3 py-1.5 font-mono text-xs font-bold text-[#081C2C] shadow-2xs hover:bg-[#F1F3F5] hover:text-[#2563EB] transition-all"
+                className="inline-flex items-center gap-1 sm:gap-1.5 rounded-lg border border-[#D9DEE5] bg-white px-2.5 py-1 sm:px-3 sm:py-1.5 font-mono text-[11px] sm:text-xs font-bold text-[#081C2C] shadow-2xs hover:bg-[#F1F3F5] hover:text-[#2563EB] transition-all min-h-[34px]"
                 title="Go to Home"
               >
                 <Home className="h-3.5 w-3.5" />
@@ -297,61 +297,61 @@ export default function PaperViewerPage() {
             </div>
           </div>
 
-          <div className="flex flex-col md:flex-row md:items-start justify-between gap-6">
+          <div className="flex flex-col md:flex-row md:items-start justify-between gap-4 sm:gap-6">
             <div>
               {/* Top Tag: QUESTION PAPER / COLLEGE / YEAR / COURSE */}
-              <div className="inline-flex items-center gap-2 rounded-xl border border-[#D9DEE5] bg-white px-3 py-1 font-mono text-xs font-bold text-[#081C2C] shadow-2xs mb-3">
-                <BrandLogo variant="symbol" className="h-4 w-4 object-contain" />
+              <div className="inline-flex items-center gap-1.5 sm:gap-2 rounded-xl border border-[#D9DEE5] bg-white px-2.5 py-0.5 sm:px-3 sm:py-1 font-mono text-[10px] sm:text-xs font-bold text-[#081C2C] shadow-2xs mb-2 sm:mb-3">
+                <BrandLogo variant="symbol" className="h-3.5 w-3.5 sm:h-4 sm:w-4 object-contain" />
                 <span>QUESTION PAPER / {p.college || "MPC"} / {p.year} / {p.course}</span>
                 <span className="text-[#CBD5E1]">|</span>
                 <span className="text-[#667085]">ARCHIVE</span>
               </div>
 
               {/* Question Paper Title */}
-              <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-[#081C2C]">
+              <h1 className="text-2xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-[#081C2C]">
                 {p.title || p.paperName}
               </h1>
 
               {/* Separate metadata */}
-              <div className="mt-4 flex flex-wrap items-center gap-2 sm:gap-2.5 text-xs">
-                <div className="inline-flex items-center gap-1.5 rounded-lg border border-[#D9DEE5] bg-white px-2.5 py-1 font-mono text-[#081C2C] shadow-2xs">
+              <div className="mt-2.5 sm:mt-4 flex flex-wrap items-center gap-1.5 sm:gap-2.5 text-[10px] sm:text-xs">
+                <div className="inline-flex items-center gap-1 sm:gap-1.5 rounded-lg border border-[#D9DEE5] bg-white px-2 py-0.5 sm:px-2.5 sm:py-1 font-mono text-[#081C2C] shadow-2xs">
                   <span className="text-[#667085]">College:</span>
                   <span className="font-bold">{p.college || "MPC Autonomous College"}</span>
                 </div>
 
-                <div className="inline-flex items-center gap-1.5 rounded-lg border border-[#D9DEE5] bg-white px-2.5 py-1 font-mono text-[#081C2C] shadow-2xs">
+                <div className="inline-flex items-center gap-1 sm:gap-1.5 rounded-lg border border-[#D9DEE5] bg-white px-2 py-0.5 sm:px-2.5 sm:py-1 font-mono text-[#081C2C] shadow-2xs">
                   <span className="text-[#667085]">Paper:</span>
                   <span className="font-bold">{p.paperName || p.subject}</span>
                 </div>
 
-                <div className="inline-flex items-center gap-1.5 rounded-lg border border-[#D9DEE5] bg-white px-2.5 py-1 font-mono text-[#081C2C] shadow-2xs">
+                <div className="inline-flex items-center gap-1 sm:gap-1.5 rounded-lg border border-[#D9DEE5] bg-white px-2 py-0.5 sm:px-2.5 sm:py-1 font-mono text-[#081C2C] shadow-2xs">
                   <span className="text-[#667085]">Course:</span>
                   <span className="font-bold">{p.course}</span>
                 </div>
 
-                <div className="inline-flex items-center gap-1.5 rounded-lg border border-[#D9DEE5] bg-white px-2.5 py-1 font-mono text-[#081C2C] shadow-2xs">
+                <div className="inline-flex items-center gap-1 sm:gap-1.5 rounded-lg border border-[#D9DEE5] bg-white px-2 py-0.5 sm:px-2.5 sm:py-1 font-mono text-[#081C2C] shadow-2xs">
                   <span className="text-[#667085]">Semester:</span>
                   <span className="font-bold">Semester {p.semester || 1}</span>
                 </div>
 
-                <div className="inline-flex items-center gap-1.5 rounded-lg border border-[#D9DEE5] bg-white px-2.5 py-1 font-mono text-[#081C2C] shadow-2xs">
+                <div className="inline-flex items-center gap-1 sm:gap-1.5 rounded-lg border border-[#D9DEE5] bg-white px-2 py-0.5 sm:px-2.5 sm:py-1 font-mono text-[#081C2C] shadow-2xs">
                   <span className="text-[#667085]">Year:</span>
                   <span className="font-bold">{p.year}</span>
                 </div>
 
-                <div className="inline-flex items-center gap-1.5 rounded-lg border border-[#D9DEE5] bg-white px-2.5 py-1 font-mono text-[#081C2C] shadow-2xs">
+                <div className="inline-flex items-center gap-1 sm:gap-1.5 rounded-lg border border-[#D9DEE5] bg-white px-2 py-0.5 sm:px-2.5 sm:py-1 font-mono text-[#081C2C] shadow-2xs">
                   <span className="text-[#667085]">Exam Type:</span>
                   <span className="font-bold text-[#2563EB]">{p.examType}</span>
                 </div>
 
                 {p.paperCode && (
-                  <div className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-200 bg-[#EAEFE9] px-2.5 py-1 font-mono text-[#081C2C] shadow-2xs">
+                  <div className="inline-flex items-center gap-1 sm:gap-1.5 rounded-lg border border-emerald-200 bg-[#EAEFE9] px-2 py-0.5 sm:px-2.5 sm:py-1 font-mono text-[#081C2C] shadow-2xs">
                     <span className="text-[#667085]">Paper Code:</span>
                     <span className="font-bold">{p.paperCode}</span>
                   </div>
                 )}
 
-                <div className="inline-flex items-center gap-1.5 rounded-lg border border-[#D9DEE5] bg-white px-2.5 py-1 font-mono text-[#667085] shadow-2xs">
+                <div className="inline-flex items-center gap-1 sm:gap-1.5 rounded-lg border border-[#D9DEE5] bg-white px-2 py-0.5 sm:px-2.5 sm:py-1 font-mono text-[#667085] shadow-2xs">
                   <span>Uploaded by:</span>
                   <span className="font-semibold text-[#081C2C]">{p.uploadedByName || "Student Contributor"}</span>
                 </div>
@@ -360,23 +360,23 @@ export default function PaperViewerPage() {
 
             {/* Actions: Download PDF, Buy Me a Coffee, Share */}
             <div className="flex flex-col items-start md:items-end gap-2 shrink-0">
-              <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
+              <div className="flex flex-wrap items-center gap-2 sm:gap-3">
                 <button
                   type="button"
                   onClick={onDownload}
                   disabled={downloading}
-                  className="inline-flex items-center gap-2 rounded-xl bg-[#081C2C] px-5 py-2.5 font-mono text-xs font-bold text-white shadow-paper hover:bg-[#2563EB] transition-all disabled:opacity-50 cursor-pointer"
+                  className="inline-flex items-center gap-1.5 sm:gap-2 rounded-xl bg-[#081C2C] px-3.5 py-2 sm:px-5 sm:py-2.5 font-mono text-[11px] sm:text-xs font-bold text-white shadow-paper hover:bg-[#2563EB] transition-all disabled:opacity-50 cursor-pointer min-h-[38px]"
                 >
-                  <Download className="h-4 w-4" />
+                  <Download className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                   <span>{downloading ? "DOWNLOADING..." : "DOWNLOAD PAPER"}</span>
                 </button>
 
                 <Link
                   to="/donate"
-                  className="group relative inline-flex items-center gap-2 overflow-hidden rounded-xl bg-gradient-to-r from-rose-600 via-red-500 to-rose-600 px-4 py-2.5 font-mono text-xs font-bold text-white shadow-lg transition-all animate-glowing-outline hover:scale-[1.03] active:scale-[0.98]"
+                  className="group relative inline-flex items-center gap-1.5 sm:gap-2 overflow-hidden rounded-xl bg-gradient-to-r from-rose-600 via-red-500 to-rose-600 px-3 py-2 sm:px-4 sm:py-2.5 font-mono text-[11px] sm:text-xs font-bold text-white shadow-lg transition-all animate-glowing-outline hover:scale-[1.03] active:scale-[0.98] min-h-[38px]"
                 >
                   <span className="pointer-events-none absolute inset-0 animate-cta-shimmer bg-gradient-to-r from-transparent via-white/20 to-transparent" />
-                  <AnimatedHeartSvg size={18} color="white" />
+                  <AnimatedHeartSvg size={16} color="white" />
                   <span className="relative z-10 font-extrabold tracking-wide">SUPPORT US</span>
                 </Link>
 

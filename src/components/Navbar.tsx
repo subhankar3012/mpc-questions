@@ -70,14 +70,14 @@ export function Navbar() {
           Skip to content
         </a>
 
-        <div className="mx-auto flex h-[68px] w-full max-w-7xl xl:max-w-[1440px] 2xl:max-w-[1536px] items-center justify-between px-4 sm:px-6 lg:px-8 xl:px-10">
+        <div className="mx-auto flex h-[58px] sm:h-[68px] w-full max-w-7xl xl:max-w-[1440px] 2xl:max-w-[1536px] items-center justify-between px-3.5 sm:px-6 lg:px-8 xl:px-10">
           {/* LEFT: University Brand Identity & Home Button */}
           <div className="flex items-center gap-6">
             <Logo onClick={() => setMobileMenuOpen(false)} />
           </div>
 
           {/* CENTER & RIGHT: Clean University Navigation */}
-          <div className="flex items-center gap-6 sm:gap-8">
+          <div className="flex items-center gap-3 sm:gap-8">
             <nav
               className="hidden md:flex items-center gap-1.5"
               aria-label="Main Navigation"
@@ -141,9 +141,9 @@ export function Navbar() {
             animate={{ opacity: 1, height: "auto" }}
             exit={{ opacity: 0, height: 0 }}
             transition={{ duration: 0.2, ease: "easeOut" }}
-            className="border-b border-[#D9DEE5] bg-white px-5 py-5 md:hidden shadow-paper"
+            className="border-b border-[#D9DEE5] bg-white px-3.5 py-3.5 sm:px-5 sm:py-5 md:hidden shadow-paper"
           >
-            <nav className="flex flex-col space-y-1.5" aria-label="Mobile Navigation">
+            <nav className="flex flex-col space-y-1 sm:space-y-1.5" aria-label="Mobile Navigation">
               {navLinks.map((item) => (
                 <NavLink
                   key={item.path}
@@ -151,14 +151,14 @@ export function Navbar() {
                   onClick={() => setMobileMenuOpen(false)}
                   className={({ isActive }) =>
                     cn(
-                      "flex items-center justify-between rounded-xl px-4 py-3 text-sm font-semibold transition-all",
+                      "flex items-center justify-between rounded-xl px-3.5 py-2.5 sm:px-4 sm:py-3 text-xs sm:text-sm font-semibold transition-all min-h-[38px]",
                       isActive
                         ? "bg-[#081C2C] text-white shadow-xs font-bold"
                         : "text-[#081C2C] hover:bg-[#F1F3F5]",
                     )
                   }
                 >
-                  <span className="flex items-center gap-3">
+                  <span className="flex items-center gap-2.5 sm:gap-3">
                     <item.icon className="h-4 w-4" />
                     <span>{item.label}</span>
                   </span>
@@ -166,14 +166,14 @@ export function Navbar() {
                 </NavLink>
               ))}
 
-              <div className="my-2 border-t border-[#D9DEE5]" />
+              <div className="my-1.5 sm:my-2 border-t border-[#D9DEE5]" />
 
               <NavLink
                 to="/donate"
-                className="flex items-center justify-between rounded-xl bg-gradient-to-r from-rose-600 via-red-500 to-rose-600 px-4 py-3 text-sm font-bold text-white shadow-md animate-glowing-outline transition-all"
+                className="flex items-center justify-between rounded-xl bg-gradient-to-r from-rose-600 via-red-500 to-rose-600 px-3.5 py-2.5 sm:px-4 sm:py-3 text-xs sm:text-sm font-bold text-white shadow-md animate-glowing-outline transition-all min-h-[40px]"
               >
-                <span className="flex items-center gap-3">
-                  <AnimatedHeartSvg size={18} color="white" />
+                <span className="flex items-center gap-2.5 sm:gap-3">
+                  <AnimatedHeartSvg size={16} color="white" />
                   <span>Support the Archive ❤️</span>
                 </span>
                 <span className="text-white/80 text-xs font-mono">→</span>

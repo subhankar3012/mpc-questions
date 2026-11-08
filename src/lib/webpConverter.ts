@@ -83,47 +83,80 @@ export async function convertToWebp(file: File, quality = 0.88): Promise<Convert
 
   // Load image
   const img = await loadImageFromFile(file);
-  const width = img.naturalWidth || img.width;
-  const height = img.naturalHeight || img.height;
+  const origWidth = img.naturalWidth || img.width || 1200;
+  const origHeight = img.naturalHeight || img.height || 1600;
 
-  // Use OffscreenCanvas if available, otherwise document.createElement('canvas')
-  let blob: Blob;
+  // Proportionally scale if dimension exceeds 2400px to ensure zero memory exhaustion on mobile/tablets
+  const MAX_DIM = 2400;
+  let targetWidth = origWidth;
+  let targetHeight = origHeight;
 
+  if (targetWidth > MAX_DIM || targetHeight > MAX_DIM) {
+    if (targetWidth > targetHeight) {
+      targetHeight = Math.max(1, Math.round((targetHeight * MAX_DIM) / targetWidth));
+      targetWidth = MAX_DIM;
+    } else {
+      targetWidth = Math.max(1, Math.round((targetWidth * MAX_DIM) / targetHeight));
+      targetHeight = MAX_DIM;
+    }
+  }
+
+  let blob: Blob | null = null;
+
+  // Attempt 1: OffscreenCanvas if supported
   if (typeof OffscreenCanvas !== "undefined") {
-    const offscreen = new OffscreenCanvas(width, height);
-    const ctx = offscreen.getContext("2d");
-    if (!ctx) throw new Error("Could not initialize 2D canvas context for WebP conversion.");
+    try {
+      const offscreen = new OffscreenCanvas(targetWidth, targetHeight);
+      const ctx = offscreen.getContext("2d");
+      if (ctx) {
+        ctx.fillStyle = "#FFFFFF";
+        ctx.fillRect(0, 0, targetWidth, targetHeight);
+        ctx.drawImage(img, 0, 0, targetWidth, targetHeight);
+        blob = await offscreen.convertToBlob({
+          type: "image/webp",
+          quality,
+        });
+      }
+    } catch (e) {
+      console.warn("[WebP] OffscreenCanvas conversion bypassed, falling back to standard canvas:", e);
+    }
+  }
 
-    // Fill white background in case source PNG has transparent alpha
-    ctx.fillStyle = "#FFFFFF";
-    ctx.fillRect(0, 0, width, height);
-    ctx.drawImage(img, 0, 0, width, height);
+  // Attempt 2: Standard HTML5 Canvas
+  if (!blob && typeof document !== "undefined") {
+    try {
+      const canvas = document.createElement("canvas");
+      canvas.width = targetWidth;
+      canvas.height = targetHeight;
+      const ctx = canvas.getContext("2d");
+      if (ctx) {
+        ctx.fillStyle = "#FFFFFF";
+        ctx.fillRect(0, 0, targetWidth, targetHeight);
+        ctx.drawImage(img, 0, 0, targetWidth, targetHeight);
 
-    blob = await offscreen.convertToBlob({
-      type: "image/webp",
-      quality,
-    });
-  } else {
-    const canvas = document.createElement("canvas");
-    canvas.width = width;
-    canvas.height = height;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) throw new Error("Could not initialize 2D canvas context for WebP conversion.");
+        blob = await new Promise<Blob | null>((resolve) => {
+          canvas.toBlob(
+            (b) => {
+              if (b) {
+                resolve(b);
+              } else {
+                // Browser might not support WebP toBlob; fallback to JPEG
+                canvas.toBlob((bJpg) => resolve(bJpg), "image/jpeg", quality);
+              }
+            },
+            "image/webp",
+            quality
+          );
+        });
+      }
+    } catch (e) {
+      console.warn("[WebP] HTML5 Canvas conversion fallback error:", e);
+    }
+  }
 
-    ctx.fillStyle = "#FFFFFF";
-    ctx.fillRect(0, 0, width, height);
-    ctx.drawImage(img, 0, 0, width, height);
-
-    blob = await new Promise<Blob>((resolve, reject) => {
-      canvas.toBlob(
-        (b) => {
-          if (b) resolve(b);
-          else reject(new Error("Failed to encode image to WebP format."));
-        },
-        "image/webp",
-        quality
-      );
-    });
+  // Fallback 3: If encoding failed completely, use original file
+  if (!blob) {
+    blob = file;
   }
 
   // Create clean WebP filename
@@ -136,8 +169,8 @@ export async function convertToWebp(file: File, quality = 0.88): Promise<Convert
     file: webpFile,
     blob,
     dataUrl,
-    width,
-    height,
+    width: targetWidth,
+    height: targetHeight,
     size: blob.size,
   };
 }

@@ -209,12 +209,12 @@ export default function QuestionBank() {
   return (
     <Page>
       {/* 15. Header Banner */}
-      <section className="border-b border-[#D9DEE5] bg-[#F7F7F4] py-8 sm:py-12 bg-archive-grid">
+      <section className="border-b border-[#D9DEE5] bg-[#F7F7F4] py-6 sm:py-12 bg-archive-grid">
         <Container className="max-w-7xl">
           {/* Breadcrumb Navigation & Back to Home - Spans full width of container */}
-          <div className="flex items-center justify-between gap-4 mb-6">
-            <nav className="flex items-center gap-2 text-xs font-mono font-semibold text-[#667085]" aria-label="Breadcrumb">
-              <Link to="/" className="inline-flex items-center gap-1.5 hover:text-[#2563EB] transition-colors">
+          <div className="flex items-center justify-between gap-4 mb-4 sm:mb-6">
+            <nav className="flex items-center gap-1.5 sm:gap-2 text-[11px] sm:text-xs font-mono font-semibold text-[#667085]" aria-label="Breadcrumb">
+              <Link to="/" className="inline-flex items-center gap-1 sm:gap-1.5 hover:text-[#2563EB] transition-colors">
                 <Home className="h-3.5 w-3.5" />
                 <span>HOME</span>
               </Link>
@@ -225,7 +225,7 @@ export default function QuestionBank() {
             <button
               type="button"
               onClick={() => navigate("/")}
-              className="group inline-flex items-center gap-1.5 rounded-lg border border-[#D9DEE5] bg-white px-3 py-1.5 font-mono text-xs font-bold text-[#081C2C] shadow-2xs hover:bg-[#F1F3F5] hover:text-[#2563EB] transition-all cursor-pointer"
+              className="group inline-flex items-center gap-1.5 rounded-lg border border-[#D9DEE5] bg-white px-2.5 py-1 sm:px-3 sm:py-1.5 font-mono text-[11px] sm:text-xs font-bold text-[#081C2C] shadow-2xs hover:bg-[#F1F3F5] hover:text-[#2563EB] transition-all cursor-pointer min-h-[36px]"
               title="Go back to Home"
             >
               <ArrowLeft className="h-3.5 w-3.5 transition-transform group-hover:-translate-x-0.5" />
@@ -236,30 +236,30 @@ export default function QuestionBank() {
           <div className="max-w-3xl">
 
             {/* Top Insignia Tag */}
-            <div className="inline-flex items-center gap-2 rounded-md border border-[#D9DEE5] bg-white px-3 py-1 font-mono text-xs font-bold text-[#081C2C] shadow-2xs mb-3">
+            <div className="inline-flex items-center gap-2 rounded-md border border-[#D9DEE5] bg-white px-2.5 py-0.5 sm:px-3 sm:py-1 font-mono text-[10px] sm:text-xs font-bold text-[#081C2C] shadow-2xs mb-2.5 sm:mb-3">
               <span className="text-[#2563EB]">●</span>
               <span>ARCHIVE / ALL PAPERS</span>
               <span className="text-[#CBD5E1]">|</span>
               <span className="text-[#667085]">MPC AUTONOMOUS</span>
             </div>
 
-            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-[#081C2C]">
+            <h1 className="text-2xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-[#081C2C]">
               Question Bank
             </h1>
-            <p className="mt-2 text-base text-[#4B5563] sm:text-lg leading-relaxed">
+            <p className="mt-1.5 sm:mt-2 text-xs sm:text-lg text-[#4B5563] leading-relaxed">
               Explore catalogued examination papers. Use the filters to narrow down by academic
               course, semester, examination year, or specific subject.
             </p>
 
             {/* Large Search Input */}
-            <div className="relative mt-6">
-              <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-[#667085]" />
+            <div className="relative mt-4 sm:mt-6">
+              <Search className="pointer-events-none absolute left-3.5 sm:left-4 top-1/2 h-4 w-4 sm:h-5 sm:w-5 -translate-y-1/2 text-[#667085]" />
               <input
                 type="text"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 placeholder="Search by subject name (DBMS, C, Java), course (BCA, MCA), or year..."
-                className="h-12 w-full rounded-xl border border-[#D9DEE5] bg-white pl-11 pr-10 font-sans text-sm text-[#081C2C] placeholder:text-[#98A2B3] shadow-paper focus:border-[#2563EB] focus:outline-none focus:ring-2 focus:ring-[#2563EB]/20 transition-all"
+                className="h-10 sm:h-12 w-full rounded-xl border border-[#D9DEE5] bg-white pl-10 sm:pl-11 pr-9 sm:pr-10 font-sans text-xs sm:text-sm text-[#081C2C] placeholder:text-[#98A2B3] shadow-paper focus:border-[#2563EB] focus:outline-none focus:ring-2 focus:ring-[#2563EB]/20 transition-all"
               />
               {searchTerm && (
                 <button
@@ -274,12 +274,12 @@ export default function QuestionBank() {
             </div>
 
             {/* View Mode Switcher: All Papers / Saved Papers / Recently Viewed */}
-            <div className="mt-6 flex flex-wrap items-center gap-2">
+            <div className="mt-4 sm:mt-6 flex flex-wrap items-center gap-1.5 sm:gap-2">
               <button
                 type="button"
                 onClick={() => setViewTab("all")}
                 className={cn(
-                  "inline-flex items-center gap-1.5 rounded-xl px-4 py-2 font-mono text-xs font-bold transition-all cursor-pointer",
+                  "inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 sm:px-4 sm:py-2 font-mono text-[11px] sm:text-xs font-bold transition-all cursor-pointer min-h-[36px]",
                   viewTab === "all"
                     ? "bg-[#081C2C] text-white shadow-2xs"
                     : "border border-[#D9DEE5] bg-white text-[#667085] hover:text-[#081C2C] hover:bg-[#F1F3F5]"
@@ -292,7 +292,7 @@ export default function QuestionBank() {
                 type="button"
                 onClick={() => setViewTab("saved")}
                 className={cn(
-                  "inline-flex items-center gap-1.5 rounded-xl px-4 py-2 font-mono text-xs font-bold transition-all cursor-pointer",
+                  "inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 sm:px-4 sm:py-2 font-mono text-[11px] sm:text-xs font-bold transition-all cursor-pointer min-h-[36px]",
                   viewTab === "saved"
                     ? "bg-[#081C2C] text-white shadow-2xs"
                     : "border border-[#D9DEE5] bg-white text-[#667085] hover:text-[#081C2C] hover:bg-[#F1F3F5]"
@@ -316,7 +316,7 @@ export default function QuestionBank() {
                 type="button"
                 onClick={() => setViewTab("recent")}
                 className={cn(
-                  "inline-flex items-center gap-1.5 rounded-xl px-4 py-2 font-mono text-xs font-bold transition-all cursor-pointer",
+                  "inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 sm:px-4 sm:py-2 font-mono text-[11px] sm:text-xs font-bold transition-all cursor-pointer min-h-[36px]",
                   viewTab === "recent"
                     ? "bg-[#081C2C] text-white shadow-2xs"
                     : "border border-[#D9DEE5] bg-white text-[#667085] hover:text-[#081C2C] hover:bg-[#F1F3F5]"
@@ -419,18 +419,18 @@ export default function QuestionBank() {
                     <Fragment key={paper.id}>
                       <Link
                         to={paperUrl(paper)}
-                        className="group relative flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 sm:px-7 sm:py-5 transition-colors hover:bg-[#F7F7F4] cursor-pointer focus:outline-none focus:bg-[#F7F7F4] block"
+                        className="group relative flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-4 p-3.5 sm:px-7 sm:py-5 transition-colors hover:bg-[#F7F7F4] cursor-pointer focus:outline-none focus:bg-[#F7F7F4] block"
                       >
                       {/* Expandable blue accent line on hover */}
                       <span className="absolute left-0 top-0 bottom-0 w-1 bg-[#2563EB] scale-y-0 group-hover:scale-y-100 transition-transform duration-150 origin-top" />
 
-                      <div className="flex items-start sm:items-center gap-4 sm:gap-6 min-w-0">
+                      <div className="flex items-start sm:items-center gap-3 sm:gap-6 min-w-0">
                         {/* Year & Exam Badge */}
-                        <div className="shrink-0 text-left sm:text-center w-16">
-                          <span className="font-mono text-base font-extrabold text-[#081C2C] group-hover:text-[#2563EB] transition-colors block">
+                        <div className="shrink-0 text-left sm:text-center w-12 sm:w-16">
+                          <span className="font-mono text-sm sm:text-base font-extrabold text-[#081C2C] group-hover:text-[#2563EB] transition-colors block">
                             {paper.year}
                           </span>
-                          <span className="font-mono text-[10px] uppercase tracking-wider text-[#667085] block">
+                          <span className="font-mono text-[9px] sm:text-[10px] uppercase tracking-wider text-[#667085] block">
                             {paper.examType.replace(" Examination", "")}
                           </span>
                         </div>
@@ -440,10 +440,10 @@ export default function QuestionBank() {
 
                         {/* Large Subject Name & Metadata */}
                         <div className="min-w-0">
-                          <h3 className="truncate font-sans text-base sm:text-lg font-bold text-[#081C2C] group-hover:text-[#2563EB] transition-colors">
+                          <h3 className="truncate font-sans text-sm sm:text-lg font-bold text-[#081C2C] group-hover:text-[#2563EB] transition-colors">
                             {paper.paperName || paper.subject}
                           </h3>
-                          <div className="mt-1 flex flex-wrap items-center gap-2 font-mono text-xs text-[#667085]">
+                          <div className="mt-0.5 sm:mt-1 flex flex-wrap items-center gap-1.5 sm:gap-2 font-mono text-[11px] sm:text-xs text-[#667085]">
                             <span className="font-bold text-[#081C2C]">{paper.course}</span>
                             <span>·</span>
                             <span>Semester {paper.semester || 1}</span>
@@ -464,7 +464,7 @@ export default function QuestionBank() {
                               </>
                             ) : null}
                           </div>
-                          <div className="mt-1 text-xs text-[#667085]">
+                          <div className="mt-0.5 sm:mt-1 text-[11px] sm:text-xs text-[#667085]">
                             <span>Uploaded by: </span>
                             <span className="font-medium text-[#4B5563]">{paper.uploadedByName || "Student Contributor"}</span>
                           </div>
@@ -472,7 +472,7 @@ export default function QuestionBank() {
                       </div>
 
                       {/* Row Actions: Bookmark toggle & View */}
-                      <div className="flex items-center gap-2.5 self-end sm:self-center shrink-0">
+                      <div className="flex items-center gap-2 sm:gap-2.5 self-end sm:self-center shrink-0">
                         <button
                           type="button"
                           onClick={(e) => {
@@ -498,7 +498,7 @@ export default function QuestionBank() {
                         </button>
 
                         <span
-                          className="inline-flex items-center gap-1 rounded-lg bg-[#081C2C] px-3.5 py-1.5 font-mono text-xs font-bold text-white shadow-2xs group-hover:bg-[#2563EB] transition-all"
+                          className="inline-flex items-center gap-1 rounded-lg bg-[#081C2C] px-2.5 py-1 sm:px-3.5 sm:py-1.5 font-mono text-[11px] sm:text-xs font-bold text-white shadow-2xs group-hover:bg-[#2563EB] transition-all min-h-[32px]"
                         >
                           <span>VIEW</span>
                           <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
@@ -563,16 +563,16 @@ export default function QuestionBank() {
                   <Link
                     key={paper.id}
                     to={`/questions/${paper.id}`}
-                    className="group relative flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 sm:px-7 sm:py-5 transition-colors hover:bg-[#F7F7F4] cursor-pointer focus:outline-none focus:bg-[#F7F7F4] block"
+                    className="group relative flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-4 p-3.5 sm:px-7 sm:py-5 transition-colors hover:bg-[#F7F7F4] cursor-pointer focus:outline-none focus:bg-[#F7F7F4] block"
                   >
                     <span className="absolute left-0 top-0 bottom-0 w-1 bg-[#2563EB] scale-y-0 group-hover:scale-y-100 transition-transform duration-150 origin-top" />
 
-                    <div className="flex items-start sm:items-center gap-4 sm:gap-6 min-w-0">
-                      <div className="shrink-0 text-left sm:text-center w-16">
-                        <span className="font-mono text-base font-extrabold text-[#081C2C] group-hover:text-[#2563EB] transition-colors block">
+                    <div className="flex items-start sm:items-center gap-3 sm:gap-6 min-w-0">
+                      <div className="shrink-0 text-left sm:text-center w-12 sm:w-16">
+                        <span className="font-mono text-sm sm:text-base font-extrabold text-[#081C2C] group-hover:text-[#2563EB] transition-colors block">
                           {paper.year}
                         </span>
-                        <span className="font-mono text-[10px] uppercase tracking-wider text-[#667085] block">
+                        <span className="font-mono text-[9px] sm:text-[10px] uppercase tracking-wider text-[#667085] block">
                           {paper.examType.replace(" Examination", "")}
                         </span>
                       </div>
@@ -580,10 +580,10 @@ export default function QuestionBank() {
                       <div className="hidden sm:block h-9 w-px bg-[#D9DEE5]" />
 
                       <div className="min-w-0">
-                        <h3 className="truncate font-sans text-base sm:text-lg font-bold text-[#081C2C] group-hover:text-[#2563EB] transition-colors">
+                        <h3 className="truncate font-sans text-sm sm:text-lg font-bold text-[#081C2C] group-hover:text-[#2563EB] transition-colors">
                           {paper.paperName || paper.subject || paper.title}
                         </h3>
-                        <div className="mt-1 flex flex-wrap items-center gap-2 font-mono text-xs text-[#667085]">
+                        <div className="mt-0.5 sm:mt-1 flex flex-wrap items-center gap-1.5 sm:gap-2 font-mono text-[11px] sm:text-xs text-[#667085]">
                           <span className="font-bold text-[#081C2C]">{paper.course}</span>
                           <span>·</span>
                           <span>Semester {paper.semester || 1}</span>
@@ -685,16 +685,16 @@ export default function QuestionBank() {
                     <Link
                       key={paper.id}
                       to={`/questions/${paper.id}`}
-                      className="group relative flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 sm:px-7 sm:py-5 transition-colors hover:bg-[#F7F7F4] cursor-pointer focus:outline-none focus:bg-[#F7F7F4] block"
+                      className="group relative flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-4 p-3.5 sm:px-7 sm:py-5 transition-colors hover:bg-[#F7F7F4] cursor-pointer focus:outline-none focus:bg-[#F7F7F4] block"
                     >
                       <span className="absolute left-0 top-0 bottom-0 w-1 bg-[#2563EB] scale-y-0 group-hover:scale-y-100 transition-transform duration-150 origin-top" />
 
-                      <div className="flex items-start sm:items-center gap-4 sm:gap-6 min-w-0">
-                        <div className="shrink-0 text-left sm:text-center w-16">
-                          <span className="font-mono text-base font-extrabold text-[#081C2C] group-hover:text-[#2563EB] transition-colors block">
+                      <div className="flex items-start sm:items-center gap-3 sm:gap-6 min-w-0">
+                        <div className="shrink-0 text-left sm:text-center w-12 sm:w-16">
+                          <span className="font-mono text-sm sm:text-base font-extrabold text-[#081C2C] group-hover:text-[#2563EB] transition-colors block">
                             {paper.year}
                           </span>
-                          <span className="font-mono text-[10px] uppercase tracking-wider text-[#667085] block">
+                          <span className="font-mono text-[9px] sm:text-[10px] uppercase tracking-wider text-[#667085] block">
                             {paper.examType.replace(" Examination", "")}
                           </span>
                         </div>
@@ -702,10 +702,10 @@ export default function QuestionBank() {
                         <div className="hidden sm:block h-9 w-px bg-[#D9DEE5]" />
 
                         <div className="min-w-0">
-                          <h3 className="truncate font-sans text-base sm:text-lg font-bold text-[#081C2C] group-hover:text-[#2563EB] transition-colors">
+                          <h3 className="truncate font-sans text-sm sm:text-lg font-bold text-[#081C2C] group-hover:text-[#2563EB] transition-colors">
                             {paper.paperName || paper.subject || paper.title}
                           </h3>
-                          <div className="mt-1 flex flex-wrap items-center gap-2 font-mono text-xs text-[#667085]">
+                          <div className="mt-0.5 sm:mt-1 flex flex-wrap items-center gap-1.5 sm:gap-2 font-mono text-[11px] sm:text-xs text-[#667085]">
                             <span className="font-bold text-[#081C2C]">{paper.course}</span>
                             <span>·</span>
                             <span>Semester {paper.semester || 1}</span>

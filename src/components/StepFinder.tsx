@@ -392,22 +392,22 @@ export function StepFinder() {
   return (
     <div
       ref={finderRef}
-      className="relative rounded-3xl bg-[#081C2C] p-6 sm:p-8 lg:p-10 text-white shadow-navy-card border border-[#0E2A42] overflow-visible"
+      className="relative rounded-2xl sm:rounded-3xl bg-[#081C2C] p-4 sm:p-8 lg:p-10 text-white shadow-navy-card border border-[#0E2A42] overflow-visible"
     >
       {/* Background subtle archive grid */}
-      <div className="pointer-events-none absolute inset-0 rounded-3xl bg-archive-grid-dark opacity-40" />
+      <div className="pointer-events-none absolute inset-0 rounded-2xl sm:rounded-3xl bg-archive-grid-dark opacity-40" />
 
       {/* Header */}
-      <div className="relative mb-8 flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-white/10 pb-6">
+      <div className="relative mb-5 sm:mb-8 flex flex-col sm:flex-row sm:items-end justify-between gap-3 sm:gap-4 border-b border-white/10 pb-4 sm:pb-6">
         <div>
-          <div className="inline-flex items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-widest text-[#3B82F6] mb-1.5">
+          <div className="inline-flex items-center gap-1.5 sm:gap-2 font-mono text-[10px] sm:text-[11px] font-bold uppercase tracking-widest text-[#3B82F6] mb-1 sm:mb-1.5">
             <span>●</span>
             <span>Academic Selector &amp; Question Finder</span>
           </div>
-          <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
+          <h2 className="text-xl sm:text-3xl font-extrabold tracking-tight text-white">
             Search Question Papers
           </h2>
-          <p className="mt-1 text-sm text-[#98A2B3] max-w-lg">
+          <p className="mt-0.5 sm:mt-1 text-xs sm:text-sm text-[#98A2B3] max-w-lg">
             Filter through college, programme, semester and subject to pinpoint exact previous-year papers.
           </p>
         </div>
@@ -424,9 +424,9 @@ export function StepFinder() {
         )}
       </div>
 
-      <form onSubmit={handleSubmit} className="relative space-y-4">
+      <form onSubmit={handleSubmit} className="relative space-y-3 sm:space-y-4">
         {/* 8-Step Selector Grid (2 rows of 4 columns on large screens) */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3">
           {steps.map((step, idx) => {
             const isOpen = activeStep === idx;
             const isFilled =
@@ -446,7 +446,7 @@ export function StepFinder() {
                   disabled={step.disabled}
                   onClick={() => setActiveStep(isOpen ? null : idx)}
                   className={cn(
-                    "group relative flex w-full flex-col justify-between rounded-2xl p-4 text-left transition-all duration-150 border cursor-pointer",
+                    "group relative flex w-full flex-col justify-between rounded-xl sm:rounded-2xl p-3 sm:p-4 text-left transition-all duration-150 border cursor-pointer min-h-[40px]",
                     step.disabled
                       ? "opacity-35 cursor-not-allowed border-white/5 bg-white/5"
                       : isOpen
@@ -457,10 +457,10 @@ export function StepFinder() {
                   )}
                 >
                   {/* Step number & label */}
-                  <div className="flex items-center justify-between w-full mb-2">
+                  <div className="flex items-center justify-between w-full mb-1 sm:mb-2">
                     <span
                       className={cn(
-                        "font-mono text-xs font-bold tracking-wider",
+                        "font-mono text-[11px] sm:text-xs font-bold tracking-wider",
                         isOpen ? "text-[#2563EB]" : "text-[#3B82F6]"
                       )}
                     >
@@ -468,7 +468,7 @@ export function StepFinder() {
                     </span>
                     <span
                       className={cn(
-                        "text-[10px] font-mono uppercase tracking-wider",
+                        "text-[9px] sm:text-[10px] font-mono uppercase tracking-wider",
                         isOpen ? "text-[#667085]" : "text-[#98A2B3]"
                       )}
                     >
@@ -477,11 +477,11 @@ export function StepFinder() {
                   </div>
 
                   {/* Selected Value & Chevron */}
-                  <div className="flex items-end justify-between gap-1 w-full mt-1">
+                  <div className="flex items-end justify-between gap-1 w-full mt-0.5 sm:mt-1">
                     <div className="min-w-0 pr-1">
                       <p
                         className={cn(
-                          "truncate text-sm font-bold tracking-tight",
+                          "truncate text-xs sm:text-sm font-bold tracking-tight",
                           isOpen ? "text-[#081C2C]" : "text-white"
                         )}
                       >
@@ -489,7 +489,7 @@ export function StepFinder() {
                       </p>
                       <p
                         className={cn(
-                          "truncate text-[11px] mt-0.5",
+                          "truncate text-[10px] sm:text-[11px] mt-0.5",
                           isOpen ? "text-[#667085]" : "text-[#98A2B3]"
                         )}
                       >
@@ -499,7 +499,7 @@ export function StepFinder() {
 
                     <ChevronDown
                       className={cn(
-                        "h-4 w-4 shrink-0 transition-transform duration-200",
+                        "h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0 transition-transform duration-200",
                         isOpen ? "rotate-180 text-[#2563EB]" : "text-[#98A2B3]"
                       )}
                     />
@@ -581,10 +581,10 @@ export function StepFinder() {
 
           <button
             type="submit"
-            className="group flex h-12 w-full sm:w-auto items-center justify-center gap-3 rounded-xl bg-[#2563EB] px-8 text-sm font-bold tracking-tight text-white shadow-md hover:bg-[#1D4ED8] transition-all duration-150 active:scale-[0.98] cursor-pointer"
+            className="group flex h-10 sm:h-12 w-full sm:w-auto items-center justify-center gap-2.5 sm:gap-3 rounded-xl bg-[#2563EB] px-5 sm:px-8 text-xs sm:text-sm font-bold tracking-tight text-white shadow-md hover:bg-[#1D4ED8] transition-all duration-150 active:scale-[0.98] cursor-pointer min-h-[40px]"
           >
             <span>FIND QUESTION PAPERS</span>
-            <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+            <ArrowRight className="h-3.5 w-3.5 sm:h-4 sm:w-4 transition-transform group-hover:translate-x-1" />
           </button>
         </div>
       </form>

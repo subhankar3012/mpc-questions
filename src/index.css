@@ -269,4 +269,39 @@ a:hover * {
   scrollbar-color: #D9DEE5 transparent;
 }
 
+/* ─── Mobile Viewport Scaling Optimization (max-width: 767px) ─── */
+@media (max-width: 767px) {
+  html, body, #root {
+    overflow-x: hidden;
+    max-width: 100vw;
+  }
+
+  /* Prevent text size adjustment anomalies on orientation change */
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  /* Compact touch targets: keep usability around 36px-40px minimum */
+  button, a[role="button"], input[type="button"], input[type="submit"] {
+    touch-action: manipulation;
+  }
+
+  /* Tighten headings on mobile devices to prevent excessive multi-line wrapping */
+  h1 {
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+  }
+
+  h2 {
+    line-height: 1.2;
+    letter-spacing: -0.015em;
+  }
+
+  h3 {
+    line-height: 1.25;
+  }
+}
+
+
 

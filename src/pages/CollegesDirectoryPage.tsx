@@ -36,12 +36,12 @@ export default function CollegesDirectoryPage() {
   return (
     <Page>
       {/* Header Banner */}
-      <section className="border-b border-[#D9DEE5] bg-[#F7F7F4] py-10 sm:py-14 bg-archive-grid">
+      <section className="border-b border-[#D9DEE5] bg-[#F7F7F4] py-6 sm:py-14 bg-archive-grid">
         <Container className="max-w-7xl">
           {/* Breadcrumb Navigation */}
-          <div className="flex items-center justify-between gap-4 mb-6">
-            <nav className="flex items-center gap-2 text-xs font-mono font-semibold text-[#667085]" aria-label="Breadcrumb">
-              <Link to={routes.home()} className="inline-flex items-center gap-1.5 hover:text-[#2563EB] transition-colors">
+          <div className="flex items-center justify-between gap-4 mb-4 sm:mb-6">
+            <nav className="flex items-center gap-1.5 sm:gap-2 text-[11px] sm:text-xs font-mono font-semibold text-[#667085]" aria-label="Breadcrumb">
+              <Link to={routes.home()} className="inline-flex items-center gap-1 sm:gap-1.5 hover:text-[#2563EB] transition-colors">
                 <Home className="h-3.5 w-3.5" />
                 <span>HOME</span>
               </Link>
@@ -52,7 +52,7 @@ export default function CollegesDirectoryPage() {
             <button
               type="button"
               onClick={() => navigate("/")}
-              className="group inline-flex items-center gap-1.5 rounded-lg border border-[#D9DEE5] bg-white px-3 py-1.5 font-mono text-xs font-bold text-[#081C2C] shadow-2xs hover:bg-[#F1F3F5] hover:text-[#2563EB] transition-all cursor-pointer"
+              className="group inline-flex items-center gap-1.5 rounded-lg border border-[#D9DEE5] bg-white px-2.5 py-1 sm:px-3 sm:py-1.5 font-mono text-[11px] sm:text-xs font-bold text-[#081C2C] shadow-2xs hover:bg-[#F1F3F5] hover:text-[#2563EB] transition-all cursor-pointer min-h-[36px]"
               title="Return to Home"
             >
               <ArrowLeft className="h-3.5 w-3.5 transition-transform group-hover:-translate-x-0.5" />
@@ -61,29 +61,29 @@ export default function CollegesDirectoryPage() {
           </div>
 
           <div className="max-w-3xl">
-            <div className="inline-flex items-center gap-2 rounded-md border border-[#D9DEE5] bg-white px-3 py-1 font-mono text-xs font-bold text-[#081C2C] shadow-2xs mb-4">
+            <div className="inline-flex items-center gap-2 rounded-md border border-[#D9DEE5] bg-white px-2.5 py-0.5 sm:px-3 sm:py-1 font-mono text-[10px] sm:text-xs font-bold text-[#081C2C] shadow-2xs mb-2.5 sm:mb-4">
               <span className="text-[#2563EB]">●</span>
               <span>INSTITUTIONS ARCHIVE</span>
               <span className="text-[#CBD5E1]">|</span>
               <span className="text-[#667085]">MULTI-COLLEGE DIRECTORY</span>
             </div>
 
-            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-[#081C2C]">
+            <h1 className="text-2xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-[#081C2C]">
               Colleges & Institutions
             </h1>
-            <p className="mt-3 text-base text-[#4B5563] sm:text-lg leading-relaxed">
+            <p className="mt-2 sm:mt-3 text-xs sm:text-lg text-[#4B5563] leading-relaxed">
               Open academic archive covering Autonomous Colleges, Degree Colleges, Private Institutions, and +2 Junior Colleges across Odisha. Select an institution to explore its courses, CBCS syllabi, and previous-year question papers.
             </p>
 
             {/* Filter Input */}
-            <div className="relative mt-6">
-              <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-[#667085]" />
+            <div className="relative mt-4 sm:mt-6">
+              <Search className="pointer-events-none absolute left-3.5 sm:left-4 top-1/2 h-4 w-4 sm:h-5 sm:w-5 -translate-y-1/2 text-[#667085]" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search colleges by name, short form, or location..."
-                className="h-12 w-full rounded-xl border border-[#D9DEE5] bg-white pl-11 pr-4 font-sans text-sm text-[#081C2C] placeholder:text-[#98A2B3] shadow-paper focus:border-[#2563EB] focus:outline-none focus:ring-2 focus:ring-[#2563EB]/20 transition-all"
+                className="h-10 sm:h-12 w-full rounded-xl border border-[#D9DEE5] bg-white pl-10 sm:pl-11 pr-4 font-sans text-xs sm:text-sm text-[#081C2C] placeholder:text-[#98A2B3] shadow-paper focus:border-[#2563EB] focus:outline-none focus:ring-2 focus:ring-[#2563EB]/20 transition-all"
               />
             </div>
           </div>
@@ -91,12 +91,12 @@ export default function CollegesDirectoryPage() {
       </section>
 
       {/* Directory Grid */}
-      <Container className="max-w-7xl py-10 sm:py-14">
-        <div className="mb-8 flex items-center justify-between border-b border-[#D9DEE5] pb-4">
+      <Container className="max-w-7xl py-6 sm:py-14">
+        <div className="mb-5 sm:mb-8 flex items-center justify-between border-b border-[#D9DEE5] pb-3 sm:pb-4">
           <h2 className="text-xl sm:text-2xl font-extrabold tracking-tight text-[#081C2C]">
             Participating Colleges
           </h2>
-          <span className="font-mono text-xs font-bold text-[#2563EB] uppercase tracking-wider">
+          <span className="font-mono text-[11px] sm:text-xs font-bold text-[#2563EB] uppercase tracking-wider">
             {filteredColleges.length} {filteredColleges.length === 1 ? "College" : "Colleges"} Listed
           </span>
         </div>
@@ -148,39 +148,39 @@ export default function CollegesDirectoryPage() {
                 <Link
                   key={col.id}
                   to={collegeTarget}
-                  className="group relative rounded-2xl border border-[#D9DEE5] bg-white p-6 sm:p-7 shadow-paper hover:border-[#2563EB] hover:shadow-md transition-all flex flex-col justify-between cursor-pointer block select-none"
+                  className="group relative rounded-xl sm:rounded-2xl border border-[#D9DEE5] bg-white p-4 sm:p-7 shadow-paper hover:border-[#2563EB] hover:shadow-md transition-all flex flex-col justify-between cursor-pointer block select-none"
                 >
                   <div>
-                    <div className="flex items-center justify-between gap-3 mb-3">
-                      <span className="inline-flex items-center gap-1.5 rounded-md bg-[#F1F3F5] px-2.5 py-1 font-mono text-xs font-bold text-[#081C2C] group-hover:bg-blue-50 group-hover:text-[#2563EB] transition-colors">
+                    <div className="flex items-center justify-between gap-2.5 sm:gap-3 mb-2.5 sm:mb-3">
+                      <span className="inline-flex items-center gap-1 sm:gap-1.5 rounded-md bg-[#F1F3F5] px-2 py-0.5 sm:px-2.5 sm:py-1 font-mono text-[11px] sm:text-xs font-bold text-[#081C2C] group-hover:bg-blue-50 group-hover:text-[#2563EB] transition-colors">
                         <Building2 className="h-3.5 w-3.5 text-[#2563EB]" />
                         <span>{col.shortName || "COLLEGE"}</span>
                       </span>
 
-                      <span className="font-mono text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">
+                      <span className="font-mono text-[10px] sm:text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">
                         ACTIVE ARCHIVE
                       </span>
                     </div>
 
-                    <h3 className="text-xl sm:text-2xl font-extrabold text-[#081C2C] group-hover:text-[#2563EB] transition-colors">
+                    <h3 className="text-lg sm:text-2xl font-extrabold text-[#081C2C] group-hover:text-[#2563EB] transition-colors">
                       {col.name}
                     </h3>
 
-                    <p className="mt-2 flex items-center gap-1.5 font-mono text-xs text-[#667085]">
+                    <p className="mt-1.5 sm:mt-2 flex items-center gap-1.5 font-mono text-[11px] sm:text-xs text-[#667085]">
                       <MapPin className="h-3.5 w-3.5 shrink-0 text-[#2563EB]" />
                       <span>{locationStr}</span>
                     </p>
 
-                    <p className="mt-3.5 text-xs sm:text-sm text-[#4B5563] leading-relaxed">
+                    <p className="mt-2.5 sm:mt-3.5 text-xs sm:text-sm text-[#4B5563] leading-relaxed">
                       {enrichedDesc}
                     </p>
 
                     {/* Academic Feature Badges */}
-                    <div className="mt-4 flex flex-wrap gap-1.5 font-mono text-[11px]">
+                    <div className="mt-3 sm:mt-4 flex flex-wrap gap-1.5 font-mono text-[10px] sm:text-[11px]">
                       {tags.map((tag) => (
                         <span
                           key={tag}
-                          className="rounded-md border border-[#D9DEE5] bg-[#F7F7F4] px-2.5 py-0.5 font-semibold text-[#081C2C] group-hover:border-blue-200 group-hover:bg-blue-50/50 group-hover:text-[#2563EB] transition-colors"
+                          className="rounded-md border border-[#D9DEE5] bg-[#F7F7F4] px-2 py-0.5 sm:px-2.5 font-semibold text-[#081C2C] group-hover:border-blue-200 group-hover:bg-blue-50/50 group-hover:text-[#2563EB] transition-colors"
                         >
                           {tag}
                         </span>
@@ -188,11 +188,11 @@ export default function CollegesDirectoryPage() {
                     </div>
                   </div>
 
-                  <div className="mt-6 pt-4 border-t border-[#F1F3F5] flex items-center justify-between">
-                    <span className="font-mono text-xs text-[#667085]">
+                  <div className="mt-4 sm:mt-6 pt-3 sm:pt-4 border-t border-[#F1F3F5] flex items-center justify-between">
+                    <span className="font-mono text-[11px] sm:text-xs text-[#667085]">
                       Explore courses and papers
                     </span>
-                    <span className="inline-flex items-center gap-1.5 font-mono text-xs font-bold text-[#2563EB] group-hover:text-[#1D4ED8] transition-colors">
+                    <span className="inline-flex items-center gap-1 sm:gap-1.5 font-mono text-[11px] sm:text-xs font-bold text-[#2563EB] group-hover:text-[#1D4ED8] transition-colors">
                       <span>VIEW COLLEGE</span>
                       <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
                     </span>
@@ -204,39 +204,39 @@ export default function CollegesDirectoryPage() {
         )}
 
         {/* Onboarding Call-to-Action Card for Any College Type */}
-        <div className="mt-12 rounded-2xl border border-blue-200 bg-gradient-to-br from-blue-50/70 via-white to-amber-50/40 p-6 sm:p-8 shadow-paper relative overflow-hidden">
-          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-            <div className="max-w-2xl space-y-2.5">
-              <div className="inline-flex items-center gap-2 rounded-full border border-blue-200 bg-white px-3 py-1 font-mono text-[11px] font-bold uppercase tracking-wider text-[#2563EB]">
+        <div className="mt-8 sm:mt-12 rounded-xl sm:rounded-2xl border border-blue-200 bg-gradient-to-br from-blue-50/70 via-white to-amber-50/40 p-4 sm:p-8 shadow-paper relative overflow-hidden">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 sm:gap-6">
+            <div className="max-w-2xl space-y-2 sm:space-y-2.5">
+              <div className="inline-flex items-center gap-1.5 sm:gap-2 rounded-full border border-blue-200 bg-white px-2.5 py-0.5 sm:px-3 sm:py-1 font-mono text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-[#2563EB]">
                 <span>● Open Institutional Network</span>
                 <span className="text-[#CBD5E1]">|</span>
                 <span>Any College Can Join</span>
               </div>
-              <h3 className="text-xl sm:text-2xl font-extrabold text-[#081C2C] tracking-tight">
+              <h3 className="text-lg sm:text-2xl font-extrabold text-[#081C2C] tracking-tight">
                 Don't See Your College? Add It for ₹0 in 24-48 Hours!
               </h3>
               <p className="text-xs sm:text-sm text-[#4B5563] leading-relaxed">
                 MPC Questions is <b>not restricted to just autonomous colleges or universities</b>. Whether your institution is a <b>Govt or Aided Degree College</b>, <b>Private College / Institute</b>, <b>Autonomous College</b>, or <b>Higher Secondary (+2 Science, Arts, Commerce) College</b>, we will create your dedicated institutional archive with zero setup fee. All you need to do is contact us!
               </p>
-              <div className="flex flex-wrap items-center gap-2 pt-1 font-mono text-[11px] text-[#2563EB]">
-                <span className="rounded bg-white/90 border border-blue-100 px-2.5 py-0.5 font-bold shadow-2xs">✓ +2 Junior Colleges</span>
-                <span className="rounded bg-white/90 border border-blue-100 px-2.5 py-0.5 font-bold shadow-2xs">✓ Govt & Private Degree Colleges</span>
-                <span className="rounded bg-white/90 border border-blue-100 px-2.5 py-0.5 font-bold shadow-2xs">✓ Autonomous Colleges</span>
-                <span className="rounded bg-white/90 border border-blue-100 px-2.5 py-0.5 font-bold shadow-2xs">✓ Technical & Professional Institutes</span>
+              <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 pt-1 font-mono text-[10px] sm:text-[11px] text-[#2563EB]">
+                <span className="rounded bg-white/90 border border-blue-100 px-2 py-0.5 font-bold shadow-2xs">✓ +2 Junior Colleges</span>
+                <span className="rounded bg-white/90 border border-blue-100 px-2 py-0.5 font-bold shadow-2xs">✓ Govt & Private Degree Colleges</span>
+                <span className="rounded bg-white/90 border border-blue-100 px-2 py-0.5 font-bold shadow-2xs">✓ Autonomous Colleges</span>
+                <span className="rounded bg-white/90 border border-blue-100 px-2 py-0.5 font-bold shadow-2xs">✓ Technical & Professional Institutes</span>
               </div>
             </div>
 
-            <div className="flex flex-col sm:flex-row lg:flex-col gap-3 shrink-0">
+            <div className="flex flex-col sm:flex-row lg:flex-col gap-2.5 sm:gap-3 shrink-0">
               <Link
                 to={routes.contact()}
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#2563EB] px-5 py-3 font-mono text-xs font-bold text-white shadow-sm hover:bg-[#1D4ED8] transition-all cursor-pointer"
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#2563EB] px-4 py-2.5 sm:px-5 sm:py-3 font-mono text-xs font-bold text-white shadow-sm hover:bg-[#1D4ED8] transition-all cursor-pointer min-h-[38px]"
               >
                 <span>CONTACT US TO ADD COLLEGE</span>
                 <ArrowRight className="h-4 w-4" />
               </Link>
               <Link
                 to="/docs/colleges/add-your-college"
-                className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#D9DEE5] bg-white px-5 py-3 font-mono text-xs font-bold text-[#081C2C] hover:bg-[#F1F3F5] hover:text-[#2563EB] transition-all cursor-pointer"
+                className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#D9DEE5] bg-white px-4 py-2.5 sm:px-5 sm:py-3 font-mono text-xs font-bold text-[#081C2C] hover:bg-[#F1F3F5] hover:text-[#2563EB] transition-all cursor-pointer min-h-[38px]"
               >
                 <span>READ ONBOARDING GUIDE</span>
               </Link>

@@ -63,7 +63,7 @@ export function Container({ children, className }: { children: ReactNode; classN
   return (
     <div
       className={cn(
-        "mx-auto w-full px-4 sm:px-6 lg:px-8 xl:px-10",
+        "mx-auto w-full px-3.5 sm:px-6 lg:px-8 xl:px-10",
         hasNarrowConstraint
           ? className
           : cn(
@@ -79,9 +79,9 @@ export function Container({ children, className }: { children: ReactNode; classN
 
 export function PageHeader({ title, description, children }: { title: ReactNode; description?: ReactNode; children?: ReactNode }) {
   return (
-    <header className="pb-6 pt-6 sm:pb-8 sm:pt-8">
-      <h1 className="text-2xl font-bold tracking-tight text-ink sm:text-3xl">{title}</h1>
-      {description && <p className="mt-1.5 max-w-2xl text-sm text-muted">{description}</p>}
+    <header className="pb-4 pt-4 sm:pb-8 sm:pt-8">
+      <h1 className="text-xl sm:text-3xl font-bold tracking-tight text-ink">{title}</h1>
+      {description && <p className="mt-1 sm:mt-1.5 max-w-2xl text-xs sm:text-sm text-muted leading-relaxed">{description}</p>}
       {children}
     </header>
   );

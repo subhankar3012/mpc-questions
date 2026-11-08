@@ -121,12 +121,12 @@ export default function Courses() {
   return (
     <Page>
       {/* Editorial Header */}
-      <section className="border-b border-[#D9DEE5] bg-[#F7F7F4] py-10 sm:py-14 bg-archive-grid">
+      <section className="border-b border-[#D9DEE5] bg-[#F7F7F4] py-6 sm:py-14 bg-archive-grid">
         <Container className="max-w-7xl">
           {/* Breadcrumb Navigation & Back to Home - Spans full width of container */}
-          <div className="flex items-center justify-between gap-4 mb-6">
-            <nav className="flex items-center gap-2 text-xs font-mono font-semibold text-[#667085]" aria-label="Breadcrumb">
-              <Link to="/" className="inline-flex items-center gap-1.5 hover:text-[#2563EB] transition-colors">
+          <div className="flex items-center justify-between gap-4 mb-4 sm:mb-6">
+            <nav className="flex items-center gap-1.5 sm:gap-2 text-[11px] sm:text-xs font-mono font-semibold text-[#667085]" aria-label="Breadcrumb">
+              <Link to="/" className="inline-flex items-center gap-1 sm:gap-1.5 hover:text-[#2563EB] transition-colors">
                 <Home className="h-3.5 w-3.5" />
                 <span>HOME</span>
               </Link>
@@ -137,7 +137,7 @@ export default function Courses() {
             <button
               type="button"
               onClick={() => navigate("/")}
-              className="group inline-flex items-center gap-1.5 rounded-lg border border-[#D9DEE5] bg-white px-3 py-1.5 font-mono text-xs font-bold text-[#081C2C] shadow-2xs hover:bg-[#F1F3F5] hover:text-[#2563EB] transition-all cursor-pointer"
+              className="group inline-flex items-center gap-1.5 rounded-lg border border-[#D9DEE5] bg-white px-2.5 py-1 sm:px-3 sm:py-1.5 font-mono text-[11px] sm:text-xs font-bold text-[#081C2C] shadow-2xs hover:bg-[#F1F3F5] hover:text-[#2563EB] transition-all cursor-pointer min-h-[36px]"
               title="Go back to Home"
             >
               <ArrowLeft className="h-3.5 w-3.5 transition-transform group-hover:-translate-x-0.5" />
@@ -148,24 +148,24 @@ export default function Courses() {
           <div className="max-w-3xl">
 
             {/* Top insignia tag */}
-            <div className="inline-flex items-center gap-2 rounded-md border border-[#D9DEE5] bg-white px-3 py-1 font-mono text-xs font-bold text-[#081C2C] shadow-2xs mb-4">
+            <div className="inline-flex items-center gap-2 rounded-md border border-[#D9DEE5] bg-white px-2.5 py-0.5 sm:px-3 sm:py-1 font-mono text-[10px] sm:text-xs font-bold text-[#081C2C] shadow-2xs mb-2.5 sm:mb-4">
               <span className="text-[#2563EB]">●</span>
               <span>MPC ARCHIVE / 09</span>
               <span className="text-[#CBD5E1]">|</span>
               <span className="text-[#667085]">ACADEMIC CURRICULUM</span>
             </div>
 
-            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-[#081C2C]">
+            <h1 className="text-2xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-[#081C2C]">
               Programmes & Courses
             </h1>
-            <p className="mt-3 text-base text-[#4B5563] sm:text-lg leading-relaxed">
+            <p className="mt-2 sm:mt-3 text-xs sm:text-lg text-[#4B5563] leading-relaxed">
               Explore autonomous curricula, semester papers, and verified examination records across
               college programmes and departments.
             </p>
           </div>
 
           {/* Filter Controls: College Selector + Search Input */}
-          <div className="mt-6 flex flex-col sm:flex-row items-stretch gap-3 w-full">
+          <div className="mt-4 sm:mt-6 flex flex-col sm:flex-row items-stretch gap-2.5 sm:gap-3 w-full">
             <div className="w-full sm:w-72 lg:w-80 shrink-0">
               <CollegeSelector
                 value={selectedCollege}
@@ -174,18 +174,18 @@ export default function Courses() {
                 allOptionLabel="All Colleges"
                 placeholder="Filter by college..."
                 label="Select College"
-                className="[&>button]:h-[52px]"
+                className="[&>button]:h-[44px] sm:[&>button]:h-[52px]"
               />
             </div>
 
             <div className="relative flex-1 min-w-0 w-full">
-              <Search className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4.5 w-4.5 text-[#667085]" />
+              <Search className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#667085]" />
               <input
                 type="text"
                 value={courseSearch}
                 onChange={(e) => setCourseSearch(e.target.value)}
                 placeholder="Search programmes by name (e.g. Computer Science, Botany) or code (BCA, MCA)..."
-                className="h-[52px] w-full rounded-lg border border-[#D9DEE5] bg-white pl-10 pr-10 font-sans text-sm text-[#081C2C] placeholder:text-[#98A2B3] shadow-xs focus:border-[#2563EB] focus:outline-none focus:ring-2 focus:ring-[#2563EB]/20 transition-all"
+                className="h-[44px] sm:h-[52px] w-full rounded-lg border border-[#D9DEE5] bg-white pl-10 pr-10 font-sans text-xs sm:text-sm text-[#081C2C] placeholder:text-[#98A2B3] shadow-xs focus:border-[#2563EB] focus:outline-none focus:ring-2 focus:ring-[#2563EB]/20 transition-all"
               />
               {courseSearch && (
                 <button
@@ -201,7 +201,7 @@ export default function Courses() {
           </div>
 
           {/* Category tabs */}
-          <div className="mt-6 flex flex-wrap gap-2 w-full">
+          <div className="mt-4 sm:mt-6 flex flex-wrap gap-1.5 sm:gap-2 w-full">
             {CATEGORIES.map((cat) => {
               const isActive = currentCategory === cat.key;
               return (
@@ -217,7 +217,7 @@ export default function Courses() {
                     }
                     setSearchParams(next, { replace: true });
                   }}
-                  className={`rounded-lg px-3.5 py-2 font-sans text-xs font-semibold transition-all ${
+                  className={`rounded-lg px-2.5 py-1.5 sm:px-3.5 sm:py-2 font-sans text-[11px] sm:text-xs font-semibold transition-all min-h-[36px] ${
                     isActive
                       ? "bg-[#081C2C] text-white shadow-paper"
                       : "border border-[#D9DEE5] bg-white text-[#4B5563] hover:border-[#081C2C] hover:text-[#081C2C] shadow-2xs cursor-pointer"
@@ -230,8 +230,8 @@ export default function Courses() {
           </div>
 
           {/* Semester quick filter pills */}
-          <div className="mt-3 flex flex-wrap items-center gap-1.5 w-full">
-            <span className="font-mono text-xs font-bold text-[#667085] uppercase tracking-wider mr-1">
+          <div className="mt-2.5 sm:mt-3 flex flex-wrap items-center gap-1 sm:gap-1.5 w-full">
+            <span className="font-mono text-[11px] sm:text-xs font-bold text-[#667085] uppercase tracking-wider mr-1">
               Semester:
             </span>
             {[
@@ -389,29 +389,29 @@ export default function Courses() {
                       navigate(courseTarget);
                     }
                   }}
-                  className="group relative border-b border-[#D9DEE5] py-6 sm:py-7 transition-all hover:border-[#2563EB] cursor-pointer hover:bg-white/40 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] focus-visible:rounded-xl px-2 -mx-2"
+                  className="group relative border-b border-[#D9DEE5] py-3.5 sm:py-7 transition-all hover:border-[#2563EB] cursor-pointer hover:bg-white/40 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] focus-visible:rounded-xl px-2 -mx-2"
                 >
-                  <div className="flex items-start justify-between gap-4">
+                  <div className="flex items-start justify-between gap-3 sm:gap-4">
                     {/* Index + Course Details */}
-                    <div className="flex items-start gap-4 sm:gap-5 min-w-0">
+                    <div className="flex items-start gap-2.5 sm:gap-5 min-w-0">
                       {/* Monospace editorial numbering 01, 02... */}
-                      <span className="font-mono text-sm sm:text-base font-bold text-[#2563EB] shrink-0 pt-0.5">
+                      <span className="font-mono text-xs sm:text-base font-bold text-[#2563EB] shrink-0 pt-0.5">
                         {formattedIndex}
                       </span>
 
                       <div className="min-w-0">
                         {/* Course Code */}
-                        <h3 className="font-mono text-lg sm:text-xl font-extrabold tracking-tight text-[#081C2C] group-hover:text-[#2563EB] transition-colors">
+                        <h3 className="font-mono text-base sm:text-xl font-extrabold tracking-tight text-[#081C2C] group-hover:text-[#2563EB] transition-colors">
                           {c.code}
                         </h3>
 
                         {/* Full Degree Name */}
-                        <p className="text-sm sm:text-base text-[#4B5563] mt-0.5 font-medium leading-snug">
+                        <p className="text-xs sm:text-base text-[#4B5563] mt-0.5 font-medium leading-snug">
                           {c.name}
                         </p>
 
                         {/* Paper count and college badge */}
-                        <div className="mt-2 flex flex-wrap items-center gap-2 font-mono text-xs text-[#667085]">
+                        <div className="mt-1.5 sm:mt-2 flex flex-wrap items-center gap-1.5 sm:gap-2 font-mono text-[11px] sm:text-xs text-[#667085]">
                           <span className="font-bold text-[#081C2C]">
                             {count > 0 ? `${count} Papers` : "Archive Seeded"}
                           </span>
@@ -428,13 +428,13 @@ export default function Courses() {
                         </div>
 
                         {/* Direct Semester Quick Links */}
-                        <div className="mt-3.5 flex flex-wrap items-center gap-1.5">
+                        <div className="mt-2 sm:mt-3.5 flex flex-wrap items-center gap-1 sm:gap-1.5">
                           {Array.from({ length: c.semesters || 6 }, (_, i) => (
                             <Link
                               key={i}
                               to={routes.collegeCourseSemester(colSlug, c.slug || c.id, i + 1)}
                               onClick={(e) => e.stopPropagation()}
-                              className="relative z-10 rounded border border-[#D9DEE5] bg-white px-2 py-0.5 font-mono text-[11px] font-semibold text-[#081C2C] hover:border-[#2563EB] hover:bg-blue-50 hover:text-[#2563EB] transition-colors shadow-2xs"
+                              className="relative z-10 rounded border border-[#D9DEE5] bg-white px-1.5 sm:px-2 py-0.5 font-mono text-[10px] sm:text-[11px] font-semibold text-[#081C2C] hover:border-[#2563EB] hover:bg-blue-50 hover:text-[#2563EB] transition-colors shadow-2xs"
                               title={`View ${c.code} Semester ${i + 1} papers`}
                             >
                               Sem {i + 1}
@@ -446,10 +446,10 @@ export default function Courses() {
 
                     {/* Right Arrow Navigation Indicator */}
                     <div
-                      className="shrink-0 p-2 text-[#98A2B3] group-hover:text-[#2563EB] group-hover:translate-x-1 transition-all"
+                      className="shrink-0 p-1 sm:p-2 text-[#98A2B3] group-hover:text-[#2563EB] group-hover:translate-x-1 transition-all"
                       aria-hidden="true"
                     >
-                      <ArrowRight className="h-5 w-5" />
+                      <ArrowRight className="h-4 w-4 sm:h-5 sm:w-5" />
                     </div>
                   </div>
                 </div>

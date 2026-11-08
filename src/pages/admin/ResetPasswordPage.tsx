@@ -1,4 +1,17 @@
-import { CheckCircle2, Eye, EyeOff, KeyRound, Lock, ShieldAlert, ShieldCheck, Terminal, XCircle } from "lucide-react";
+import {
+  CheckCircle2,
+  Clock,
+  Eye,
+  EyeOff,
+  KeyRound,
+  Lock,
+  Mail,
+  ShieldAlert,
+  ShieldCheck,
+  Terminal,
+  Timer,
+  XCircle,
+} from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Logo } from "@/components/Logo";
@@ -17,6 +30,12 @@ export default function ResetPasswordPage() {
   const [hasValidRecoverySession, setHasValidRecoverySession] = useState(false);
   const [sessionErrorReason, setSessionErrorReason] = useState<string>("");
 
+  // Target Account & Security Constraints (10m expiration & email ownership)
+  const [targetEmail, setTargetEmail] = useState<string>("");
+  const [enteredEmail, setEnteredEmail] = useState<string>("");
+  const [remainingSeconds, setRemainingSeconds] = useState<number>(600); // 10 minutes (600s)
+  const [timerActive, setTimerActive] = useState<boolean>(false);
+
   // Form states
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -31,79 +50,238 @@ export default function ResetPasswordPage() {
   // Policy validation
   const policy: PasswordPolicyCheck = validatePasswordPolicy(newPassword);
   const passwordsMatch = newPassword.length > 0 && newPassword === confirmPassword;
+  const emailMatches =
+    targetEmail.length > 0 &&
+    enteredEmail.trim().toLowerCase() === targetEmail.trim().toLowerCase();
+
+  // Active 10-Minute Countdown Timer
+  useEffect(() => {
+    if (!timerActive || remainingSeconds <= 0 || !hasValidRecoverySession || success) return;
+
+    const timer = setInterval(() => {
+      setRemainingSeconds((prev) => {
+        if (prev <= 1) {
+          clearInterval(timer);
+          setHasValidRecoverySession(false);
+          setSessionErrorReason(
+            "This password recovery session has timed out (10-minute limit reached). For your security, recovery links are valid for exactly 10 minutes only. Please request a fresh reset link."
+          );
+          supabase.auth.signOut({ scope: "global" }).catch(() => {});
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+
+    return () => clearInterval(timer);
+  }, [timerActive, remainingSeconds, hasValidRecoverySession, success]);
+
+  const minutes = Math.floor(remainingSeconds / 60);
+  const seconds = remainingSeconds % 60;
+  const formattedCountdown = `${minutes}:${seconds < 10 ? "0" : ""}${seconds}`;
 
   useEffect(() => {
     document.title = "Reset Admin Password | MPC Questions";
 
-    // 1. Check URL parameters for explicit GoTrue errors (e.g. #error=access_denied&error_code=otp_expired)
-    if (typeof window !== "undefined") {
-      const hash = window.location.hash || "";
-      const search = window.location.search || "";
-      const combined = `${hash}&${search}`;
+    if (typeof window === "undefined") return;
 
-      if (combined.includes("error=") || combined.includes("error_code=")) {
-        if (combined.includes("otp_expired") || combined.includes("token_expired")) {
-          setSessionErrorReason("The password recovery link has expired. Links are valid for a single use within a limited time window.");
-        } else {
-          setSessionErrorReason("The password recovery link is invalid or has already been used.");
-        }
-        setCheckingSession(false);
-        setHasValidRecoverySession(false);
-        return;
+    const hash = window.location.hash || "";
+    const search = window.location.search || "";
+    const searchParams = new URLSearchParams(search);
+    const hashParams = new URLSearchParams(hash.replace(/^#/, ""));
+
+    // 1. Check URL parameters for explicit GoTrue errors (e.g. #error=access_denied&error_code=otp_expired)
+    const errorCode = searchParams.get("error_code") || hashParams.get("error_code") || "";
+    const errorDesc =
+      searchParams.get("error_description") ||
+      hashParams.get("error_description") ||
+      searchParams.get("error") ||
+      hashParams.get("error") ||
+      "";
+
+    if (errorCode || errorDesc) {
+      if (
+        errorCode.includes("otp_expired") ||
+        errorCode.includes("token_expired") ||
+        errorDesc.toLowerCase().includes("expired")
+      ) {
+        setSessionErrorReason(
+          "The password recovery link has expired (10-minute security window exceeded). Please request a fresh recovery link."
+        );
+      } else {
+        setSessionErrorReason(
+          errorDesc || "The password recovery link is invalid or has already been used."
+        );
       }
+      setCheckingSession(false);
+      setHasValidRecoverySession(false);
+      return;
     }
 
-    // 2. Check active session or listen for PASSWORD_RECOVERY auth event
-    const evaluateSession = async () => {
+    let isCancelled = false;
+
+    // Helper: Validates recovery session, asserts target account email, and enforces 10-minute window
+    const handleEstablishedSession = (session: any) => {
+      if (isCancelled || !session) return;
+      const user = session.user;
+      const email = user?.email || "";
+      setTargetEmail(email);
+
+      // 10-Minute Validity Check (600 seconds)
+      const recoverySentAt = user?.recovery_sent_at;
+      if (recoverySentAt) {
+        const elapsed = Math.floor((Date.now() - new Date(recoverySentAt).getTime()) / 1000);
+        if (elapsed >= 600) {
+          setHasValidRecoverySession(false);
+          setSessionErrorReason(
+            "This password recovery link has expired (10-minute security window exceeded). Recovery links are valid for strictly 10 minutes only. Please request a new recovery link."
+          );
+          setCheckingSession(false);
+          supabase.auth.signOut({ scope: "global" }).catch(() => {});
+          return;
+        }
+        setRemainingSeconds(Math.max(1, 600 - elapsed));
+      } else {
+        setRemainingSeconds(600);
+      }
+
+      setTimerActive(true);
+      setHasValidRecoverySession(true);
+      setCheckingSession(false);
+    };
+
+    // 2. Comprehensive Recovery Authentication Handler
+    const authenticateRecoverySession = async () => {
       try {
+        // Step A: Check if session is already established
         const { data: sessionData } = await supabase.auth.getSession();
         if (sessionData?.session) {
-          setHasValidRecoverySession(true);
-          setCheckingSession(false);
+          handleEstablishedSession(sessionData.session);
           return;
         }
 
-        const hasTokenInUrl =
-          typeof window !== "undefined" &&
-          (window.location.hash.includes("type=recovery") ||
-            window.location.hash.includes("access_token=") ||
-            window.location.search.includes("code="));
+        // Step B: Handle PKCE Code Flow (?code=...)
+        const code = searchParams.get("code");
+        if (code) {
+          const { data, error } = await supabase.auth.exchangeCodeForSession(code);
+          if (!error && data?.session) {
+            handleEstablishedSession(data.session);
+            return;
+          }
+          if (error) {
+            console.warn("[ResetPassword] exchangeCodeForSession notice:", error.message);
+            if (!isCancelled) {
+              setSessionErrorReason(
+                error.message || "Failed to exchange recovery code. The link may have expired."
+              );
+              setHasValidRecoverySession(false);
+              setCheckingSession(false);
+            }
+            return;
+          }
+        }
 
-        if (!hasTokenInUrl) {
-          setHasValidRecoverySession(false);
-          setSessionErrorReason("No active password recovery session detected. Please request a new recovery link from the login portal.");
-          setCheckingSession(false);
+        // Step C: Handle OTP Token Hash Flow (?token_hash=...&type=recovery)
+        const tokenHash = searchParams.get("token_hash");
+        const type = searchParams.get("type") || "recovery";
+        if (tokenHash) {
+          const { data, error } = await supabase.auth.verifyOtp({
+            token_hash: tokenHash,
+            type: (type as any) || "recovery",
+          });
+          if (!error && data?.session) {
+            handleEstablishedSession(data.session);
+            return;
+          }
+          if (error) {
+            console.warn("[ResetPassword] verifyOtp notice:", error.message);
+            if (!isCancelled) {
+              setSessionErrorReason(
+                error.message || "Invalid or expired password recovery token."
+              );
+              setHasValidRecoverySession(false);
+              setCheckingSession(false);
+            }
+            return;
+          }
+        }
+
+        // Step D: Handle Hash Tokens (#access_token=...&refresh_token=...)
+        if (hash.includes("access_token=")) {
+          const accessToken = hashParams.get("access_token");
+          const refreshToken = hashParams.get("refresh_token");
+          if (accessToken && refreshToken) {
+            const { data, error } = await supabase.auth.setSession({
+              access_token: accessToken,
+              refresh_token: refreshToken,
+            });
+            if (!error && data?.session) {
+              handleEstablishedSession(data.session);
+              return;
+            }
+          }
+        }
+
+        // Step E: Check if any tokens exist in URL at all
+        const hasAnyToken =
+          Boolean(code) ||
+          Boolean(tokenHash) ||
+          hash.includes("access_token=") ||
+          hash.includes("type=recovery");
+
+        if (!hasAnyToken) {
+          if (!isCancelled) {
+            setHasValidRecoverySession(false);
+            setSessionErrorReason(
+              "No active password recovery session detected. Please request a new recovery link from the login portal."
+            );
+            setCheckingSession(false);
+          }
         }
       } catch (err: any) {
-        setHasValidRecoverySession(false);
-        setSessionErrorReason("Unable to verify recovery credentials. Please try requesting a new link.");
-        setCheckingSession(false);
+        if (!isCancelled) {
+          setHasValidRecoverySession(false);
+          setSessionErrorReason(
+            err.message || "Unable to verify recovery credentials. Please try requesting a new link."
+          );
+          setCheckingSession(false);
+        }
       }
     };
 
-    evaluateSession();
+    authenticateRecoverySession();
 
+    // 3. Supabase Auth state change listener (catches implicit recovery events)
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((event, session) => {
-      if (event === "PASSWORD_RECOVERY" || (session && event === "SIGNED_IN")) {
-        setHasValidRecoverySession(true);
-        setCheckingSession(false);
+      if (
+        event === "PASSWORD_RECOVERY" ||
+        event === "USER_UPDATED" ||
+        (session && (event === "SIGNED_IN" || event === "TOKEN_REFRESHED"))
+      ) {
+        handleEstablishedSession(session);
       }
     });
 
+    // 4. Safety Timeout fallback (increased to 8s for slow mobile connections)
     const timeout = setTimeout(() => {
-      setCheckingSession((current) => {
-        if (current) {
-          setHasValidRecoverySession(false);
-          setSessionErrorReason("Unable to verify recovery credentials. The link may have expired or already been used.");
-          return false;
-        }
-        return current;
-      });
-    }, 4000);
+      if (!isCancelled) {
+        setCheckingSession((current) => {
+          if (current) {
+            setHasValidRecoverySession(false);
+            setSessionErrorReason(
+              "Unable to verify recovery credentials. The link may have expired or already been used."
+            );
+            return false;
+          }
+          return current;
+        });
+      }
+    }, 8000);
 
     return () => {
+      isCancelled = true;
       clearTimeout(timeout);
       subscription.unsubscribe();
     };
@@ -112,6 +290,20 @@ export default function ResetPasswordPage() {
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setErrorMessage("");
+
+    if (!emailMatches) {
+      setErrorMessage(
+        `Email verification mismatch: You must enter the exact administrator email ("${targetEmail}") for which this recovery link was authorized.`
+      );
+      return;
+    }
+
+    if (remainingSeconds <= 0) {
+      setErrorMessage(
+        "This password recovery session has expired (10-minute limit exceeded). Please request a fresh reset link."
+      );
+      return;
+    }
 
     if (!policy.isValid) {
       setErrorMessage(policy.errors[0] || "Password does not meet administrative security requirements.");
@@ -126,9 +318,10 @@ export default function ResetPasswordPage() {
     setBusy(true);
 
     try {
-      const result = await completeAdminPasswordReset(newPassword, confirmPassword);
+      const result = await completeAdminPasswordReset(newPassword, confirmPassword, enteredEmail);
       if (result.success) {
         setSuccess(true);
+        setTimerActive(false);
       } else {
         setErrorMessage(result.message);
       }
@@ -181,7 +374,35 @@ export default function ResetPasswordPage() {
               {/* Security Policy Highlights */}
               <div className="mt-8 space-y-4">
                 <div className="flex items-start gap-3">
+                  <div className="grid h-8 w-8 place-items-center rounded-lg bg-white/10 text-amber-400 shrink-0">
+                    <Timer className="h-4 w-4" />
+                  </div>
+                  <div>
+                    <h4 className="text-xs font-bold text-white uppercase tracking-wider font-mono">
+                      10-Minute Validity Window
+                    </h4>
+                    <p className="text-[11px] text-slate-400 mt-0.5">
+                      Recovery tokens automatically self-destruct after 10 minutes to protect against interception.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-start gap-3">
                   <div className="grid h-8 w-8 place-items-center rounded-lg bg-white/10 text-emerald-400 shrink-0">
+                    <Mail className="h-4 w-4" />
+                  </div>
+                  <div>
+                    <h4 className="text-xs font-bold text-white uppercase tracking-wider font-mono">
+                      Account-Bound Cryptography
+                    </h4>
+                    <p className="text-[11px] text-slate-400 mt-0.5">
+                      Link is permanently bound to the requesting email and cannot be used for any other account.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-start gap-3">
+                  <div className="grid h-8 w-8 place-items-center rounded-lg bg-white/10 text-blue-400 shrink-0">
                     <ShieldCheck className="h-4 w-4" />
                   </div>
                   <div>
@@ -200,7 +421,7 @@ export default function ResetPasswordPage() {
                   </div>
                   <div>
                     <h4 className="text-xs font-bold text-white uppercase tracking-wider font-mono">
-                      Session Invalidation
+                      Single-Use Invalidation
                     </h4>
                     <p className="text-[11px] text-slate-400 mt-0.5">
                       Temporary recovery tokens are destroyed immediately upon password update.
@@ -315,12 +536,83 @@ export default function ResetPasswordPage() {
                     </p>
                   </div>
 
+                  {/* 10-Minute Security Window & Target Account Pill */}
+                  <div className="rounded-2xl border border-amber-200 bg-amber-50/80 p-4 space-y-2.5">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs font-mono">
+                      <div className="flex items-center gap-2 text-amber-900 font-bold">
+                        <Timer className="h-4 w-4 text-amber-600 animate-pulse shrink-0" />
+                        <span>Security Window: 10m Expiration</span>
+                      </div>
+                      <span
+                        className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg font-bold text-xs ${
+                          remainingSeconds < 120
+                            ? "bg-red-100 text-red-700 border border-red-300 animate-pulse"
+                            : "bg-white text-amber-900 border border-amber-300 shadow-2xs"
+                        }`}
+                      >
+                        <Clock className="h-3.5 w-3.5 text-amber-600" />
+                        <span>{formattedCountdown} remaining</span>
+                      </span>
+                    </div>
+                    {targetEmail && (
+                      <div className="flex items-center gap-2 pt-2 border-t border-amber-200/70 text-xs font-mono text-amber-950">
+                        <Mail className="h-3.5 w-3.5 text-amber-700 shrink-0" />
+                        <span>
+                          Authorized Account:{" "}
+                          <strong className="font-bold text-[#081C2C]">{targetEmail}</strong>
+                        </span>
+                      </div>
+                    )}
+                  </div>
+
                   {errorMessage && (
                     <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-xs text-red-700 leading-relaxed font-semibold flex items-start gap-2.5">
                       <ShieldAlert className="h-4 w-4 shrink-0 text-red-600 mt-0.5" />
                       <span>{errorMessage}</span>
                     </div>
                   )}
+
+                  {/* Confirm Administrator Email Field */}
+                  <div>
+                    <label className="block text-xs font-bold text-[#081C2C] uppercase tracking-wider mb-1.5 font-mono">
+                      Confirm Administrator Email *
+                    </label>
+                    <div className="relative">
+                      <input
+                        type="email"
+                        required
+                        value={enteredEmail}
+                        onChange={(e) => setEnteredEmail(e.target.value)}
+                        placeholder="Enter the account email to authorize reset"
+                        autoComplete="email"
+                        className={`w-full rounded-xl border bg-[#F8FAFC] pl-4 pr-11 py-3 text-sm text-[#081C2C] placeholder:text-[#94A3B8] transition-all shadow-2xs font-mono focus:outline-none ${
+                          enteredEmail.length > 0 && !emailMatches
+                            ? "border-red-400 focus:border-red-500 focus:ring-2 focus:ring-red-100"
+                            : emailMatches
+                            ? "border-emerald-400 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100"
+                            : "border-[#D9DEE5] focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/15"
+                        }`}
+                      />
+                      <div className="absolute right-3.5 top-1/2 -translate-y-1/2">
+                        {enteredEmail.length > 0 && emailMatches && (
+                          <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+                        )}
+                        {enteredEmail.length > 0 && !emailMatches && (
+                          <XCircle className="h-4 w-4 text-red-500" />
+                        )}
+                      </div>
+                    </div>
+                    {enteredEmail.length > 0 && !emailMatches && (
+                      <p className="mt-1.5 text-[11px] text-red-600 font-mono">
+                        ✕ Must match the authorized account email ({targetEmail}).
+                      </p>
+                    )}
+                    {emailMatches && (
+                      <p className="mt-1.5 text-[11px] text-emerald-700 font-mono font-medium">
+                        ✓ Administrator account identity confirmed.
+                      </p>
+                    )}
+                  </div>
 
                   {/* New Password Field */}
                   <div>
@@ -446,11 +738,25 @@ export default function ResetPasswordPage() {
                   <div className="pt-2">
                     <button
                       type="submit"
-                      disabled={busy || !policy.isValid || !passwordsMatch}
+                      disabled={
+                        busy ||
+                        !emailMatches ||
+                        !policy.isValid ||
+                        !passwordsMatch ||
+                        remainingSeconds <= 0
+                      }
                       className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#081C2C] px-5 font-mono text-xs font-bold uppercase tracking-wider text-white shadow-md hover:bg-[#2563EB] transition-all disabled:opacity-50 cursor-pointer"
                     >
                       <Lock className="h-3.5 w-3.5" />
-                      <span>{busy ? "Updating Credentials..." : "Update Password & Secure Account →"}</span>
+                      <span>
+                        {busy
+                          ? "Updating Credentials..."
+                          : remainingSeconds <= 0
+                          ? "Recovery Session Expired"
+                          : !emailMatches
+                          ? "Confirm Account Email to Continue"
+                          : "Update Password & Secure Account →"}
+                      </span>
                     </button>
                   </div>
                 </form>

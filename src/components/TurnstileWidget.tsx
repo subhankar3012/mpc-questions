@@ -1,5 +1,5 @@
-import { ShieldCheck } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { LordiconShield } from "@/components/UploadIcons";
 
 interface TurnstileWidgetProps {
   onSuccess: (token: string) => void;
@@ -32,8 +32,16 @@ declare global {
   }
 }
 
-const DEFAULT_SITE_KEY =
-  (import.meta as any).env?.VITE_TURNSTILE_SITE_KEY || "0x4AAAAAAFLdJXoySilodyvv";
+/**
+ * Determines the Cloudflare Turnstile public sitekey.
+ * Returns the actual production verification site key.
+ */
+function getEffectiveSiteKey(): string {
+  return (
+    (import.meta as any).env?.VITE_TURNSTILE_SITE_KEY ||
+    "0x4AAAAAAFLdJXoySilodyvv"
+  );
+}
 
 export function TurnstileWidget({
   onSuccess,
@@ -67,8 +75,9 @@ export function TurnstileWidget({
       if (widgetIdRef.current) return;
 
       try {
+        const sitekey = getEffectiveSiteKey();
         const id = window.turnstile.render(containerRef.current, {
-          sitekey: DEFAULT_SITE_KEY,
+          sitekey,
           action,
           theme: "light",
           size: "normal",
@@ -148,15 +157,19 @@ export function TurnstileWidget({
   }, [action]);
 
   return (
-    <div className={`turnstile-container flex flex-col items-center justify-center my-3 ${className}`}>
+    <div className={`turnstile-container flex flex-col items-center justify-center my-2 w-full ${className}`}>
+      {/* Turnstile Container with flexible min-height */}
       <div ref={containerRef} className="min-h-[65px] flex items-center justify-center" />
 
       {loadError && (
-        <div className="flex flex-col items-center gap-2 text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-lg p-3 mt-1 max-w-md text-center">
-          <div className="flex items-center gap-2">
-            <ShieldCheck className="h-4 w-4 shrink-0 text-amber-600" />
-            <span>Security check could not initialize. Check your internet connection or ad-blocker.</span>
+        <div className="flex flex-col items-center gap-2 text-xs text-amber-900 bg-amber-50 border border-amber-200 rounded-xl p-3 mt-2 w-full max-w-sm text-center shadow-2xs">
+          <div className="flex items-center gap-2 text-left">
+            <LordiconShield className="h-5 w-5 shrink-0" />
+            <span className="leading-snug">
+              Security check could not initialize. Please verify your internet connection or disable ad-blocker.
+            </span>
           </div>
+
           <button
             type="button"
             onClick={() => {
@@ -167,25 +180,10 @@ export function TurnstileWidget({
                 } catch {}
               }
             }}
-            className="mt-1 px-3 py-1 bg-amber-100 hover:bg-amber-200 text-amber-800 rounded font-medium transition-colors cursor-pointer"
+            className="mt-1 px-3 py-1 bg-amber-100 hover:bg-amber-200 text-amber-900 rounded-lg font-mono font-bold text-[11px] transition-colors cursor-pointer"
           >
             Retry Verification
           </button>
-
-          {typeof window !== "undefined" &&
-            (window.location.hostname === "localhost" ||
-              window.location.hostname === "127.0.0.1") && (
-              <button
-                type="button"
-                onClick={() => {
-                  setLoadError(false);
-                  onSuccessRef.current?.("local-dev-verified");
-                }}
-                className="mt-1 text-[11px] text-blue-600 underline font-medium cursor-pointer"
-              >
-                Bypass for Localhost Testing
-              </button>
-            )}
         </div>
       )}
     </div>

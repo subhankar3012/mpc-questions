@@ -232,23 +232,23 @@ export default function Search() {
   return (
     <Page>
       {/* Editorial Header with Universal Navigation */}
-      <section className="border-b border-[#D9DEE5] bg-[#F7F7F4] py-8 sm:py-12 bg-archive-grid">
+      <section className="border-b border-[#D9DEE5] bg-[#F7F7F4] py-6 sm:py-12 bg-archive-grid">
         <Container className="max-w-7xl">
           {/* Breadcrumb Navigation & Back buttons */}
-          <div className="flex flex-wrap items-center justify-between gap-4 mb-4">
+          <div className="flex flex-wrap items-center justify-between gap-3 sm:gap-4 mb-3 sm:mb-4">
             <nav
-              className="flex items-center gap-2 text-xs font-mono font-semibold text-[#667085]"
+              className="flex items-center gap-1.5 sm:gap-2 text-[11px] sm:text-xs font-mono font-semibold text-[#667085] overflow-x-auto no-scrollbar"
               aria-label="Breadcrumb"
             >
-              <Link to="/" className="inline-flex items-center gap-1.5 hover:text-[#2563EB] transition-colors">
-                <Home className="h-3.5 w-3.5" />
+              <Link to="/" className="inline-flex items-center gap-1 hover:text-[#2563EB] transition-colors shrink-0">
+                <Home className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
                 <span>HOME</span>
               </Link>
               <span>/</span>
-              <span className="text-[#081C2C] font-bold">SMART SEARCH</span>
+              <span className="text-[#081C2C] font-bold shrink-0">SMART SEARCH</span>
             </nav>
 
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1.5 sm:gap-2">
               <button
                 type="button"
                 onClick={() => {
@@ -258,44 +258,44 @@ export default function Search() {
                     navigate("/");
                   }
                 }}
-                className="group inline-flex items-center gap-1.5 rounded-lg border border-[#D9DEE5] bg-white px-3 py-1.5 font-mono text-xs font-bold text-[#081C2C] shadow-2xs hover:bg-[#F1F3F5] hover:text-[#2563EB] transition-all cursor-pointer"
+                className="group inline-flex items-center gap-1 sm:gap-1.5 rounded-lg border border-[#D9DEE5] bg-white px-2.5 py-1 sm:px-3 sm:py-1.5 font-mono text-[11px] sm:text-xs font-bold text-[#081C2C] shadow-2xs hover:bg-[#F1F3F5] hover:text-[#2563EB] transition-all cursor-pointer min-h-[34px] sm:min-h-0"
                 title="Go back"
               >
-                <ArrowLeft className="h-3.5 w-3.5 transition-transform group-hover:-translate-x-0.5" />
+                <ArrowLeft className="h-3 w-3 sm:h-3.5 sm:w-3.5 transition-transform group-hover:-translate-x-0.5" />
                 <span>BACK</span>
               </button>
 
               <Link
                 to="/"
-                className="inline-flex items-center gap-1.5 rounded-lg border border-[#D9DEE5] bg-white px-3 py-1.5 font-mono text-xs font-bold text-[#081C2C] shadow-2xs hover:bg-[#F1F3F5] hover:text-[#2563EB] transition-all"
+                className="inline-flex items-center gap-1 sm:gap-1.5 rounded-lg border border-[#D9DEE5] bg-white px-2.5 py-1 sm:px-3 sm:py-1.5 font-mono text-[11px] sm:text-xs font-bold text-[#081C2C] shadow-2xs hover:bg-[#F1F3F5] hover:text-[#2563EB] transition-all min-h-[34px] sm:min-h-0"
                 title="Go to Home"
               >
-                <Home className="h-3.5 w-3.5" />
+                <Home className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
                 <span>HOME</span>
               </Link>
             </div>
           </div>
 
           {/* Insignia Tag */}
-          <div className="inline-flex items-center gap-2 rounded-xl border border-[#D9DEE5] bg-white px-3 py-1 font-mono text-xs font-bold text-[#081C2C] shadow-2xs mb-3">
-            <BrandLogo variant="symbol" className="h-4 w-4 object-contain" />
+          <div className="inline-flex items-center gap-1.5 sm:gap-2 rounded-xl border border-[#D9DEE5] bg-white px-2.5 py-0.5 sm:px-3 sm:py-1 font-mono text-[11px] sm:text-xs font-bold text-[#081C2C] shadow-2xs mb-2.5 sm:mb-3">
+            <BrandLogo variant="symbol" className="h-3.5 w-3.5 sm:h-4 sm:w-4 object-contain" />
             <span>MPC ARCHIVE</span>
             <span className="text-[#CBD5E1]">|</span>
             <span className="text-[#2563EB]">DYNAMIC SMART SEARCH</span>
           </div>
 
-          <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-[#081C2C]">
+          <h1 className="text-2xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-[#081C2C] leading-tight">
             Search Question Bank
           </h1>
-          <p className="mt-2 max-w-2xl text-base text-[#4B5563] sm:text-lg leading-relaxed">
+          <p className="mt-1.5 sm:mt-2 max-w-2xl text-xs sm:text-base text-[#4B5563] sm:text-lg leading-relaxed">
             Search with typo tolerance, short forms (e.g. <strong>#DBMS</strong>, <strong>#OS</strong>), course acronyms, and combined academic filters.
           </p>
 
           {/* SEARCH BOX & TYPEAHEAD */}
-          <div className="mt-6 relative max-w-3xl">
+          <div className="mt-4 sm:mt-6 relative max-w-3xl">
             <form onSubmit={handleSearchSubmit} className="relative">
               <div className="relative flex items-center">
-                <SearchIcon className="absolute left-4 h-5 w-5 text-[#667085] pointer-events-none" />
+                <SearchIcon className="absolute left-3.5 sm:left-4 h-4 w-4 sm:h-5 sm:w-5 text-[#667085] pointer-events-none" />
                 <input
                   ref={searchInputRef}
                   type="text"
@@ -307,7 +307,7 @@ export default function Search() {
                   }}
                   onFocus={() => setShowSuggestions(true)}
                   placeholder="Search paper name, acronym (DBMS), code, or year (e.g. 2026, Sem 2)..."
-                  className="w-full rounded-2xl border border-[#D9DEE5] bg-white pl-12 pr-28 py-3.5 text-base font-medium text-[#081C2C] placeholder:text-[#94A3B8] shadow-paper focus:border-[#2563EB] focus:outline-none focus:ring-2 focus:ring-blue-500/20 transition-all"
+                  className="w-full rounded-xl sm:rounded-2xl border border-[#D9DEE5] bg-white pl-10 sm:pl-12 pr-24 sm:pr-28 py-2.5 sm:py-3.5 text-xs sm:text-base font-medium text-[#081C2C] placeholder:text-[#94A3B8] shadow-paper focus:border-[#2563EB] focus:outline-none focus:ring-2 focus:ring-blue-500/20 transition-all"
                 />
                 {searchTerm && (
                   <button
@@ -318,7 +318,7 @@ export default function Search() {
                       setDidYouMean(undefined);
                       updateUrl({ q: undefined });
                     }}
-                    className="absolute right-14 p-1.5 text-[#94A3B8] hover:text-[#081C2C] transition-colors"
+                    className="absolute right-12 sm:right-14 p-1.5 text-[#94A3B8] hover:text-[#081C2C] transition-colors"
                     title="Clear search"
                   >
                     <X className="h-4 w-4" />
@@ -326,7 +326,7 @@ export default function Search() {
                 )}
                 <button
                   type="submit"
-                  className="absolute right-2.5 rounded-xl bg-[#2563EB] px-4 py-2 text-xs font-bold text-white shadow-2xs hover:bg-[#1D4ED8] transition-colors cursor-pointer"
+                  className="absolute right-2 sm:right-2.5 rounded-lg sm:rounded-xl bg-[#2563EB] px-3 py-1.5 sm:px-4 sm:py-2 text-[11px] sm:text-xs font-bold text-white shadow-2xs hover:bg-[#1D4ED8] transition-colors cursor-pointer min-h-[32px] sm:min-h-0"
                 >
                   Search
                 </button>
@@ -398,8 +398,8 @@ export default function Search() {
           )}
 
           {/* POPULAR CANONICAL TAGS PILLS */}
-          <div className="mt-5 flex flex-wrap items-center gap-2 max-w-3xl">
-            <span className="font-mono text-xs font-semibold text-[#667085] mr-1">
+          <div className="mt-4 sm:mt-5 flex flex-wrap items-center gap-1.5 sm:gap-2 max-w-3xl">
+            <span className="font-mono text-[11px] sm:text-xs font-semibold text-[#667085] mr-1">
               Popular Tags:
             </span>
             {CANONICAL_TAGS.map(({ tag, name }) => (
@@ -412,7 +412,7 @@ export default function Search() {
                   updateUrl({ q: tag });
                 }}
                 className={cn(
-                  "inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 font-mono text-xs font-bold transition-all shadow-2xs cursor-pointer",
+                  "inline-flex items-center gap-1 rounded-lg border px-2 py-0.5 sm:px-2.5 sm:py-1 font-mono text-[11px] sm:text-xs font-bold transition-all shadow-2xs cursor-pointer min-h-[30px] sm:min-h-0",
                   searchTerm.toUpperCase() === tag
                     ? "border-[#2563EB] bg-[#2563EB] text-white"
                     : "border-[#D9DEE5] bg-white text-[#081C2C] hover:border-[#2563EB] hover:text-[#2563EB] hover:bg-[#F1F3F5]"
@@ -427,12 +427,12 @@ export default function Search() {
       </section>
 
       {/* FILTER BAR & RESULTS SECTION */}
-      <Container className="max-w-7xl py-8 sm:py-12">
+      <Container className="max-w-7xl py-5 sm:py-12">
         {/* FILTERS PANEL */}
-        <div className="rounded-2xl border border-[#D9DEE5] bg-white p-4 sm:p-5 shadow-paper mb-8">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#D9DEE5] pb-3 mb-4">
-            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#081C2C]">
-              <Filter className="h-4 w-4 text-[#2563EB]" />
+        <div className="rounded-xl sm:rounded-2xl border border-[#D9DEE5] bg-white p-3.5 sm:p-5 shadow-paper mb-5 sm:mb-8">
+          <div className="flex flex-wrap items-center justify-between gap-2.5 sm:gap-3 border-b border-[#D9DEE5] pb-2.5 sm:pb-3 mb-3 sm:mb-4">
+            <div className="flex items-center gap-1.5 sm:gap-2 text-[11px] sm:text-xs font-bold uppercase tracking-wider text-[#081C2C]">
+              <Filter className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-[#2563EB]" />
               <span>Combined Academic Filters</span>
             </div>
 
@@ -440,7 +440,7 @@ export default function Search() {
               <button
                 type="button"
                 onClick={handleResetFilters}
-                className="inline-flex items-center gap-1 font-mono text-xs font-bold text-red-600 hover:text-red-700 transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1 font-mono text-[11px] sm:text-xs font-bold text-red-600 hover:text-red-700 transition-colors cursor-pointer"
               >
                 <RotateCcw className="h-3 w-3" />
                 <span>Reset All Filters</span>

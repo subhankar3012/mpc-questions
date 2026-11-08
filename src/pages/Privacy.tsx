@@ -17,45 +17,45 @@ export default function Privacy() {
   return (
     <Page>
       {/* Editorial Header */}
-      <section className="border-b border-[#D9DEE5] bg-[#F7F7F4] py-8 sm:py-12 bg-archive-grid">
+      <section className="border-b border-[#D9DEE5] bg-[#F7F7F4] py-6 sm:py-12 bg-archive-grid">
         <Container className="max-w-7xl">
           {/* Breadcrumb Navigation & Back to Home */}
-          <div className="flex items-center justify-between gap-4 mb-6">
-            <nav className="flex items-center gap-2 text-xs font-mono font-semibold text-[#667085]" aria-label="Breadcrumb">
-              <Link to="/" className="inline-flex items-center gap-1.5 hover:text-[#2563EB] transition-colors">
-                <Home className="h-3.5 w-3.5" />
+          <div className="flex items-center justify-between gap-3 sm:gap-4 mb-4 sm:mb-6">
+            <nav className="flex items-center gap-1.5 sm:gap-2 text-[11px] sm:text-xs font-mono font-semibold text-[#667085] overflow-x-auto no-scrollbar" aria-label="Breadcrumb">
+              <Link to="/" className="inline-flex items-center gap-1 hover:text-[#2563EB] transition-colors shrink-0">
+                <Home className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
                 <span>HOME</span>
               </Link>
               <span>/</span>
-              <span className="text-[#081C2C] font-bold">PRIVACY POLICY</span>
+              <span className="text-[#081C2C] font-bold shrink-0">PRIVACY POLICY</span>
             </nav>
 
             <button
               type="button"
               onClick={() => navigate("/")}
-              className="group inline-flex items-center gap-1.5 rounded-lg border border-[#D9DEE5] bg-white px-3 py-1.5 font-mono text-xs font-bold text-[#081C2C] shadow-2xs hover:bg-[#F1F3F5] hover:text-[#2563EB] transition-all cursor-pointer"
+              className="group inline-flex items-center gap-1 sm:gap-1.5 rounded-lg border border-[#D9DEE5] bg-white px-2.5 py-1 sm:px-3 sm:py-1.5 font-mono text-[11px] sm:text-xs font-bold text-[#081C2C] shadow-2xs hover:bg-[#F1F3F5] hover:text-[#2563EB] transition-all cursor-pointer min-h-[34px] sm:min-h-0 shrink-0"
               title="Go back to Home"
             >
-              <ArrowLeft className="h-3.5 w-3.5 transition-transform group-hover:-translate-x-0.5" />
+              <ArrowLeft className="h-3 w-3 sm:h-3.5 sm:w-3.5 transition-transform group-hover:-translate-x-0.5" />
               <span>BACK TO HOME</span>
             </button>
           </div>
 
           <div className="max-w-3xl">
-            <div className="inline-flex items-center gap-2 rounded-md border border-[#D9DEE5] bg-white px-3 py-1 font-mono text-xs font-bold text-[#081C2C] shadow-2xs mb-4">
+            <div className="inline-flex items-center gap-1.5 sm:gap-2 rounded-md border border-[#D9DEE5] bg-white px-2.5 py-0.5 sm:px-3 sm:py-1 font-mono text-[11px] sm:text-xs font-bold text-[#081C2C] shadow-2xs mb-2.5 sm:mb-4">
               <span className="text-[#2563EB]">●</span>
               <span>LEGAL & TRANSPARENCY</span>
               <span className="text-[#CBD5E1]">|</span>
               <span className="text-[#667085]">DATA PROTECTION</span>
             </div>
 
-            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-[#081C2C]">
+            <h1 className="text-2xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-[#081C2C] leading-tight">
               Privacy Policy
             </h1>
-            <p className="mt-3 text-base text-[#4B5563] sm:text-lg leading-relaxed">
+            <p className="mt-1.5 sm:mt-3 text-xs sm:text-lg leading-relaxed text-[#4B5563]">
               Transparent information on how MPC Questions collects, utilizes, and protects information across our student-maintained archive.
             </p>
-            <div className="mt-4 flex flex-wrap items-center gap-4 text-xs font-mono text-[#667085]">
+            <div className="mt-3 sm:mt-4 flex flex-wrap items-center gap-2.5 sm:gap-4 text-[11px] sm:text-xs font-mono text-[#667085]">
               <span>EFFECTIVE DATE: OCTOBER 2026</span>
               <span>•</span>
               <span>JURISDICTION: ODISHA, INDIA</span>
@@ -65,8 +65,8 @@ export default function Privacy() {
       </section>
 
       {/* Main Content */}
-      <Container className="max-w-4xl py-10 sm:py-16">
-        <article className="space-y-12 text-base leading-relaxed text-[#4B5563]">
+      <Container className="max-w-4xl py-6 sm:py-16">
+        <article className="space-y-8 sm:space-y-12 text-xs sm:text-base leading-relaxed text-[#4B5563]">
 
           {/* Section 01: Overview */}
           <div>

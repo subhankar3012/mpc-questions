@@ -114,12 +114,12 @@ export default function CollegeCoursesPage() {
   return (
     <Page>
       {/* Editorial Header */}
-      <section className="border-b border-[#D9DEE5] bg-[#F7F7F4] py-10 sm:py-14 bg-archive-grid">
+      <section className="border-b border-[#D9DEE5] bg-[#F7F7F4] py-6 sm:py-14 bg-archive-grid">
         <Container className="max-w-7xl">
           {/* Breadcrumb Navigation */}
-          <div className="flex items-center justify-between gap-4 mb-6">
-            <nav className="flex items-center gap-2 text-xs font-mono font-semibold text-[#667085]" aria-label="Breadcrumb">
-              <Link to={routes.home()} className="inline-flex items-center gap-1.5 hover:text-[#2563EB] transition-colors">
+          <div className="flex items-center justify-between gap-4 mb-4 sm:mb-6">
+            <nav className="flex items-center gap-1.5 sm:gap-2 text-[11px] sm:text-xs font-mono font-semibold text-[#667085] flex-wrap" aria-label="Breadcrumb">
+              <Link to={routes.home()} className="inline-flex items-center gap-1 sm:gap-1.5 hover:text-[#2563EB] transition-colors">
                 <Home className="h-3.5 w-3.5" />
                 <span>HOME</span>
               </Link>
@@ -138,7 +138,7 @@ export default function CollegeCoursesPage() {
             <button
               type="button"
               onClick={() => navigate(routes.college(college.slug || college.id))}
-              className="group inline-flex items-center gap-1.5 rounded-lg border border-[#D9DEE5] bg-white px-3 py-1.5 font-mono text-xs font-bold text-[#081C2C] shadow-2xs hover:bg-[#F1F3F5] hover:text-[#2563EB] transition-all cursor-pointer"
+              className="group inline-flex items-center gap-1.5 rounded-lg border border-[#D9DEE5] bg-white px-2.5 py-1 sm:px-3 sm:py-1.5 font-mono text-[11px] sm:text-xs font-bold text-[#081C2C] shadow-2xs hover:bg-[#F1F3F5] hover:text-[#2563EB] transition-all cursor-pointer min-h-[36px]"
               title="Return to College Landing"
             >
               <ArrowLeft className="h-3.5 w-3.5 transition-transform group-hover:-translate-x-0.5" />
@@ -147,30 +147,30 @@ export default function CollegeCoursesPage() {
           </div>
 
           <div className="max-w-3xl">
-            <div className="inline-flex items-center gap-2 rounded-md border border-[#D9DEE5] bg-white px-3 py-1 font-mono text-xs font-bold text-[#081C2C] shadow-2xs mb-4">
+            <div className="inline-flex items-center gap-2 rounded-md border border-[#D9DEE5] bg-white px-2.5 py-0.5 sm:px-3 sm:py-1 font-mono text-[10px] sm:text-xs font-bold text-[#081C2C] shadow-2xs mb-2.5 sm:mb-4">
               <span className="text-[#2563EB]">●</span>
               <span>{college.shortName} ARCHIVE</span>
               <span className="text-[#CBD5E1]">|</span>
               <span className="text-[#667085]">PROGRAMMES DIRECTORY</span>
             </div>
 
-            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-[#081C2C]">
+            <h1 className="text-2xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-[#081C2C]">
               {college.name} Courses
             </h1>
 
-            <p className="mt-3 text-base text-[#4B5563] sm:text-lg leading-relaxed">
+            <p className="mt-2 sm:mt-3 text-xs sm:text-lg text-[#4B5563] leading-relaxed">
               Explore degree tracks, semesters, and previous-year question papers for {college.name}.
             </p>
 
             {/* Keyword Search */}
-            <div className="relative mt-6 max-w-xl">
-              <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#667085]" />
+            <div className="relative mt-4 sm:mt-6 max-w-xl">
+              <Search className="pointer-events-none absolute left-3.5 sm:left-4 top-1/2 h-3.5 sm:h-4 w-3.5 sm:w-4 -translate-y-1/2 text-[#667085]" />
               <input
                 type="text"
                 value={searchKeyword}
                 onChange={(e) => setSearchKeyword(e.target.value)}
                 placeholder="Search programmes by name or code (e.g. BCA, Physics, MCA)..."
-                className="h-11 w-full rounded-xl border border-[#D9DEE5] bg-white pl-10 pr-10 font-sans text-xs sm:text-sm text-[#081C2C] placeholder:text-[#98A2B3] shadow-paper focus:border-[#2563EB] focus:outline-none focus:ring-2 focus:ring-[#2563EB]/20 transition-all"
+                className="h-10 sm:h-11 w-full rounded-xl border border-[#D9DEE5] bg-white pl-9 sm:pl-10 pr-9 sm:pr-10 font-sans text-xs sm:text-sm text-[#081C2C] placeholder:text-[#98A2B3] shadow-paper focus:border-[#2563EB] focus:outline-none focus:ring-2 focus:ring-[#2563EB]/20 transition-all"
               />
               {searchKeyword && (
                 <button
@@ -186,11 +186,11 @@ export default function CollegeCoursesPage() {
 
             {/* Degree Filter Tabs */}
             {degrees.length > 0 && (
-              <div className="mt-6 flex flex-wrap gap-2">
+              <div className="mt-4 sm:mt-6 flex flex-wrap gap-1.5 sm:gap-2">
                 <button
                   type="button"
                   onClick={() => updateParam("degree", "all")}
-                  className={`rounded-lg px-3.5 py-1.5 font-mono text-xs font-bold transition-all ${
+                  className={`rounded-lg px-2.5 py-1 sm:px-3.5 sm:py-1.5 font-mono text-[11px] sm:text-xs font-bold transition-all min-h-[34px] ${
                     selectedDegree === "all"
                       ? "bg-[#081C2C] text-white shadow-paper"
                       : "border border-[#D9DEE5] bg-white text-[#4B5563] hover:border-[#081C2C] hover:text-[#081C2C] shadow-2xs cursor-pointer"
@@ -205,7 +205,7 @@ export default function CollegeCoursesPage() {
                       key={d.id}
                       type="button"
                       onClick={() => updateParam("degree", d.slug || d.id)}
-                      className={`rounded-lg px-3.5 py-1.5 font-mono text-xs font-bold transition-all ${
+                      className={`rounded-lg px-2.5 py-1 sm:px-3.5 sm:py-1.5 font-mono text-[11px] sm:text-xs font-bold transition-all min-h-[34px] ${
                         isActive
                           ? "bg-[#081C2C] text-white shadow-paper"
                           : "border border-[#D9DEE5] bg-white text-[#4B5563] hover:border-[#081C2C] hover:text-[#081C2C] shadow-2xs cursor-pointer"
@@ -301,28 +301,28 @@ export default function CollegeCoursesPage() {
                   key={c.id}
                   to={courseTarget}
                   aria-label={`Browse ${c.code} (${c.name}) question papers`}
-                  className="group relative border-b border-[#D9DEE5] py-6 sm:py-7 transition-all hover:border-[#2563EB] cursor-pointer hover:bg-white/40 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] focus-visible:rounded-xl px-2 -mx-2 block"
+                  className="group relative border-b border-[#D9DEE5] py-3.5 sm:py-7 transition-all hover:border-[#2563EB] cursor-pointer hover:bg-white/40 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] focus-visible:rounded-xl px-2 -mx-2 block"
                 >
-                  <div className="flex items-start justify-between gap-4">
+                  <div className="flex items-start justify-between gap-3 sm:gap-4">
                     {/* Index + Course Details */}
-                    <div className="flex items-start gap-4 sm:gap-5 min-w-0">
-                      <span className="font-mono text-sm sm:text-base font-bold text-[#2563EB] shrink-0 pt-0.5">
+                    <div className="flex items-start gap-2.5 sm:gap-5 min-w-0">
+                      <span className="font-mono text-xs sm:text-base font-bold text-[#2563EB] shrink-0 pt-0.5">
                         {formattedIdx}
                       </span>
 
                       <div className="min-w-0">
                         {/* Course Code */}
-                        <h3 className="font-mono text-lg sm:text-xl font-extrabold tracking-tight text-[#081C2C] group-hover:text-[#2563EB] transition-colors">
+                        <h3 className="font-mono text-base sm:text-xl font-extrabold tracking-tight text-[#081C2C] group-hover:text-[#2563EB] transition-colors">
                           {c.code}
                         </h3>
 
                         {/* Full Course Name */}
-                        <p className="text-sm sm:text-base text-[#4B5563] mt-0.5 font-medium leading-snug">
+                        <p className="text-xs sm:text-base text-[#4B5563] mt-0.5 font-medium leading-snug">
                           {c.name}
                         </p>
 
                         {/* Metadata */}
-                        <div className="mt-2 flex flex-wrap items-center gap-2 font-mono text-xs text-[#667085]">
+                        <div className="mt-1 sm:mt-2 flex flex-wrap items-center gap-1.5 sm:gap-2 font-mono text-[11px] sm:text-xs text-[#667085]">
                           <span className="font-bold text-[#081C2C]">
                             {c.semesters} Semesters
                           </span>
@@ -342,10 +342,10 @@ export default function CollegeCoursesPage() {
 
                     {/* Right Arrow Navigation Indicator */}
                     <div
-                      className="shrink-0 p-2 text-[#98A2B3] group-hover:text-[#2563EB] group-hover:translate-x-1 transition-all"
+                      className="shrink-0 p-1 sm:p-2 text-[#98A2B3] group-hover:text-[#2563EB] group-hover:translate-x-1 transition-all"
                       aria-hidden="true"
                     >
-                      <ArrowRight className="h-5 w-5" />
+                      <ArrowRight className="h-4 w-4 sm:h-5 sm:w-5" />
                     </div>
                   </div>
                 </Link>

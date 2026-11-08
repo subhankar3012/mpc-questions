@@ -76,48 +76,48 @@ export default function Donate() {
   return (
     <Page>
       {/* Compact Responsive Header */}
-      <section className="border-b border-[#D9DEE5] bg-[#F7F7F4] py-6 sm:py-10 bg-archive-grid">
+      <section className="border-b border-[#D9DEE5] bg-[#F7F7F4] py-5 sm:py-10 bg-archive-grid">
         <Container className="max-w-7xl">
           {/* Breadcrumb Navigation & Back to Home - Spans full width of container */}
-          <div className="flex items-center justify-between gap-4 mb-6">
-            <nav className="flex items-center gap-2 text-xs font-mono font-semibold text-[#667085]" aria-label="Breadcrumb">
-              <Link to="/" className="inline-flex items-center gap-1.5 hover:text-[#2563EB] transition-colors">
-                <Home className="h-3.5 w-3.5" />
+          <div className="flex items-center justify-between gap-3 sm:gap-4 mb-4 sm:mb-6">
+            <nav className="flex items-center gap-1.5 sm:gap-2 text-[11px] sm:text-xs font-mono font-semibold text-[#667085] overflow-x-auto no-scrollbar" aria-label="Breadcrumb">
+              <Link to="/" className="inline-flex items-center gap-1 hover:text-[#2563EB] transition-colors shrink-0">
+                <Home className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
                 <span>HOME</span>
               </Link>
               <span>/</span>
-              <span className="text-[#081C2C] font-bold">SUPPORT ARCHIVE</span>
+              <span className="text-[#081C2C] font-bold shrink-0">SUPPORT ARCHIVE</span>
             </nav>
 
             <button
               type="button"
               onClick={() => navigate("/")}
-              className="group inline-flex items-center gap-1.5 rounded-lg border border-[#D9DEE5] bg-white px-3 py-1.5 font-mono text-xs font-bold text-[#081C2C] shadow-2xs hover:bg-[#F1F3F5] hover:text-[#2563EB] transition-all cursor-pointer"
+              className="group inline-flex items-center gap-1 sm:gap-1.5 rounded-lg border border-[#D9DEE5] bg-white px-2.5 py-1 sm:px-3 sm:py-1.5 font-mono text-[11px] sm:text-xs font-bold text-[#081C2C] shadow-2xs hover:bg-[#F1F3F5] hover:text-[#2563EB] transition-all cursor-pointer min-h-[34px] sm:min-h-0 shrink-0"
               title="Go back to Home"
             >
-              <ArrowLeft className="h-3.5 w-3.5 transition-transform group-hover:-translate-x-0.5" />
+              <ArrowLeft className="h-3 w-3 sm:h-3.5 sm:w-3.5 transition-transform group-hover:-translate-x-0.5" />
               <span>BACK TO HOME</span>
             </button>
           </div>
 
           <div className="max-w-4xl mx-auto text-center">
-            <div className="inline-flex items-center gap-2 rounded-full border border-amber-300 bg-amber-50 px-3.5 py-1 font-mono text-[10px] sm:text-xs font-bold text-amber-900 shadow-2xs mb-2 sm:mb-3">
-              <BrandLogo variant="symbol" className="h-4 w-4 object-contain" />
+            <div className="inline-flex items-center gap-1.5 sm:gap-2 rounded-full border border-amber-300 bg-amber-50 px-2.5 py-0.5 sm:px-3.5 sm:py-1 font-mono text-[10px] sm:text-xs font-bold text-amber-900 shadow-2xs mb-2 sm:mb-3">
+              <BrandLogo variant="symbol" className="h-3.5 w-3.5 sm:h-4 sm:w-4 object-contain" />
               <span>COMMUNITY-POWERED ARCHIVE</span>
               <span className="text-amber-300">|</span>
               <span>100% FREE FOR STUDENTS</span>
             </div>
 
-            <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-[#081C2C]">
+            <h1 className="text-xl sm:text-4xl font-extrabold tracking-tight text-[#081C2C] leading-tight">
               {settings?.headline || "Help Keep MPC Questions Running"}
             </h1>
-            <p className="mt-1.5 text-xs sm:text-sm text-[#4B5563] max-w-xl mx-auto leading-relaxed">
+            <p className="mt-1 sm:mt-1.5 text-xs sm:text-sm text-[#4B5563] max-w-xl mx-auto leading-relaxed">
               {settings?.tagline ||
                 "MPC Questions is an independent, community-driven academic repository for college students across Odisha. Zero paywalls, 100% free access. Your small contribution covers Cloudflare R2 image storage, database hosting, and server costs."}
             </p>
 
             {/* Odia / Student dialogue right near top CTA */}
-            <div className="mt-3 sm:mt-4 max-w-xl mx-auto">
+            <div className="mt-2.5 sm:mt-4 max-w-xl mx-auto">
               <DonationDialogue />
             </div>
           </div>
@@ -125,12 +125,12 @@ export default function Donate() {
       </section>
 
       {/* Main Support Grid */}
-      <Container className="max-w-5xl py-4 sm:py-8">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-8 items-start">
+      <Container className="max-w-5xl py-3.5 sm:py-8">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-8 items-start">
           {/* Left Column: Contribution Options & Pitch */}
-          <div className="lg:col-span-7 space-y-4 sm:space-y-6">
+          <div className="lg:col-span-7 space-y-3.5 sm:space-y-6">
             {/* Voluntary Open Contribution Card */}
-            <div className="rounded-2xl border border-[#D9DEE5] bg-white p-4 sm:p-6 shadow-paper space-y-4">
+            <div className="rounded-xl sm:rounded-2xl border border-[#D9DEE5] bg-white p-3.5 sm:p-6 shadow-paper space-y-3 sm:space-y-4">
               <div className="flex items-center justify-between border-b border-[#D9DEE5] pb-2.5">
                 <h2 className="text-sm sm:text-base font-bold text-[#081C2C] flex items-center gap-2">
                   <Coffee className="h-4 w-4 text-amber-600" />
@@ -163,33 +163,33 @@ export default function Donate() {
               </div>
 
               {/* MOBILE ONLY IMMEDIATE ACTION BUTTONS (Fits on first screen without scrolling!) */}
-              <div className="block lg:hidden mt-2 pt-3 border-t border-[#D9DEE5] space-y-2.5">
+              <div className="block lg:hidden mt-2 pt-3 border-t border-[#D9DEE5] space-y-2 sm:space-y-2.5">
                 <a
                   href={upiUri}
-                  className="group relative flex h-12 w-full items-center justify-center gap-2.5 overflow-hidden rounded-2xl bg-gradient-to-r from-[#081C2C] via-[#0f2d44] to-[#081C2C] px-4 font-mono text-xs font-bold text-white shadow-lg ring-2 ring-blue-500/50 hover:shadow-[0_0_24px_rgba(37,99,235,0.4)] transition-all cursor-pointer"
+                  className="group relative flex h-11 sm:h-12 w-full items-center justify-center gap-2 sm:gap-2.5 overflow-hidden rounded-xl sm:rounded-2xl bg-gradient-to-r from-[#081C2C] via-[#0f2d44] to-[#081C2C] px-3.5 sm:px-4 font-mono text-[11px] sm:text-xs font-bold text-white shadow-lg ring-2 ring-blue-500/50 hover:shadow-[0_0_24px_rgba(37,99,235,0.4)] transition-all cursor-pointer min-h-[42px]"
                 >
                   <span className="pointer-events-none absolute inset-0 animate-cta-shimmer bg-gradient-to-r from-transparent via-white/10 to-transparent" />
-                  <Smartphone className="h-4 w-4 relative z-10" />
+                  <Smartphone className="h-3.5 w-3.5 sm:h-4 sm:w-4 relative z-10" />
                   <span className="relative z-10">PAY VIA ANY UPI APP</span>
                 </a>
 
                 <button
                   type="button"
                   onClick={() => setShowCertModal(true)}
-                  className="group relative flex h-12 w-full items-center justify-center gap-2.5 overflow-hidden rounded-2xl bg-gradient-to-r from-rose-600 via-red-500 to-rose-700 px-4 font-mono text-xs font-bold text-white shadow-lg animate-glowing-outline hover:scale-[1.01] active:scale-[0.98] transition-all cursor-pointer"
+                  className="group relative flex h-11 sm:h-12 w-full items-center justify-center gap-2 sm:gap-2.5 overflow-hidden rounded-xl sm:rounded-2xl bg-gradient-to-r from-rose-600 via-red-500 to-rose-700 px-3.5 sm:px-4 font-mono text-[11px] sm:text-xs font-bold text-white shadow-lg animate-glowing-outline hover:scale-[1.01] active:scale-[0.98] transition-all cursor-pointer min-h-[42px]"
                 >
                   <span className="pointer-events-none absolute inset-0 animate-cta-shimmer bg-gradient-to-r from-transparent via-white/20 to-transparent" />
-                  <AnimatedHeartSvg size={20} color="white" />
+                  <AnimatedHeartSvg size={18} color="white" />
                   <span className="relative z-10">Maine Pay Kar Diya (Get Certificate)</span>
                 </button>
 
                 {/* Mobile Copy UPI Row */}
-                <div className="flex items-center justify-between rounded-lg border border-[#D9DEE5] bg-[#F7F7F4] px-3 py-1.5 text-xs font-mono">
-                  <span className="text-[#667085] truncate">UPI: {upiId}</span>
+                <div className="flex items-center justify-between rounded-lg border border-[#D9DEE5] bg-[#F7F7F4] px-2.5 sm:px-3 py-1.5 text-xs font-mono">
+                  <span className="text-[#667085] truncate text-[11px] sm:text-xs">UPI: {upiId}</span>
                   <button
                     type="button"
                     onClick={handleCopyUpi}
-                    className="inline-flex items-center gap-1 rounded bg-white border border-[#D9DEE5] px-2 py-0.5 text-[11px] font-bold text-[#2563EB] hover:bg-blue-50 shadow-2xs cursor-pointer shrink-0"
+                    className="inline-flex items-center gap-1 rounded bg-white border border-[#D9DEE5] px-2 py-0.5 text-[10px] sm:text-[11px] font-bold text-[#2563EB] hover:bg-blue-50 shadow-2xs cursor-pointer shrink-0 min-h-[28px] sm:min-h-0"
                   >
                     {copied ? <Check className="h-3 w-3 text-emerald-600" /> : <Copy className="h-3 w-3" />}
                     <span>{copied ? "Copied" : "Copy"}</span>

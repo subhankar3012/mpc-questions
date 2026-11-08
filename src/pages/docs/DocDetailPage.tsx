@@ -141,23 +141,23 @@ export default function DocDetailPage() {
   const hasHeadings = (doc?.content || []).some((b) => b.type === "heading");
 
   return (
-    <Page className="py-6 sm:py-10">
-      <div className="mx-auto w-full max-w-7xl xl:max-w-[1440px] 2xl:max-w-[1536px] px-4 sm:px-6 lg:px-8 xl:px-10">
+    <Page className="py-4 sm:py-10">
+      <div className="mx-auto w-full max-w-7xl xl:max-w-[1440px] 2xl:max-w-[1536px] px-3.5 sm:px-6 lg:px-8 xl:px-10">
         {/* Mobile Navigation Header & Toggle */}
-        <div className="lg:hidden mb-6 flex items-center justify-between gap-3 border-b border-[#E5E7EB] pb-3">
+        <div className="lg:hidden mb-4 sm:mb-6 flex items-center justify-between gap-2.5 sm:gap-3 border-b border-[#E5E7EB] pb-2.5 sm:pb-3">
           <button
             type="button"
             onClick={() => setMobileSidebarOpen(true)}
-            className="flex items-center gap-2 rounded-lg border border-[#D9DEE5] bg-white px-3 py-1.5 text-xs font-semibold text-[#081C2C] shadow-2xs hover:bg-[#F9FAFB] cursor-pointer"
+            className="flex items-center gap-1.5 sm:gap-2 rounded-lg border border-[#D9DEE5] bg-white px-2.5 sm:px-3 py-1.5 text-xs font-semibold text-[#081C2C] shadow-2xs hover:bg-[#F9FAFB] cursor-pointer min-h-[34px]"
           >
-            <Menu className="h-4 w-4" />
-            <span>Guide Index ({section.title})</span>
+            <Menu className="h-4 w-4 text-[#2563EB]" />
+            <span className="truncate max-w-[200px]">Guide Index ({section.title})</span>
           </button>
 
           <button
             type="button"
             onClick={() => setSearchOpen(true)}
-            className="grid h-8 w-8 place-items-center rounded-lg border border-[#D9DEE5] bg-white text-[#6B7280] hover:text-[#081C2C] cursor-pointer"
+            className="grid h-8 w-8 place-items-center rounded-lg border border-[#D9DEE5] bg-white text-[#6B7280] hover:text-[#081C2C] cursor-pointer shrink-0 min-h-[32px] min-w-[32px]"
             aria-label="Search docs"
           >
             <Search className="h-4 w-4" />
@@ -299,23 +299,23 @@ export default function DocDetailPage() {
             </div>
 
             {/* Article Header */}
-            <div className="border-b border-[#E5E7EB] pb-5">
-              <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#2563EB] bg-blue-50 px-2 py-0.5 rounded-md">
+            <div className="border-b border-[#E5E7EB] pb-3.5 sm:pb-5">
+              <span className="font-mono text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-[#2563EB] bg-blue-50 px-2 py-0.5 rounded-md">
                 {section.title}
               </span>
 
-              <h1 className="mt-3 text-2xl sm:text-3xl font-extrabold tracking-tight text-[#081C2C] leading-snug">
+              <h1 className="mt-2 sm:mt-3 text-xl sm:text-3xl font-extrabold tracking-tight text-[#081C2C] leading-snug">
                 {doc.title}
               </h1>
 
               {doc.description && (
-                <p className="mt-2 text-sm sm:text-base text-[#4B5563] leading-relaxed">
+                <p className="mt-1.5 sm:mt-2 text-xs sm:text-base text-[#4B5563] leading-relaxed">
                   {doc.description}
                 </p>
               )}
 
               {doc.updated_at && (
-                <div className="mt-3 flex items-center gap-1.5 text-[11px] text-[#9CA3AF] font-mono">
+                <div className="mt-2.5 sm:mt-3 flex items-center gap-1.5 text-[10px] sm:text-[11px] text-[#9CA3AF] font-mono">
                   <Calendar className="h-3 w-3" />
                   <span>
                     Updated: {new Date(doc.updated_at).toLocaleDateString("en-IN", {
@@ -334,17 +334,17 @@ export default function DocDetailPage() {
             </article>
 
             {/* Bottom Previous / Next Navigation Cards */}
-            <div className="mt-12 pt-8 border-t border-[#E5E7EB] grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="mt-8 sm:mt-12 pt-5 sm:pt-8 border-t border-[#E5E7EB] grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
               {prevDoc ? (
                 <Link
                   to={`/docs/${allSections.find((s) => s.id === prevDoc.section_id)?.slug || section.slug}/${prevDoc.slug}`}
-                  className="group flex flex-col p-4 rounded-xl border border-[#E5E7EB] bg-white hover:border-[#2563EB] hover:shadow-xs transition-all text-left"
+                  className="group flex flex-col p-3.5 sm:p-4 rounded-xl border border-[#E5E7EB] bg-white hover:border-[#2563EB] hover:shadow-xs transition-all text-left"
                 >
                   <span className="flex items-center gap-1 text-[11px] font-mono text-[#6B7280] group-hover:text-[#2563EB]">
                     <ArrowLeft className="h-3 w-3 group-hover:-translate-x-0.5 transition-transform" />
                     <span>Previous Guide</span>
                   </span>
-                  <span className="mt-1 text-sm font-bold text-[#081C2C] group-hover:text-[#2563EB] line-clamp-1">
+                  <span className="mt-1 text-xs sm:text-sm font-bold text-[#081C2C] group-hover:text-[#2563EB] line-clamp-1">
                     {prevDoc.title}
                   </span>
                 </Link>
@@ -355,13 +355,13 @@ export default function DocDetailPage() {
               {nextDoc && (
                 <Link
                   to={`/docs/${allSections.find((s) => s.id === nextDoc.section_id)?.slug || section.slug}/${nextDoc.slug}`}
-                  className="group flex flex-col p-4 rounded-xl border border-[#E5E7EB] bg-white hover:border-[#2563EB] hover:shadow-xs transition-all text-right sm:items-end"
+                  className="group flex flex-col p-3.5 sm:p-4 rounded-xl border border-[#E5E7EB] bg-white hover:border-[#2563EB] hover:shadow-xs transition-all text-right sm:items-end"
                 >
                   <span className="flex items-center gap-1 text-[11px] font-mono text-[#6B7280] group-hover:text-[#2563EB]">
                     <span>Next Guide</span>
                     <ArrowRight className="h-3 w-3 group-hover:translate-x-0.5 transition-transform" />
                   </span>
-                  <span className="mt-1 text-sm font-bold text-[#081C2C] group-hover:text-[#2563EB] line-clamp-1">
+                  <span className="mt-1 text-xs sm:text-sm font-bold text-[#081C2C] group-hover:text-[#2563EB] line-clamp-1">
                     {nextDoc.title}
                   </span>
                 </Link>
@@ -399,8 +399,8 @@ export default function DocDetailPage() {
               className="fixed inset-0 bg-[#081C2C]/50 backdrop-blur-2xs"
               onClick={() => setMobileSidebarOpen(false)}
             />
-            <div className="fixed inset-y-0 left-0 w-4/5 max-w-sm bg-white p-5 shadow-2xl flex flex-col space-y-5 overflow-y-auto">
-              <div className="flex items-center justify-between border-b border-[#E5E7EB] pb-3">
+            <div className="fixed inset-y-0 left-0 w-4/5 max-w-xs sm:max-w-sm bg-white p-4 sm:p-5 shadow-2xl flex flex-col space-y-4 sm:space-y-5 overflow-y-auto">
+              <div className="flex items-center justify-between border-b border-[#E5E7EB] pb-2.5 sm:pb-3">
                 <span className="font-mono text-xs font-bold uppercase tracking-wider text-[#081C2C]">
                   Documentation Guides
                 </span>
@@ -413,19 +413,19 @@ export default function DocDetailPage() {
                 </button>
               </div>
 
-              <nav className="space-y-5 text-xs">
+              <nav className="space-y-4 sm:space-y-5 text-xs">
                 {allSections.map((sec) => (
-                  <div key={sec.id} className="space-y-1.5">
-                    <h4 className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#6B7280]">
+                  <div key={sec.id} className="space-y-1 sm:space-y-1.5">
+                    <h4 className="font-mono text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-[#6B7280]">
                       {sec.title}
                     </h4>
-                    <ul className="space-y-1 pl-2 border-l border-[#E5E7EB]">
+                    <ul className="space-y-0.5 sm:space-y-1 pl-2 border-l border-[#E5E7EB]">
                       {(sec.docs || []).map((d) => (
                         <li key={d.id}>
                           <Link
                             to={`/docs/${sec.slug}/${d.slug}`}
                             onClick={() => setMobileSidebarOpen(false)}
-                            className={`block py-1 px-2 rounded-lg leading-snug ${
+                            className={`block py-1.5 px-2 rounded-lg leading-snug text-xs min-h-[32px] flex items-center ${
                               d.slug === doc.slug && sec.id === section.id
                                 ? "bg-blue-50 text-[#2563EB] font-bold"
                                 : "text-[#4B5563] hover:text-[#081C2C]"
