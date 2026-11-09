@@ -52,13 +52,17 @@ html {
   scroll-behavior: smooth;
 }
 
+html,
+body {
+  overflow-x: clip;
+}
+
 body {
   background-color: var(--color-offwhite);
   color: var(--color-ink);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  overflow-x: hidden;
 }
 
 /* Universal Link Reset: Eliminate all browser default & hover underlines across the entire website */
@@ -272,8 +276,8 @@ a:hover * {
 
 /* ─── Mobile Viewport Scaling Optimization (max-width: 767px) ─── */
 @media (max-width: 767px) {
-  html, body, #root {
-    overflow-x: hidden;
+  html, body {
+    overflow-x: clip;
     max-width: 100vw;
   }
 

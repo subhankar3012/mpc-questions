@@ -250,7 +250,7 @@ function writePage(subPath, html) {
 
 function renderSiteHeader() {
   return `
-    <header class="border-b border-[#D9DEE5] bg-[#F7F7F4] sticky top-0 z-40">
+    <header class="border-b border-[#D9DEE5] bg-[#F7F7F4] sticky top-0 z-50">
       <div class="mx-auto flex h-[68px] max-w-7xl items-center justify-between px-4 sm:px-6">
         <a href="/" class="flex items-center gap-3">
           <span class="font-extrabold text-[#081C2C] text-lg tracking-tight">MPC QUESTIONS</span>

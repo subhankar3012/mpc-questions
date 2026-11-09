@@ -54,84 +54,82 @@ export function Navbar() {
   ];
 
   return (
-    <>
-      <header
-        className={cn(
-          "sticky top-0 z-40 w-full transition-all duration-200 border-b border-[#D9DEE5]",
-          isScrolled
-            ? "bg-white/95 backdrop-blur-md shadow-xs"
-            : "bg-[#F7F7F4]",
-        )}
+    <header
+      className={cn(
+        "sticky top-0 z-50 w-full transition-all duration-200 border-b border-[#D9DEE5]",
+        isScrolled
+          ? "bg-white/95 backdrop-blur-md shadow-xs"
+          : "bg-[#F7F7F4]",
+      )}
+    >
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-50 focus:rounded-md focus:bg-white focus:px-3 focus:py-1.5 focus:text-xs focus:font-semibold focus:text-[#081C2C] focus:shadow-md focus:ring-2 focus:ring-[#2563EB]"
       >
-        <a
-          href="#main"
-          className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-50 focus:rounded-md focus:bg-white focus:px-3 focus:py-1.5 focus:text-xs focus:font-semibold focus:text-[#081C2C] focus:shadow-md focus:ring-2 focus:ring-[#2563EB]"
-        >
-          Skip to content
-        </a>
+        Skip to content
+      </a>
 
-        <div className="mx-auto flex h-[58px] sm:h-[68px] w-full max-w-7xl xl:max-w-[1440px] 2xl:max-w-[1536px] items-center justify-between px-3.5 sm:px-6 lg:px-8 xl:px-10">
-          {/* LEFT: University Brand Identity & Home Button */}
-          <div className="flex items-center gap-6">
-            <Logo onClick={() => setMobileMenuOpen(false)} />
-          </div>
+      <div className="mx-auto flex h-[58px] sm:h-[68px] w-full max-w-7xl xl:max-w-[1440px] 2xl:max-w-[1536px] items-center justify-between px-3.5 sm:px-6 lg:px-8 xl:px-10">
+        {/* LEFT: University Brand Identity & Home Button */}
+        <div className="flex items-center gap-6">
+          <Logo onClick={() => setMobileMenuOpen(false)} />
+        </div>
 
-          {/* CENTER & RIGHT: Clean University Navigation */}
-          <div className="flex items-center gap-3 sm:gap-8">
-            <nav
-              className="hidden md:flex items-center gap-1.5"
-              aria-label="Main Navigation"
+        {/* CENTER & RIGHT: Clean University Navigation */}
+        <div className="flex items-center gap-3 sm:gap-8">
+          <nav
+            className="hidden md:flex items-center gap-1.5"
+            aria-label="Main Navigation"
+          >
+            {navLinks.map((item) => (
+              <NavLink
+                key={item.path}
+                to={item.path}
+                className={({ isActive }) =>
+                  cn(
+                    "px-3.5 py-1.5 rounded-lg text-sm font-semibold transition-all duration-150 cursor-pointer",
+                    isActive
+                      ? "bg-[#081C2C] text-white shadow-xs font-bold"
+                      : "text-[#4B5563] hover:text-[#081C2C] hover:bg-[#E5E9EF]/80",
+                  )
+                }
+              >
+                <span>{item.label}</span>
+              </NavLink>
+            ))}
+          </nav>
+
+          <div className="flex items-center gap-2.5">
+            {/* Dedicated search page button */}
+            <button
+              type="button"
+              onClick={() => navigate("/search")}
+              className="grid h-8 w-8 place-items-center rounded-lg text-[#111827] hover:bg-[#E5E9EF] hover:text-[#2563EB] transition-colors"
+              aria-label="Search question papers (Ctrl+K)"
+              title="Search archive (Ctrl+K)"
             >
-              {navLinks.map((item) => (
-                <NavLink
-                  key={item.path}
-                  to={item.path}
-                  className={({ isActive }) =>
-                    cn(
-                      "px-3.5 py-1.5 rounded-lg text-sm font-semibold transition-all duration-150 cursor-pointer",
-                      isActive
-                        ? "bg-[#081C2C] text-white shadow-xs font-bold"
-                        : "text-[#4B5563] hover:text-[#081C2C] hover:bg-[#E5E9EF]/80",
-                    )
-                  }
-                >
-                  <span>{item.label}</span>
-                </NavLink>
-              ))}
-            </nav>
+              <Search className="h-4 w-4" />
+            </button>
 
-            <div className="flex items-center gap-2.5">
-              {/* Dedicated search page button */}
-              <button
-                type="button"
-                onClick={() => navigate("/search")}
-                className="grid h-8 w-8 place-items-center rounded-lg text-[#111827] hover:bg-[#E5E9EF] hover:text-[#2563EB] transition-colors"
-                aria-label="Search question papers (Ctrl+K)"
-                title="Search archive (Ctrl+K)"
-              >
-                <Search className="h-4 w-4" />
-              </button>
+            {/* Animated Heart - mobile only (next to search) */}
+            <NavbarHeartLink />
 
-              {/* Animated Heart - mobile only (next to search) */}
-              <NavbarHeartLink />
+            {/* Support Button - desktop/tablet with glowing outline and animated heart */}
+            <NavbarSupportButton />
 
-              {/* Support Button - desktop/tablet with glowing outline and animated heart */}
-              <NavbarSupportButton />
-
-              {/* Mobile menu toggle */}
-              <button
-                type="button"
-                onClick={() => setMobileMenuOpen((prev) => !prev)}
-                className="grid h-9 w-9 place-items-center rounded-lg border border-[#D9DEE5] text-[#081C2C] hover:bg-[#E5E9EF] md:hidden transition-colors"
-                aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
-                aria-expanded={mobileMenuOpen}
-              >
-                {mobileMenuOpen ? <X className="h-4.5 w-4.5" /> : <Menu className="h-4.5 w-4.5" />}
-              </button>
-            </div>
+            {/* Mobile menu toggle */}
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen((prev) => !prev)}
+              className="grid h-9 w-9 place-items-center rounded-lg border border-[#D9DEE5] text-[#081C2C] hover:bg-[#E5E9EF] md:hidden transition-colors"
+              aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
+              aria-expanded={mobileMenuOpen}
+            >
+              {mobileMenuOpen ? <X className="h-4.5 w-4.5" /> : <Menu className="h-4.5 w-4.5" />}
+            </button>
           </div>
         </div>
-      </header>
+      </div>
 
       {/* Mobile Drawer Menu */}
       <AnimatePresence>
@@ -141,7 +139,7 @@ export function Navbar() {
             animate={{ opacity: 1, height: "auto" }}
             exit={{ opacity: 0, height: 0 }}
             transition={{ duration: 0.2, ease: "easeOut" }}
-            className="border-b border-[#D9DEE5] bg-white px-3.5 py-3.5 sm:px-5 sm:py-5 md:hidden shadow-paper"
+            className="border-t border-[#D9DEE5] bg-white px-3.5 py-3.5 sm:px-5 sm:py-5 md:hidden shadow-paper max-h-[calc(100dvh-58px)] overflow-y-auto"
           >
             <nav className="flex flex-col space-y-1 sm:space-y-1.5" aria-label="Mobile Navigation">
               {navLinks.map((item) => (
@@ -182,6 +180,6 @@ export function Navbar() {
           </motion.div>
         )}
       </AnimatePresence>
-    </>
+    </header>
   );
 }
