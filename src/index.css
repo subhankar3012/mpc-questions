@@ -469,6 +469,21 @@ a:hover * {
 }
 
 /* Math, Chemistry & Tables Responsive Guardrails (Module 4) */
+.katex .katex-mathml,
+.katex-mathml {
+  display: none !important;
+  visibility: hidden !important;
+  position: absolute !important;
+  clip: rect(1px, 1px, 1px, 1px) !important;
+  clip-path: inset(50%) !important;
+  height: 1px !important;
+  width: 1px !important;
+  overflow: hidden !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
 .question-paper-article .katex-display,
 .question-paper-article .katex-block-wrapper {
   overflow-x: auto;
@@ -477,6 +492,16 @@ a:hover * {
   padding: 0.5rem 0;
   margin: 0.75rem 0;
   scrollbar-width: thin;
+}
+
+.question-paper-article .katex {
+  text-rendering: auto;
+  font-size: 1.05em;
+}
+
+.question-paper-article .katex .mtable {
+  display: inline-table;
+  vertical-align: middle;
 }
 
 .question-paper-article table {

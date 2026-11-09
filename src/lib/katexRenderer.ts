@@ -44,6 +44,8 @@ export function renderMathAndChemistry(rawContent: string): string {
     try {
       const rendered = katex.renderToString(math.trim(), {
         displayMode: true,
+        output: "html",
+        strict: false,
         throwOnError: false,
       });
       return `<div class="katex-block-wrapper" role="region" aria-label="Mathematical Equation">${rendered}</div>`;
@@ -62,6 +64,8 @@ export function renderMathAndChemistry(rawContent: string): string {
     try {
       return katex.renderToString(trimmed, {
         displayMode: false,
+        output: "html",
+        strict: false,
         throwOnError: false,
       });
     } catch {

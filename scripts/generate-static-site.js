@@ -38,7 +38,12 @@ function renderServerSideMath(html) {
   if (!html) return "";
   let rendered = html.replace(/\$\$([\s\S]+?)\$\$/g, (match, formula) => {
     try {
-      const math = katex.renderToString(formula.trim(), { displayMode: true, throwOnError: false });
+      const math = katex.renderToString(formula.trim(), {
+        displayMode: true,
+        output: "html",
+        strict: false,
+        throwOnError: false,
+      });
       return `<div class="katex-block-wrapper overflow-x-auto my-3">${math}</div>`;
     } catch {
       return match;
@@ -46,7 +51,12 @@ function renderServerSideMath(html) {
   });
   rendered = rendered.replace(/\$([^\$\n\r]+?)\$/g, (match, formula) => {
     try {
-      return katex.renderToString(formula.trim(), { displayMode: false, throwOnError: false });
+      return katex.renderToString(formula.trim(), {
+        displayMode: false,
+        output: "html",
+        strict: false,
+        throwOnError: false,
+      });
     } catch {
       return match;
     }
@@ -203,7 +213,7 @@ function renderHtmlPage({
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6478099902530820" crossorigin="anonymous"></script>
 
     <!-- KaTeX Math Rendering CSS -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
+    <link rel="stylesheet" href="/katex/katex.min.css" />
 
     <!-- Web Fonts (Latin, Odia, Devanagari, Math) -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
