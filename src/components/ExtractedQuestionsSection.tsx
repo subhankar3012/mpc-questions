@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { Check, Copy, HelpCircle } from "lucide-react";
 import type { PaperQuestion, QuestionPaper } from "@/types";
 import { renderMathAndChemistry } from "@/lib/katexRenderer";
+import { sanitizeQuestionArticleHtml } from "@/utils/sanitizeHtml";
 
 interface Props {
   paper: QuestionPaper;
@@ -27,7 +28,8 @@ export function ExtractedQuestionsSection({ paper, questions = [] }: Props) {
   // 1. Determine if we have rich custom HTML article or structured questions
   const renderedHtml = useMemo(() => {
     if (paper.extractedQuestionsHtml && paper.extractedQuestionsHtml.trim().length > 0) {
-      return renderMathAndChemistry(paper.extractedQuestionsHtml);
+      const rendered = renderMathAndChemistry(paper.extractedQuestionsHtml);
+      return sanitizeQuestionArticleHtml(rendered);
     }
 
     if (questions && questions.length > 0) {
@@ -61,7 +63,8 @@ export function ExtractedQuestionsSection({ paper, questions = [] }: Props) {
         </div>
       `;
 
-      return renderMathAndChemistry(generated);
+      const rendered = renderMathAndChemistry(generated);
+      return sanitizeQuestionArticleHtml(rendered);
     }
 
     return null;

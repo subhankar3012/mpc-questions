@@ -55,6 +55,18 @@ Allow: /
 User-agent: Bingbot
 Allow: /
 
+User-agent: Applebot
+Allow: /
+
+User-agent: Applebot-Extended
+Allow: /
+
+User-agent: Amazonbot
+Allow: /
+
+User-agent: cohere-ai
+Allow: /
+
 # Explicitly disallow administrative paths and scanner traps
 Disallow: /admin
 Disallow: /admin/*

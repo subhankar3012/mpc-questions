@@ -31,6 +31,7 @@ import { getQuestion } from "@/services/api";
 import { saveExtractedQuestionsArticle } from "@/services/questionPaperService";
 import { parseQuestionsJsonFromHtml, runPaperVisionOcr } from "@/services/aiOcrService";
 import { renderMathAndChemistry } from "@/lib/katexRenderer";
+import { sanitizeQuestionArticleHtml } from "@/utils/sanitizeHtml";
 import { logAdminAction } from "@/services/auditService";
 import type { QuestionPaper, StructuredQuestion } from "@/types";
 
@@ -206,7 +207,7 @@ export default function AdminPaperQuestionsEditor() {
   };
 
   const previewHtml = useMemo(() => {
-    return renderMathAndChemistry(htmlContent);
+    return sanitizeQuestionArticleHtml(renderMathAndChemistry(htmlContent));
   }, [htmlContent]);
 
   if (loading || !paper) {
@@ -604,7 +605,7 @@ export default function AdminPaperQuestionsEditor() {
                     </div>
                     <div
                       className="text-xs text-[#1F2937] leading-relaxed font-sans"
-                      dangerouslySetInnerHTML={{ __html: renderMathAndChemistry(q.question_html) }}
+                      dangerouslySetInnerHTML={{ __html: sanitizeQuestionArticleHtml(renderMathAndChemistry(q.question_html)) }}
                     />
                   </div>
                 ))

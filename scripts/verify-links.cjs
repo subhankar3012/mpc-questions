@@ -23,7 +23,8 @@ const validPrefixes = [
   '/privacy',
   '/terms',
   '/years',
-  '/subjects'
+  '/subjects',
+  '/syllabus'
 ];
 
 let allValid = true;

@@ -64,6 +64,18 @@ function renderServerSideMath(html) {
   return rendered;
 }
 
+function sanitizeServerSideHtml(html) {
+  if (!html) return "";
+  return html
+    .replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, "")
+    .replace(/<iframe\b[^<]*(?:(?!<\/iframe>)<[^<]*)*<\/iframe>/gi, "")
+    .replace(/<object\b[^<]*(?:(?!<\/object>)<[^<]*)*<\/object>/gi, "")
+    .replace(/<embed\b[^<]*(?:(?!<\/embed>)<[^<]*)*<\/embed>/gi, "")
+    .replace(/\son\w+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, "")
+    .replace(/href\s*=\s*["']\s*javascript:[^"']*["']/gi, 'href="#"')
+    .replace(/src\s*=\s*["']\s*javascript:[^"']*["']/gi, "");
+}
+
 function slugify(text) {
   return String(text || "")
     .toLowerCase()
@@ -478,7 +490,7 @@ async function main() {
 
     let renderedArticleHtml = "";
     if (p.extracted_questions_html && p.extracted_questions_html.trim().length > 0) {
-      renderedArticleHtml = renderServerSideMath(p.extracted_questions_html);
+      renderedArticleHtml = sanitizeServerSideHtml(renderServerSideMath(p.extracted_questions_html));
     } else if (questions.length > 0) {
       renderedArticleHtml = `
         <div class="paper-section">

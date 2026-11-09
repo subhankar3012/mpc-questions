@@ -2,8 +2,8 @@ import {
   ArrowLeft,
   ArrowRight,
   FileStack,
+  GraduationCap,
   Home,
-  Megaphone,
   Search,
 } from "lucide-react";
 import { useState, type FormEvent } from "react";
@@ -123,11 +123,11 @@ export default function NotFound() {
                 </Link>
 
                 <Link
-                  to="/notices"
+                  to="/syllabus"
                   className="flex items-center gap-2 rounded-xl border border-[#D9DEE5] bg-white p-3 text-xs font-semibold text-[#081C2C] hover:border-[#2563EB] hover:text-[#2563EB] transition-all shadow-2xs group"
                 >
-                  <Megaphone className="h-4 w-4 text-[#6B7280] group-hover:text-[#2563EB]" />
-                  <span>Exam Notices</span>
+                  <GraduationCap className="h-4 w-4 text-[#6B7280] group-hover:text-[#2563EB]" />
+                  <span>Syllabus Archive</span>
                 </Link>
               </div>
             </div>
