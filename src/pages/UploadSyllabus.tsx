@@ -661,9 +661,9 @@ export default function UploadSyllabus() {
         )}
 
         {/* LOCKED WIZARD SHELL (STRICT ZERO-LAYOUT-SHIFT APP FRAME) */}
-        <div className="w-full rounded-3xl border border-[#D9DEE5] bg-white shadow-paper overflow-hidden flex flex-col">
+        <div className="w-full rounded-3xl border border-[#D9DEE5] bg-white shadow-paper flex flex-col relative">
           {/* 1. LOCKED WIZARD HEADER & PROGRESS STEPPER */}
-          <header className="border-b border-[#D9DEE5] bg-[#F7F7F4] p-5 sm:p-6 shrink-0 relative">
+          <header className="border-b border-[#D9DEE5] bg-[#F7F7F4] p-5 sm:p-6 shrink-0 relative rounded-t-3xl">
             <div className="flex items-center justify-between gap-4 mb-4">
               <div className="inline-flex items-center gap-2 font-mono text-[11px] font-bold text-[#081C2C]">
                 <span className="text-[#2563EB]">●</span>
@@ -1338,7 +1338,7 @@ export default function UploadSyllabus() {
           </main>
 
           {/* 3. LOCKED FOOTER ACTION BAR (Pinned at exact coordinates across all 4 steps) */}
-          <footer className="border-t border-[#D9DEE5] bg-[#F7F7F4] px-5 py-3.5 sm:px-8 sm:py-4 flex items-center justify-between gap-4 shrink-0">
+          <footer className="border-t border-[#D9DEE5] bg-[#F7F7F4] px-5 py-3.5 sm:px-8 sm:py-4 flex items-center justify-between gap-4 shrink-0 rounded-b-3xl relative z-10">
             <div className="flex items-center gap-3">
               {currentStep > 1 ? (
                 <button

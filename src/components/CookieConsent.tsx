@@ -97,51 +97,66 @@ export function CookieConsent() {
       <AnimatePresence>
         {showBanner && !showModal && (
           <motion.aside
-            initial={{ opacity: 0, y: 30, scale: 0.98 }}
+            initial={{ opacity: 0, y: 20, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 20, scale: 0.98 }}
-            transition={{ duration: 0.25, ease: "easeOut" }}
+            exit={{ opacity: 0, y: 15, scale: 0.98 }}
+            transition={{ duration: 0.2, ease: "easeOut" }}
             aria-label="Cookie consent banner"
-            className="fixed bottom-4 left-4 right-4 z-50 mx-auto max-w-xl sm:left-auto sm:right-6"
+            className="fixed bottom-3 left-3 right-3 z-50 sm:left-auto sm:right-5 sm:bottom-5 max-w-[370px] w-auto pointer-events-auto"
           >
-            <div className="rounded-2xl border border-[#D9DEE5] bg-white/95 p-4 sm:p-5 shadow-2xl backdrop-blur-md">
-              <div className="flex items-start gap-3.5">
-                <div className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-blue-50 text-[#2563EB]">
-                  <Cookie className="h-5 w-5" />
+            <div className="rounded-xl sm:rounded-2xl border border-[#D9DEE5] bg-white/95 p-3 sm:p-3.5 shadow-xl backdrop-blur-md">
+              <div className="flex items-start gap-2.5">
+                <div className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-blue-50 text-[#2563EB] mt-0.5">
+                  <Cookie className="h-4 w-4" />
                 </div>
-                <div className="flex-1">
-                  <h3 className="text-sm font-bold text-[#081C2C]">
-                    Cookie & Transparency Choices
-                  </h3>
-                  <p className="mt-1 text-xs leading-relaxed text-[#4B5563]">
-                    We use essential cookies to maintain archive performance, and optional cookies to analyze traffic and display relevant advertisements that help keep this student repository 100% free. Learn more in our{" "}
-                    <Link to="/privacy" className="text-[#2563EB] font-medium hover:text-[#081C2C] transition-colors">
-                      Privacy Policy
-                    </Link>.
-                  </p>
-
-                  <div className="mt-3.5 flex flex-wrap items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={handleAcceptAll}
-                      className="rounded-lg bg-[#081C2C] px-3.5 py-1.5 font-mono text-xs font-bold text-white shadow-2xs hover:bg-[#2563EB] transition-colors cursor-pointer"
-                    >
-                      ACCEPT ALL
-                    </button>
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center justify-between gap-1">
+                    <h4 className="text-xs font-bold text-[#081C2C] tracking-tight">
+                      Cookie Choices
+                    </h4>
                     <button
                       type="button"
                       onClick={handleRejectNonEssential}
-                      className="rounded-lg border border-[#D9DEE5] bg-white px-3 py-1.5 font-mono text-xs font-semibold text-[#081C2C] hover:bg-[#F1F3F5] transition-colors cursor-pointer"
+                      className="text-[#9CA3AF] hover:text-[#081C2C] p-0.5 transition-colors cursor-pointer"
+                      title="Dismiss"
+                      aria-label="Dismiss cookie notice"
                     >
-                      ESSENTIAL ONLY
+                      <X className="h-3.5 w-3.5" />
                     </button>
+                  </div>
+                  <p className="mt-0.5 text-[11px] leading-snug text-[#4B5563]">
+                    We use cookies to maintain repository speed and keep it free.{" "}
+                    <Link to="/privacy" className="text-[#2563EB] font-medium underline hover:text-[#081C2C] transition-colors">
+                      Privacy
+                    </Link>
+                  </p>
+
+                  <div className="mt-2.5 flex items-center justify-between gap-1.5">
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={handleAcceptAll}
+                        className="rounded-lg bg-[#081C2C] px-3 py-1 font-mono text-[10.5px] sm:text-[11px] font-bold text-white shadow-2xs hover:bg-[#2563EB] transition-colors cursor-pointer"
+                      >
+                        ACCEPT
+                      </button>
+                      <button
+                        type="button"
+                        onClick={handleRejectNonEssential}
+                        className="rounded-lg border border-[#D9DEE5] bg-white px-2.5 py-1 font-mono text-[10.5px] sm:text-[11px] font-semibold text-[#081C2C] hover:bg-[#F1F3F5] transition-colors cursor-pointer"
+                      >
+                        ESSENTIAL
+                      </button>
+                    </div>
+
                     <button
                       type="button"
                       onClick={() => setShowModal(true)}
-                      className="inline-flex items-center gap-1 px-2 py-1 font-mono text-xs font-semibold text-[#2563EB] hover:text-[#1D4ED8] transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-1 px-1.5 py-1 font-mono text-[10.5px] font-semibold text-[#667085] hover:text-[#2563EB] transition-colors cursor-pointer"
+                      title="Customize cookie preferences"
                     >
                       <Sliders className="h-3 w-3" />
-                      <span>CUSTOMIZE</span>
+                      <span className="hidden xs:inline">CUSTOMIZE</span>
                     </button>
                   </div>
                 </div>

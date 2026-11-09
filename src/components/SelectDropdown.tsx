@@ -125,7 +125,7 @@ export function SelectDropdown({
   };
 
   return (
-    <div ref={containerRef} className={cn("relative flex flex-col text-left", className)}>
+    <div ref={containerRef} className={cn("relative flex flex-col text-left", isOpen ? "z-40" : "z-10", className)}>
       {/* Trigger Button formatted with modern academic aesthetic */}
       <button
         type="button"
@@ -239,7 +239,7 @@ export function SelectDropdown({
               ref={listboxRef}
               role="listbox"
               aria-labelledby={`${dropdownId}-label`}
-              className="max-h-60 overflow-y-auto py-0.5 space-y-0.5 scrollbar-thin"
+              className="max-h-[min(240px,42vh)] overflow-y-auto py-0.5 space-y-0.5 scrollbar-thin"
             >
               {filteredOptions.length === 0 ? (
                 <li className="px-3 py-2 text-center text-xs text-ink-muted">

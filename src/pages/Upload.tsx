@@ -906,9 +906,9 @@ export default function Upload() {
         )}
 
         {/* LOCKED WIZARD SHELL (STRICT ZERO-LAYOUT-SHIFT APP FRAME) */}
-        <div className="w-full rounded-2xl sm:rounded-3xl border border-[#D9DEE5] bg-white shadow-paper overflow-hidden flex flex-col">
+        <div className="w-full rounded-2xl sm:rounded-3xl border border-[#D9DEE5] bg-white shadow-paper flex flex-col relative">
           {/* 1. PROGRESS STEPPER HEADER */}
-          <header className="border-b border-[#D9DEE5] bg-[#F7F7F4] p-4 sm:p-6 shrink-0 relative">
+          <header className="border-b border-[#D9DEE5] bg-[#F7F7F4] p-4 sm:p-6 shrink-0 relative rounded-t-2xl sm:rounded-t-3xl">
             <div className="flex items-center justify-between gap-3 sm:gap-4 mb-4 sm:mb-5">
               <div className="inline-flex items-center gap-2 font-mono text-[11px] sm:text-xs font-bold text-[#081C2C]">
                 <span className="relative flex h-2.5 w-2.5">
@@ -1693,7 +1693,7 @@ export default function Upload() {
           </main>
 
           {/* 3. LOCKED FOOTER ACTION BAR */}
-          <footer className="border-t border-[#D9DEE5] bg-[#F7F7F4] px-4 py-3.5 sm:px-8 sm:py-4 flex items-center justify-between gap-3 sm:gap-4 shrink-0">
+          <footer className="border-t border-[#D9DEE5] bg-[#F7F7F4] px-4 py-3.5 sm:px-8 sm:py-4 flex items-center justify-between gap-3 sm:gap-4 shrink-0 rounded-b-2xl sm:rounded-b-3xl relative z-10">
             <div className="flex items-center gap-2 sm:gap-3">
               {currentStep > 1 ? (
                 <button
