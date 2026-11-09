@@ -483,12 +483,9 @@ export default function Courses() {
                 <button
                   type="button"
                   onClick={() => setVisibleCount((prev) => prev + 20)}
-                  className="group inline-flex items-center gap-2 rounded-xl bg-[#081C2C] px-6 py-3 font-mono text-xs sm:text-sm font-bold text-white shadow-paper hover:bg-[#2563EB] transition-all cursor-pointer min-h-[44px]"
+                  className="group inline-flex items-center justify-center rounded-xl bg-[#081C2C] px-6 py-2.5 sm:py-3 font-mono text-xs sm:text-sm font-bold text-white shadow-paper hover:bg-[#2563EB] transition-all cursor-pointer min-h-[42px]"
                 >
                   <span>SHOW MORE PROGRAMMES</span>
-                  <span className="rounded-full bg-white/20 px-2 py-0.5 text-[11px] font-mono font-bold">
-                    +{Math.min(20, filteredCourses.length - visibleCount)}
-                  </span>
                 </button>
                 <p className="font-mono text-[11px] text-[#667085]">
                   Showing {Math.min(visibleCount, filteredCourses.length)} of {filteredCourses.length} programmes

@@ -251,6 +251,10 @@ export default function PaperViewerPage() {
   }
 
   const otherYears = (siblingsQuery.data ?? []).filter((x) => x.id !== p.id);
+  const collegeShortName =
+    p.collegeId === "nc" || (p.college && p.college.toLowerCase().includes("nc "))
+      ? "NC"
+      : (p.college && p.college.length <= 5 ? p.college : "MPC");
 
   return (
     <Page>
@@ -271,14 +275,14 @@ export default function PaperViewerPage() {
                 <span>HOME</span>
               </Link>
               <span>/</span>
+              {/* College link - Visible on desktop, omitted on mobile so mobile trail is cleanly: HOME / QB / COURSE / SUBJECT */}
               {p.college && (
-                <>
-                  <Link to={`/questions?college=${p.collegeId || ""}`} className="hover:text-[#2563EB] transition-colors shrink-0">
-                    <span className="sm:hidden">{p.collegeId ? p.collegeId.toUpperCase() : "MPC"}</span>
-                    <span className="hidden sm:inline">{p.college}</span>
+                <span className="hidden sm:inline-flex items-center gap-1.5 sm:gap-2 shrink-0">
+                  <Link to={`/questions?college=${p.collegeId || ""}`} className="hover:text-[#2563EB] transition-colors">
+                    {collegeShortName}
                   </Link>
                   <span>/</span>
-                </>
+                </span>
               )}
               <Link to="/questions" className="hover:text-[#2563EB] transition-colors shrink-0">
                 <span className="sm:hidden">QB</span>
@@ -287,13 +291,13 @@ export default function PaperViewerPage() {
               {p.course && (
                 <>
                   <span>/</span>
-                  <Link to={`/questions?course=${p.courseId}&college=${p.collegeId || ""}`} className="hover:text-[#2563EB] transition-colors shrink-0">
+                  <Link to={`/questions?course=${p.courseId}&college=${p.collegeId || ""}`} className="hover:text-[#2563EB] transition-colors shrink-0 uppercase">
                     {p.course}
                   </Link>
                 </>
               )}
               <span>/</span>
-              <span className="text-[#081C2C] font-bold truncate max-w-[140px] sm:max-w-[200px] shrink-0">{p.subjectShort || p.paperName}</span>
+              <span className="text-[#081C2C] font-bold truncate max-w-[140px] sm:max-w-[200px] shrink-0 uppercase">{p.subjectShort || p.paperName}</span>
             </nav>
 
             <div className="flex items-center gap-1.5 sm:gap-2">

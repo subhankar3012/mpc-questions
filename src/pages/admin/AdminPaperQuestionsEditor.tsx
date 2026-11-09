@@ -232,10 +232,10 @@ export default function AdminPaperQuestionsEditor() {
             type="button"
             onClick={() => navigate(routes.admin.questions())}
             className="inline-flex items-center gap-1.5 rounded-lg border border-[#D9DEE5] bg-white px-2.5 py-1.5 font-mono text-xs font-bold text-[#081C2C] shadow-2xs hover:bg-[#F1F3F5] hover:text-[#2563EB] transition-all cursor-pointer shrink-0"
-            title="Back to Questions Catalog"
+            title="Back"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
-            <span className="hidden sm:inline">Back to Papers</span>
+            <span className="hidden sm:inline">Back</span>
           </button>
 
           <div className="min-w-0">

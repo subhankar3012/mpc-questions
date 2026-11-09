@@ -425,7 +425,7 @@ function buildSafeUserMessage(
         message: "We couldn't find this question paper. It may have been removed or the link may be incorrect.",
         referenceId,
         canRetry: false,
-        actionLabel: "Back to Questions",
+        actionLabel: "Back",
         secondaryActionUrl: "/questions",
         statusCode: 404,
       };
@@ -437,7 +437,7 @@ function buildSafeUserMessage(
       referenceId,
       canRetry: true,
       actionLabel: "Try Again",
-      secondaryActionLabel: "Back to Questions",
+      secondaryActionLabel: "Back",
       secondaryActionUrl: "/questions",
       statusCode,
     };
