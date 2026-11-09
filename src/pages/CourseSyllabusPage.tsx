@@ -222,11 +222,12 @@ export default function CourseSyllabusPage() {
               <span>/</span>
               <Link
                 to="/colleges"
-                className="hover:text-[#2563EB] transition-colors hidden sm:inline"
+                className="hover:text-[#2563EB] transition-colors"
               >
-                COLLEGES
+                <span className="sm:hidden">CLG</span>
+                <span className="hidden sm:inline">COLLEGES</span>
               </Link>
-              <span className="hidden sm:inline">/</span>
+              <span>/</span>
               <Link
                 to={routes.college(college?.slug || collegeSlug)}
                 className="hover:text-[#2563EB] transition-colors uppercase truncate max-w-[90px] sm:max-w-none"
@@ -238,7 +239,8 @@ export default function CourseSyllabusPage() {
                 to={routes.syllabus({ college: college?.slug || collegeSlug })}
                 className="hover:text-[#2563EB] transition-colors shrink-0"
               >
-                SYLLABUS
+                <span className="sm:hidden">SYL</span>
+                <span className="hidden sm:inline">SYLLABUS</span>
               </Link>
               <span>/</span>
               <span className="text-[#081C2C] font-bold uppercase truncate max-w-[110px] sm:max-w-none">
@@ -248,15 +250,18 @@ export default function CourseSyllabusPage() {
 
             <button
               type="button"
-              onClick={() =>
-                navigate(routes.syllabus({ college: college?.slug || collegeSlug }))
-              }
+              onClick={() => {
+                if (window.history.state && typeof window.history.state.idx === "number" && window.history.state.idx > 0) {
+                  navigate(-1);
+                } else {
+                  navigate(routes.syllabus({ college: college?.slug || collegeSlug }));
+                }
+              }}
               className="group inline-flex items-center gap-1 sm:gap-1.5 rounded-lg border border-[#D9DEE5] bg-white px-2.5 sm:px-3 py-1 sm:py-1.5 font-mono text-[11px] sm:text-xs font-bold text-[#081C2C] shadow-2xs hover:bg-[#F1F3F5] hover:text-[#2563EB] transition-all cursor-pointer shrink-0 min-h-[34px] sm:min-h-0"
-              title="Return to Syllabus Directory"
+              title="Go back"
             >
               <ArrowLeft className="h-3 w-3 sm:h-3.5 sm:w-3.5 transition-transform group-hover:-translate-x-0.5" />
-              <span className="hidden sm:inline">SYLLABUS DIRECTORY</span>
-              <span className="sm:hidden">DIRECTORY</span>
+              <span>BACK</span>
             </button>
           </div>
 

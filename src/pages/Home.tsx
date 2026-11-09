@@ -300,7 +300,7 @@ export default function Home() {
                     </div>
 
                     <div className="min-w-0">
-                      <h3 className="text-sm sm:text-lg font-bold tracking-tight text-[#081C2C] group-hover:text-[#2563EB] transition-colors truncate">
+                      <h3 className="text-sm sm:text-lg font-bold tracking-tight text-[#081C2C] group-hover:text-[#2563EB] transition-colors leading-snug line-clamp-2 break-words">
                         {paper.paperName || paper.subject}
                       </h3>
                       <p className="mt-0.5 text-[11px] sm:text-xs font-mono text-[#667085] truncate">

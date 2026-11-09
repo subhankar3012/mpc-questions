@@ -28,12 +28,18 @@ export default function Terms() {
 
             <button
               type="button"
-              onClick={() => navigate("/")}
+              onClick={() => {
+                if (window.history.state && typeof window.history.state.idx === "number" && window.history.state.idx > 0) {
+                  navigate(-1);
+                } else {
+                  navigate("/");
+                }
+              }}
               className="group inline-flex items-center gap-1 sm:gap-1.5 rounded-lg border border-[#D9DEE5] bg-white px-2.5 py-1 sm:px-3 sm:py-1.5 font-mono text-[11px] sm:text-xs font-bold text-[#081C2C] shadow-2xs hover:bg-[#F1F3F5] hover:text-[#2563EB] transition-all cursor-pointer min-h-[34px] sm:min-h-0 shrink-0"
-              title="Go back to Home"
+              title="Go back"
             >
               <ArrowLeft className="h-3 w-3 sm:h-3.5 sm:w-3.5 transition-transform group-hover:-translate-x-0.5" />
-              <span>BACK TO HOME</span>
+              <span>BACK</span>
             </button>
           </div>
 

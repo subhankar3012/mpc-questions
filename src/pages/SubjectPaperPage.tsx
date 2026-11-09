@@ -121,14 +121,15 @@ export default function SubjectPaperPage() {
         <Container className="max-w-7xl">
           {/* Breadcrumb Navigation */}
           <div className="flex items-center justify-between gap-3 sm:gap-4 mb-4 sm:mb-6">
-            <nav className="flex items-center gap-1.5 sm:gap-2 text-[11px] sm:text-xs font-mono font-semibold text-[#667085] overflow-x-auto no-scrollbar" aria-label="Breadcrumb">
+            <nav className="flex items-center gap-1.5 sm:gap-2 text-[10px] sm:text-xs font-mono font-semibold text-[#667085] overflow-x-auto no-scrollbar" aria-label="Breadcrumb">
               <Link to={routes.home()} className="inline-flex items-center gap-1 hover:text-[#2563EB] transition-colors shrink-0">
                 <Home className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
                 <span>HOME</span>
               </Link>
               <span>/</span>
               <Link to={routes.colleges()} className="hover:text-[#2563EB] transition-colors shrink-0">
-                COLLEGES
+                <span className="sm:hidden">CLG</span>
+                <span className="hidden sm:inline">COLLEGES</span>
               </Link>
               <span>/</span>
               <Link to={routes.college(college.slug || college.id)} className="hover:text-[#2563EB] transition-colors uppercase shrink-0">
@@ -148,13 +149,18 @@ export default function SubjectPaperPage() {
 
             <button
               type="button"
-              onClick={() => navigate(semesterTarget)}
+              onClick={() => {
+                if (window.history.state && typeof window.history.state.idx === "number" && window.history.state.idx > 0) {
+                  navigate(-1);
+                } else {
+                  navigate(semesterTarget);
+                }
+              }}
               className="group inline-flex items-center gap-1 sm:gap-1.5 rounded-lg border border-[#D9DEE5] bg-white px-2.5 py-1 sm:px-3 sm:py-1.5 font-mono text-[11px] sm:text-xs font-bold text-[#081C2C] shadow-2xs hover:bg-[#F1F3F5] hover:text-[#2563EB] transition-all cursor-pointer shrink-0 min-h-[34px] sm:min-h-0"
-              title="Return to Semester"
+              title="Go back"
             >
               <ArrowLeft className="h-3 w-3 sm:h-3.5 sm:w-3.5 transition-transform group-hover:-translate-x-0.5" />
-              <span className="hidden sm:inline">SEM {semesterNum} SUBJECTS</span>
-              <span className="sm:hidden">SEM {semesterNum}</span>
+              <span>BACK</span>
             </button>
           </div>
 

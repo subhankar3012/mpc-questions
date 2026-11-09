@@ -51,7 +51,7 @@ export function PaperRow({ paper, showCollege = true }: PaperRowProps) {
 
         {/* Subject Title & Academic Metadata */}
         <div className="min-w-0">
-          <h3 className="truncate font-sans text-base sm:text-lg font-bold text-[#081C2C] group-hover:text-[#2563EB] transition-colors">
+          <h3 className="font-sans text-sm sm:text-lg font-bold text-[#081C2C] group-hover:text-[#2563EB] transition-colors leading-snug line-clamp-2 break-words">
             {paper.paperName || paper.subject}
           </h3>
 

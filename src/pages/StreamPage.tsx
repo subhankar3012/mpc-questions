@@ -101,7 +101,7 @@ export default function StreamPage() {
                 className="inline-flex items-center gap-1.5 rounded-xl bg-[#081C2C] px-4 py-2 font-mono text-xs font-bold text-white hover:bg-[#2563EB] transition-colors shadow-2xs"
               >
                 <ArrowLeft className="h-3.5 w-3.5" />
-                <span>Back to College</span>
+                <span>BACK</span>
               </Link>
             </div>
           </div>
@@ -121,14 +121,15 @@ export default function StreamPage() {
         <Container className="max-w-7xl">
           {/* Breadcrumb Navigation */}
           <div className="flex items-center justify-between gap-3 sm:gap-4 mb-4 sm:mb-6">
-            <nav className="flex items-center gap-1.5 sm:gap-2 text-[11px] sm:text-xs font-mono font-semibold text-[#667085] overflow-x-auto no-scrollbar" aria-label="Breadcrumb">
+            <nav className="flex items-center gap-1.5 sm:gap-2 text-[10px] sm:text-xs font-mono font-semibold text-[#667085] overflow-x-auto no-scrollbar" aria-label="Breadcrumb">
               <Link to={routes.home()} className="inline-flex items-center gap-1 hover:text-[#2563EB] transition-colors shrink-0">
                 <Home className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
                 <span>HOME</span>
               </Link>
               <span>/</span>
               <Link to={routes.colleges()} className="hover:text-[#2563EB] transition-colors shrink-0">
-                COLLEGES
+                <span className="sm:hidden">CLG</span>
+                <span className="hidden sm:inline">COLLEGES</span>
               </Link>
               <span>/</span>
               <Link to={routes.college(college.slug || college.id)} className="hover:text-[#2563EB] transition-colors uppercase shrink-0">

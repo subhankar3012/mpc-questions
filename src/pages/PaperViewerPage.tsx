@@ -219,7 +219,8 @@ export default function PaperViewerPage() {
                 to="/questions"
                 className="inline-flex items-center gap-1.5 rounded-lg bg-[#081C2C] px-4 py-2 font-mono text-xs font-bold text-white shadow-2xs hover:bg-[#2563EB] transition-colors"
               >
-                Back to Questions
+                <ArrowLeft className="h-3.5 w-3.5" />
+                <span>BACK</span>
               </Link>
             </div>
           </div>
@@ -232,7 +233,7 @@ export default function PaperViewerPage() {
                 className="inline-flex items-center gap-1.5 rounded-lg border border-[#D9DEE5] bg-white px-4 py-2 font-mono text-xs font-bold text-[#081C2C] hover:bg-[#F1F3F5] transition-colors shadow-2xs"
               >
                 <ArrowLeft className="h-3.5 w-3.5 text-[#667085]" />
-                <span>Back to Questions</span>
+                <span>BACK</span>
               </Link>
             </div>
           </div>
@@ -264,33 +265,35 @@ export default function PaperViewerPage() {
         <Container className="max-w-6xl">
           {/* Breadcrumb Navigation & Back buttons */}
           <div className="flex flex-wrap items-center justify-between gap-3 sm:gap-4 mb-3 sm:mb-4">
-            <nav className="flex items-center gap-1.5 sm:gap-2 text-[11px] sm:text-xs font-mono font-semibold text-[#667085] flex-wrap" aria-label="Breadcrumb">
-              <Link to="/" className="inline-flex items-center gap-1 sm:gap-1.5 hover:text-[#2563EB] transition-colors">
+            <nav className="flex items-center gap-1.5 sm:gap-2 text-[10px] sm:text-xs font-mono font-semibold text-[#667085] flex-wrap" aria-label="Breadcrumb">
+              <Link to="/" className="inline-flex items-center gap-1 sm:gap-1.5 hover:text-[#2563EB] transition-colors shrink-0">
                 <Home className="h-3.5 w-3.5" />
                 <span>HOME</span>
               </Link>
               <span>/</span>
               {p.college && (
                 <>
-                  <Link to={`/questions?college=${p.collegeId || ""}`} className="hover:text-[#2563EB] transition-colors">
-                    {p.college}
+                  <Link to={`/questions?college=${p.collegeId || ""}`} className="hover:text-[#2563EB] transition-colors shrink-0">
+                    <span className="sm:hidden">{p.collegeId ? p.collegeId.toUpperCase() : "MPC"}</span>
+                    <span className="hidden sm:inline">{p.college}</span>
                   </Link>
                   <span>/</span>
                 </>
               )}
-              <Link to="/questions" className="hover:text-[#2563EB] transition-colors">
-                QUESTION BANK
+              <Link to="/questions" className="hover:text-[#2563EB] transition-colors shrink-0">
+                <span className="sm:hidden">QB</span>
+                <span className="hidden sm:inline">QUESTION BANK</span>
               </Link>
               {p.course && (
                 <>
                   <span>/</span>
-                  <Link to={`/questions?course=${p.courseId}&college=${p.collegeId || ""}`} className="hover:text-[#2563EB] transition-colors">
+                  <Link to={`/questions?course=${p.courseId}&college=${p.collegeId || ""}`} className="hover:text-[#2563EB] transition-colors shrink-0">
                     {p.course}
                   </Link>
                 </>
               )}
               <span>/</span>
-              <span className="text-[#081C2C] font-bold truncate max-w-[160px] sm:max-w-[200px]">{p.subjectShort || p.paperName}</span>
+              <span className="text-[#081C2C] font-bold truncate max-w-[140px] sm:max-w-[200px] shrink-0">{p.subjectShort || p.paperName}</span>
             </nav>
 
             <div className="flex items-center gap-1.5 sm:gap-2">

@@ -118,31 +118,41 @@ export default function CollegeCoursesPage() {
         <Container className="max-w-7xl">
           {/* Breadcrumb Navigation */}
           <div className="flex items-center justify-between gap-4 mb-4 sm:mb-6">
-            <nav className="flex items-center gap-1.5 sm:gap-2 text-[11px] sm:text-xs font-mono font-semibold text-[#667085] flex-wrap" aria-label="Breadcrumb">
+            <nav className="flex items-center gap-1.5 sm:gap-2 text-[10px] sm:text-xs font-mono font-semibold text-[#667085] flex-wrap" aria-label="Breadcrumb">
               <Link to={routes.home()} className="inline-flex items-center gap-1 sm:gap-1.5 hover:text-[#2563EB] transition-colors">
                 <Home className="h-3.5 w-3.5" />
                 <span>HOME</span>
               </Link>
               <span>/</span>
               <Link to={routes.colleges()} className="hover:text-[#2563EB] transition-colors">
-                COLLEGES
+                <span className="sm:hidden">CLG</span>
+                <span className="hidden sm:inline">COLLEGES</span>
               </Link>
               <span>/</span>
               <Link to={routes.college(college.slug || college.id)} className="hover:text-[#2563EB] transition-colors uppercase">
                 {college.shortName}
               </Link>
               <span>/</span>
-              <span className="text-[#081C2C] font-bold">COURSES</span>
+              <span className="text-[#081C2C] font-bold">
+                <span className="sm:hidden">CRS</span>
+                <span className="hidden sm:inline">COURSES</span>
+              </span>
             </nav>
 
             <button
               type="button"
-              onClick={() => navigate(routes.college(college.slug || college.id))}
+              onClick={() => {
+                if (window.history.state && typeof window.history.state.idx === "number" && window.history.state.idx > 0) {
+                  navigate(-1);
+                } else {
+                  navigate(routes.college(college.slug || college.id));
+                }
+              }}
               className="group inline-flex items-center gap-1.5 rounded-lg border border-[#D9DEE5] bg-white px-2.5 py-1 sm:px-3 sm:py-1.5 font-mono text-[11px] sm:text-xs font-bold text-[#081C2C] shadow-2xs hover:bg-[#F1F3F5] hover:text-[#2563EB] transition-all cursor-pointer min-h-[36px]"
-              title="Return to College Landing"
+              title="Go back"
             >
               <ArrowLeft className="h-3.5 w-3.5 transition-transform group-hover:-translate-x-0.5" />
-              <span>COLLEGE OVERVIEW</span>
+              <span>BACK</span>
             </button>
           </div>
 

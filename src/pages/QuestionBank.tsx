@@ -1,5 +1,5 @@
 import { ArrowLeft, ArrowRight, ArrowUpDown, Bookmark, BookmarkCheck, Clock, Home, Search, Trash2, X } from "lucide-react";
-import { Fragment, useMemo, useState } from "react";
+import { Fragment, useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { FilterBar, EMPTY_FILTERS, type FilterValues } from "@/components/FilterBar";
 import { Container, Page } from "@/components/Layout";
@@ -46,7 +46,13 @@ export default function QuestionBank() {
   const [sortBy, setSortBy] = useState<SortOption>("newest");
   const [searchTerm, setSearchTerm] = useState("");
   const [viewTab, setViewTab] = useState<ViewTab>("all");
+  const [visibleCount, setVisibleCount] = useState(20);
   const toast = useToast();
+
+  // Reset pagination when search query, filter values or active tab changes
+  useEffect(() => {
+    setVisibleCount(20);
+  }, [searchTerm, params, viewTab]);
 
   const {
     savedPapers,
@@ -213,23 +219,32 @@ export default function QuestionBank() {
         <Container className="max-w-7xl">
           {/* Breadcrumb Navigation & Back to Home - Spans full width of container */}
           <div className="flex items-center justify-between gap-4 mb-4 sm:mb-6">
-            <nav className="flex items-center gap-1.5 sm:gap-2 text-[11px] sm:text-xs font-mono font-semibold text-[#667085]" aria-label="Breadcrumb">
+            <nav className="flex items-center gap-1.5 sm:gap-2 text-[10px] sm:text-xs font-mono font-semibold text-[#667085]" aria-label="Breadcrumb">
               <Link to="/" className="inline-flex items-center gap-1 sm:gap-1.5 hover:text-[#2563EB] transition-colors">
                 <Home className="h-3.5 w-3.5" />
                 <span>HOME</span>
               </Link>
               <span>/</span>
-              <span className="text-[#081C2C] font-bold">QUESTION BANK</span>
+              <span className="text-[#081C2C] font-bold">
+                <span className="sm:hidden">QB</span>
+                <span className="hidden sm:inline">QUESTION BANK</span>
+              </span>
             </nav>
 
             <button
               type="button"
-              onClick={() => navigate("/")}
+              onClick={() => {
+                if (window.history.state && typeof window.history.state.idx === "number" && window.history.state.idx > 0) {
+                  navigate(-1);
+                } else {
+                  navigate("/");
+                }
+              }}
               className="group inline-flex items-center gap-1.5 rounded-lg border border-[#D9DEE5] bg-white px-2.5 py-1 sm:px-3 sm:py-1.5 font-mono text-[11px] sm:text-xs font-bold text-[#081C2C] shadow-2xs hover:bg-[#F1F3F5] hover:text-[#2563EB] transition-all cursor-pointer min-h-[36px]"
-              title="Go back to Home"
+              title="Go back"
             >
               <ArrowLeft className="h-3.5 w-3.5 transition-transform group-hover:-translate-x-0.5" />
-              <span>BACK TO HOME</span>
+              <span>BACK</span>
             </button>
           </div>
 
@@ -250,28 +265,6 @@ export default function QuestionBank() {
               Explore catalogued examination papers. Use the filters to narrow down by academic
               course, semester, examination year, or specific subject.
             </p>
-
-            {/* Large Search Input */}
-            <div className="relative mt-4 sm:mt-6">
-              <Search className="pointer-events-none absolute left-3.5 sm:left-4 top-1/2 h-4 w-4 sm:h-5 sm:w-5 -translate-y-1/2 text-[#667085]" />
-              <input
-                type="text"
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                placeholder="Search by subject name (DBMS, C, Java), course (BCA, MCA), or year..."
-                className="h-10 sm:h-12 w-full rounded-xl border border-[#D9DEE5] bg-white pl-10 sm:pl-11 pr-9 sm:pr-10 font-sans text-xs sm:text-sm text-[#081C2C] placeholder:text-[#98A2B3] shadow-paper focus:border-[#2563EB] focus:outline-none focus:ring-2 focus:ring-[#2563EB]/20 transition-all"
-              />
-              {searchTerm && (
-                <button
-                  type="button"
-                  onClick={() => setSearchTerm("")}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-[#667085] hover:text-[#081C2C]"
-                  aria-label="Clear search"
-                >
-                  <X className="h-4 w-4" />
-                </button>
-              )}
-            </div>
 
             {/* View Mode Switcher: All Papers / Saved Papers / Recently Viewed */}
             <div className="mt-4 sm:mt-6 flex flex-wrap items-center gap-1.5 sm:gap-2">
@@ -340,6 +333,32 @@ export default function QuestionBank() {
         </Container>
       </section>
 
+      {/* Sticky Search Bar - Sticks directly below Navbar while scrolling */}
+      <div className="sticky top-[58px] sm:top-[68px] z-30 bg-[#F7F7F4]/95 backdrop-blur-md border-b border-[#D9DEE5] py-2.5 sm:py-3 shadow-2xs transition-all">
+        <Container className="max-w-7xl">
+          <div className="relative">
+            <Search className="pointer-events-none absolute left-3.5 sm:left-4 top-1/2 h-4 w-4 sm:h-5 sm:w-5 -translate-y-1/2 text-[#667085]" />
+            <input
+              type="text"
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              placeholder="Search by subject name (DBMS, C, Java), course (BCA, MCA), or year..."
+              className="h-10 sm:h-12 w-full rounded-xl border border-[#D9DEE5] bg-white pl-10 sm:pl-11 pr-9 sm:pr-10 font-sans text-xs sm:text-sm text-[#081C2C] placeholder:text-[#98A2B3] shadow-paper focus:border-[#2563EB] focus:outline-none focus:ring-2 focus:ring-[#2563EB]/20 transition-all"
+            />
+            {searchTerm && (
+              <button
+                type="button"
+                onClick={() => setSearchTerm("")}
+                className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-[#667085] hover:text-[#081C2C] cursor-pointer"
+                aria-label="Clear search"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            )}
+          </div>
+        </Container>
+      </div>
+
       {/* Main Content Area */}
       <Container className="max-w-7xl py-8 sm:py-12">
         {/* ==================================================== */}
@@ -370,7 +389,15 @@ export default function QuestionBank() {
                   <span className="text-[#667085]">SEARCHING ARCHIVE...</span>
                 ) : (
                   <span>
-                    {sortedList.length} {sortedList.length === 1 ? "PAPER" : "PAPERS"} CATALOGUED
+                    {sortedList.length > 20 ? (
+                      <>
+                        SHOWING {Math.min(visibleCount, sortedList.length)} OF {sortedList.length} PAPERS CATALOGUED
+                      </>
+                    ) : (
+                      <>
+                        {sortedList.length} {sortedList.length === 1 ? "PAPER" : "PAPERS"} CATALOGUED
+                      </>
+                    )}
                   </span>
                 )}
               </div>
@@ -412,103 +439,124 @@ export default function QuestionBank() {
               />
             ) : (
               /* Editorial Document Rows */
-              <div className="rounded-2xl border border-[#D9DEE5] bg-white divide-y divide-[#D9DEE5] shadow-paper overflow-hidden">
-                {sortedList.map((paper) => {
-                  const paperSaved = isSaved(paper.id);
-                  return (
-                    <Fragment key={paper.id}>
-                      <Link
-                        to={paperUrl(paper)}
-                        className="group relative flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-4 p-3.5 sm:px-7 sm:py-5 transition-colors hover:bg-[#F7F7F4] cursor-pointer focus:outline-none focus:bg-[#F7F7F4] block"
-                      >
-                      {/* Expandable blue accent line on hover */}
-                      <span className="absolute left-0 top-0 bottom-0 w-1 bg-[#2563EB] scale-y-0 group-hover:scale-y-100 transition-transform duration-150 origin-top" />
+              <>
+                <div className="rounded-2xl border border-[#D9DEE5] bg-white divide-y divide-[#D9DEE5] shadow-paper overflow-hidden">
+                  {sortedList.slice(0, visibleCount).map((paper) => {
+                    const paperSaved = isSaved(paper.id);
+                    return (
+                      <Fragment key={paper.id}>
+                        <Link
+                          to={paperUrl(paper)}
+                          className="group relative flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-4 p-3.5 sm:px-7 sm:py-5 transition-colors hover:bg-[#F7F7F4] cursor-pointer focus:outline-none focus:bg-[#F7F7F4] block"
+                        >
+                        {/* Expandable blue accent line on hover */}
+                        <span className="absolute left-0 top-0 bottom-0 w-1 bg-[#2563EB] scale-y-0 group-hover:scale-y-100 transition-transform duration-150 origin-top" />
 
-                      <div className="flex items-start sm:items-center gap-3 sm:gap-6 min-w-0">
-                        {/* Year & Exam Badge */}
-                        <div className="shrink-0 text-left sm:text-center w-12 sm:w-16">
-                          <span className="font-mono text-sm sm:text-base font-extrabold text-[#081C2C] group-hover:text-[#2563EB] transition-colors block">
-                            {paper.year}
-                          </span>
-                          <span className="font-mono text-[9px] sm:text-[10px] uppercase tracking-wider text-[#667085] block">
-                            {paper.examType.replace(" Examination", "")}
-                          </span>
+                        <div className="flex items-start sm:items-center gap-3 sm:gap-6 min-w-0">
+                          {/* Year & Exam Badge */}
+                          <div className="shrink-0 text-left sm:text-center w-12 sm:w-16">
+                            <span className="font-mono text-sm sm:text-base font-extrabold text-[#081C2C] group-hover:text-[#2563EB] transition-colors block">
+                              {paper.year}
+                            </span>
+                            <span className="font-mono text-[9px] sm:text-[10px] uppercase tracking-wider text-[#667085] block">
+                              {paper.examType.replace(" Examination", "")}
+                            </span>
+                          </div>
+
+                          {/* Separator Pipe */}
+                          <div className="hidden sm:block h-9 w-px bg-[#D9DEE5]" />
+
+                          {/* Large Subject Name & Metadata */}
+                          <div className="min-w-0">
+                            <h3 className="font-sans text-sm sm:text-lg font-bold text-[#081C2C] group-hover:text-[#2563EB] transition-colors leading-snug line-clamp-2 break-words">
+                              {paper.paperName || paper.subject}
+                            </h3>
+                            <div className="mt-0.5 sm:mt-1 flex flex-wrap items-center gap-1.5 sm:gap-2 font-mono text-[11px] sm:text-xs text-[#667085]">
+                              <span className="font-bold text-[#081C2C]">{paper.course}</span>
+                              <span>·</span>
+                              <span>Semester {paper.semester || 1}</span>
+                              <span>·</span>
+                              <span>{paper.year}</span>
+                              <span>·</span>
+                              <span className="text-[#2563EB] font-medium">{paper.examType}</span>
+                              {paper.paperCode && (
+                                <>
+                                  <span>·</span>
+                                  <span className="text-[#4B5563] font-medium">{paper.paperCode}</span>
+                                </>
+                              )}
+                              {paper.pageCount ? (
+                                <>
+                                  <span>·</span>
+                                  <span>{paper.pageCount} {paper.pageCount === 1 ? "page" : "pages"}</span>
+                                </>
+                              ) : null}
+                            </div>
+                            <div className="mt-0.5 sm:mt-1 text-[11px] sm:text-xs text-[#667085]">
+                              <span>Uploaded by: </span>
+                              <span className="font-medium text-[#4B5563]">{paper.uploadedByName || "Student Contributor"}</span>
+                            </div>
+                          </div>
                         </div>
 
-                        {/* Separator Pipe */}
-                        <div className="hidden sm:block h-9 w-px bg-[#D9DEE5]" />
-
-                        {/* Large Subject Name & Metadata */}
-                        <div className="min-w-0">
-                          <h3 className="truncate font-sans text-sm sm:text-lg font-bold text-[#081C2C] group-hover:text-[#2563EB] transition-colors">
-                            {paper.paperName || paper.subject}
-                          </h3>
-                          <div className="mt-0.5 sm:mt-1 flex flex-wrap items-center gap-1.5 sm:gap-2 font-mono text-[11px] sm:text-xs text-[#667085]">
-                            <span className="font-bold text-[#081C2C]">{paper.course}</span>
-                            <span>·</span>
-                            <span>Semester {paper.semester || 1}</span>
-                            <span>·</span>
-                            <span>{paper.year}</span>
-                            <span>·</span>
-                            <span className="text-[#2563EB] font-medium">{paper.examType}</span>
-                            {paper.paperCode && (
-                              <>
-                                <span>·</span>
-                                <span className="text-[#4B5563] font-medium">{paper.paperCode}</span>
-                              </>
+                        {/* Row Actions: Bookmark toggle & View */}
+                        <div className="flex items-center gap-2 sm:gap-2.5 self-end sm:self-center shrink-0">
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.preventDefault();
+                              e.stopPropagation();
+                              const nowSaved = toggleSave(paper);
+                              toast(nowSaved ? "Paper saved to bookmarks" : "Paper removed from bookmarks");
+                            }}
+                            className={cn(
+                              "grid h-8 w-8 place-items-center rounded-lg border transition-colors cursor-pointer",
+                              paperSaved
+                                ? "border-[#2563EB] bg-[#EFF6FF] text-[#2563EB]"
+                                : "border-[#D9DEE5] bg-white text-[#667085] hover:border-[#081C2C] hover:text-[#081C2C]"
                             )}
-                            {paper.pageCount ? (
-                              <>
-                                <span>·</span>
-                                <span>{paper.pageCount} {paper.pageCount === 1 ? "page" : "pages"}</span>
-                              </>
-                            ) : null}
-                          </div>
-                          <div className="mt-0.5 sm:mt-1 text-[11px] sm:text-xs text-[#667085]">
-                            <span>Uploaded by: </span>
-                            <span className="font-medium text-[#4B5563]">{paper.uploadedByName || "Student Contributor"}</span>
-                          </div>
+                            title={paperSaved ? "Remove from bookmarks" : "Save paper"}
+                            aria-label={paperSaved ? "Remove from bookmarks" : "Save paper"}
+                          >
+                            {paperSaved ? (
+                              <BookmarkCheck className="h-4 w-4 fill-[#2563EB]" />
+                            ) : (
+                              <Bookmark className="h-4 w-4" />
+                            )}
+                          </button>
+
+                          <span
+                            className="inline-flex items-center gap-1 rounded-lg bg-[#081C2C] px-2.5 py-1 sm:px-3.5 sm:py-1.5 font-mono text-[11px] sm:text-xs font-bold text-white shadow-2xs group-hover:bg-[#2563EB] transition-all min-h-[32px]"
+                          >
+                            <span>VIEW</span>
+                            <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+                          </span>
                         </div>
-                      </div>
+                      </Link>
+                    </Fragment>
+                  );
+                })}
+              </div>
 
-                      {/* Row Actions: Bookmark toggle & View */}
-                      <div className="flex items-center gap-2 sm:gap-2.5 self-end sm:self-center shrink-0">
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.preventDefault();
-                            e.stopPropagation();
-                            const nowSaved = toggleSave(paper);
-                            toast(nowSaved ? "Paper saved to bookmarks" : "Paper removed from bookmarks");
-                          }}
-                          className={cn(
-                            "grid h-8 w-8 place-items-center rounded-lg border transition-colors cursor-pointer",
-                            paperSaved
-                              ? "border-[#2563EB] bg-[#EFF6FF] text-[#2563EB]"
-                              : "border-[#D9DEE5] bg-white text-[#667085] hover:border-[#081C2C] hover:text-[#081C2C]"
-                          )}
-                          title={paperSaved ? "Remove from bookmarks" : "Save paper"}
-                          aria-label={paperSaved ? "Remove from bookmarks" : "Save paper"}
-                        >
-                          {paperSaved ? (
-                            <BookmarkCheck className="h-4 w-4 fill-[#2563EB]" />
-                          ) : (
-                            <Bookmark className="h-4 w-4" />
-                          )}
-                        </button>
-
-                        <span
-                          className="inline-flex items-center gap-1 rounded-lg bg-[#081C2C] px-2.5 py-1 sm:px-3.5 sm:py-1.5 font-mono text-[11px] sm:text-xs font-bold text-white shadow-2xs group-hover:bg-[#2563EB] transition-all min-h-[32px]"
-                        >
-                          <span>VIEW</span>
-                          <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
-                        </span>
-                      </div>
-                    </Link>
-                  </Fragment>
-                );
-              })}
-            </div>
+              {/* Show More Pagination Button */}
+              {sortedList.length > visibleCount && (
+                <div className="mt-8 flex flex-col items-center justify-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setVisibleCount((prev) => prev + 20)}
+                    className="group inline-flex items-center gap-2 rounded-xl bg-[#081C2C] px-6 py-3 font-mono text-xs sm:text-sm font-bold text-white shadow-paper hover:bg-[#2563EB] transition-all cursor-pointer min-h-[44px]"
+                  >
+                    <span>SHOW MORE PAPERS</span>
+                    <span className="rounded-full bg-white/20 px-2 py-0.5 text-[11px] font-mono font-bold">
+                      +{Math.min(20, sortedList.length - visibleCount)}
+                    </span>
+                  </button>
+                  <p className="font-mono text-[11px] text-[#667085]">
+                    Showing {Math.min(visibleCount, sortedList.length)} of {sortedList.length} question papers
+                  </p>
+                </div>
+              )}
+            </>
           )}
         </>
       )}
@@ -558,77 +606,97 @@ export default function QuestionBank() {
                 secondaryActionLabel="Browse All Papers"
               />
             ) : (
-              <div className="rounded-2xl border border-[#D9DEE5] bg-white divide-y divide-[#D9DEE5] shadow-paper overflow-hidden">
-                {savedFilteredList.map((paper) => (
-                  <Link
-                    key={paper.id}
-                    to={`/questions/${paper.id}`}
-                    className="group relative flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-4 p-3.5 sm:px-7 sm:py-5 transition-colors hover:bg-[#F7F7F4] cursor-pointer focus:outline-none focus:bg-[#F7F7F4] block"
-                  >
-                    <span className="absolute left-0 top-0 bottom-0 w-1 bg-[#2563EB] scale-y-0 group-hover:scale-y-100 transition-transform duration-150 origin-top" />
+              <>
+                <div className="rounded-2xl border border-[#D9DEE5] bg-white divide-y divide-[#D9DEE5] shadow-paper overflow-hidden">
+                  {savedFilteredList.slice(0, visibleCount).map((paper) => (
+                    <Link
+                      key={paper.id}
+                      to={`/questions/${paper.id}`}
+                      className="group relative flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-4 p-3.5 sm:px-7 sm:py-5 transition-colors hover:bg-[#F7F7F4] cursor-pointer focus:outline-none focus:bg-[#F7F7F4] block"
+                    >
+                      <span className="absolute left-0 top-0 bottom-0 w-1 bg-[#2563EB] scale-y-0 group-hover:scale-y-100 transition-transform duration-150 origin-top" />
 
-                    <div className="flex items-start sm:items-center gap-3 sm:gap-6 min-w-0">
-                      <div className="shrink-0 text-left sm:text-center w-12 sm:w-16">
-                        <span className="font-mono text-sm sm:text-base font-extrabold text-[#081C2C] group-hover:text-[#2563EB] transition-colors block">
-                          {paper.year}
-                        </span>
-                        <span className="font-mono text-[9px] sm:text-[10px] uppercase tracking-wider text-[#667085] block">
-                          {paper.examType.replace(" Examination", "")}
-                        </span>
-                      </div>
+                      <div className="flex items-start sm:items-center gap-3 sm:gap-6 min-w-0">
+                        <div className="shrink-0 text-left sm:text-center w-12 sm:w-16">
+                          <span className="font-mono text-sm sm:text-base font-extrabold text-[#081C2C] group-hover:text-[#2563EB] transition-colors block">
+                            {paper.year}
+                          </span>
+                          <span className="font-mono text-[9px] sm:text-[10px] uppercase tracking-wider text-[#667085] block">
+                            {paper.examType.replace(" Examination", "")}
+                          </span>
+                        </div>
 
-                      <div className="hidden sm:block h-9 w-px bg-[#D9DEE5]" />
+                        <div className="hidden sm:block h-9 w-px bg-[#D9DEE5]" />
 
-                      <div className="min-w-0">
-                        <h3 className="truncate font-sans text-sm sm:text-lg font-bold text-[#081C2C] group-hover:text-[#2563EB] transition-colors">
-                          {paper.paperName || paper.subject || paper.title}
-                        </h3>
-                        <div className="mt-0.5 sm:mt-1 flex flex-wrap items-center gap-1.5 sm:gap-2 font-mono text-[11px] sm:text-xs text-[#667085]">
-                          <span className="font-bold text-[#081C2C]">{paper.course}</span>
-                          <span>·</span>
-                          <span>Semester {paper.semester || 1}</span>
-                          <span>·</span>
-                          <span>{paper.year}</span>
-                          <span>·</span>
-                          <span className="text-[#2563EB] font-medium">{paper.examType}</span>
-                          {paper.paperCode && (
-                            <>
-                              <span>·</span>
-                              <span className="text-[#4B5563] font-medium">{paper.paperCode}</span>
-                            </>
-                          )}
-                          <span>·</span>
-                          <span className="text-[#98A2B3]">Saved {formatRelativeTime(paper.timestamp)}</span>
+                        <div className="min-w-0">
+                          <h3 className="font-sans text-sm sm:text-lg font-bold text-[#081C2C] group-hover:text-[#2563EB] transition-colors leading-snug line-clamp-2 break-words">
+                            {paper.paperName || paper.subject || paper.title}
+                          </h3>
+                          <div className="mt-0.5 sm:mt-1 flex flex-wrap items-center gap-1.5 sm:gap-2 font-mono text-[11px] sm:text-xs text-[#667085]">
+                            <span className="font-bold text-[#081C2C]">{paper.course}</span>
+                            <span>·</span>
+                            <span>Semester {paper.semester || 1}</span>
+                            <span>·</span>
+                            <span>{paper.year}</span>
+                            <span>·</span>
+                            <span className="text-[#2563EB] font-medium">{paper.examType}</span>
+                            {paper.paperCode && (
+                              <>
+                                <span>·</span>
+                                <span className="text-[#4B5563] font-medium">{paper.paperCode}</span>
+                              </>
+                            )}
+                            <span>·</span>
+                            <span className="text-[#98A2B3]">Saved {formatRelativeTime(paper.timestamp)}</span>
+                          </div>
                         </div>
                       </div>
-                    </div>
 
-                    <div className="flex items-center gap-2.5 self-end sm:self-center shrink-0">
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.preventDefault();
-                          e.stopPropagation();
-                          removeSaved(paper.id);
-                          toast("Removed from bookmarks");
-                        }}
-                        className="grid h-8 w-8 place-items-center rounded-lg border border-[#2563EB] bg-[#EFF6FF] text-[#2563EB] hover:bg-rose-50 hover:border-rose-300 hover:text-rose-600 transition-colors cursor-pointer"
-                        title="Remove from bookmarks"
-                        aria-label="Remove from bookmarks"
-                      >
-                        <BookmarkCheck className="h-4 w-4 fill-[#2563EB]" />
-                      </button>
+                      <div className="flex items-center gap-2.5 self-end sm:self-center shrink-0">
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            removeSaved(paper.id);
+                            toast("Removed from bookmarks");
+                          }}
+                          className="grid h-8 w-8 place-items-center rounded-lg border border-[#2563EB] bg-[#EFF6FF] text-[#2563EB] hover:bg-rose-50 hover:border-rose-300 hover:text-rose-600 transition-colors cursor-pointer"
+                          title="Remove from bookmarks"
+                          aria-label="Remove from bookmarks"
+                        >
+                          <BookmarkCheck className="h-4 w-4 fill-[#2563EB]" />
+                        </button>
 
-                      <span
-                        className="inline-flex items-center gap-1 rounded-lg bg-[#081C2C] px-3.5 py-1.5 font-mono text-xs font-bold text-white shadow-2xs group-hover:bg-[#2563EB] transition-all"
-                      >
-                        <span>VIEW</span>
-                        <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+                        <span
+                          className="inline-flex items-center gap-1 rounded-lg bg-[#081C2C] px-3.5 py-1.5 font-mono text-xs font-bold text-white shadow-2xs group-hover:bg-[#2563EB] transition-all"
+                        >
+                          <span>VIEW</span>
+                          <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+                        </span>
+                      </div>
+                    </Link>
+                  ))}
+                </div>
+
+                {savedFilteredList.length > visibleCount && (
+                  <div className="mt-8 flex flex-col items-center justify-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setVisibleCount((prev) => prev + 20)}
+                      className="group inline-flex items-center gap-2 rounded-xl bg-[#081C2C] px-6 py-3 font-mono text-xs sm:text-sm font-bold text-white shadow-paper hover:bg-[#2563EB] transition-all cursor-pointer min-h-[44px]"
+                    >
+                      <span>SHOW MORE SAVED</span>
+                      <span className="rounded-full bg-white/20 px-2 py-0.5 text-[11px] font-mono font-bold">
+                        +{Math.min(20, savedFilteredList.length - visibleCount)}
                       </span>
-                    </div>
-                  </Link>
-                ))}
-              </div>
+                    </button>
+                    <p className="font-mono text-[11px] text-[#667085]">
+                      Showing {Math.min(visibleCount, savedFilteredList.length)} of {savedFilteredList.length} saved papers
+                    </p>
+                  </div>
+                )}
+              </>
             )}
           </div>
         )}
@@ -678,109 +746,129 @@ export default function QuestionBank() {
                 secondaryActionLabel="Browse All Papers"
               />
             ) : (
-              <div className="rounded-2xl border border-[#D9DEE5] bg-white divide-y divide-[#D9DEE5] shadow-paper overflow-hidden">
-                {recentFilteredList.map((paper) => {
-                  const paperSaved = isSaved(paper.id);
-                  return (
-                    <Link
-                      key={paper.id}
-                      to={`/questions/${paper.id}`}
-                      className="group relative flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-4 p-3.5 sm:px-7 sm:py-5 transition-colors hover:bg-[#F7F7F4] cursor-pointer focus:outline-none focus:bg-[#F7F7F4] block"
-                    >
-                      <span className="absolute left-0 top-0 bottom-0 w-1 bg-[#2563EB] scale-y-0 group-hover:scale-y-100 transition-transform duration-150 origin-top" />
+              <>
+                <div className="rounded-2xl border border-[#D9DEE5] bg-white divide-y divide-[#D9DEE5] shadow-paper overflow-hidden">
+                  {recentFilteredList.slice(0, visibleCount).map((paper) => {
+                    const paperSaved = isSaved(paper.id);
+                    return (
+                      <Link
+                        key={paper.id}
+                        to={`/questions/${paper.id}`}
+                        className="group relative flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-4 p-3.5 sm:px-7 sm:py-5 transition-colors hover:bg-[#F7F7F4] cursor-pointer focus:outline-none focus:bg-[#F7F7F4] block"
+                      >
+                        <span className="absolute left-0 top-0 bottom-0 w-1 bg-[#2563EB] scale-y-0 group-hover:scale-y-100 transition-transform duration-150 origin-top" />
 
-                      <div className="flex items-start sm:items-center gap-3 sm:gap-6 min-w-0">
-                        <div className="shrink-0 text-left sm:text-center w-12 sm:w-16">
-                          <span className="font-mono text-sm sm:text-base font-extrabold text-[#081C2C] group-hover:text-[#2563EB] transition-colors block">
-                            {paper.year}
-                          </span>
-                          <span className="font-mono text-[9px] sm:text-[10px] uppercase tracking-wider text-[#667085] block">
-                            {paper.examType.replace(" Examination", "")}
-                          </span>
-                        </div>
+                        <div className="flex items-start sm:items-center gap-3 sm:gap-6 min-w-0">
+                          <div className="shrink-0 text-left sm:text-center w-12 sm:w-16">
+                            <span className="font-mono text-sm sm:text-base font-extrabold text-[#081C2C] group-hover:text-[#2563EB] transition-colors block">
+                              {paper.year}
+                            </span>
+                            <span className="font-mono text-[9px] sm:text-[10px] uppercase tracking-wider text-[#667085] block">
+                              {paper.examType.replace(" Examination", "")}
+                            </span>
+                          </div>
 
-                        <div className="hidden sm:block h-9 w-px bg-[#D9DEE5]" />
+                          <div className="hidden sm:block h-9 w-px bg-[#D9DEE5]" />
 
-                        <div className="min-w-0">
-                          <h3 className="truncate font-sans text-sm sm:text-lg font-bold text-[#081C2C] group-hover:text-[#2563EB] transition-colors">
-                            {paper.paperName || paper.subject || paper.title}
-                          </h3>
-                          <div className="mt-0.5 sm:mt-1 flex flex-wrap items-center gap-1.5 sm:gap-2 font-mono text-[11px] sm:text-xs text-[#667085]">
-                            <span className="font-bold text-[#081C2C]">{paper.course}</span>
-                            <span>·</span>
-                            <span>Semester {paper.semester || 1}</span>
-                            <span>·</span>
-                            <span>{paper.year}</span>
-                            <span>·</span>
-                            <span className="text-[#2563EB] font-medium">{paper.examType}</span>
-                            {paper.paperCode && (
-                              <>
-                                <span>·</span>
-                                <span className="text-[#4B5563] font-medium">{paper.paperCode}</span>
-                              </>
-                            )}
-                            <span>·</span>
-                            <span className="text-[#98A2B3]">Viewed {formatRelativeTime(paper.timestamp)}</span>
+                          <div className="min-w-0">
+                            <h3 className="font-sans text-sm sm:text-lg font-bold text-[#081C2C] group-hover:text-[#2563EB] transition-colors leading-snug line-clamp-2 break-words">
+                              {paper.paperName || paper.subject || paper.title}
+                            </h3>
+                            <div className="mt-0.5 sm:mt-1 flex flex-wrap items-center gap-1.5 sm:gap-2 font-mono text-[11px] sm:text-xs text-[#667085]">
+                              <span className="font-bold text-[#081C2C]">{paper.course}</span>
+                              <span>·</span>
+                              <span>Semester {paper.semester || 1}</span>
+                              <span>·</span>
+                              <span>{paper.year}</span>
+                              <span>·</span>
+                              <span className="text-[#2563EB] font-medium">{paper.examType}</span>
+                              {paper.paperCode && (
+                                <>
+                                  <span>·</span>
+                                  <span className="text-[#4B5563] font-medium">{paper.paperCode}</span>
+                                </>
+                              )}
+                              <span>·</span>
+                              <span className="text-[#98A2B3]">Viewed {formatRelativeTime(paper.timestamp)}</span>
+                            </div>
                           </div>
                         </div>
-                      </div>
 
-                      <div className="flex items-center gap-2.5 self-end sm:self-center shrink-0">
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.preventDefault();
-                            e.stopPropagation();
-                            const savedPaper: QuestionPaper = {
-                              id: paper.id,
-                              paperId: paper.id,
-                              status: "approved",
-                              title: paper.title,
-                              paperName: paper.paperName || paper.title,
-                              subject: paper.subject,
-                              subjectShort: paper.subjectShort,
-                              course: paper.course,
-                              courseId: paper.courseId || "general",
-                              semester: paper.semester,
-                              year: paper.year,
-                              examType: paper.examType,
-                              paperCode: paper.paperCode,
-                              pageCount: paper.pageCount,
-                              college: "MPC Autonomous College",
-                              collegeId: "mpc",
-                              uploadedAt: new Date(paper.timestamp).toISOString(),
-                              pages: [],
-                            };
-                            const nowSaved = toggleSave(savedPaper);
-                            toast(nowSaved ? "Paper saved to bookmarks" : "Paper removed from bookmarks");
-                          }}
-                          className={cn(
-                            "grid h-8 w-8 place-items-center rounded-lg border transition-colors cursor-pointer",
-                            paperSaved
-                              ? "border-[#2563EB] bg-[#EFF6FF] text-[#2563EB]"
-                              : "border-[#D9DEE5] bg-white text-[#667085] hover:border-[#081C2C] hover:text-[#081C2C]"
-                          )}
-                          title={paperSaved ? "Remove from bookmarks" : "Save paper"}
-                          aria-label={paperSaved ? "Remove from bookmarks" : "Save paper"}
-                        >
-                          {paperSaved ? (
-                            <BookmarkCheck className="h-4 w-4 fill-[#2563EB]" />
-                          ) : (
-                            <Bookmark className="h-4 w-4" />
-                          )}
-                        </button>
+                        <div className="flex items-center gap-2.5 self-end sm:self-center shrink-0">
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.preventDefault();
+                              e.stopPropagation();
+                              const savedPaper: QuestionPaper = {
+                                id: paper.id,
+                                paperId: paper.id,
+                                status: "approved",
+                                title: paper.title,
+                                paperName: paper.paperName || paper.title,
+                                subject: paper.subject,
+                                subjectShort: paper.subjectShort,
+                                course: paper.course,
+                                courseId: paper.courseId || "general",
+                                semester: paper.semester,
+                                year: paper.year,
+                                examType: paper.examType,
+                                paperCode: paper.paperCode,
+                                pageCount: paper.pageCount,
+                                college: "MPC Autonomous College",
+                                collegeId: "mpc",
+                                uploadedAt: new Date(paper.timestamp).toISOString(),
+                                pages: [],
+                              };
+                              const nowSaved = toggleSave(savedPaper);
+                              toast(nowSaved ? "Paper saved to bookmarks" : "Paper removed from bookmarks");
+                            }}
+                            className={cn(
+                              "grid h-8 w-8 place-items-center rounded-lg border transition-colors cursor-pointer",
+                              paperSaved
+                                ? "border-[#2563EB] bg-[#EFF6FF] text-[#2563EB]"
+                                : "border-[#D9DEE5] bg-white text-[#667085] hover:border-[#081C2C] hover:text-[#081C2C]"
+                            )}
+                            title={paperSaved ? "Remove from bookmarks" : "Save paper"}
+                            aria-label={paperSaved ? "Remove from bookmarks" : "Save paper"}
+                          >
+                            {paperSaved ? (
+                              <BookmarkCheck className="h-4 w-4 fill-[#2563EB]" />
+                            ) : (
+                              <Bookmark className="h-4 w-4" />
+                            )}
+                          </button>
 
-                        <span
-                          className="inline-flex items-center gap-1 rounded-lg bg-[#081C2C] px-3.5 py-1.5 font-mono text-xs font-bold text-white shadow-2xs group-hover:bg-[#2563EB] transition-all"
-                        >
-                          <span>VIEW</span>
-                          <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
-                        </span>
-                      </div>
-                    </Link>
-                  );
-                })}
-              </div>
+                          <span
+                            className="inline-flex items-center gap-1 rounded-lg bg-[#081C2C] px-3.5 py-1.5 font-mono text-xs font-bold text-white shadow-2xs group-hover:bg-[#2563EB] transition-all"
+                          >
+                            <span>VIEW</span>
+                            <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+                          </span>
+                        </div>
+                      </Link>
+                    );
+                  })}
+                </div>
+
+                {recentFilteredList.length > visibleCount && (
+                  <div className="mt-8 flex flex-col items-center justify-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setVisibleCount((prev) => prev + 20)}
+                      className="group inline-flex items-center gap-2 rounded-xl bg-[#081C2C] px-6 py-3 font-mono text-xs sm:text-sm font-bold text-white shadow-paper hover:bg-[#2563EB] transition-all cursor-pointer min-h-[44px]"
+                    >
+                      <span>SHOW MORE RECENT</span>
+                      <span className="rounded-full bg-white/20 px-2 py-0.5 text-[11px] font-mono font-bold">
+                        +{Math.min(20, recentFilteredList.length - visibleCount)}
+                      </span>
+                    </button>
+                    <p className="font-mono text-[11px] text-[#667085]">
+                      Showing {Math.min(visibleCount, recentFilteredList.length)} of {recentFilteredList.length} recent papers
+                    </p>
+                  </div>
+                )}
+              </>
             )}
           </div>
         )}

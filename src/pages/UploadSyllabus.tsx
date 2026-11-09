@@ -612,12 +612,18 @@ export default function UploadSyllabus() {
 
             <button
               type="button"
-              onClick={() => navigate("/syllabus")}
+              onClick={() => {
+                if (window.history.state && typeof window.history.state.idx === "number" && window.history.state.idx > 0) {
+                  navigate(-1);
+                } else {
+                  navigate("/syllabus");
+                }
+              }}
               className="group inline-flex items-center gap-1.5 rounded-lg border border-[#D9DEE5] bg-white px-3 py-1.5 font-mono text-xs font-bold text-[#081C2C] shadow-2xs hover:bg-[#F1F3F5] hover:text-[#2563EB] transition-all cursor-pointer"
-              title="Return to syllabus directory"
+              title="Go back"
             >
               <ArrowLeft className="h-3.5 w-3.5 transition-transform group-hover:-translate-x-0.5" />
-              <span>BACK TO SYLLABUS</span>
+              <span>BACK</span>
             </button>
           </div>
 

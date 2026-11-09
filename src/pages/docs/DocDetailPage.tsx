@@ -129,7 +129,7 @@ export default function DocDetailPage() {
                 to="/docs"
                 className="inline-flex h-9 items-center justify-center rounded-xl bg-[#081C2C] px-4 font-mono text-xs font-bold uppercase tracking-wider text-white shadow-paper hover:bg-[#2563EB] transition-colors"
               >
-                Back to Docs
+                BACK
               </Link>
             </div>
           </div>

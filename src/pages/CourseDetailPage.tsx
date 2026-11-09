@@ -187,14 +187,15 @@ export default function CourseDetailPage() {
         <Container className="max-w-7xl">
           {/* Breadcrumb Navigation & Back Button */}
           <div className="flex flex-wrap items-center justify-between gap-3 sm:gap-4 mb-3 sm:mb-4">
-            <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 sm:gap-2 font-mono text-[11px] sm:text-xs text-[#667085] overflow-x-auto no-scrollbar">
+            <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 sm:gap-2 font-mono text-[10px] sm:text-xs text-[#667085] overflow-x-auto no-scrollbar">
               <Link to={routes.home()} className="inline-flex items-center gap-1 hover:text-[#081C2C] transition-colors shrink-0">
                 <Home className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
                 <span>Home</span>
               </Link>
               <span>/</span>
               <Link to={routes.courses()} className="hover:text-[#081C2C] transition-colors shrink-0">
-                Programmes
+                <span className="sm:hidden">CRS</span>
+                <span className="hidden sm:inline">Programmes</span>
               </Link>
               <span>/</span>
               <span className="font-bold text-[#081C2C] shrink-0">{course.code}</span>
