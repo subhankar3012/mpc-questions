@@ -1,4 +1,5 @@
-import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { useEffect } from "react";
+import { BrowserRouter, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { SiteLayout } from "@/components/Layout";
 import { ToastProvider } from "@/components/Toast";
@@ -53,15 +54,70 @@ import SubjectPaperPage from "@/pages/SubjectPaperPage";
 import SyllabusDirectoryPage from "@/pages/SyllabusDirectoryPage";
 import CourseSyllabusPage from "@/pages/CourseSyllabusPage";
 import UploadSyllabus from "@/pages/UploadSyllabus";
-import { ADMIN_PATH_SEGMENT } from "@/config/routes";
+import { ADMIN_PATH_SEGMENT, ADMIN_RESET_PASSWORD_PATH } from "@/config/routes";
+import { supabase } from "@/lib/supabase";
+
+/**
+ * Global Recovery Link & PASSWORD_RECOVERY Failsafe Interceptor
+ * Intercepts password recovery redirects from Supabase Auth (e.g. hash tokens, PKCE code, or
+ * onAuthStateChange PASSWORD_RECOVERY event) even if the user lands on "/" or another public page,
+ * immediately redirecting to the dedicated Admin Reset Password page.
+ */
+function AuthRecoveryListener() {
+  const navigate = useNavigate();
+  const location = useLocation();
+
+  useEffect(() => {
+    const isResetPage =
+      location.pathname === ADMIN_RESET_PASSWORD_PATH ||
+      location.pathname === "/admin/reset-password" ||
+      location.pathname === "/reset-password" ||
+      location.pathname === `/${ADMIN_PATH_SEGMENT}/reset-password`;
+
+    // 1. Initial URL inspection failsafe:
+    // If user lands anywhere other than reset-password, but URL contains recovery tokens
+    const hash = window.location.hash || "";
+    const search = window.location.search || "";
+    const hasRecoveryParam =
+      hash.includes("type=recovery") ||
+      search.includes("type=recovery") ||
+      search.includes("token_hash=") ||
+      (hash.includes("access_token=") && hash.includes("type=recovery"));
+
+    if (!isResetPage && hasRecoveryParam) {
+      console.log("[AuthRecoveryListener] Recovery parameters detected in URL, routing to admin reset password");
+      navigate(`${ADMIN_RESET_PASSWORD_PATH}${search}${hash}`, { replace: true });
+    }
+
+    // 2. Global Supabase auth state listener for PASSWORD_RECOVERY event
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((event) => {
+      if (event === "PASSWORD_RECOVERY") {
+        console.log("[AuthRecoveryListener] Intercepted Supabase PASSWORD_RECOVERY event");
+        if (!isResetPage) {
+          navigate(ADMIN_RESET_PASSWORD_PATH, { replace: true });
+        }
+      }
+    });
+
+    return () => {
+      subscription.unsubscribe();
+    };
+  }, [location.pathname, navigate]);
+
+  return null;
+}
 
 export default function App() {
   return (
     <BrowserRouter>
+      <AuthRecoveryListener />
       <ErrorBoundary>
         <ToastProvider>
           <Routes>
             {/* Dedicated Authentication & Administration Routes */}
+            <Route path="admin/reset-password" element={<ResetPasswordPage />} />
             <Route path="reset-password" element={<ResetPasswordPage />} />
             <Route path={`${ADMIN_PATH_SEGMENT}/reset-password`} element={<ResetPasswordPage />} />
             <Route path={ADMIN_PATH_SEGMENT} element={<AdminLayout />}>

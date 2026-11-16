@@ -121,9 +121,32 @@ export default function ResetPasswordPage() {
     let isCancelled = false;
 
     // Helper: Validates recovery session, asserts target account email, and enforces 10-minute window
-    const handleEstablishedSession = (session: any) => {
+    const handleEstablishedSession = async (session: any) => {
       if (isCancelled || !session) return;
       const user = session.user;
+      if (!user) return;
+
+      // Authoritative Server-Side Admin Check via SECURITY DEFINER RPC
+      try {
+        const { data: isAdmin, error: rpcError } = await supabase.rpc("is_admin", {
+          lookup_uid: user.id,
+        });
+        if (rpcError || !isAdmin) {
+          if (!isCancelled) {
+            setHasValidRecoverySession(false);
+            setSessionErrorReason(
+              "Access Denied: This account is not an authorized administrator on MPC Questions."
+            );
+            setCheckingSession(false);
+          }
+          await supabase.auth.signOut({ scope: "global" }).catch(() => {});
+          return;
+        }
+      } catch (adminErr) {
+        console.warn("[ResetPassword] Admin verification check notice:", adminErr);
+      }
+
+      if (isCancelled) return;
       const email = user?.email || "";
       setTargetEmail(email);
 
@@ -485,13 +508,20 @@ export default function ResetPasswordPage() {
                     </p>
                   </div>
 
-                  <div className="pt-2">
+                  <div className="pt-2 flex flex-col sm:flex-row gap-3">
+                    <button
+                      type="button"
+                      onClick={() => navigate(`${ADMIN_BASE_PATH}?forgot=true`)}
+                      className="flex h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-[#2563EB] px-4 font-mono text-xs font-bold uppercase tracking-wider text-white shadow-md hover:bg-blue-700 transition-all cursor-pointer"
+                    >
+                      <span>Request New Reset Link →</span>
+                    </button>
                     <button
                       type="button"
                       onClick={() => navigate(ADMIN_BASE_PATH)}
-                      className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#081C2C] px-5 font-mono text-xs font-bold uppercase tracking-wider text-white shadow-md hover:bg-[#2563EB] transition-all cursor-pointer"
+                      className="flex h-11 items-center justify-center gap-2 rounded-xl border border-[#D9DEE5] bg-white px-4 font-mono text-xs font-bold uppercase tracking-wider text-[#081C2C] shadow-2xs hover:bg-[#F1F3F5] transition-all cursor-pointer"
                     >
-                      <span>← Return to Administrator Login</span>
+                      <span>← Admin Login</span>
                     </button>
                   </div>
                 </div>

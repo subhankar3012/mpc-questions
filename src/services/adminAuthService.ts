@@ -15,7 +15,7 @@ import { supabase } from "@/lib/supabase";
 import { logAdminAction } from "@/services/auditService";
 import { checkClientRateLimit, recordActionAttempt } from "@/lib/rateLimit";
 import { verifyTurnstileToken } from "@/lib/turnstile";
-import { ADMIN_BASE_PATH, SITE_URL } from "@/config/routes";
+import { ADMIN_BASE_PATH, ADMIN_RESET_PASSWORD_PATH, SITE_URL } from "@/config/routes";
 import { touchAdminActivity } from "@/hooks/useAdminSession";
 
 export interface PasswordPolicyCheck {
@@ -129,14 +129,15 @@ export async function requestAdminPasswordReset(
   const domain = sanitizedEmail.split("@")[1] || "unknown";
 
   try {
-    // Always use canonical production domain (https://mpcquestions.com) for recovery emails
-    // so recovery links are always universally valid and never contain temporary localhost URLs
-    const productionDomain =
-      (import.meta as any).env?.VITE_SITE_URL || "https://mpcquestions.com";
-    const cleanDomain = productionDomain.replace(/\/+$/, "");
-    const redirectTo = `${cleanDomain}/reset-password`;
+    // Dynamic origin aware: use window.location.origin in browser, or fallback to site URL
+    const origin =
+      typeof window !== "undefined" && window.location.origin
+        ? window.location.origin
+        : ((import.meta as any).env?.VITE_SITE_URL || SITE_URL || "https://mpcquestions.com");
+    const cleanOrigin = origin.replace(/\/+$/, "");
+    const redirectTo = `${cleanOrigin}${ADMIN_RESET_PASSWORD_PATH}`;
 
-    // Trigger Supabase GoTrue recovery flow (clean production redirect URL)
+    // Trigger Supabase GoTrue recovery flow (clean redirect URL)
     const { error } = await supabase.auth.resetPasswordForEmail(sanitizedEmail, {
       redirectTo,
     });
@@ -148,7 +149,7 @@ export async function requestAdminPasswordReset(
     // Always log audit event with sanitized domain only
     await logAdminAction({
       action: "PASSWORD_RESET_REQUESTED",
-      metadata: { emailDomain: domain, route: `${ADMIN_BASE_PATH}/reset-password` },
+      metadata: { emailDomain: domain, route: ADMIN_RESET_PASSWORD_PATH },
     });
 
     // Strictly return generic response to prevent account enumeration
@@ -264,7 +265,24 @@ export async function completeAdminPasswordReset(
       }
     }
 
-    // 7. Update user password in Supabase Auth
+    // 7. Authoritative Server-Side Admin Check via SECURITY DEFINER RPC
+    const { data: isAdmin, error: rpcError } = await supabase.rpc("is_admin", {
+      lookup_uid: sessionUser.id,
+    });
+    if (rpcError || !isAdmin) {
+      await logAdminAction({
+        action: "UNAUTHORIZED_PASSWORD_UPDATE_ATTEMPT",
+        metadata: { userId: sessionUser.id },
+      });
+      await supabase.auth.signOut({ scope: "global" }).catch(() => {});
+      return {
+        success: false,
+        message: "Access Denied: Account is not an authorized administrator.",
+        error: "UNAUTHORIZED",
+      };
+    }
+
+    // 8. Update user password in Supabase Auth
     const { error: updateError } = await supabase.auth.updateUser({
       password: newPassword,
     });

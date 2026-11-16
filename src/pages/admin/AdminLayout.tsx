@@ -136,7 +136,22 @@ export default function AdminLayout() {
   }, []);
 
   // Forgot Password state during login
-  const [forgotPasswordMode, setForgotPasswordMode] = useState(false);
+  const [forgotPasswordMode, setForgotPasswordMode] = useState(() => {
+    if (typeof window !== "undefined") {
+      const sp = new URLSearchParams(window.location.search);
+      return sp.get("forgot") === "true";
+    }
+    return false;
+  });
+
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      const sp = new URLSearchParams(window.location.search);
+      if (sp.get("forgot") === "true") {
+        setForgotPasswordMode(true);
+      }
+    }
+  }, []);
   const [forgotEmail, setForgotEmail] = useState("");
   const [forgotTurnstileToken, setForgotTurnstileToken] = useState("");
   const [forgotBusy, setForgotBusy] = useState(false);
@@ -1326,7 +1341,7 @@ export default function AdminLayout() {
             {/* Drawer */}
             <div className="relative flex w-full max-w-xs flex-1 flex-col bg-[#081C2C] text-white pt-5 pb-6 px-4 shadow-2xl">
               <div className="flex items-center justify-between border-b border-white/10 pb-4 mb-4">
-                <Logo to={routes.admin.dashboard()} suffix="Admin" />
+                <Logo to={routes.admin.dashboard()} suffix="Admin" inverted={true} />
                 <button
                   type="button"
                   onClick={() => setMobileMenuOpen(false)}

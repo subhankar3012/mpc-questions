@@ -1,10 +1,18 @@
 import { cn } from "@/utils/cn";
-import logoFull from "@/assets/brand/mpc-logo-full.webp";
-import logoWordmark from "@/assets/brand/mpc-logo-wordmark.webp";
-import logoHorizontal from "@/assets/brand/mpc-logo-horizontal.webp";
-import logoSymbol from "@/assets/brand/mpc-logo-symbol.webp";
+import logoHorizontalSvg from "@/assets/brand/mpc-logo-horizontal.svg";
+import logoSymbolSvg from "@/assets/brand/mpc-logo-symbol.svg";
+import logoWhiteSvg from "@/assets/brand/mpc-logo-white.svg";
+import logoSymbolWhiteSvg from "@/assets/brand/mpc-logo-symbol-white.svg";
+import logoAppIconSvg from "@/assets/brand/mpc-app-icon.svg";
 
-export type BrandLogoVariant = "full" | "wordmark" | "horizontal" | "symbol";
+export type BrandLogoVariant =
+  | "full"
+  | "wordmark"
+  | "horizontal"
+  | "symbol"
+  | "white"
+  | "symbol-white"
+  | "app-icon";
 
 export interface BrandLogoProps {
   variant?: BrandLogoVariant;
@@ -16,17 +24,23 @@ export interface BrandLogoProps {
 }
 
 const LOGO_SOURCES: Record<BrandLogoVariant, string> = {
-  full: logoFull,
-  wordmark: logoWordmark,
-  horizontal: logoHorizontal,
-  symbol: logoSymbol,
+  full: logoHorizontalSvg,
+  wordmark: logoHorizontalSvg,
+  horizontal: logoHorizontalSvg,
+  symbol: logoSymbolSvg,
+  white: logoWhiteSvg,
+  "symbol-white": logoSymbolWhiteSvg,
+  "app-icon": logoAppIconSvg,
 };
 
 const DEFAULT_DIMENSIONS: Record<BrandLogoVariant, { width: number; height: number }> = {
-  horizontal: { width: 340, height: 90 },
+  horizontal: { width: 340, height: 82 },
+  full: { width: 340, height: 82 },
+  wordmark: { width: 340, height: 82 },
+  white: { width: 340, height: 82 },
   symbol: { width: 512, height: 512 },
-  full: { width: 400, height: 440 },
-  wordmark: { width: 400, height: 380 },
+  "symbol-white": { width: 512, height: 512 },
+  "app-icon": { width: 512, height: 512 },
 };
 
 export function BrandLogo({

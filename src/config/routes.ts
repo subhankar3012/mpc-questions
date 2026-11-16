@@ -15,6 +15,8 @@ export const ADMIN_PATH_SEGMENT = (
 ).replace(/^\/+|\/+$/g, "");
 
 export const ADMIN_BASE_PATH = `/${ADMIN_PATH_SEGMENT}`;
+export const ADMIN_RESET_PASSWORD_PATH = "/admin/reset-password";
+export const ADMIN_RESET_PASSWORD = ADMIN_RESET_PASSWORD_PATH;
 
 export const routes = {
   // Public Routes
@@ -108,10 +110,13 @@ export const routes = {
     reports: () => `${ADMIN_BASE_PATH}/reports`,
     security: () => `${ADMIN_BASE_PATH}/security`,
     settings: () => `${ADMIN_BASE_PATH}/settings`,
-    resetPassword: () => `${ADMIN_BASE_PATH}/reset-password`,
+    resetPassword: () => ADMIN_RESET_PASSWORD_PATH,
   },
   resetPassword: () => "/reset-password",
+  adminResetPassword: () => ADMIN_RESET_PASSWORD_PATH,
 } as const;
+
+export const ROUTES = routes;
 
 /**
  * Derives the canonical clean production URL for any path.

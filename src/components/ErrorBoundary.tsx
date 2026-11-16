@@ -10,6 +10,7 @@ interface Props {
 interface State {
   hasError: boolean;
   normalizedError: NormalizedError | null;
+  rawError?: Error;
 }
 
 /**
@@ -28,6 +29,7 @@ export class ErrorBoundary extends Component<Props, State> {
     return {
       hasError: true,
       normalizedError: normalized,
+      rawError: error,
     };
   }
 
