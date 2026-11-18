@@ -1,7 +1,18 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { Check, ChevronDown, Search, X } from "lucide-react";
-import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type KeyboardEvent,
+} from "react";
 import { cn } from "@/utils/cn";
+
+// Safe SSR / SSG layout effect hook
+const useIsomorphicLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
 export interface DropdownOption {
   value: string;
@@ -39,6 +50,9 @@ export function SelectDropdown({
   const [isOpen, setIsOpen] = useState(false);
   const [search, setSearch] = useState("");
   const [highlightedIndex, setHighlightedIndex] = useState(-1);
+  const [placement, setPlacement] = useState<"bottom" | "top">("bottom");
+  const [maxListHeight, setMaxListHeight] = useState<number>(240);
+
   const containerRef = useRef<HTMLDivElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const listboxRef = useRef<HTMLUListElement>(null);
@@ -55,6 +69,98 @@ export function SelectDropdown({
           (o.badge && o.badge.toLowerCase().includes(search.toLowerCase())),
       )
     : options;
+
+  // Measure available space to decide auto-flip (top vs bottom) and clamp height within container bounds
+  const updatePlacement = useCallback(() => {
+    if (!containerRef.current) return;
+    const rect = containerRef.current.getBoundingClientRect();
+    const viewportHeight = window.innerHeight || document.documentElement.clientHeight;
+
+    // Detect closest bounding container (main, card, form, or scrollable container)
+    let parentBoundaryBottom = viewportHeight;
+    let parentBoundaryTop = 0;
+    let parentEl = containerRef.current.parentElement;
+
+    while (parentEl && parentEl !== document.body && parentEl !== document.documentElement) {
+      const style = window.getComputedStyle(parentEl);
+      const isScrollable =
+        style.overflowY === "auto" || style.overflowY === "scroll" || style.overflowY === "hidden";
+      const isCardOrMain =
+        parentEl.tagName.toLowerCase() === "main" ||
+        parentEl.getAttribute("role") === "main" ||
+        parentEl.classList.contains("shadow-paper") ||
+        parentEl.classList.contains("rounded-2xl") ||
+        parentEl.classList.contains("rounded-3xl");
+
+      if (isScrollable || isCardOrMain) {
+        const pRect = parentEl.getBoundingClientRect();
+        if (pRect.bottom < parentBoundaryBottom && pRect.bottom > rect.bottom) {
+          parentBoundaryBottom = pRect.bottom;
+        }
+        if (pRect.top > parentBoundaryTop && pRect.top < rect.top) {
+          parentBoundaryTop = pRect.top;
+        }
+      }
+      parentEl = parentEl.parentElement;
+    }
+
+    // Space below trigger inside viewport & container
+    const spaceBelowViewport = viewportHeight - rect.bottom - 12;
+    const spaceBelowContainer = parentBoundaryBottom - rect.bottom - 10;
+    const effectiveSpaceBelow = Math.min(spaceBelowViewport, spaceBelowContainer);
+
+    // Space above trigger inside viewport & container
+    const spaceAboveViewport = rect.top - 12;
+    const spaceAboveContainer = rect.top - parentBoundaryTop - 10;
+    const effectiveSpaceAbove = Math.min(spaceAboveViewport, spaceAboveContainer);
+
+    // Standard dropdown menu height with search bar (~240px-260px)
+    const idealMenuHeight = 240;
+
+    // Auto-flip upward if space below is tighter than ideal AND space above offers more room
+    const shouldFlipUp =
+      effectiveSpaceBelow < idealMenuHeight &&
+      (effectiveSpaceAbove > effectiveSpaceBelow || spaceAboveViewport > idealMenuHeight);
+
+    if (shouldFlipUp) {
+      setPlacement("top");
+      const availableListHeight = Math.max(120, Math.min(240, spaceAboveViewport - 68));
+      setMaxListHeight(availableListHeight);
+    } else {
+      setPlacement("bottom");
+      const availableListHeight = Math.max(120, Math.min(240, effectiveSpaceBelow - 68));
+      setMaxListHeight(availableListHeight);
+    }
+  }, []);
+
+  const toggleOpen = () => {
+    if (disabled) return;
+    if (!isOpen) {
+      updatePlacement();
+    }
+    setIsOpen((prev) => !prev);
+  };
+
+  // Immediate synchronous calculation before paint
+  useIsomorphicLayoutEffect(() => {
+    if (isOpen) {
+      updatePlacement();
+    }
+  }, [isOpen, updatePlacement]);
+
+  // Recalculate on window resize or scroll
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleReposition = () => {
+      updatePlacement();
+    };
+    window.addEventListener("resize", handleReposition, { passive: true });
+    window.addEventListener("scroll", handleReposition, { passive: true, capture: true });
+    return () => {
+      window.removeEventListener("resize", handleReposition);
+      window.removeEventListener("scroll", handleReposition, true);
+    };
+  }, [isOpen, updatePlacement]);
 
   // Handle outside click to close
   useEffect(() => {
@@ -85,6 +191,16 @@ export function SelectDropdown({
     }
   }, [isOpen, searchable, options, value]);
 
+  // Keep highlighted item visible during keyboard navigation
+  useEffect(() => {
+    if (isOpen && highlightedIndex >= 0 && listboxRef.current) {
+      const activeEl = listboxRef.current.children[highlightedIndex] as HTMLElement;
+      if (activeEl && typeof activeEl.scrollIntoView === "function") {
+        activeEl.scrollIntoView({ block: "nearest" });
+      }
+    }
+  }, [highlightedIndex, isOpen]);
+
   // Keyboard navigation
   const handleKeyDown = (e: KeyboardEvent<HTMLButtonElement>) => {
     if (disabled) return;
@@ -92,6 +208,7 @@ export function SelectDropdown({
     if (e.key === "Enter" || e.key === " " || e.key === "ArrowDown") {
       e.preventDefault();
       if (!isOpen) {
+        updatePlacement();
         setIsOpen(true);
       } else if (e.key === "ArrowDown") {
         setHighlightedIndex((prev) => (prev < filteredOptions.length - 1 ? prev + 1 : 0));
@@ -125,13 +242,16 @@ export function SelectDropdown({
   };
 
   return (
-    <div ref={containerRef} className={cn("relative flex flex-col text-left", isOpen ? "z-40" : "z-10", className)}>
+    <div
+      ref={containerRef}
+      className={cn("relative flex flex-col text-left", isOpen ? "z-50" : "z-10", className)}
+    >
       {/* Trigger Button formatted with modern academic aesthetic */}
       <button
         type="button"
         id={dropdownId}
         disabled={disabled}
-        onClick={() => !disabled && setIsOpen((prev) => !prev)}
+        onClick={toggleOpen}
         onKeyDown={handleKeyDown}
         aria-haspopup="listbox"
         aria-expanded={isOpen}
@@ -205,15 +325,20 @@ export function SelectDropdown({
         </div>
       </button>
 
-      {/* Dropdown Menu Popover */}
+      {/* Dropdown Menu Popover with Smart Auto-Flip & Dynamic Clamping */}
       <AnimatePresence>
         {isOpen && (
           <motion.div
-            initial={{ opacity: 0, y: -4, scale: 0.98 }}
+            initial={{ opacity: 0, y: placement === "top" ? 6 : -6, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -4, scale: 0.98 }}
+            exit={{ opacity: 0, y: placement === "top" ? 6 : -6, scale: 0.98 }}
             transition={{ duration: 0.16, ease: "easeOut" }}
-            className="absolute left-0 top-[calc(100%+5px)] z-50 w-full min-w-[220px] rounded-xl border border-[#D9DEE5] bg-white p-1.5 shadow-2xl"
+            className={cn(
+              "absolute left-0 z-50 w-full min-w-[220px] rounded-xl border border-[#D9DEE5] bg-white p-1.5 shadow-2xl",
+              placement === "top"
+                ? "bottom-[calc(100%+6px)] origin-bottom"
+                : "top-[calc(100%+6px)] origin-top",
+            )}
             onKeyDown={handleListboxKeyDown}
           >
             {/* Search filter if enabled */}
@@ -239,7 +364,8 @@ export function SelectDropdown({
               ref={listboxRef}
               role="listbox"
               aria-labelledby={`${dropdownId}-label`}
-              className="max-h-[min(240px,42vh)] overflow-y-auto py-0.5 space-y-0.5 scrollbar-thin"
+              style={{ maxHeight: `${maxListHeight}px` }}
+              className="overflow-y-auto py-0.5 space-y-0.5 scrollbar-thin"
             >
               {filteredOptions.length === 0 ? (
                 <li className="px-3 py-2 text-center text-xs text-ink-muted">

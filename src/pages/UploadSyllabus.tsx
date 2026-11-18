@@ -47,10 +47,8 @@ import { useQuery } from "@/hooks/useQuery";
 import { useSiteSettings } from "@/hooks/useSiteSettings";
 import { normalizeError, type NormalizedError } from "@/lib/errorHandler";
 import {
-  getAcademicCategoriesForDegree,
   getColleges,
   getCourses,
-  getDegreeTypes,
 } from "@/services/api";
 import { uploadSyllabus, SyllabusRecord } from "@/services/syllabusService";
 import { routes } from "@/config/routes";
@@ -62,8 +60,6 @@ type Errors = Partial<
   Record<
     | "file"
     | "college"
-    | "courseType"
-    | "subjectType"
     | "course"
     | "title"
     | "year"
@@ -97,12 +93,10 @@ export default function UploadSyllabus() {
   const [isDragOver, setIsDragOver] = useState(false);
   const [turnstileToken, setTurnstileToken] = useState("");
 
-  // Academic Classification States
+  // Academic Classification States (College + Course with Auto-Derived Degree & Stream)
   const [collegeId, setCollegeId] = useState<string>(
     params.get("college") ?? params.get("collegeId") ?? ""
   );
-  const [courseType, setCourseType] = useState<string>(params.get("courseType") ?? "");
-  const [subjectType, setSubjectType] = useState<string>(params.get("subjectType") ?? "");
   const [course, setCourse] = useState<string>(params.get("course") ?? "");
 
   // Syllabus Specific Metadata
@@ -155,32 +149,10 @@ export default function UploadSyllabus() {
     }
   }, [collegesQuery.data, collegeId, params]);
 
-  // Degree Types scoped to selected college
-  const degreeTypesQuery = useQuery(
-    () => (collegeId ? getDegreeTypes({ collegeId, isActive: true }) : Promise.resolve([])),
-    [collegeId]
-  );
-
-  // Streams scoped to college + degree type
-  const streamsQuery = useQuery(
-    () =>
-      collegeId && courseType
-        ? getAcademicCategoriesForDegree({ collegeId, courseTypeId: courseType })
-        : Promise.resolve([]),
-    [collegeId, courseType]
-  );
-
-  // Courses scoped to college + degree type + stream
+  // 2. Fetch all courses for selected college (each includes joined courseType & subjectType)
   const coursesQuery = useQuery(
-    () =>
-      collegeId
-        ? getCourses({
-            collegeId,
-            courseTypeId: courseType || undefined,
-            subjectTypeId: subjectType || undefined,
-          })
-        : Promise.resolve([]),
-    [collegeId, courseType, subjectType]
+    () => (collegeId ? getCourses({ collegeId, isActive: true }) : Promise.resolve([])),
+    [collegeId]
   );
 
   // Resolve initial course from URL params
@@ -194,27 +166,43 @@ export default function UploadSyllabus() {
           c.code?.toLowerCase() === cParam
       );
       if (match) {
-        setCourse(match.id);
+        setCourse(match.slug || match.id);
       }
     }
   }, [coursesQuery.data, course, params]);
 
+  // Derive selected course metadata (Degree Type, Stream, Max Semesters)
+  const selectedCourseObj = useMemo(() => {
+    if (!course || !coursesQuery.data) return null;
+    return (
+      coursesQuery.data.find(
+        (c) =>
+          c.slug?.toLowerCase() === course.toLowerCase() ||
+          c.id?.toLowerCase() === course.toLowerCase() ||
+          c.code?.toLowerCase() === course.toLowerCase()
+      ) || null
+    );
+  }, [course, coursesQuery.data]);
+
+  const selectedCollegeObj = useMemo(() => {
+    if (!collegeId || !collegesQuery.data) return null;
+    return (
+      collegesQuery.data.find(
+        (col) => col.id === collegeId || (col.slug && col.slug === collegeId)
+      ) || null
+    );
+  }, [collegesQuery.data, collegeId]);
+
   // Auto-generate title when course, college, or regulation year changes (format: MCA Syllabus 2025 MPC Autonomous College)
   useEffect(() => {
     if (userEditedTitle) return;
-    const selectedCourseObj = (coursesQuery.data ?? []).find(
-      (c) => c.id === course || c.slug === course
-    );
-    const selectedCollegeObj = (collegesQuery.data ?? []).find(
-      (col) => col.id === collegeId || col.slug === collegeId
-    );
     const activeYear = isCustomYear && customYear.trim() ? customYear.trim() : regulationYear;
     if (selectedCourseObj) {
       const courseName = selectedCourseObj.shortName || selectedCourseObj.name;
       const collegeName = selectedCollegeObj ? selectedCollegeObj.name : "MPC Autonomous College";
       setTitle(`${courseName} Syllabus ${activeYear} ${collegeName}`);
     }
-  }, [course, collegeId, regulationYear, customYear, isCustomYear, coursesQuery.data, collegesQuery.data, userEditedTitle]);
+  }, [selectedCourseObj, selectedCollegeObj, regulationYear, customYear, isCustomYear, userEditedTitle]);
 
   // Dropzone File Validation (ONLY PDF)
   const handleFileDrop = (files: FileList | null) => {
@@ -251,36 +239,13 @@ export default function UploadSyllabus() {
     setErrors((prev) => ({ ...prev, file: undefined }));
   };
 
-  // Cascading Selection Handlers
+  // Selection Handlers
   const handleCollegeChange = (newColId: string) => {
     setCollegeId(newColId);
-    setCourseType("");
-    setSubjectType("");
     setCourse("");
     setTitle("");
     setUserEditedTitle(false);
-    if (errors.college) setErrors((prev) => ({ ...prev, college: undefined }));
-    if (errors.courseType) setErrors((prev) => ({ ...prev, courseType: undefined }));
-    if (errors.subjectType) setErrors((prev) => ({ ...prev, subjectType: undefined }));
-    if (errors.course) setErrors((prev) => ({ ...prev, course: undefined }));
-  };
-
-  const handleCourseTypeChange = (newCourseType: string) => {
-    setCourseType(newCourseType);
-    setSubjectType("");
-    setCourse("");
-    setTitle("");
-    setUserEditedTitle(false);
-    if (errors.courseType) setErrors((prev) => ({ ...prev, courseType: undefined }));
-    if (errors.subjectType) setErrors((prev) => ({ ...prev, subjectType: undefined }));
-    if (errors.course) setErrors((prev) => ({ ...prev, course: undefined }));
-  };
-
-  const handleSubjectTypeChange = (newSubjectType: string) => {
-    setSubjectType(newSubjectType);
-    setCourse("");
-    if (errors.subjectType) setErrors((prev) => ({ ...prev, subjectType: undefined }));
-    if (errors.course) setErrors((prev) => ({ ...prev, course: undefined }));
+    setErrors({});
   };
 
   const handleCourseChange = (newCourse: string) => {
@@ -307,11 +272,6 @@ export default function UploadSyllabus() {
   const validateStep2 = () => {
     const e: Errors = {};
     if (!collegeId) e.college = "Please select a college.";
-    if (!courseType) e.courseType = "Please select a degree type.";
-    const availableStreams = streamsQuery.data ?? [];
-    if (availableStreams.length > 0 && !subjectType) {
-      e.subjectType = "Please select a stream / category.";
-    }
     if (!course) e.course = "Please select a course programme.";
     setErrors((prev) => ({ ...prev, ...e }));
     return Object.keys(e).length === 0;
@@ -355,8 +315,6 @@ export default function UploadSyllabus() {
       setErrors((prev) => ({
         ...prev,
         college: undefined,
-        courseType: undefined,
-        subjectType: undefined,
         course: undefined,
       }));
       setCurrentStep(3);
@@ -400,10 +358,11 @@ export default function UploadSyllabus() {
 
     try {
       const activeYear = isCustomYear && customYear.trim() ? customYear.trim() : regulationYear;
+      const courseIdToSubmit = selectedCourseObj?.id || course;
 
       const record = await uploadSyllabus({
         collegeId,
-        courseId: course,
+        courseId: courseIdToSubmit,
         regulationYear: activeYear,
         academicSession: academicSession.trim() || undefined,
         title: title.trim(),
@@ -425,23 +384,6 @@ export default function UploadSyllabus() {
     }
   };
 
-  // Lookup Objects for Review (Step 4)
-  const selectedCollegeObj = useMemo(() => {
-    return (collegesQuery.data ?? []).find((c) => c.id === collegeId);
-  }, [collegesQuery.data, collegeId]);
-
-  const selectedCourseTypeObj = useMemo(() => {
-    return (degreeTypesQuery.data ?? []).find((ct) => ct.id === courseType);
-  }, [degreeTypesQuery.data, courseType]);
-
-  const selectedSubjectTypeObj = useMemo(() => {
-    return (streamsQuery.data ?? []).find((st) => st.id === subjectType);
-  }, [streamsQuery.data, subjectType]);
-
-  const selectedCourseObj = useMemo(() => {
-    return (coursesQuery.data ?? []).find((c) => c.id === course || c.slug === course);
-  }, [coursesQuery.data, course]);
-
   // Dropdown options
   const collegeOptions: DropdownOption[] = useMemo(() => {
     return [
@@ -454,51 +396,21 @@ export default function UploadSyllabus() {
     ];
   }, [collegesQuery.data]);
 
-  const courseTypeOptions: DropdownOption[] = useMemo(() => {
-    if (!collegeId) return [{ value: "", label: "Select college first..." }];
-    const types = degreeTypesQuery.data ?? [];
-    if (types.length === 0 && !degreeTypesQuery.loading) {
-      return [{ value: "", label: "No degree types configured for this college" }];
-    }
-    return [
-      { value: "", label: "Select degree level..." },
-      ...types.map((ct) => ({
-        value: ct.id,
-        label: ct.name,
-        badge: ct.slug.toUpperCase(),
-      })),
-    ];
-  }, [collegeId, degreeTypesQuery.data, degreeTypesQuery.loading]);
-
-  const streamOptions: DropdownOption[] = useMemo(() => {
-    if (!collegeId) return [{ value: "", label: "Select college first..." }];
-    if (!courseType) return [{ value: "", label: "Select degree type first..." }];
-    const streams = streamsQuery.data ?? [];
-    if (streams.length === 0 && !streamsQuery.loading) {
-      return [{ value: "", label: "All streams / No stream division" }];
-    }
-    return [
-      { value: "", label: "Select a stream / category..." },
-      ...streams.map((st) => ({
-        value: st.id,
-        label: st.name,
-        badge: st.slug,
-      })),
-    ];
-  }, [collegeId, courseType, streamsQuery.data, streamsQuery.loading]);
-
   const courseOptions: DropdownOption[] = useMemo(() => {
     if (!collegeId) return [{ value: "", label: "Select college first..." }];
     const courses = coursesQuery.data ?? [];
     if (courses.length === 0 && !coursesQuery.loading) {
-      return [{ value: "", label: "No courses found for this selection" }];
+      return [{ value: "", label: "No courses found for this college" }];
     }
     return [
-      { value: "", label: "Select a course programme..." },
+      { value: "", label: "Search or select course programme..." },
       ...courses.map((c) => ({
-        value: c.id,
+        value: c.slug || c.id,
         label: c.code && c.code !== c.name ? `${c.code}: ${c.name}` : c.name,
-        badge: `${c.semesters || 6} Sem`,
+        sublabel: c.courseType?.name
+          ? `${c.courseType.name} · ${c.subjectType?.name || c.mode || ""}`
+          : undefined,
+        badge: `${c.semesters || c.durationSemesters || 6} Sem`,
       })),
     ];
   }, [collegeId, coursesQuery.data, coursesQuery.loading]);
@@ -565,8 +477,6 @@ export default function UploadSyllabus() {
                   setSelectedFile(null);
                   setTurnstileToken("");
                   setCollegeId("");
-                  setCourseType("");
-                  setSubjectType("");
                   setCourse("");
                   setTitle("");
                   setUserEditedTitle(false);
@@ -928,7 +838,7 @@ export default function UploadSyllabus() {
                 </motion.div>
               )}
 
-              {/* SEGMENT 2: ACADEMIC & COURSE DETAILS */}
+              {/* SEGMENT 2: ACADEMIC & COURSE CLASSIFICATION */}
               {currentStep === 2 && (
                 <motion.div
                   key="step-2"
@@ -939,123 +849,90 @@ export default function UploadSyllabus() {
                   className="space-y-4"
                 >
                   <div className="flex items-center justify-between border-b border-[#D9DEE5] pb-3 mb-2">
-                    <div>
-                      <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#2563EB]">
-                        SEGMENT 2 OF 4
-                      </span>
-                      <h2 className="text-base sm:text-lg font-extrabold text-[#081C2C] tracking-tight">
-                        Academic &amp; Course Classification
-                      </h2>
+                    <div className="flex items-center gap-2.5">
+                      <GraduationCap className="h-6 w-6 text-[#2563EB] shrink-0" />
+                      <div>
+                        <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#2563EB]">
+                          SEGMENT 2 OF 4
+                        </span>
+                        <h2 className="text-base sm:text-lg font-extrabold text-[#081C2C] tracking-tight">
+                          Academic &amp; Course Classification
+                        </h2>
+                      </div>
                     </div>
                     <span className="font-mono text-xs text-[#2563EB] font-bold bg-blue-50 border border-blue-200 px-2.5 py-1 rounded-lg">
-                      Curriculum Filter
+                      Auto-Linked Scheme
                     </span>
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-5 gap-y-3.5">
+                  <div className="space-y-4">
                     {/* 1. College */}
-                    <div className="flex flex-col">
-                      <div className="h-5 flex items-center justify-between mb-1.5">
-                        <label className="block text-xs font-mono font-bold uppercase tracking-wider text-[#081C2C]">
-                          1. College *
-                        </label>
-                        <div className="h-5 flex items-center justify-end shrink-0 pl-2">
-                          {errors.college ? (
-                            <span className="inline-flex items-center gap-1 font-mono text-[10px] font-bold text-red-600 bg-red-50 border border-red-200 px-1.5 py-0.5 rounded animate-fadeIn">
-                              <AlertCircle className="h-3 w-3" />
-                              <span className="truncate max-w-[140px]">{errors.college}</span>
-                            </span>
-                          ) : (
-                            <span className="font-mono text-[10px] text-[#98A2B3]">Required</span>
-                          )}
-                        </div>
-                      </div>
+                    <div>
+                      <label className="block text-xs font-mono font-bold uppercase tracking-wider text-[#081C2C] mb-1.5">
+                        College / Institution *
+                      </label>
                       <SelectDropdown
-                        label=""
+                        label="College"
+                        placeholder="Select college..."
                         value={collegeId}
                         options={collegeOptions}
                         onChange={handleCollegeChange}
-                        searchable
+                        searchable={true}
+                        icon={<Building2 className="h-4 w-4 text-[#667085]" />}
                       />
+                      {errors.college && (
+                        <span className="mt-1 text-xs font-semibold text-red-600 font-mono block">
+                          {errors.college}
+                        </span>
+                      )}
                     </div>
 
-                    {/* 2. Degree Type */}
-                    <div className="flex flex-col">
-                      <div className="h-5 flex items-center justify-between mb-1.5">
-                        <label className="block text-xs font-mono font-bold uppercase tracking-wider text-[#081C2C]">
-                          2. Degree Level *
-                        </label>
-                        <div className="h-5 flex items-center justify-end shrink-0 pl-2">
-                          {errors.courseType ? (
-                            <span className="inline-flex items-center gap-1 font-mono text-[10px] font-bold text-red-600 bg-red-50 border border-red-200 px-1.5 py-0.5 rounded animate-fadeIn">
-                              <AlertCircle className="h-3 w-3" />
-                              <span className="truncate max-w-[140px]">{errors.courseType}</span>
-                            </span>
-                          ) : (
-                            <span className="font-mono text-[10px] text-[#98A2B3]">Required</span>
-                          )}
-                        </div>
-                      </div>
+                    {/* 2. Course / Programme Searchable Dropdown */}
+                    <div>
+                      <label className="block text-xs font-mono font-bold uppercase tracking-wider text-[#081C2C] mb-1.5">
+                        Course / Programme *
+                      </label>
                       <SelectDropdown
-                        label=""
-                        value={courseType}
-                        options={courseTypeOptions}
-                        onChange={handleCourseTypeChange}
-                        disabled={!collegeId}
-                      />
-                    </div>
-
-                    {/* 3. Stream / Category */}
-                    <div className="flex flex-col">
-                      <div className="h-5 flex items-center justify-between mb-1.5">
-                        <label className="block text-xs font-mono font-bold uppercase tracking-wider text-[#081C2C]">
-                          3. Stream / Category *
-                        </label>
-                        <div className="h-5 flex items-center justify-end shrink-0 pl-2">
-                          {errors.subjectType ? (
-                            <span className="inline-flex items-center gap-1 font-mono text-[10px] font-bold text-red-600 bg-red-50 border border-red-200 px-1.5 py-0.5 rounded animate-fadeIn">
-                              <AlertCircle className="h-3 w-3" />
-                              <span className="truncate max-w-[140px]">{errors.subjectType}</span>
-                            </span>
-                          ) : (
-                            <span className="font-mono text-[10px] text-[#98A2B3]">Required</span>
-                          )}
-                        </div>
-                      </div>
-                      <SelectDropdown
-                        label=""
-                        value={subjectType}
-                        options={streamOptions}
-                        onChange={handleSubjectTypeChange}
-                        disabled={!collegeId || !courseType}
-                      />
-                    </div>
-
-                    {/* 4. Course / Programme */}
-                    <div className="flex flex-col">
-                      <div className="h-5 flex items-center justify-between mb-1.5">
-                        <label className="block text-xs font-mono font-bold uppercase tracking-wider text-[#081C2C]">
-                          4. Course Programme *
-                        </label>
-                        <div className="h-5 flex items-center justify-end shrink-0 pl-2">
-                          {errors.course ? (
-                            <span className="inline-flex items-center gap-1 font-mono text-[10px] font-bold text-red-600 bg-red-50 border border-red-200 px-1.5 py-0.5 rounded animate-fadeIn">
-                              <AlertCircle className="h-3 w-3" />
-                              <span className="truncate max-w-[140px]">{errors.course}</span>
-                            </span>
-                          ) : (
-                            <span className="font-mono text-[10px] text-[#98A2B3]">Required</span>
-                          )}
-                        </div>
-                      </div>
-                      <SelectDropdown
-                        label=""
+                        label="Course / Programme"
+                        placeholder={
+                          collegeId
+                            ? "Search or select course (e.g. MCA, BCA, Physics, Zoology)..."
+                            : "Select college first..."
+                        }
                         value={course}
                         options={courseOptions}
                         onChange={handleCourseChange}
-                        searchable
+                        searchable={true}
+                        clearable={true}
                         disabled={!collegeId}
+                        icon={<GraduationCap className="h-4 w-4 text-[#667085]" />}
                       />
+                      {errors.course && (
+                        <span className="mt-1 text-xs font-semibold text-red-600 font-mono block">
+                          {errors.course}
+                        </span>
+                      )}
+
+                      {/* Auto-associated Degree Type, Stream, & Duration Badges */}
+                      {selectedCourseObj && (
+                        <div className="mt-2.5 flex flex-wrap items-center gap-2 font-mono text-xs">
+                          {selectedCourseObj.courseType?.name && (
+                            <span className="inline-flex items-center gap-1 rounded-md bg-blue-50 border border-blue-200 px-2.5 py-1 text-blue-700 font-bold">
+                              <GraduationCap className="h-3.5 w-3.5 text-blue-600" />
+                              <span>Degree: {selectedCourseObj.courseType.name}</span>
+                            </span>
+                          )}
+                          {selectedCourseObj.subjectType?.name && (
+                            <span className="inline-flex items-center gap-1 rounded-md bg-emerald-50 border border-emerald-200 px-2.5 py-1 text-emerald-700 font-bold">
+                              <Layers className="h-3.5 w-3.5 text-emerald-600" />
+                              <span>Stream: {selectedCourseObj.subjectType.name}</span>
+                            </span>
+                          )}
+                          <span className="inline-flex items-center gap-1 rounded-md bg-slate-100 border border-slate-200 px-2.5 py-1 text-slate-700 font-bold">
+                            <span>{selectedCourseObj.durationSemesters || selectedCourseObj.semesters || 6} Semesters</span>
+                          </span>
+                        </div>
+                      )}
                     </div>
                   </div>
                 </motion.div>
@@ -1243,7 +1120,7 @@ export default function UploadSyllabus() {
                       <div className="rounded-xl border border-[#D9DEE5] bg-white p-2.5">
                         <span className="text-[#667085] block text-[10px] font-bold uppercase">COLLEGE</span>
                         <span className="font-bold text-[#081C2C] truncate block mt-0.5">
-                          {selectedCollegeObj?.name || "College"}
+                          {selectedCollegeObj?.shortName || selectedCollegeObj?.name || "College"}
                         </span>
                       </div>
 
@@ -1251,6 +1128,22 @@ export default function UploadSyllabus() {
                         <span className="text-[#667085] block text-[10px] font-bold uppercase">PROGRAMME</span>
                         <span className="font-bold text-[#081C2C] truncate block mt-0.5">
                           {selectedCourseObj?.name || course}
+                        </span>
+                      </div>
+
+                      {/* Degree Type (Auto) */}
+                      <div className="rounded-xl border border-[#D9DEE5] bg-white p-2.5">
+                        <span className="text-[#667085] block text-[10px] font-bold uppercase">DEGREE TYPE</span>
+                        <span className="font-bold text-blue-700 truncate block mt-0.5">
+                          {selectedCourseObj?.courseType?.name || "Degree Programme"}
+                        </span>
+                      </div>
+
+                      {/* Stream (Auto) */}
+                      <div className="rounded-xl border border-[#D9DEE5] bg-white p-2.5">
+                        <span className="text-[#667085] block text-[10px] font-bold uppercase">STREAM / CATEGORY</span>
+                        <span className="font-bold text-emerald-700 truncate block mt-0.5">
+                          {selectedCourseObj?.subjectType?.name || selectedCourseObj?.mode || "Standard"}
                         </span>
                       </div>
 
