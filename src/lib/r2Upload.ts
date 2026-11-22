@@ -28,13 +28,15 @@ export interface R2UploadResult {
  * @param blob  The Blob/File to upload
  * @param customKey Optional custom R2 storage key
  * @param turnstileToken Optional Turnstile verification token
+ * @param signal Optional AbortSignal to cancel in-flight upload
  */
 export async function uploadPageToR2(
   paperId: string,
   pageNumber: number,
   blob: Blob,
   customKey?: string,
-  turnstileToken?: string
+  turnstileToken?: string,
+  signal?: AbortSignal
 ): Promise<R2UploadResult> {
   const inferredContentType =
     (blob as any)?.type ||
@@ -59,20 +61,35 @@ export async function uploadPageToR2(
     headers["X-Turnstile-Token"] = turnstileToken;
   }
 
-  const res = await fetch(`${WORKER_URL}/upload`, {
-    method: "POST",
-    headers,
-    body: blob,
-  });
+  // 60-second default timeout for large file uploads if no signal provided
+  const timeoutSignal = AbortSignal.timeout ? AbortSignal.timeout(60000) : undefined;
+  const effectiveSignal = signal || timeoutSignal;
 
-  if (!res.ok) {
-    const errBody = await res.json().catch(() => ({ error: res.statusText }));
-    throw new Error(
-      (errBody as any)?.error || `Cloudflare R2 upload failed (HTTP ${res.status})`
-    );
+  try {
+    const res = await fetch(`${WORKER_URL}/upload`, {
+      method: "POST",
+      headers,
+      body: blob,
+      signal: effectiveSignal,
+    });
+
+    if (!res.ok) {
+      const errBody = await res.json().catch(() => ({ error: res.statusText }));
+      throw new Error(
+        (errBody as any)?.error || `Cloudflare R2 upload failed (HTTP ${res.status})`
+      );
+    }
+
+    return (await res.json()) as R2UploadResult;
+  } catch (err: any) {
+    if (err?.name === "AbortError" || signal?.aborted) {
+      throw new Error("Upload was cancelled.");
+    }
+    if (err?.name === "TimeoutError") {
+      throw new Error("Upload timed out after 60 seconds. Please check your network connection and try again.");
+    }
+    throw err;
   }
-
-  return res.json() as Promise<R2UploadResult>;
 }
 
 /**

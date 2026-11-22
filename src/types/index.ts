@@ -308,6 +308,7 @@ export type UploadPayload = {
   newPaperName?: string;
   newPaperShortTag?: string;
   subjectId?: string;
+  signal?: AbortSignal;
 };
 
 export type ContactPayload = {

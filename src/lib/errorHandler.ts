@@ -304,7 +304,37 @@ export function normalizeError(raw: unknown, context: ErrorContext = "general"):
   });
 
   // Map category & context to simple, human-safe user messages (ZERO em dashes!)
-  return buildSafeUserMessage(category, context, referenceId, statusCode);
+  return buildSafeUserMessage(category, context, referenceId, statusCode, rawMsg);
+}
+
+/**
+ * Helper to check if a technical raw error message is safe to present to humans
+ */
+function isUserFriendlyMessage(msg: string): boolean {
+  if (!msg || msg.length > 250) return false;
+  const lower = msg.toLowerCase();
+  // Filter out internal database / server tokens
+  if (
+    lower.includes("pgrst") ||
+    lower.includes("column") ||
+    lower.includes("relation") ||
+    lower.includes("table") ||
+    lower.includes("uuid") ||
+    lower.includes("violates") ||
+    lower.includes("not-null") ||
+    lower.includes("syntax error") ||
+    lower.includes("jwt") ||
+    lower.includes("bearer") ||
+    lower.includes("select ") ||
+    lower.includes("insert ") ||
+    lower.includes("update ") ||
+    lower.includes("delete ") ||
+    lower.includes("apikey") ||
+    lower.includes("stack")
+  ) {
+    return false;
+  }
+  return true;
 }
 
 /**
@@ -314,14 +344,63 @@ function buildSafeUserMessage(
   category: ErrorCategory,
   context: ErrorContext,
   referenceId: string,
-  statusCode?: number
+  statusCode?: number,
+  rawMsg: string = ""
 ): NormalizedError {
-  // 1. Network Disconnection
+  const lowerRaw = rawMsg.toLowerCase();
+
+  // Special human-friendly handling for user cancellation
+  if (lowerRaw.includes("cancelled") || lowerRaw.includes("canceled") || lowerRaw.includes("abort")) {
+    return {
+      category: "VALIDATION_ERROR",
+      title: "Upload Cancelled",
+      message: "The upload process was cancelled. You can review your details and submit whenever you are ready.",
+      referenceId,
+      canRetry: true,
+      actionLabel: "Submit Again",
+    };
+  }
+
+  // Special human-friendly handling for Turnstile security checks
+  if (
+    lowerRaw.includes("turnstile") ||
+    lowerRaw.includes("security check") ||
+    lowerRaw.includes("human verification") ||
+    lowerRaw.includes("timeout-or-duplicate")
+  ) {
+    return {
+      category: "VALIDATION_ERROR",
+      title: "Security Check Expired or Incomplete",
+      message: "Human security verification challenge timed out (5-minute security limit) or was not completed. Please re-check the security box on Step 4 and try submitting again.",
+      referenceId,
+      canRetry: true,
+      actionLabel: "Verify & Retry",
+    };
+  }
+
+  // Special human-friendly handling for duplicates
+  if (lowerRaw.includes("duplicate") || lowerRaw.includes("already archived")) {
+    return {
+      category: "VALIDATION_ERROR",
+      title: "Duplicate Record Found",
+      message: isUserFriendlyMessage(rawMsg)
+        ? rawMsg
+        : "A question paper or syllabus with the same subject, year, and examination type already exists in the repository.",
+      referenceId,
+      canRetry: false,
+      actionLabel: "Review Details",
+    };
+  }
+
+  // 1. Network Disconnection / Timeout
   if (category === "NETWORK_ERROR") {
+    const isTimeout = lowerRaw.includes("timeout") || lowerRaw.includes("timed out");
     return {
       category,
-      title: "You're offline",
-      message: "Check your internet connection and try again.",
+      title: isTimeout ? "Upload Timed Out" : "You're offline",
+      message: isTimeout
+        ? "The upload request took longer than 30 seconds due to a slow network connection. Please check your internet connection and try again."
+        : "Check your internet connection and try again.",
       referenceId,
       canRetry: true,
       actionLabel: "Try Again",
@@ -334,13 +413,15 @@ function buildSafeUserMessage(
     const isUpload = context === "upload" || context === "syllabus_upload";
     return {
       category,
-      title: isUpload ? "Upload limit reached" : "You're moving a little too fast",
+      title: isUpload ? "Upload frequency limit reached" : "You're moving a little too fast",
       message: isUpload
-        ? "Upload rate limit reached. Please try again after 10 minutes."
-        : "Please try again after 10 minutes.",
+        ? (isUserFriendlyMessage(rawMsg) && rawMsg.includes("Please wait")
+            ? rawMsg
+            : "Upload limit reached: You've submitted multiple files recently. Please wait a few minutes before trying again.")
+        : "Please try again after a few minutes.",
       referenceId,
-      canRetry: false,
-      actionLabel: undefined,
+      canRetry: true,
+      actionLabel: "Retry in 2 Min",
       statusCode: 429,
     };
   }
@@ -496,10 +577,13 @@ function buildSafeUserMessage(
   }
 
   if (context === "syllabus_upload") {
+    const userReason = isUserFriendlyMessage(rawMsg)
+      ? rawMsg
+      : "We couldn't finish uploading your syllabus document. Please verify the academic details and try again.";
     return {
       category: "UPLOAD_FAILED",
       title: "Syllabus upload couldn't be completed",
-      message: "We couldn't finish uploading your syllabus. The syllabus document hasn't been published.",
+      message: userReason,
       referenceId,
       canRetry: true,
       actionLabel: "Try Again",
@@ -508,10 +592,13 @@ function buildSafeUserMessage(
   }
 
   if (context === "upload" || category === "UPLOAD_FAILED") {
+    const userReason = isUserFriendlyMessage(rawMsg)
+      ? rawMsg
+      : "We couldn't finish uploading your question paper. Please verify the paper details and try again.";
     return {
       category: "UPLOAD_FAILED",
       title: "Upload couldn't be completed",
-      message: "We couldn't finish uploading your question paper. Your paper hasn't been published.",
+      message: userReason,
       referenceId,
       canRetry: true,
       actionLabel: "Try Again",

@@ -51,6 +51,7 @@ export interface SyllabusUploadPayload {
   uploadedByName?: string;
   uploadedByEmail?: string;
   turnstileToken?: string;
+  signal?: AbortSignal;
 }
 
 /**
@@ -203,7 +204,8 @@ export async function uploadSyllabus(payload: SyllabusUploadPayload): Promise<Sy
     1,
     file,
     customKey,
-    payload.turnstileToken
+    payload.turnstileToken,
+    payload.signal
   );
 
   const fileUrl = uploadResult.publicUrl;

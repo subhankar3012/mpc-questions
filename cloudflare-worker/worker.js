@@ -254,20 +254,20 @@ export default {
         const { token, action = "general" } = body;
 
         // Rate limit Turnstile verifications based on action:
-        // upload: 5/10m, donation: 5/10m, report: 5/10m, search: 30/1m, general: 120/1m
-        let limit = 120;
+        // upload: 35/10m (supports batch paper uploads), donation: 10/10m, report: 10/10m, search: 60/1m, general: 150/1m
+        let limit = 150;
         let windowSec = 60;
         if (action === "upload") {
-          limit = 5;
+          limit = 35;
           windowSec = 600;
         } else if (action === "donation") {
-          limit = 5;
+          limit = 10;
           windowSec = 600;
         } else if (action === "report") {
-          limit = 5;
+          limit = 10;
           windowSec = 600;
         } else if (action === "search") {
-          limit = 30;
+          limit = 60;
           windowSec = 60;
         }
 
@@ -277,7 +277,7 @@ export default {
             cors,
             429,
             "RATE_LIMITED",
-            `Rate limit exceeded. Please wait ${Math.ceil(rl.resetIn / 60)} minutes before trying again.`
+            `Upload rate limit reached: You've submitted multiple requests recently. Please wait ${Math.ceil(rl.resetIn / 60)} minutes before trying again.`
           );
         }
 
@@ -357,14 +357,14 @@ export default {
     // 6. Handle Upload: POST /upload
     if (url.pathname === "/upload" && request.method === "POST") {
       try {
-        // Enforce upload rate limit: 12 upload requests per 10 minutes per IP
-        const rl = await checkRateLimit(env, clientIp, "upload_files", 60, 600);
+        // Enforce upload rate limit: 120 page upload requests per 10 minutes per IP (supports multiple papers with multiple pages)
+        const rl = await checkRateLimit(env, clientIp, "upload_files", 120, 600);
         if (!rl.allowed) {
           return jsonError(
             cors,
             429,
             "RATE_LIMITED",
-            `Upload rate limit exceeded. Please wait ${Math.ceil(rl.resetIn / 60)} minutes before uploading more pages.`
+            `File upload rate limit reached. Please wait ${Math.ceil(rl.resetIn / 60)} minutes before uploading additional pages.`
           );
         }
 

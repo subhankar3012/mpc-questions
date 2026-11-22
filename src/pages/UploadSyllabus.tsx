@@ -130,6 +130,21 @@ export default function UploadSyllabus() {
     setNormalizedError(null);
   }, []);
 
+  const abortControllerRef = useRef<AbortController | null>(null);
+
+  const handleCancelUpload = useCallback(() => {
+    if (abortControllerRef.current) {
+      abortControllerRef.current.abort();
+      abortControllerRef.current = null;
+    }
+    setStatus("idle");
+    setSubmitProgressText("");
+    setTurnstileToken("");
+    setNormalizedError(
+      normalizeError(new Error("Syllabus upload cancelled by user."), "syllabus_upload")
+    );
+  }, []);
+
   // Fetch active colleges
   const collegesQuery = useQuery(getColleges);
 
@@ -254,16 +269,13 @@ export default function UploadSyllabus() {
   };
 
   // Step 1 readiness
-  const isStep1Verified = Boolean(turnstileToken);
-  const canContinueStep1 = Boolean(selectedFile) && isStep1Verified;
+  const canContinueStep1 = Boolean(selectedFile);
 
   // Step Validations
   const validateStep1 = () => {
     const e: Errors = {};
     if (!selectedFile) {
       e.file = "Please upload an official syllabus document in PDF format.";
-    } else if (!isStep1Verified) {
-      e.file = "Please complete the security check below before continuing.";
     }
     setErrors((prev) => ({ ...prev, ...e }));
     return Object.keys(e).length === 0;
@@ -353,8 +365,22 @@ export default function UploadSyllabus() {
 
     if (!selectedFile) return;
 
+    if (!turnstileToken) {
+      setNormalizedError(
+        normalizeError(
+          new Error("Please complete the human security check before publishing."),
+          "syllabus_upload"
+        )
+      );
+      setStatus("error");
+      return;
+    }
+
     setStatus("submitting");
     setSubmitProgressText("Uploading official syllabus PDF to Cloudflare R2...");
+
+    abortControllerRef.current = new AbortController();
+    const signal = abortControllerRef.current.signal;
 
     try {
       const activeYear = isCustomYear && customYear.trim() ? customYear.trim() : regulationYear;
@@ -370,17 +396,22 @@ export default function UploadSyllabus() {
         description: description.trim() || undefined,
         uploadedByName: uploadedByName.trim(),
         turnstileToken,
+        signal,
       });
 
       setCreatedSyllabus(record);
       setStatus("success");
       window.scrollTo({ top: 0, behavior: "smooth" });
     } catch (err: any) {
+      if (signal?.aborted) return;
       console.error("[UploadSyllabus] Submission failed:", err);
       const normalized = normalizeError(err, "syllabus_upload");
       setTurnstileToken("");
       setNormalizedError(normalized);
       setStatus("error");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } finally {
+      abortControllerRef.current = null;
     }
   };
 
@@ -820,20 +851,15 @@ export default function UploadSyllabus() {
                     )}
                   </div>
 
-                  {/* Reserved Fixed-Height Turnstile Slot (Exact 72px) */}
-                  <div className="h-[72px] w-full rounded-2xl border border-[#D9DEE5] bg-[#F7F7F4]/60 flex items-center justify-center p-2 overflow-hidden">
-                    {isStep1Verified ? (
-                      <div className="flex items-center justify-center gap-2 text-xs font-semibold text-emerald-800">
-                        <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
-                        <span>Security Check Verified (Cloudflare Turnstile)</span>
-                      </div>
-                    ) : (
-                      <TurnstileWidget
-                        action="upload_syllabus"
-                        onSuccess={handleTurnstileSuccess}
-                        onExpire={handleTurnstileExpire}
-                      />
-                    )}
+                  {/* Quick Guide */}
+                  <div className="rounded-2xl border border-[#D9DEE5] bg-[#F7F7F4]/60 p-3.5 text-xs">
+                    <div className="font-mono text-[11px] font-bold text-[#081C2C] uppercase tracking-wider flex items-center gap-2 mb-1.5">
+                      <ShieldCheck className="h-4 w-4 text-[#2563EB]" />
+                      <span>Official Curriculum Guidelines</span>
+                    </div>
+                    <p className="text-[11px] text-[#667085] leading-relaxed">
+                      Please upload the complete, unaltered institutional syllabus document in PDF format.
+                    </p>
                   </div>
                 </motion.div>
               )}
@@ -1212,6 +1238,26 @@ export default function UploadSyllabus() {
                         </button>
                       </div>
                     )}
+                    {/* Step 4 Security Verification Box (Fresh Token Guaranteed) */}
+                    <div className="rounded-2xl border border-[#D9DEE5] bg-[#F7F7F4] p-4 flex flex-col sm:flex-row items-center justify-between gap-3 shadow-2xs">
+                      <div>
+                        <div className="flex items-center gap-2 font-mono text-[11px] font-bold text-[#081C2C] uppercase tracking-wider mb-1">
+                          <CheckCircle2 className="h-5 w-5 text-[#2563EB]" />
+                          <span>Human Security Verification</span>
+                        </div>
+                        <p className="text-[11px] text-[#667085] leading-relaxed">
+                          Complete human security verification before publishing official syllabus document.
+                        </p>
+                      </div>
+
+                      <div className="flex justify-center shrink-0">
+                        <TurnstileWidget
+                          action="upload_syllabus"
+                          onSuccess={handleTurnstileSuccess}
+                          onExpire={handleTurnstileExpire}
+                        />
+                      </div>
+                    </div>
                   </div>
 
                   {/* Submission Error Banner */}
@@ -1273,11 +1319,6 @@ export default function UploadSyllabus() {
                       <span>Select PDF Document</span>
                       <ArrowRight className="h-4 w-4" />
                     </>
-                  ) : !isStep1Verified ? (
-                    <>
-                      <ShieldCheck className="h-4 w-4 text-amber-300" />
-                      <span>Security Check</span>
-                    </>
                   ) : (
                     <>
                       <span>Continue to Academic</span>
@@ -1311,30 +1352,44 @@ export default function UploadSyllabus() {
                 </button>
               )}
 
-              {/* Step 4 Primary CTA */}
+              {/* Step 4 Primary CTA & Cancel Button */}
               {currentStep === 4 && (
-                <button
-                  type="button"
-                  onClick={() => handleSubmit()}
-                  disabled={
-                    status === "submitting" ||
-                    !turnstileToken ||
-                    settings.maintenanceMode
-                  }
-                  className="h-11 min-w-[200px] sm:min-w-[250px] rounded-xl bg-[#081C2C] hover:bg-[#2563EB] px-5 font-mono text-xs font-bold uppercase tracking-wider text-white shadow-paper transition-all cursor-pointer flex items-center justify-center gap-2 tabular-nums disabled:opacity-50 disabled:cursor-not-allowed"
-                >
-                  {status === "submitting" ? (
-                    <>
-                      <Loader2 className="h-4 w-4 animate-spin text-white" />
-                      <span>{submitProgressText || "SUBMITTING..."}</span>
-                    </>
-                  ) : (
-                    <>
-                      <FileUp className="h-4 w-4" />
-                      <span>PUBLISH SYLLABUS</span>
-                    </>
+                <div className="flex items-center gap-2 sm:gap-3">
+                  {status === "submitting" && (
+                    <button
+                      type="button"
+                      onClick={handleCancelUpload}
+                      className="h-11 px-4 rounded-xl border border-rose-300 bg-rose-50 hover:bg-rose-100 text-rose-700 font-mono text-xs font-bold uppercase tracking-wider transition-all flex items-center gap-1.5 cursor-pointer shadow-2xs"
+                      title="Cancel syllabus upload"
+                    >
+                      <X className="h-4 w-4" />
+                      <span>Cancel</span>
+                    </button>
                   )}
-                </button>
+
+                  <button
+                    type="button"
+                    onClick={() => handleSubmit()}
+                    disabled={
+                      status === "submitting" ||
+                      !turnstileToken ||
+                      settings.maintenanceMode
+                    }
+                    className="h-11 min-w-[200px] sm:min-w-[250px] rounded-xl bg-[#081C2C] hover:bg-[#2563EB] px-5 font-mono text-xs font-bold uppercase tracking-wider text-white shadow-paper transition-all cursor-pointer flex items-center justify-center gap-2 tabular-nums disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    {status === "submitting" ? (
+                      <>
+                        <Loader2 className="h-4 w-4 animate-spin text-white" />
+                        <span>{submitProgressText || "SUBMITTING..."}</span>
+                      </>
+                    ) : (
+                      <>
+                        <FileUp className="h-4 w-4" />
+                        <span>PUBLISH SYLLABUS</span>
+                      </>
+                    )}
+                  </button>
+                </div>
               )}
             </div>
           </footer>
@@ -1374,11 +1429,6 @@ export default function UploadSyllabus() {
                   <span>Select PDF</span>
                   <ArrowRight className="h-4 w-4" />
                 </>
-              ) : !isStep1Verified ? (
-                <>
-                  <ShieldCheck className="h-4 w-4 text-amber-300" />
-                  <span>Security Check</span>
-                </>
               ) : (
                 <>
                   <span>Continue</span>
@@ -1411,21 +1461,35 @@ export default function UploadSyllabus() {
           )}
 
           {currentStep === 4 && (
-            <button
-              type="button"
-              onClick={() => handleSubmit()}
-              disabled={
-                status === "submitting" ||
-                !turnstileToken ||
-                settings.maintenanceMode
-              }
-              className="flex h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-[#081C2C] px-4 font-mono text-xs font-bold uppercase tracking-wider text-white shadow-paper hover:bg-[#2563EB] transition-all disabled:opacity-50 cursor-pointer"
-            >
-              <FileUp className="h-4 w-4" />
-              <span className="truncate">
-                {status === "submitting" ? "SUBMITTING..." : "PUBLISH SYLLABUS"}
-              </span>
-            </button>
+            <div className="flex flex-1 items-center gap-2">
+              {status === "submitting" && (
+                <button
+                  type="button"
+                  onClick={handleCancelUpload}
+                  className="h-12 px-3 rounded-xl border border-rose-300 bg-rose-50 text-rose-700 font-mono text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-1 shrink-0"
+                  title="Cancel upload"
+                >
+                  <X className="h-4 w-4" />
+                  <span>Cancel</span>
+                </button>
+              )}
+
+              <button
+                type="button"
+                onClick={() => handleSubmit()}
+                disabled={
+                  status === "submitting" ||
+                  !turnstileToken ||
+                  settings.maintenanceMode
+                }
+                className="flex h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-[#081C2C] px-4 font-mono text-xs font-bold uppercase tracking-wider text-white shadow-paper hover:bg-[#2563EB] transition-all disabled:opacity-50 cursor-pointer"
+              >
+                <FileUp className="h-4 w-4" />
+                <span className="truncate">
+                  {status === "submitting" ? "SUBMITTING..." : "PUBLISH SYLLABUS"}
+                </span>
+              </button>
+            </div>
           )}
         </aside>
       </Container>

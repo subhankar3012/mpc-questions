@@ -242,6 +242,21 @@ export default function Upload() {
     setNormalizedError(null);
   }, []);
 
+  const abortControllerRef = useRef<AbortController | null>(null);
+
+  const handleCancelUpload = useCallback(() => {
+    if (abortControllerRef.current) {
+      abortControllerRef.current.abort();
+      abortControllerRef.current = null;
+    }
+    setStatus("idle");
+    setSubmitProgressText("");
+    setTurnstileToken("");
+    setNormalizedError(
+      normalizeError(new Error("Upload cancelled by user."), "upload")
+    );
+  }, []);
+
   // 1. Fetch Colleges
   const collegesQuery = useQuery(getColleges);
 
@@ -531,7 +546,6 @@ export default function Upload() {
 
   const canContinueStep1 =
     managedPages.length > 0 &&
-    isStep1Verified &&
     isStep1AllPagesReady &&
     !hasStep1Errors &&
     !isStep1UploadingOrConverting;
@@ -540,9 +554,6 @@ export default function Upload() {
   const validateStep1 = () => {
     if (managedPages.length === 0) {
       setErrors((prev) => ({ ...prev, files: "Please upload at least one page image." }));
-      return false;
-    } else if (!isStep1Verified) {
-      setErrors((prev) => ({ ...prev, files: "Please complete the security check to continue." }));
       return false;
     } else if (isStep1UploadingOrConverting) {
       setErrors((prev) => ({ ...prev, files: "Please wait until all pages finish converting and uploading." }));
@@ -635,7 +646,7 @@ export default function Upload() {
     if (!turnstileToken) {
       setNormalizedError(
         normalizeError(
-          new Error("Please complete the security check before submitting."),
+          new Error("Please complete the human security check before submitting."),
           "upload"
         )
       );
@@ -646,8 +657,12 @@ export default function Upload() {
     setStatus("submitting");
     setSubmitProgressText("Verifying security check...");
 
-    const verifyRes = await verifyTurnstileToken(turnstileToken, "upload");
+    abortControllerRef.current = new AbortController();
+    const signal = abortControllerRef.current.signal;
+
+    const verifyRes = await verifyTurnstileToken(turnstileToken, "upload", signal);
     if (!verifyRes.success) {
+      if (signal.aborted) return;
       setNormalizedError(
         normalizeError(
           new Error(
@@ -659,6 +674,7 @@ export default function Upload() {
       );
       setStatus("error");
       setTurnstileToken("");
+      window.scrollTo({ top: 0, behavior: "smooth" });
       return;
     }
 
@@ -691,6 +707,7 @@ export default function Upload() {
         files: managedPages.map((p) => p.file),
         paperSessionId,
         readyPages,
+        signal,
       });
 
       setCreatedPaperId(res.id);
@@ -698,11 +715,15 @@ export default function Upload() {
       setUploadedStatus(res.status || "approved");
       setStatus("success");
       window.scrollTo({ top: 0, behavior: "smooth" });
-    } catch (err) {
+    } catch (err: any) {
+      if (signal.aborted) return;
       const normalized = normalizeError(err, "upload");
       setNormalizedError(normalized);
       setStatus("error");
       setTurnstileToken("");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } finally {
+      abortControllerRef.current = null;
     }
   };
 
@@ -1086,49 +1107,26 @@ export default function Upload() {
                     isProcessing={isStep1UploadingOrConverting}
                   />
 
-                  {/* Security Verification & Guidelines */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
-                    <div className="rounded-2xl border border-[#D9DEE5] bg-[#F7F7F4] p-4 flex flex-col justify-between">
-                      <div>
-                        <div className="flex items-center gap-2 font-mono text-[11px] font-bold text-[#081C2C] uppercase tracking-wider mb-1">
-                          <LordiconShield className="h-5 w-5" />
-                          <span>Human Security Verification</span>
-                        </div>
-                        <p className="text-[11px] text-[#667085] leading-relaxed mb-3">
-                          Verify human submission to protect the community archive from automated bots.
-                        </p>
-                      </div>
-
-                      <div className="flex justify-center w-full py-1">
-                        <TurnstileWidget
-                          onSuccess={handleTurnstileSuccess}
-                          onExpire={handleTurnstileExpire}
-                        />
-                      </div>
+                  {/* Quality Guidelines */}
+                  <div className="rounded-2xl border border-[#D9DEE5] bg-[#F7F7F4] p-4 text-xs">
+                    <div className="font-mono text-[11px] font-bold text-[#081C2C] uppercase tracking-wider flex items-center gap-2 mb-2.5">
+                      <LordiconGuidelines className="h-5 w-5" />
+                      <span>Quality &amp; Capture Guidelines</span>
                     </div>
-
-                    <div className="rounded-2xl border border-[#D9DEE5] bg-[#F7F7F4] p-4 text-xs flex flex-col justify-between">
-                      <div>
-                        <div className="font-mono text-[11px] font-bold text-[#081C2C] uppercase tracking-wider flex items-center gap-2 mb-2.5">
-                          <LordiconGuidelines className="h-5 w-5" />
-                          <span>Quality Guidelines</span>
-                        </div>
-                        <ul className="space-y-2 text-[11px] text-[#4B5563] leading-relaxed">
-                          <li className="flex items-start gap-2">
-                            <span className="shrink-0 flex h-4 w-4 items-center justify-center rounded-full bg-blue-100 font-mono text-[9px] font-bold text-blue-700">1</span>
-                            <span>Capture pages in natural lighting with flat, clear printed text.</span>
-                          </li>
-                          <li className="flex items-start gap-2">
-                            <span className="shrink-0 flex h-4 w-4 items-center justify-center rounded-full bg-blue-100 font-mono text-[9px] font-bold text-blue-700">2</span>
-                            <span>Ensure questions, marks, and formulas are fully legible.</span>
-                          </li>
-                          <li className="flex items-start gap-2">
-                            <span className="shrink-0 flex h-4 w-4 items-center justify-center rounded-full bg-blue-100 font-mono text-[9px] font-bold text-blue-700">3</span>
-                            <span>Multi-page papers can be reordered using arrow handles.</span>
-                          </li>
-                        </ul>
-                      </div>
-                    </div>
+                    <ul className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[11px] text-[#4B5563] leading-relaxed">
+                      <li className="flex items-start gap-2">
+                        <span className="shrink-0 flex h-4 w-4 items-center justify-center rounded-full bg-blue-100 font-mono text-[9px] font-bold text-blue-700">1</span>
+                        <span>Capture pages in natural lighting with flat, clear printed text.</span>
+                      </li>
+                      <li className="flex items-start gap-2">
+                        <span className="shrink-0 flex h-4 w-4 items-center justify-center rounded-full bg-blue-100 font-mono text-[9px] font-bold text-blue-700">2</span>
+                        <span>Ensure questions, marks, and formulas are fully legible.</span>
+                      </li>
+                      <li className="flex items-start gap-2">
+                        <span className="shrink-0 flex h-4 w-4 items-center justify-center rounded-full bg-blue-100 font-mono text-[9px] font-bold text-blue-700">3</span>
+                        <span>Multi-page papers can be reordered using arrow handles.</span>
+                      </li>
+                    </ul>
                   </div>
                 </motion.div>
               )}
@@ -1685,6 +1683,37 @@ export default function Upload() {
                         </div>
                       </div>
                     )}
+
+                    {/* Step 4 Security Verification (Fresh Token Guaranteed) */}
+                    <div className="rounded-2xl border border-[#D9DEE5] bg-[#F7F7F4] p-4 flex flex-col sm:flex-row items-center justify-between gap-3 shadow-2xs">
+                      <div>
+                        <div className="flex items-center gap-2 font-mono text-[11px] font-bold text-[#081C2C] uppercase tracking-wider mb-1">
+                          <LordiconShield className="h-5 w-5" />
+                          <span>Human Security Verification</span>
+                        </div>
+                        <p className="text-[11px] text-[#667085] leading-relaxed">
+                          Complete the verification challenge below to finalize publication to the archive.
+                        </p>
+                      </div>
+
+                      <div className="flex justify-center shrink-0">
+                        <TurnstileWidget
+                          action="upload"
+                          onSuccess={handleTurnstileSuccess}
+                          onExpire={handleTurnstileExpire}
+                        />
+                      </div>
+                    </div>
+
+                    {/* Step 4 Inline Real Error Notice */}
+                    {status === "error" && normalizedError && (
+                      <div className="pt-1">
+                        <HumanErrorAlert
+                          error={normalizedError}
+                          onRetry={() => handleFinalSubmit()}
+                        />
+                      </div>
+                    )}
                   </div>
                 </motion.div>
               )}
@@ -1735,11 +1764,6 @@ export default function Upload() {
                       <span>Select Pages</span>
                       <ArrowRight className="h-4 w-4" />
                     </>
-                  ) : !isStep1Verified ? (
-                    <>
-                      <LordiconShield className="h-4 w-4" />
-                      <span>Security Check</span>
-                    </>
                   ) : isStep1UploadingOrConverting ? (
                     <>
                       <Loader2 className="h-4 w-4 animate-spin text-blue-200" />
@@ -1779,31 +1803,45 @@ export default function Upload() {
                 </button>
               )}
 
-              {/* Step 4 Final Submit CTA */}
+              {/* Step 4 Final Submit CTA & Cancel Button */}
               {currentStep === 4 && (
-                <button
-                  type="button"
-                  onClick={() => handleFinalSubmit()}
-                  disabled={
-                    status === "submitting" ||
-                    duplicateWarning.exists ||
-                    !turnstileToken ||
-                    settings.maintenanceMode
-                  }
-                  className="h-10 sm:h-11 min-w-[180px] sm:min-w-[240px] rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] px-4 sm:px-5 font-mono text-xs font-bold uppercase tracking-wider text-white shadow-paper transition-all cursor-pointer flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
-                >
-                  {status === "submitting" ? (
-                    <>
-                      <Loader2 className="h-4 w-4 animate-spin text-white" />
-                      <span>{submitProgressText || "SUBMITTING..."}</span>
-                    </>
-                  ) : (
-                    <>
-                      <FileUp className="h-4 w-4" />
-                      <span>SUBMIT QUESTION PAPER</span>
-                    </>
+                <div className="flex items-center gap-2 sm:gap-3">
+                  {status === "submitting" && (
+                    <button
+                      type="button"
+                      onClick={handleCancelUpload}
+                      className="h-10 sm:h-11 px-3.5 sm:px-4 rounded-xl border border-rose-300 bg-rose-50 hover:bg-rose-100 text-rose-700 font-mono text-xs font-bold uppercase tracking-wider transition-all flex items-center gap-1.5 cursor-pointer shadow-2xs"
+                      title="Cancel submission"
+                    >
+                      <X className="h-4 w-4" />
+                      <span>Cancel</span>
+                    </button>
                   )}
-                </button>
+
+                  <button
+                    type="button"
+                    onClick={() => handleFinalSubmit()}
+                    disabled={
+                      status === "submitting" ||
+                      duplicateWarning.exists ||
+                      !turnstileToken ||
+                      settings.maintenanceMode
+                    }
+                    className="h-10 sm:h-11 min-w-[180px] sm:min-w-[240px] rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] px-4 sm:px-5 font-mono text-xs font-bold uppercase tracking-wider text-white shadow-paper transition-all cursor-pointer flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    {status === "submitting" ? (
+                      <>
+                        <Loader2 className="h-4 w-4 animate-spin text-white" />
+                        <span>{submitProgressText || "SUBMITTING..."}</span>
+                      </>
+                    ) : (
+                      <>
+                        <FileUp className="h-4 w-4" />
+                        <span>SUBMIT QUESTION PAPER</span>
+                      </>
+                    )}
+                  </button>
+                </div>
               )}
             </div>
           </footer>
@@ -1843,11 +1881,6 @@ export default function Upload() {
                   <span>Select Pages</span>
                   <ArrowRight className="h-4 w-4" />
                 </>
-              ) : !isStep1Verified ? (
-                <>
-                  <LordiconShield className="h-4 w-4" />
-                  <span>Security Check</span>
-                </>
               ) : isStep1UploadingOrConverting ? (
                 <>
                   <Loader2 className="h-4 w-4 animate-spin" />
@@ -1886,22 +1919,43 @@ export default function Upload() {
           )}
 
           {currentStep === 4 && (
-            <button
-              type="button"
-              onClick={() => handleFinalSubmit()}
-              disabled={
-                status === "submitting" ||
-                duplicateWarning.exists ||
-                !turnstileToken ||
-                settings.maintenanceMode
-              }
-              className="flex h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] px-4 font-mono text-xs font-bold uppercase tracking-wider text-white shadow-paper transition-all disabled:opacity-50 cursor-pointer"
-            >
-              <FileUp className="h-4 w-4" />
-              <span className="truncate">
-                {status === "submitting" ? "SUBMITTING..." : "SUBMIT PAPER"}
-              </span>
-            </button>
+            <div className="flex flex-1 items-center gap-2">
+              {status === "submitting" && (
+                <button
+                  type="button"
+                  onClick={handleCancelUpload}
+                  className="h-12 px-3 rounded-xl border border-rose-300 bg-rose-50 text-rose-700 font-mono text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-1 shrink-0"
+                  title="Cancel submission"
+                >
+                  <X className="h-4 w-4" />
+                  <span>Cancel</span>
+                </button>
+              )}
+
+              <button
+                type="button"
+                onClick={() => handleFinalSubmit()}
+                disabled={
+                  status === "submitting" ||
+                  duplicateWarning.exists ||
+                  !turnstileToken ||
+                  settings.maintenanceMode
+                }
+                className="flex h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] px-4 font-mono text-xs font-bold uppercase tracking-wider text-white shadow-paper transition-all disabled:opacity-50 cursor-pointer"
+              >
+                {status === "submitting" ? (
+                  <>
+                    <Loader2 className="h-4 w-4 animate-spin text-white" />
+                    <span className="truncate">{submitProgressText || "SUBMITTING..."}</span>
+                  </>
+                ) : (
+                  <>
+                    <FileUp className="h-4 w-4" />
+                    <span className="truncate">SUBMIT PAPER</span>
+                  </>
+                )}
+              </button>
+            </div>
           )}
         </aside>
 

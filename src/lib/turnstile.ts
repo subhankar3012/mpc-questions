@@ -18,7 +18,8 @@ export interface TurnstileVerifyResult {
  */
 export async function verifyTurnstileToken(
   token: string,
-  action: "upload" | "donation" | "report" | "general" = "general"
+  action: "upload" | "donation" | "report" | "general" = "general",
+  signal?: AbortSignal
 ): Promise<TurnstileVerifyResult> {
   if (!token) {
     return {
@@ -27,13 +28,25 @@ export async function verifyTurnstileToken(
     };
   }
 
+  if (signal?.aborted) {
+    return {
+      success: false,
+      error: "Security verification was cancelled.",
+    };
+  }
+
   try {
+    // 20-second timeout if caller did not supply a signal
+    const timeoutSignal = AbortSignal.timeout ? AbortSignal.timeout(20000) : undefined;
+    const effectiveSignal = signal || timeoutSignal;
+
     const res = await fetch(`${WORKER_URL}/verify-turnstile`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
       },
       body: JSON.stringify({ token, action }),
+      signal: effectiveSignal,
     });
 
     const data = await res.json().catch(() => ({}));
@@ -52,6 +65,18 @@ export async function verifyTurnstileToken(
       action: data.action,
     };
   } catch (err: any) {
+    if (err?.name === "AbortError" || signal?.aborted) {
+      return {
+        success: false,
+        error: "Verification request cancelled.",
+      };
+    }
+    if (err?.name === "TimeoutError") {
+      return {
+        success: false,
+        error: "Security verification timed out. Please check your connection and try again.",
+      };
+    }
     console.error("[Turnstile] verification network error:", err);
     return {
       success: false,
