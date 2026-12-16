@@ -41,7 +41,37 @@ const supabase = createClient(supabaseUrl, supabaseKey);
 
 const WORKER_URL = (process.env.VITE_R2_WORKER_URL || "http://127.0.0.1:8787").replace(/\/+$/, "");
 const SITE_BASE_URL = (process.env.VITE_SITE_URL || "http://localhost:5173").replace(/\/+$/, "");
-const ADMIN_JWT = (process.env.WORKER_ADMIN_JWT || process.env.SUPABASE_SERVICE_ROLE_KEY || "").trim();
+let cachedAdminJwt = (process.env.WORKER_ADMIN_JWT || "").trim();
+
+function isJwtValid(token) {
+  if (!token || token.split(".").length !== 3) return false;
+  try {
+    const payload = JSON.parse(Buffer.from(token.split(".")[1], "base64url").toString("utf8"));
+    return typeof payload.exp === "number" && payload.exp * 1000 > Date.now() + 60_000;
+  } catch {
+    return false;
+  }
+}
+
+async function getValidAdminJwt() {
+  if (isJwtValid(cachedAdminJwt)) return cachedAdminJwt;
+
+  const email = (process.env.ADMIN_EMAIL || process.env.SUPABASE_ADMIN_EMAIL || "").trim();
+  const password = (process.env.ADMIN_PASSWORD || process.env.SUPABASE_ADMIN_PASSWORD || "").trim();
+  if (email && password) {
+    const authClient = createClient(supabaseUrl, process.env.VITE_SUPABASE_ANON_KEY || supabaseKey);
+    const { data, error } = await authClient.auth.signInWithPassword({ email, password });
+    if (error || !data?.session?.access_token) {
+      throw new Error(`Admin sign-in failed: ${error?.message || "no session returned"}`);
+    }
+    cachedAdminJwt = data.session.access_token;
+    return cachedAdminJwt;
+  }
+
+  throw new Error(
+    "WORKER_ADMIN_JWT is missing or expired. Add ADMIN_EMAIL and ADMIN_PASSWORD to .env for automatic JWT refresh."
+  );
+}
 
 function slugify(str) {
   return String(str)
@@ -55,53 +85,8 @@ function normalizeKey(str) {
   return String(str || "").toLowerCase().trim().replace(/[^a-z0-9]+/g, "");
 }
 
-async function resolveOrCreatePaperTag({ name, code, shortTag, courseId }) {
-  const normalized = normalizeKey(name);
-  const { data: existing } = await supabase
-    .from("papers")
-    .select("id, name, code")
-    .eq("normalized_name", normalized)
-    .limit(1);
-
-  let paperId;
-  if (existing && existing.length > 0) {
-    paperId = existing[0].id;
-  } else {
-    paperId = crypto.randomUUID();
-    const { error } = await supabase.from("papers").insert({
-      id: paperId,
-      name,
-      code: code || null,
-      slug: `${slugify(name)}-${paperId.slice(0, 6)}`,
-      short_tag: shortTag || null,
-      normalized_name: normalized,
-    });
-    if (error) throw new Error(`papers insert failed: ${error.message}`);
-  }
-
-  const { data: linkRow, error: linkCheckErr } = await supabase
-    .from("course_papers")
-    .select("id")
-    .eq("course_id", courseId)
-    .eq("paper_id", paperId)
-    .maybeSingle();
-  if (linkCheckErr) throw new Error(`course_papers check failed: ${linkCheckErr.message}`);
-
-  if (!linkRow) {
-    const { error: linkErr } = await supabase.from("course_papers").insert({
-      course_id: courseId,
-      paper_id: paperId,
-    });
-    if (linkErr) throw new Error(`course_papers link failed: ${linkErr.message}`);
-  }
-
-  return paperId;
-}
-
 export async function uploadWebpToR2(paperId, pageNumber, webpPath) {
-  if (!ADMIN_JWT) {
-    throw new Error("Missing WORKER_ADMIN_JWT for authenticated worker upload.");
-  }
+  const jwt = await getValidAdminJwt();
   const bytes = fs.readFileSync(webpPath);
   const res = await fetch(`${WORKER_URL}/upload/admin`, {
     method: "POST",
@@ -109,7 +94,7 @@ export async function uploadWebpToR2(paperId, pageNumber, webpPath) {
       "Content-Type": "image/webp",
       "X-Paper-Id": paperId,
       "X-Page-Number": String(pageNumber),
-      Authorization: `Bearer ${ADMIN_JWT}`,
+      Authorization: `Bearer ${jwt}`,
     },
     body: bytes,
   });
@@ -125,12 +110,13 @@ export async function uploadWebpToR2(paperId, pageNumber, webpPath) {
 }
 
 async function rollbackR2Paper(paperId) {
-  if (!ADMIN_JWT) return;
+  const jwt = await getValidAdminJwt().catch(() => null);
+  if (!jwt) return;
   await fetch(`${WORKER_URL}/delete`, {
     method: "DELETE",
     headers: {
       "X-Paper-Id": paperId,
-      Authorization: `Bearer ${ADMIN_JWT}`,
+      Authorization: `Bearer ${jwt}`,
     },
   }).catch(() => {});
 }
@@ -229,6 +215,19 @@ export async function uploadQuestionPaper(spec) {
     await rollbackR2Paper(qpId);
     await supabase.from("question_papers").delete().eq("id", qpId);
     throw err;
+  }
+
+  // Trigger Edge cache purge + IndexNow ping
+  const jwt = await getValidAdminJwt().catch(() => null);
+  if (jwt) {
+    await fetch(`${WORKER_URL}/api/webhooks/paper-approved`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${jwt}`,
+      },
+      body: JSON.stringify({ slug: created?.slug || "" }),
+    }).catch(() => {});
   }
 
   return {
