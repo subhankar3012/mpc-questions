@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "vite build && node scripts/generate-static-site.js",
+    "build:vite": "vite build",
     "preview": "vite preview"
   },
   "dependencies": {
