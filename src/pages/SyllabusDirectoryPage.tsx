@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { AsyncBoundary } from "@/components/AsyncBoundary";
 import { Container, Page } from "@/components/Layout";
+import { MobileFilterSheet } from "@/components/MobileFilterSheet";
 import { ProgressiveLoadMoreButton } from "@/components/ProgressiveFeedFooter";
 import { SelectDropdown } from "@/components/SelectDropdown";
 import { SyllabusGridSkeleton } from "@/components/Skeletons";
@@ -352,90 +353,61 @@ export default function SyllabusDirectoryPage() {
         </Container>
       </div>
 
-      {/* Mobile Slide-Up Filter Drawer */}
-      {mobileDrawerOpen && (
-        <div className="fixed inset-0 z-[var(--z-modal)] md:hidden">
-          <button
-            type="button"
-            aria-label="Close filters"
-            onClick={() => setMobileDrawerOpen(false)}
-            className="absolute inset-0 bg-[#081C2C]/40 backdrop-blur-[2px]"
-          />
-          <div className="absolute inset-x-0 bottom-0 rounded-t-[16px] border-t border-[rgba(8,28,44,0.1)] bg-white p-5 pb-7 shadow-xl">
-            <div className="mb-4 flex items-center justify-between">
-              <h2 className="text-base font-semibold text-[#0F172A]">Filter syllabi</h2>
-              <button
-                type="button"
-                onClick={() => setMobileDrawerOpen(false)}
-                className="grid h-9 w-9 place-items-center rounded-[8px] text-[#64748B] hover:bg-[#F7F7F4]"
-              >
-                <X className="h-4 w-4" strokeWidth={1.5} />
-              </button>
-            </div>
+      {/* Mobile Bottom-Sheet Filters Drawer */}
+      <MobileFilterSheet
+        open={mobileDrawerOpen}
+        onClose={() => setMobileDrawerOpen(false)}
+        title="Filter syllabi"
+        activeCount={activeFilterCount}
+        onReset={() => {
+          clearAllFilters();
+          setMobileDrawerOpen(false);
+        }}
+        resetLabel="Reset all"
+        applyLabel="Apply filters"
+      >
+        <SelectDropdown
+          inline
+          label="Programme level"
+          placeholder="All levels"
+          value={selectedLevel}
+          options={levelOptions}
+          onChange={(val) => {
+            setSelectedLevel(val);
+            setSelectedCourse("");
+            updateQuery(val, "", selectedYear, searchTerm);
+          }}
+          searchable={false}
+        />
 
-            <div className="space-y-3">
-              <SelectDropdown
-                label="Programme level"
-                placeholder="All levels"
-                value={selectedLevel}
-                options={levelOptions}
-                onChange={(val) => {
-                  setSelectedLevel(val);
-                  setSelectedCourse("");
-                  updateQuery(val, "", selectedYear, searchTerm);
-                }}
-                searchable={false}
-              />
+        <SelectDropdown
+          inline
+          label="Department"
+          placeholder="All departments"
+          value={selectedCourse}
+          options={deptOptions}
+          onChange={(val) => {
+            setSelectedCourse(val);
+            updateQuery(selectedLevel, val, selectedYear, searchTerm);
+          }}
+          searchable
+          sortMode="alpha"
+        />
 
-              <SelectDropdown
-                label="Department"
-                placeholder="All departments"
-                value={selectedCourse}
-                options={deptOptions}
-                onChange={(val) => {
-                  setSelectedCourse(val);
-                  updateQuery(selectedLevel, val, selectedYear, searchTerm);
-                }}
-                searchable
-                sortMode="alpha"
-              />
-
-              <SelectDropdown
-                label="Regulation year"
-                placeholder="All years"
-                value={selectedYear}
-                options={yearOptions}
-                onChange={(val) => {
-                  setSelectedYear(val);
-                  updateQuery(selectedLevel, selectedCourse, val, searchTerm);
-                }}
-                searchable={regulationYears.length > 6}
-                sortMode="year-desc"
-              />
-            </div>
-
-            <div className="mt-5 flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => {
-                  clearAllFilters();
-                  setMobileDrawerOpen(false);
-                }}
-                className="inline-flex h-11 flex-1 items-center justify-center rounded-[8px] border border-[rgba(8,28,44,0.12)] bg-white text-xs font-medium text-[#475569]"
-              >
-                Reset all
-              </button>
-              <button
-                type="button"
-                onClick={() => setMobileDrawerOpen(false)}
-                className="inline-flex h-11 flex-1 items-center justify-center rounded-[8px] bg-[#0F172A] text-xs font-medium text-white"
-              >
-                Apply filters
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+        <SelectDropdown
+          inline
+          label="Regulation year"
+          placeholder="All years"
+          value={selectedYear}
+          options={yearOptions}
+          onChange={(val) => {
+            setSelectedYear(val);
+            updateQuery(selectedLevel, selectedCourse, val, searchTerm);
+          }}
+          searchable={regulationYears.length > 6}
+          sortMode="year-desc"
+        />
+      </MobileFilterSheet>
 
       {/* Instagram-Style Post Feed (3 columns desktop, 1 full-width column mobile) */}
       <section className="pt-6">

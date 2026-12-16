@@ -1,7 +1,7 @@
 import { ArrowUpRight, BookOpen, FileText, RotateCcw, Search, SlidersHorizontal, Sparkles, X } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { Modal } from "@/components/Modal";
+import { MobileFilterSheet } from "@/components/MobileFilterSheet";
 import { SelectDropdown, type DropdownOption } from "@/components/SelectDropdown";
 import {
   expandAcademicShortcut,
@@ -560,78 +560,63 @@ export function UnifiedFilterBar({
         </div>
       </form>
 
-      {/* Mobile Filters Drawer Modal */}
-      <Modal
+      {/* Mobile Bottom-Sheet Filters Drawer */}
+      <MobileFilterSheet
         open={mobileDrawerOpen}
         onClose={() => setMobileDrawerOpen(false)}
         title="Filter question papers"
+        activeCount={activeFilterCount}
+        onReset={() => {
+          onChange(EMPTY_UNIFIED_FILTERS);
+          setMobileDrawerOpen(false);
+        }}
+        resetLabel="Reset"
+        applyLabel="Show results"
       >
-        <div className="space-y-4">
-          <SelectDropdown
-            label="Department (UG / PG)"
-            placeholder="All departments"
-            value={selectedDeptSlug}
-            options={deptDropdownOptions}
-            onChange={(val) => handleSelectChange("department", val)}
-            searchable
-            sortMode="alpha"
-          />
+        <SelectDropdown
+          inline
+          label="Department (UG / PG)"
+          placeholder="All departments"
+          value={selectedDeptSlug}
+          options={deptDropdownOptions}
+          onChange={(val) => handleSelectChange("department", val)}
+          searchable
+          sortMode="alpha"
+        />
 
-          <SelectDropdown
-            label="Semester"
-            placeholder="All semesters"
-            value={values.semester}
-            options={semDropdownOptions}
-            onChange={(val) => handleSelectChange("semester", val)}
-            searchable={false}
-            sortMode="semester-asc"
-          />
+        <SelectDropdown
+          inline
+          label="Semester"
+          placeholder="All semesters"
+          value={values.semester}
+          options={semDropdownOptions}
+          onChange={(val) => handleSelectChange("semester", val)}
+          searchable={false}
+          sortMode="semester-asc"
+        />
 
-          <div className="grid grid-cols-2 gap-3">
-            <SelectDropdown
-              label="Exam year"
-              placeholder="All years"
-              value={values.year}
-              options={yearDropdownOptions}
-              onChange={(val) => handleSelectChange("year", val)}
-              searchable
-              sortMode="year-desc"
-            />
+        <SelectDropdown
+          inline
+          label="Exam year"
+          placeholder="All years"
+          value={values.year}
+          options={yearDropdownOptions}
+          onChange={(val) => handleSelectChange("year", val)}
+          searchable
+          sortMode="year-desc"
+        />
 
-            <SelectDropdown
-              label="Exam type"
-              placeholder="All types"
-              value={values.examType}
-              options={examTypeDropdownOptions}
-              onChange={(val) => handleSelectChange("examType", val)}
-              searchable={false}
-              sortMode="alpha"
-            />
-          </div>
-
-          <div className="flex items-center justify-between gap-3 border-t border-[rgba(8,28,44,0.08)] pt-4">
-            <button
-              type="button"
-              onClick={() => {
-                onChange(EMPTY_UNIFIED_FILTERS);
-                setMobileDrawerOpen(false);
-              }}
-              className="inline-flex h-10 items-center gap-1.5 rounded-[8px] border border-[rgba(8,28,44,0.12)] bg-white px-4 text-xs font-medium text-[#475569] cursor-pointer"
-            >
-              <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.5} />
-              <span>Reset</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setMobileDrawerOpen(false)}
-              className="inline-flex h-10 flex-1 items-center justify-center rounded-[8px] bg-[#0F172A] px-5 text-xs font-medium text-white hover:bg-[#1D4ED8] transition-colors duration-200 cursor-pointer"
-            >
-              Show results
-            </button>
-          </div>
-        </div>
-      </Modal>
+        <SelectDropdown
+          inline
+          label="Exam type"
+          placeholder="All exam types"
+          value={values.examType}
+          options={examTypeDropdownOptions}
+          onChange={(val) => handleSelectChange("examType", val)}
+          searchable={false}
+          sortMode="alpha"
+        />
+      </MobileFilterSheet>
     </>
   );
 }

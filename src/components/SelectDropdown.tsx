@@ -32,6 +32,7 @@ interface Props {
   required?: boolean;
   searchable?: boolean;
   compact?: boolean;
+  inline?: boolean;
   sortMode?: "none" | "alpha" | "year-desc" | "semester-asc";
   className?: string;
   icon?: React.ReactNode;
@@ -73,6 +74,7 @@ export function SelectDropdown({
   disabled = false,
   searchable,
   compact = false,
+  inline = false,
   sortMode = "none",
   className,
   icon,
@@ -243,6 +245,15 @@ export function SelectDropdown({
     }
   }, [highlightedIndex, isOpen]);
 
+  useEffect(() => {
+    if (isOpen && inline && containerRef.current) {
+      const id = window.requestAnimationFrame(() => {
+        containerRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      });
+      return () => window.cancelAnimationFrame(id);
+    }
+  }, [isOpen, inline]);
+
   // Keyboard navigation
   const handleKeyDown = (e: KeyboardEvent<HTMLButtonElement>) => {
     if (disabled) return;
@@ -403,19 +414,22 @@ export function SelectDropdown({
         )}
       </button>
 
-      {/* Dropdown Menu Popover with Smart Auto-Flip & Dynamic Clamping */}
+      {/* Dropdown Menu: Inline accordion inside mobile sheets OR floating popover on desktop */}
       <AnimatePresence>
         {isOpen && (
           <motion.div
-            initial={{ opacity: 0, y: placement === "top" ? 6 : -6, scale: 0.98 }}
+            initial={inline ? { opacity: 0, y: -4 } : { opacity: 0, y: placement === "top" ? 6 : -6, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: placement === "top" ? 6 : -6, scale: 0.98 }}
+            exit={inline ? { opacity: 0, y: -4 } : { opacity: 0, y: placement === "top" ? 6 : -6, scale: 0.98 }}
             transition={{ duration: 0.16, ease: "easeOut" }}
             className={cn(
-              "absolute left-0 z-50 w-full min-w-[220px] rounded-xl border border-[#D9DEE5] bg-white p-1.5 shadow-2xl",
-              placement === "top"
-                ? "bottom-[calc(100%+6px)] origin-bottom"
-                : "top-[calc(100%+6px)] origin-top",
+              inline
+                ? "mt-1.5 w-full rounded-xl border border-[#D9DEE5] bg-[#F7F7F4]/70 p-1.5 shadow-xs"
+                : "absolute left-0 z-50 w-full min-w-[220px] rounded-xl border border-[#D9DEE5] bg-white p-1.5 shadow-2xl",
+              !inline &&
+                (placement === "top"
+                  ? "bottom-[calc(100%+6px)] origin-bottom"
+                  : "top-[calc(100%+6px)] origin-top"),
             )}
             onKeyDown={handleListboxKeyDown}
           >
@@ -442,8 +456,8 @@ export function SelectDropdown({
               ref={listboxRef}
               role="listbox"
               aria-labelledby={`${dropdownId}-label`}
-              style={{ maxHeight: `${maxListHeight}px` }}
-              className="overflow-y-auto py-0.5 space-y-0.5 scrollbar-thin"
+              style={{ maxHeight: `${inline ? 210 : maxListHeight}px` }}
+              className="overflow-y-auto overscroll-contain py-0.5 space-y-0.5 scrollbar-thin"
             >
               {filteredOptions.length === 0 ? (
                 <li className="px-3 py-2 text-center text-xs text-ink-muted">
