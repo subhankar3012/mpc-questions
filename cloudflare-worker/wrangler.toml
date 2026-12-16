@@ -21,7 +21,10 @@ INDEXNOW_KEY = "4eae9fc0d023896d04f4dd5215f12a60"
 
 # Production Configuration (`npx wrangler deploy --env production`)
 [env.production]
-name = "mpc-questions-worker"
+name = "mpc-r2-upload"
+main = "worker.js"
+compatibility_date = "2025-01-01"
+compatibility_flags = ["nodejs_compat"]
 
 [[env.production.r2_buckets]]
 binding = "MPC_PAPERS"
@@ -29,14 +32,14 @@ bucket_name = "mpc-questions-papers"
 
 [[env.production.kv_namespaces]]
 binding = "RATE_LIMIT_KV"
-# Replace with live Cloudflare KV namespace ID before production deploy
-id = "00000000000000000000000000000000"
+id = "12e9ab3068074bf7bc569f8b07ef78ec"
 
 [env.production.vars]
 ENVIRONMENT = "production"
 SUPABASE_URL = "https://wkrdiyrtylwyhuhumcik.supabase.co"
+SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndrcmRpeXJ0eWx3eWh1aHVtY2lrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODcwMjE5NTQsImV4cCI6MjEwMjU5Nzk1NH0.wrAhqlYMP4VLvdgke3mdGg2_rwbdEEN9roxdMnypfsg"
 R2_PUBLIC_BASE = "https://pub-ca460f094fec4b0d9566c50cc2847595.r2.dev"
-PUBLIC_BASE_URL = "https://api.mpcquestions.com"
+PUBLIC_BASE_URL = "https://mpc-r2-upload.subhankardas1534.workers.dev"
 SITE_BASE_URL = "https://mpcquestions.com"
 INDEXNOW_KEY = "4eae9fc0d023896d04f4dd5215f12a60"
 
