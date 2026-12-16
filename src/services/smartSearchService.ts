@@ -1,9 +1,5 @@
-import { supabase, sanitizeSlugOrCode } from "@/lib/supabase";
-import { isUuid } from "@/lib/uuid";
-import { formatQuestionPaperTitle } from "@/lib/format";
-import type { ExamType, QuestionPaper } from "@/types";
-import { R2_PUBLIC_BASE, byNewest } from "./questionPaperService";
-import { store } from "./store";
+import type { QuestionPaper } from "@/types";
+import { getAvailableFacets, searchQuestionPosts } from "./questionPaperService";
 import { checkClientRateLimit, recordActionAttempt } from "@/lib/rateLimit";
 
 export interface SmartSuggestion {
@@ -18,7 +14,7 @@ export interface SmartSuggestion {
 export interface SmartSearchParams {
   query?: string;
   collegeId?: string;
-  course?: string; // slug, short_name or uuid
+  course?: string;
   semester?: number;
   year?: number;
   examType?: string;
@@ -37,233 +33,99 @@ export interface SmartSearchResult {
 }
 
 /**
- * Fetch real-time typeahead suggestions & typo corrections via PostgreSQL trigram/fuzzy matching
+ * Typeahead suggestions backed by `rpc_get_available_facets()` + `rpc_search_question_posts()`.
  */
-export async function getSmartSuggestions(query: string, limit = 8): Promise<{
-  suggestions: SmartSuggestion[];
-  didYouMean?: string;
-}> {
+export async function getSmartSuggestions(
+  query: string,
+  limit = 8
+): Promise<{ suggestions: SmartSuggestion[]; didYouMean?: string }> {
   const clean = query.trim().replace(/^#/, "");
-  if (clean.length < 2) {
-    return { suggestions: [] };
-  }
+  if (clean.length < 2) return { suggestions: [] };
 
-  // Rate limit: max 40 suggestion queries per minute
   const suggestRate = checkClientRateLimit("search_suggest", 40, 60);
   if (suggestRate.allowed) {
     recordActionAttempt("search_suggest");
     try {
-      const { data, error } = await supabase.rpc("rpc_smart_search_suggest", {
-        query_text: clean,
-        suggest_limit: limit,
-      });
+      const lc = clean.toLowerCase();
+      const [facets, hits] = await Promise.all([
+        getAvailableFacets(),
+        searchQuestionPosts({ searchQuery: clean, page: 1, pageSize: limit }),
+      ]);
 
-      if (!error && Array.isArray(data)) {
-        const suggestions: SmartSuggestion[] = data.map((d: any) => ({
-          type: d.suggestion_type === "course" ? "course" : "paper",
-          text: d.text,
-          shortTag: d.short_tag || undefined,
-          courseInfo: d.course_info,
-          similarityScore: Number(d.similarity_score) || 0,
-          isTypoCorrection: Boolean(d.is_typo_correction),
-        }));
+      const suggestions: SmartSuggestion[] = [];
+      const seen = new Set<string>();
 
-        // If top suggestion is a typo correction and query doesn't exactly match it
-        let didYouMean: string | undefined;
-        const topTypo = suggestions.find((s) => s.isTypoCorrection && s.text.toLowerCase() !== clean.toLowerCase());
-        if (topTypo && topTypo.similarityScore >= 0.45) {
-          didYouMean = topTypo.text;
+      for (const course of facets.courses) {
+        if (course.label.toLowerCase().includes(lc) || course.slug.toLowerCase().includes(lc)) {
+          const k = `c:${course.slug}`;
+          if (!seen.has(k)) {
+            seen.add(k);
+            suggestions.push({
+              type: "course",
+              text: course.label,
+              courseInfo: `${course.count} paper(s)`,
+              similarityScore: 0.9,
+              isTypoCorrection: false,
+            });
+          }
         }
-
-        return { suggestions, didYouMean };
       }
+
+      for (const p of hits.papers) {
+        const k = `p:${p.paperName.toLowerCase()}`;
+        if (!seen.has(k)) {
+          seen.add(k);
+          suggestions.push({
+            type: "paper",
+            text: p.paperName,
+            shortTag: p.paperCode || undefined,
+            courseInfo: `${p.course} · Sem ${p.semester} · ${p.year} ${p.examType}`,
+            similarityScore: 0.95,
+            isTypoCorrection: false,
+          });
+        }
+        if (suggestions.length >= limit) break;
+      }
+
+      return { suggestions: suggestions.slice(0, limit) };
     } catch (err) {
-      console.warn("[SmartSearch] Error fetching suggestions from Supabase RPC:", err);
+      console.warn("[SmartSearch] Suggestion query failed:", err);
     }
   }
 
-  // Fallback to store
-  const db = store.get();
-  const lowerQ = clean.toLowerCase();
-  const matched = db.papers
-    .filter((p) => p.paperName.toLowerCase().includes(lowerQ) || p.shortTag?.toLowerCase().includes(lowerQ))
-    .slice(0, limit)
-    .map((p) => ({
-      type: "paper" as const,
-      text: p.paperName,
-      shortTag: p.shortTag,
-      courseInfo: `${p.course} · Sem ${p.semester} · ${p.year} ${p.examType}`,
-      similarityScore: 0.8,
-      isTypoCorrection: false,
-    }));
-
-  return { suggestions: matched };
+  return { suggestions: [] };
 }
 
 /**
- * Server-side smart search with priority ranking:
- * Exact match -> Alias match -> Prefix/partial -> Fuzzy/typo match
+ * Server-side smart search powered by `rpc_search_question_posts()`.
  */
 export async function executeSmartSearch(params: SmartSearchParams): Promise<SmartSearchResult> {
   const q = (params.query || "").trim();
   const pageSize = params.pageSize || 30;
   const page = params.page || 1;
-  const offset = (page - 1) * pageSize;
 
-  // Rate limit: max 30 search queries per minute to protect DB
   const searchRate = checkClientRateLimit("search_execute", 30, 60);
-  if (!searchRate.allowed) {
-    console.warn(`[SmartSearch] Client rate limit exceeded (30 req/min). Serving from local store.`);
-  } else {
+  if (searchRate.allowed) {
     recordActionAttempt("search_execute");
-    try {
-      let resolvedCollegeId: string | null = null;
-      if (params.collegeId) {
-        if (isUuid(params.collegeId)) {
-          resolvedCollegeId = params.collegeId;
-        } else {
-          const cleanId = sanitizeSlugOrCode(params.collegeId);
-          if (cleanId) {
-            const { data: cRow } = await supabase
-              .from("colleges")
-              .select("id")
-              .or(`slug.ilike.${cleanId},short_name.ilike.${cleanId}`)
-              .maybeSingle();
-            if (cRow?.id) resolvedCollegeId = cRow.id;
-          }
-        }
-      }
-
-      const { data: rows, error } = await supabase.rpc("rpc_smart_search_questions", {
-        search_query: q || null,
-        filter_course: params.course || null,
-        filter_semester: params.semester || null,
-        filter_year: params.year || null,
-        filter_exam_type: params.examType || null,
-        filter_subject_type: params.subjectType || null,
-        filter_course_type: params.courseType || null,
-        filter_college: resolvedCollegeId,
-        page_limit: pageSize,
-        page_offset: offset,
-      });
-
-    if (!error && Array.isArray(rows)) {
-      // 1. Fetch images for returned question papers
-      const paperIds = rows.map((r: any) => r.id);
-      let imagesMap = new Map<string, string[]>();
-
-      if (paperIds.length > 0) {
-        const { data: images } = await supabase
-          .from("paper_images")
-          .select("question_paper_id, storage_key, page_number")
-          .in("question_paper_id", paperIds)
-          .order("page_number");
-
-        if (images) {
-          images.forEach((img: any) => {
-            const url = `${R2_PUBLIC_BASE}/${img.storage_key}`;
-            if (!imagesMap.has(img.question_paper_id)) {
-              imagesMap.set(img.question_paper_id, []);
-            }
-            imagesMap.get(img.question_paper_id)!.push(url);
-          });
-        }
-      }
-
-      // 2. Map DB rows to QuestionPaper objects
-      const papers: QuestionPaper[] = rows.map((row: any) => {
-        const imgs = imagesMap.get(row.id) || [];
-        const pages = imgs.length > 0 ? imgs : [`${R2_PUBLIC_BASE}/question-papers/${row.id}/page-01.webp`];
-
-        return {
-          id: row.id,
-          courseId: row.course_slug || "general",
-          course: row.course || "Course",
-          courseName: row.course_name,
-          paperId: row.paper_id,
-          paperName: row.paper_name || "Paper",
-          paperCode: row.paper_code || undefined,
-          shortTag: row.short_tag || undefined,
-          title: row.title || formatQuestionPaperTitle(row.course || "Course", row.semester || 1, row.paper_name || "Paper"),
-          semester: row.semester || 1,
-          semesterId: row.semester_id,
-          year: row.year,
-          examType: (row.exam_type as ExamType) || "Regular",
-          note: row.note,
-          status: row.status,
-          uploadedByName: row.uploaded_by_name || "Student Contributor",
-          pages,
-          pageCount: pages.length,
-          uploadedAt: row.created_at,
-          subject: row.paper_name,
-          subjectShort: row.short_tag || row.paper_name,
-          subjectId: row.paper_id,
-          collegeId: row.college_id,
-          college: row.college_name || "MPC",
-        };
-      });
-
-      // 3. Typo suggestions / "Did you mean" check
-      let didYouMean: string | undefined;
-      let suggestedCorrections: SmartSuggestion[] = [];
-
-      if (q.length >= 2) {
-        const { suggestions, didYouMean: dym } = await getSmartSuggestions(q, 5);
-        suggestedCorrections = suggestions;
-        if (dym && (papers.length === 0 || suggestions[0]?.isTypoCorrection)) {
-          didYouMean = dym;
-        }
-      }
-
-      return {
-        papers,
-        total: papers.length,
-        didYouMean,
-        suggestedCorrections,
-        query: q,
-      };
-    }
-  } catch (err) {
-    console.warn("[SmartSearch] RPC execution failed, falling back to local search:", err);
-  }
-}
-
-  // Fallback to local store filtering
-  const db = store.get();
-  let filtered = [...db.papers];
-
-  if (params.collegeId) {
-    filtered = filtered.filter((p) => p.collegeId === params.collegeId);
-  }
-  if (params.course) {
-    filtered = filtered.filter(
-      (p) => p.courseId.toLowerCase() === params.course?.toLowerCase() || p.course.toLowerCase() === params.course?.toLowerCase()
-    );
-  }
-  if (params.semester) {
-    filtered = filtered.filter((p) => p.semester === params.semester);
-  }
-  if (params.year) {
-    filtered = filtered.filter((p) => p.year === params.year);
-  }
-  if (params.examType) {
-    filtered = filtered.filter((p) => p.examType.toLowerCase() === params.examType?.toLowerCase());
-  }
-  if (q) {
-    const lq = q.toLowerCase();
-    filtered = filtered.filter(
-      (p) =>
-        p.paperName.toLowerCase().includes(lq) ||
-        p.shortTag?.toLowerCase().includes(lq) ||
-        p.title.toLowerCase().includes(lq)
-    );
   }
 
-  filtered.sort(byNewest);
+  const res = await searchQuestionPosts({
+    searchQuery: q || undefined,
+    department: params.subjectType || undefined,
+    course: params.course || undefined,
+    semester: params.semester,
+    year: params.year,
+    examType: params.examType || undefined,
+    page,
+    pageSize,
+  });
+
+  const { suggestions } = q.length >= 2 ? await getSmartSuggestions(q, 5) : { suggestions: [] };
 
   return {
-    papers: filtered.slice(offset, offset + pageSize),
-    total: filtered.length,
+    papers: res.papers,
+    total: res.totalCount,
+    suggestedCorrections: suggestions,
     query: q,
   };
 }

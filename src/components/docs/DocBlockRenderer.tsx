@@ -181,6 +181,8 @@ function RenderSingleBlock({ block }: { block: DocBlock; index: number }) {
           <img
             src={block.url}
             alt={block.alt || block.caption || "Documentation Illustration"}
+            width={800}
+            height={460}
             className="w-full max-h-[460px] object-contain object-center bg-white"
             loading="lazy"
           />

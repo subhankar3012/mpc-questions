@@ -53,6 +53,12 @@ export default function SecuritySettings() {
   const [verifyCode, setVerifyCode] = useState("");
   const [verifyBusy, setVerifyBusy] = useState(false);
   const [verifyError, setVerifyError] = useState("");
+  const [confirmAction, setConfirmAction] = useState<
+    | { type: "disable_mfa"; factorId: string }
+    | { type: "sign_out_others" }
+    | null
+  >(null);
+  const [confirmBusy, setConfirmBusy] = useState(false);
 
   // Audit Logs state
   const [auditLogs, setAuditLogs] = useState<AdminAuditLogItem[]>([]);
@@ -197,33 +203,45 @@ export default function SecuritySettings() {
     }
   };
 
-  const handleDisableMfa = async (factorId: string) => {
-    if (!window.confirm("Are you sure you want to disable two-factor authentication?")) return;
-    try {
-      const res = await unenrollMfaFactor(factorId);
-      if (res.success) {
-        toast("Two-factor authentication disabled.", "info");
-        await logAdminAction({
-          action: "MFA_DISABLED",
-          metadata: { factorId },
-        });
-        loadMfa();
-      } else {
-        toast(res.error || "Failed to remove authenticator.", "error");
-      }
-    } catch {
-      toast("Error disabling MFA.", "error");
-    }
+  const handleDisableMfa = (factorId: string) => {
+    setConfirmAction({ type: "disable_mfa", factorId });
   };
 
-  const handleSignOutAllOther = async () => {
-    if (!window.confirm("Sign out of all other sessions on all devices?")) return;
+  const handleSignOutAllOther = () => {
+    setConfirmAction({ type: "sign_out_others" });
+  };
+
+  const handleConfirmSecurityAction = async () => {
+    if (!confirmAction) return;
+    setConfirmBusy(true);
     try {
-      await supabase.auth.signOut({ scope: "others" });
-      toast("Signed out of all other sessions.", "success");
-      await logAdminAction({ action: "SESSION_REVOKED_OTHERS" });
+      if (confirmAction.type === "disable_mfa") {
+        const res = await unenrollMfaFactor(confirmAction.factorId);
+        if (res.success) {
+          toast("Two-factor authentication disabled.", "info");
+          await logAdminAction({
+            action: "MFA_DISABLED",
+            metadata: { factorId: confirmAction.factorId },
+          });
+          loadMfa();
+        } else {
+          toast(res.error || "Failed to remove authenticator.", "error");
+        }
+      } else {
+        await supabase.auth.signOut({ scope: "others" });
+        toast("Signed out of all other sessions.", "success");
+        await logAdminAction({ action: "SESSION_REVOKED_OTHERS" });
+      }
+      setConfirmAction(null);
     } catch {
-      toast("Failed to sign out other sessions.", "error");
+      toast(
+        confirmAction.type === "disable_mfa"
+          ? "Error disabling MFA."
+          : "Failed to sign out other sessions.",
+        "error"
+      );
+    } finally {
+      setConfirmBusy(false);
     }
   };
 
@@ -977,6 +995,8 @@ export default function SecuritySettings() {
               <img
                 src={enrollData.qrCode}
                 alt="Authenticator QR Code"
+                width={192}
+                height={192}
                 className="h-48 w-48 rounded-lg shadow-2xs border border-white"
               />
               <div className="mt-4 flex items-center gap-2 rounded-lg bg-white px-3 py-1.5 border border-[#D9DEE5] font-mono text-xs text-[#081C2C]">
@@ -1026,6 +1046,45 @@ export default function SecuritySettings() {
               className="rounded-lg bg-[#2563EB] px-4 py-2 text-xs font-bold text-white hover:bg-[#1D4ED8] transition-colors disabled:opacity-40 cursor-pointer shadow-2xs"
             >
               {verifyBusy ? "Verifying..." : "Verify & Enable 2FA"}
+            </button>
+          </div>
+        </div>
+      </Modal>
+
+      <Modal
+        open={Boolean(confirmAction)}
+        onClose={() => {
+          if (!confirmBusy) setConfirmAction(null);
+        }}
+        title={
+          confirmAction?.type === "disable_mfa"
+            ? "Disable Two-Factor Authentication"
+            : "Sign Out Other Sessions"
+        }
+        size="sm"
+      >
+        <div className="space-y-4">
+          <p className="text-xs sm:text-sm text-[#4B5563]">
+            {confirmAction?.type === "disable_mfa"
+              ? "Are you sure you want to disable two-factor authentication for this admin account?"
+              : "Sign out of all other active admin sessions across all devices?"}
+          </p>
+          <div className="flex justify-end gap-2.5 pt-2 border-t border-[#D9DEE5]">
+            <button
+              type="button"
+              disabled={confirmBusy}
+              onClick={() => setConfirmAction(null)}
+              className="rounded-lg border border-[#D9DEE5] bg-white px-3.5 py-2 text-xs font-semibold text-[#081C2C] hover:bg-[#F1F3F5] transition-colors cursor-pointer disabled:opacity-40"
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              disabled={confirmBusy}
+              onClick={handleConfirmSecurityAction}
+              className="rounded-lg bg-red-600 px-4 py-2 text-xs font-bold text-white hover:bg-red-700 transition-colors cursor-pointer disabled:opacity-40"
+            >
+              {confirmBusy ? "Working..." : "Confirm"}
             </button>
           </div>
         </div>

@@ -3,10 +3,12 @@
 // ====================================================================
 
 export type ExamType =
+  | "Semester"
+  | "Mid Semester"
+  | "Practical"
   | "Regular"
   | "Back"
   | "Mid"
-  | "Practical"
   | "Internal"
   | "Other";
 
@@ -200,14 +202,18 @@ export interface StructuredQuestion {
 
 export type QuestionPaper = {
   id: string; // UUID or slug
+  slug?: string;
   courseId: string;
   course: string; // Course short name / code (e.g. "MCA")
   courseName?: string;
+  departmentId?: string;
+  departmentName?: string;
   paperId: string;
   paperName: string; // Subject / Paper Name
   paperCode?: string | null; // e.g. "CA-1.5"
   shortTag?: string; // e.g. "DBMS"
   title: string; // "MCA - Database Management Systems - 2025 - Regular"
+  matchedSnippet?: string; // Highlighted OCR question snippet when matched inside OCR text
   year: number;
   examType: ExamType | string;
   note?: string | null;
@@ -296,6 +302,7 @@ export type UploadPayload = {
   uploadedBy?: string;
   files?: File[];
   paperSessionId?: string;
+  turnstileToken?: string;
   readyPages?: {
     storageKey: string;
     publicUrl?: string;

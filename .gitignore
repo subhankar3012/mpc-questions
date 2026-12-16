@@ -35,6 +35,11 @@ coverage/
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
+# Local scratch & dev sandbox state
+.wrangler/
+.dev.vars
+.dev.vars.*
+.local-db/
 tmp/
 temp/
 tmp_downloader/
@@ -76,3 +81,18 @@ baripada_mayurbhanj_creator_outreach.csv
 extracted_filo_papers.json
 filo_data_response.json
 sample_exam_filo.json
+whatsapp-bridge/auth_info/
+whatsapp-bridge/recent_messages.json
+whatsapp-bridge/allowed_group.json
+whatsapp-bridge/config.json
+whatsapp-bridge/incoming_media/
+supabase/.temp/
+scripts/.cache-paper-scan.json
+pending_jyoti_uploads/
+pending_self_uploads/
+google_s2.png
+google_t3.png
+live_48.png
+New logo/
+*.tmp
+task-*.log

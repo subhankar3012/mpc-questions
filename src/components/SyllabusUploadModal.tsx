@@ -17,6 +17,7 @@ import {
 import { useQuery } from "@/hooks/useQuery";
 import { getColleges, getCourses } from "@/services/api";
 import { uploadSyllabus, SyllabusRecord } from "@/services/syllabusService";
+import { SelectDropdown } from "./SelectDropdown";
 import { TurnstileWidget } from "./TurnstileWidget";
 import { cn } from "@/utils/cn";
 
@@ -294,23 +295,20 @@ export function SyllabusUploadModal({
             </div>
 
             {/* 2. Course Selection */}
-            <div>
-              <label className="block font-mono text-xs font-bold text-[#081C2C] mb-1.5">
-                2. SELECT ACADEMIC COURSE *
-              </label>
-              <select
-                value={selectedCourseId}
-                onChange={(e) => setSelectedCourseId(e.target.value)}
-                disabled={loading}
-                className="w-full rounded-xl border border-[#D9DEE5] bg-white px-3.5 py-2.5 text-xs font-mono font-semibold text-[#081C2C] focus:border-[#2563EB] focus:outline-none shadow-2xs"
-              >
-                {availableCourses.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.name} ({c.code || c.shortName || "Course"})
-                  </option>
-                ))}
-              </select>
-            </div>
+            <SelectDropdown
+              label="2. SELECT ACADEMIC COURSE *"
+              placeholder="Select course..."
+              value={selectedCourseId}
+              disabled={loading}
+              options={availableCourses.map((c) => ({
+                value: c.id,
+                label: c.name,
+                sublabel: c.code || c.shortName || "Course",
+              }))}
+              onChange={(val) => setSelectedCourseId(val)}
+              searchable
+              sortMode="alpha"
+            />
 
             {/* 3. Regulation Year - PURE CLEAN YEARS ONLY */}
             <div>
@@ -365,27 +363,25 @@ export function SyllabusUploadModal({
 
             {/* 4. Semester Scope & Title */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <div>
-                <label className="block font-mono text-xs font-bold text-[#081C2C] mb-1.5">
-                  4. SEMESTER
-                </label>
-                <select
-                  value={semesterScope}
-                  onChange={(e) => setSemesterScope(e.target.value)}
-                  disabled={loading}
-                  className="w-full rounded-xl border border-[#D9DEE5] bg-white px-3 py-2 text-xs font-mono font-semibold text-[#081C2C] focus:border-[#2563EB] focus:outline-none shadow-2xs"
-                >
-                  <option value="all">All Semesters</option>
-                  <option value="1">Sem 1</option>
-                  <option value="2">Sem 2</option>
-                  <option value="3">Sem 3</option>
-                  <option value="4">Sem 4</option>
-                  <option value="5">Sem 5</option>
-                  <option value="6">Sem 6</option>
-                  <option value="7">Sem 7</option>
-                  <option value="8">Sem 8</option>
-                </select>
-              </div>
+              <SelectDropdown
+                label="4. SEMESTER"
+                placeholder="All Semesters"
+                value={semesterScope}
+                disabled={loading}
+                options={[
+                  { value: "all", label: "All Semesters" },
+                  { value: "1", label: "Sem 1" },
+                  { value: "2", label: "Sem 2" },
+                  { value: "3", label: "Sem 3" },
+                  { value: "4", label: "Sem 4" },
+                  { value: "5", label: "Sem 5" },
+                  { value: "6", label: "Sem 6" },
+                  { value: "7", label: "Sem 7" },
+                  { value: "8", label: "Sem 8" },
+                ]}
+                onChange={(val) => setSemesterScope(val)}
+                searchable={false}
+              />
 
               <div className="sm:col-span-2">
                 <label className="block font-mono text-xs font-bold text-[#081C2C] mb-1.5">

@@ -3,14 +3,16 @@ import { Check, Cookie, ExternalLink, ShieldCheck, Sliders, X } from "lucide-rea
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 
-export interface CookiePreferences {
-  necessary: boolean;
-  analytics: boolean;
-  advertising: boolean;
-  timestamp: string;
-}
+import {
+  COOKIE_CONSENT_STORAGE_KEY,
+  applyConsentPreferences,
+  type CookiePreferences,
+} from "@/lib/consentManager";
+import { safeGetJsonStorage, safeSetJsonStorage } from "@/utils/safeStorage";
 
-const STORAGE_KEY = "mpc_cookie_consent";
+export type { CookiePreferences };
+
+const STORAGE_KEY = COOKIE_CONSENT_STORAGE_KEY;
 
 export function CookieConsent() {
   const [preferences, setPreferences] = useState<CookiePreferences | null>(null);
@@ -22,20 +24,16 @@ export function CookieConsent() {
   const [customAdvertising, setCustomAdvertising] = useState(false);
 
   useEffect(() => {
-    try {
-      const stored = localStorage.getItem(STORAGE_KEY);
-      if (stored) {
-        const parsed = JSON.parse(stored) as CookiePreferences;
-        setPreferences(parsed);
-        setCustomAnalytics(Boolean(parsed.analytics));
-        setCustomAdvertising(Boolean(parsed.advertising));
-      } else {
-        // Show banner after short delay for smoother entry
-        const timer = setTimeout(() => setShowBanner(true), 800);
-        return () => clearTimeout(timer);
-      }
-    } catch {
-      setShowBanner(true);
+    const parsed = safeGetJsonStorage<CookiePreferences | null>(STORAGE_KEY, null);
+    if (parsed) {
+      setPreferences(parsed);
+      setCustomAnalytics(Boolean(parsed.analytics));
+      setCustomAdvertising(Boolean(parsed.advertising));
+      applyConsentPreferences(parsed);
+    } else {
+      applyConsentPreferences(null);
+      const timer = setTimeout(() => setShowBanner(true), 800);
+      return () => clearTimeout(timer);
     }
   }, []);
 
@@ -52,11 +50,8 @@ export function CookieConsent() {
   }, []);
 
   const savePreferences = (prefs: CookiePreferences) => {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(prefs));
-    } catch {
-      // Ignore local storage write errors
-    }
+    safeSetJsonStorage(STORAGE_KEY, prefs);
+    applyConsentPreferences(prefs);
     setPreferences(prefs);
     setCustomAnalytics(prefs.analytics);
     setCustomAdvertising(prefs.advertising);
@@ -97,14 +92,14 @@ export function CookieConsent() {
       <AnimatePresence>
         {showBanner && !showModal && (
           <motion.aside
-            initial={{ opacity: 0, y: 20, scale: 0.98 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 15, scale: 0.98 }}
-            transition={{ duration: 0.2, ease: "easeOut" }}
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 12 }}
+            transition={{ duration: 0.18, ease: "easeOut" }}
             aria-label="Cookie consent banner"
-            className="fixed bottom-3 left-3 right-3 z-50 sm:left-auto sm:right-5 sm:bottom-5 max-w-[370px] w-auto pointer-events-auto"
+            className="fixed bottom-3 left-3 right-3 z-[var(--z-overlay)] sm:left-auto sm:right-5 sm:bottom-5 max-w-[376px] w-auto pointer-events-auto"
           >
-            <div className="rounded-xl sm:rounded-2xl border border-[#D9DEE5] bg-white/95 p-3 sm:p-3.5 shadow-xl backdrop-blur-md">
+            <div className="rounded-xl border border-[#D9DEE5] bg-white p-3.5 shadow-[0_8px_24px_rgba(8,28,44,0.08)]">
               <div className="flex items-start gap-2.5">
                 <div className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-blue-50 text-[#2563EB] mt-0.5">
                   <Cookie className="h-4 w-4" />
@@ -117,7 +112,7 @@ export function CookieConsent() {
                     <button
                       type="button"
                       onClick={handleRejectNonEssential}
-                      className="text-[#9CA3AF] hover:text-[#081C2C] p-0.5 transition-colors cursor-pointer"
+                      className="grid min-h-[44px] min-w-[44px] sm:min-h-0 sm:min-w-0 place-items-center text-[#9CA3AF] hover:text-[#081C2C] p-1 transition-colors cursor-pointer"
                       title="Dismiss"
                       aria-label="Dismiss cookie notice"
                     >
@@ -136,14 +131,14 @@ export function CookieConsent() {
                       <button
                         type="button"
                         onClick={handleAcceptAll}
-                        className="rounded-lg bg-[#081C2C] px-3 py-1 font-mono text-[10.5px] sm:text-[11px] font-bold text-white shadow-2xs hover:bg-[#2563EB] transition-colors cursor-pointer"
+                        className="min-h-[44px] sm:min-h-[34px] rounded-lg bg-[#081C2C] px-3.5 py-2 sm:py-1 font-mono text-[11px] font-bold text-white shadow-2xs hover:bg-[#2563EB] transition-colors cursor-pointer"
                       >
                         ACCEPT
                       </button>
                       <button
                         type="button"
                         onClick={handleRejectNonEssential}
-                        className="rounded-lg border border-[#D9DEE5] bg-white px-2.5 py-1 font-mono text-[10.5px] sm:text-[11px] font-semibold text-[#081C2C] hover:bg-[#F1F3F5] transition-colors cursor-pointer"
+                        className="min-h-[44px] sm:min-h-[34px] rounded-lg border border-[#D9DEE5] bg-white px-3 py-2 sm:py-1 font-mono text-[11px] font-semibold text-[#081C2C] hover:bg-[#F1F3F5] transition-colors cursor-pointer"
                       >
                         ESSENTIAL
                       </button>
@@ -152,7 +147,7 @@ export function CookieConsent() {
                     <button
                       type="button"
                       onClick={() => setShowModal(true)}
-                      className="inline-flex items-center gap-1 px-1.5 py-1 font-mono text-[10.5px] font-semibold text-[#667085] hover:text-[#2563EB] transition-colors cursor-pointer"
+                      className="inline-flex min-h-[44px] sm:min-h-[34px] items-center gap-1 px-2 py-2 sm:py-1 font-mono text-[11px] font-semibold text-[#667085] hover:text-[#2563EB] transition-colors cursor-pointer"
                       title="Customize cookie preferences"
                     >
                       <Sliders className="h-3 w-3" />
@@ -169,7 +164,7 @@ export function CookieConsent() {
       {/* Preferences Modal */}
       <AnimatePresence>
         {showModal && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <div className="fixed inset-0 z-[var(--z-modal)] flex items-center justify-center p-4">
             {/* Backdrop */}
             <motion.div
               initial={{ opacity: 0 }}

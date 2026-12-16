@@ -67,8 +67,8 @@ export default function Terms() {
       </section>
 
       {/* Main Content */}
-      <Container className="max-w-4xl py-6 sm:py-16">
-        <article className="space-y-8 sm:space-y-12 text-xs sm:text-base leading-relaxed text-[#4B5563]">
+      <Container className="py-6 sm:py-16">
+        <article className="max-w-4xl space-y-8 sm:space-y-12 text-xs sm:text-base leading-relaxed text-[#4B5563]">
 
           {/* Section 01: About MPC Questions */}
           <div>

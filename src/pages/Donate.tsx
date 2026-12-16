@@ -13,8 +13,9 @@ import {
   Smartphone,
   Sparkles,
 } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { AsyncBoundary } from "@/components/AsyncBoundary";
 import { BrandLogo } from "@/components/BrandLogo";
 import { Container, Page } from "@/components/Layout";
 import { DonationCertificateModal } from "@/components/DonationCertificateModal";
@@ -29,27 +30,42 @@ import {
   type DonationSettings,
 } from "@/services/donationService";
 import { cn } from "@/utils/cn";
+import { copyTextWithFallback } from "@/utils/copyToClipboard";
 
 export default function Donate() {
   usePageMeta(
-    "Support MPC Questions: Keep the Archive Free",
-    "Help cover Cloudflare R2 storage, servers and domain costs for MPC Autonomous College students."
+    "Support MPC Questions Archive | MPC Questions",
+    "Help cover Cloudflare R2 storage, servers and domain costs for MPC Autonomous College students.",
+    undefined,
+    { isNoindex: true }
   );
 
   const toast = useToast();
   const navigate = useNavigate();
   const [settings, setSettings] = useState<DonationSettings | null>(null);
-  const [, setLoading] = useState(true);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<unknown>(null);
   const [copied, setCopied] = useState(false);
   const [showCertModal, setShowCertModal] = useState(false);
   const [showMobileQr, setShowMobileQr] = useState(false);
 
+  const loadSettings = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const s = await getDonationSettings();
+      setSettings(s);
+    } catch (err) {
+      setError(err);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
   // Load server-side donation settings from Supabase
   useEffect(() => {
-    getDonationSettings()
-      .then((s) => setSettings(s))
-      .finally(() => setLoading(false));
-  }, []);
+    void loadSettings();
+  }, [loadSettings]);
 
   const upiId = settings?.upi_id || "mpcquestions@upi";
   const upiName = settings?.upi_name || "MPC Questions Archive";
@@ -66,11 +82,15 @@ export default function Donate() {
     });
   }, [upiId, upiName]);
 
-  const handleCopyUpi = () => {
-    navigator.clipboard.writeText(upiId);
-    setCopied(true);
-    toast(`UPI ID (${upiId}) copied to clipboard!`);
-    setTimeout(() => setCopied(false), 2500);
+  const handleCopyUpi = async () => {
+    const ok = await copyTextWithFallback(upiId);
+    if (ok) {
+      setCopied(true);
+      toast(`UPI ID (${upiId}) copied to clipboard!`);
+      setTimeout(() => setCopied(false), 2500);
+    } else {
+      toast("Unable to copy UPI ID automatically.", "error");
+    }
   };
 
   return (
@@ -119,7 +139,7 @@ export default function Donate() {
             </h1>
             <p className="mt-1 sm:mt-1.5 text-xs sm:text-sm text-[#4B5563] max-w-xl mx-auto leading-relaxed">
               {settings?.tagline ||
-                "MPC Questions is an independent, community-driven academic repository for college students across Odisha. Zero paywalls, 100% free access. Your small contribution covers Cloudflare R2 image storage, database hosting, and server costs."}
+                "MPC Questions is an independent, community-driven academic repository for students of MPC Autonomous College, Baripada. Zero paywalls, 100% free access. Your small contribution covers Cloudflare R2 image storage, database hosting, and server costs."}
             </p>
 
             {/* Odia / Student dialogue right near top CTA */}
@@ -131,7 +151,14 @@ export default function Donate() {
       </section>
 
       {/* Main Support Grid */}
-      <Container className="max-w-5xl py-3.5 sm:py-8">
+      <Container className="py-4 sm:py-8">
+        <AsyncBoundary
+          loading={loading}
+          error={error}
+          onRetry={loadSettings}
+          errorContext="general"
+          skeletonPreset="detail"
+        >
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-8 items-start">
           {/* Left Column: Contribution Options & Pitch */}
           <div className="lg:col-span-7 space-y-3.5 sm:space-y-6">
@@ -315,6 +342,7 @@ export default function Donate() {
             </div>
           </div>
         </div>
+        </AsyncBoundary>
       </Container>
 
       {/* Official Certificate Claim & Presentation Modal */}

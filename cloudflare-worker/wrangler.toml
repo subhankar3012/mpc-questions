@@ -1,0 +1,42 @@
+# Local Development Cloudflare Worker Configuration
+# Target ONLY local R2 / KV emulation via `npx wrangler dev --local`
+name = "mpc-questions-worker-local"
+main = "worker.js"
+compatibility_date = "2025-01-01"
+
+[[r2_buckets]]
+binding = "MPC_PAPERS"
+bucket_name = "mpc-questions-papers-local"
+
+[[kv_namespaces]]
+binding = "RATE_LIMIT_KV"
+id = "00000000000000000000000000000000"
+
+[vars]
+ENVIRONMENT = "local"
+R2_PUBLIC_BASE = "http://127.0.0.1:8787"
+PUBLIC_BASE_URL = "http://127.0.0.1:8787"
+SITE_BASE_URL = "http://localhost:5173"
+INDEXNOW_KEY = "4eae9fc0d023896d04f4dd5215f12a60"
+
+# Production Configuration (`npx wrangler deploy --env production`)
+[env.production]
+name = "mpc-questions-worker"
+
+[[env.production.r2_buckets]]
+binding = "MPC_PAPERS"
+bucket_name = "mpc-questions-papers"
+
+[[env.production.kv_namespaces]]
+binding = "RATE_LIMIT_KV"
+# Replace with live Cloudflare KV namespace ID before production deploy
+id = "00000000000000000000000000000000"
+
+[env.production.vars]
+ENVIRONMENT = "production"
+SUPABASE_URL = "https://wkrdiyrtylwyhuhumcik.supabase.co"
+R2_PUBLIC_BASE = "https://pub-ca460f094fec4b0d9566c50cc2847595.r2.dev"
+PUBLIC_BASE_URL = "https://api.mpcquestions.com"
+SITE_BASE_URL = "https://mpcquestions.com"
+INDEXNOW_KEY = "4eae9fc0d023896d04f4dd5215f12a60"
+

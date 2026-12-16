@@ -132,6 +132,8 @@ export function SubmissionPreviewModal({
                     <img
                       src={p.previewUrl}
                       alt={`Page ${idx + 1}`}
+                      width={240}
+                      height={320}
                       className="h-full w-full object-cover group-hover:scale-105 transition-transform duration-200"
                     />
                   ) : (

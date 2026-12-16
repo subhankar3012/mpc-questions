@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
+import { fetchWithTimeout } from "@/utils/fetchWithTimeout";
 
 export interface DonationSettings {
   id: string;
@@ -234,38 +235,6 @@ export function useRandomDonationDialogue(): { dialogue: string; loading: boolea
   return { dialogue, loading };
 }
 
-/**
- * Uploads a replacement static QR code directly to Cloudflare R2
- */
-export async function uploadStaticQrToR2(file: File): Promise<string> {
-  const workerUrl =
-    (import.meta as any).env?.VITE_R2_WORKER_URL ||
-    "https://mpc-r2-upload.subhankardas1534.workers.dev";
-  const token =
-    (import.meta as any).env?.VITE_R2_UPLOAD_TOKEN || "mpc-upload-2025-secure-token";
-
-  const storageKey = `question-papers/settings/upi-qr-${Date.now()}.png`;
-
-  const res = await fetch(`${workerUrl}/upload`, {
-    method: "POST",
-    headers: {
-      "Content-Type": file.type || "image/png",
-      "X-Paper-Id": "settings",
-      "X-Storage-Key": storageKey,
-      "X-Upload-Token": token,
-    },
-    body: file,
-  });
-
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({ error: res.statusText }));
-    throw new Error(err?.error || "Failed to upload QR image to Cloudflare R2.");
-  }
-
-  const json = await res.json();
-  return json.publicUrl;
-}
-
 export interface DonationConfirmation {
   id?: string;
   certificate_id: string;
@@ -289,10 +258,10 @@ export function generateCertificateId(): string {
 }
 
 /**
- * Submits a student donation confirmation record to Supabase
+ * Submits a student donation confirmation record through the Turnstile + rate-limited Cloudflare Worker
  */
 export async function submitDonationConfirmation(
-  payload: Omit<DonationConfirmation, "id" | "created_at" | "status">
+  payload: Omit<DonationConfirmation, "id" | "created_at" | "status"> & { turnstileToken?: string }
 ): Promise<DonationConfirmation> {
   const cleanName = payload.donor_name.trim();
   if (!cleanName || cleanName.length < 2 || cleanName.length > 80) {
@@ -306,35 +275,44 @@ export async function submitDonationConfirmation(
   const cleanCourse = (payload.donor_course || "").trim().slice(0, 80);
   const cleanUpi = payload.upi_id_paid_to.trim().slice(0, 80);
 
-  const { error } = await supabase
-    .from("donation_confirmations")
-    .insert([
-      {
-        certificate_id: payload.certificate_id,
-        donor_name: cleanName,
-        donor_course: cleanCourse,
-        amount: numAmount,
-        utr_number: cleanUtr,
-        upi_id_paid_to: cleanUpi,
-        status: "submitted",
-      },
-    ]);
+  const workerBase = (
+    (import.meta as any).env?.VITE_R2_WORKER_URL ||
+    ((import.meta as any).env?.PROD
+      ? "https://mpc-r2-upload.subhankardas1534.workers.dev"
+      : "http://127.0.0.1:8787")
+  ).replace(/\/+$/, "");
 
-  if (error) {
-    console.error("[DonationService] submit confirmation error:", error);
-    throw new Error(error?.message || "Failed to record contribution.");
+  const res = await fetchWithTimeout(`${workerBase}/api/public/donation`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      certificate_id: payload.certificate_id,
+      donor_name: cleanName,
+      donor_course: cleanCourse,
+      amount: numAmount,
+      utr_number: cleanUtr,
+      upi_id_paid_to: cleanUpi,
+      turnstileToken: payload.turnstileToken || "",
+    }),
+  });
+
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok || !data?.success) {
+    throw new Error(data?.error || data?.message || "Failed to record contribution.");
   }
 
-  return {
-    certificate_id: payload.certificate_id,
-    donor_name: cleanName,
-    donor_course: cleanCourse,
-    amount: numAmount,
-    utr_number: cleanUtr,
-    upi_id_paid_to: cleanUpi,
-    status: "submitted",
-    created_at: new Date().toISOString(),
-  };
+  return (
+    data.confirmation || {
+      certificate_id: payload.certificate_id,
+      donor_name: cleanName,
+      donor_course: cleanCourse,
+      amount: numAmount,
+      utr_number: cleanUtr,
+      upi_id_paid_to: cleanUpi,
+      status: "submitted",
+      created_at: new Date().toISOString(),
+    }
+  );
 }
 
 /**

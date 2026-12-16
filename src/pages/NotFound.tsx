@@ -8,12 +8,15 @@ import {
 } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { HOME_CONTAINER_CLASS } from "@/components/Layout";
 import { usePageMeta } from "@/hooks/usePageMeta";
 
 export default function NotFound() {
   usePageMeta(
-    "404: Page Not Found",
-    "The requested page or question paper could not be found in the MPC Questions archive."
+    "Page not found | MPC Questions",
+    "The requested page or question paper could not be found in the MPC Questions archive.",
+    undefined,
+    { isNoindex: true }
   );
 
   const navigate = useNavigate();
@@ -22,15 +25,15 @@ export default function NotFound() {
   const handleSearchSubmit = (e: FormEvent) => {
     e.preventDefault();
     if (!searchQuery.trim()) return;
-    navigate(`/search?q=${encodeURIComponent(searchQuery.trim())}`);
+    navigate(`/questions?q=${encodeURIComponent(searchQuery.trim())}`);
   };
 
   return (
-    <div className="min-h-[80vh] py-10 sm:py-16 px-4 sm:px-6 flex items-center justify-center bg-[#FBFBFA]">
-      <div className="w-full max-w-3xl relative">
-        <div className="relative rounded-3xl border border-[#D9DEE5] bg-white p-6 sm:p-10 lg:p-12 shadow-paper overflow-hidden text-center sm:text-left">
-          <div className="relative z-10 space-y-6">
-            <div className="inline-flex items-center gap-2 rounded-full border border-blue-200 bg-blue-50/80 px-3 py-1 font-mono text-[11px] font-bold uppercase tracking-wider text-[#2563EB]">
+    <div className={`${HOME_CONTAINER_CLASS} py-10 sm:py-16`}>
+      <div className="mx-auto w-full max-w-3xl">
+        <div className="rounded-[12px] border border-[#D9DEE5] bg-white p-6 sm:p-10 text-center sm:text-left">
+          <div className="space-y-6">
+            <div className="inline-flex items-center gap-2 rounded-[6px] border border-[#D9DEE5] bg-[#F7F7F4] px-3 py-1 font-mono text-[11px] font-medium uppercase tracking-wider text-[#2563EB]">
               <span>Error 404</span>
             </div>
 

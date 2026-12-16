@@ -54,7 +54,6 @@ export function ActiveNoticeModal() {
   const handleClose = () => {
     // Closes the popup for the current React render/page session only.
     // Zero localStorage or persistent storage used.
-    console.log("[Notice] Popup closed for current view session.");
     setIsOpen(false);
   };
 

@@ -24,12 +24,12 @@ import {
   getAllAdminNotices,
   setNoticeStatus,
   updateNotice,
-  uploadNoticeImageToR2,
   type Notice,
   type NoticeButton,
   type NoticeStatus,
   type NoticeType,
 } from "@/services/noticeService";
+import { uploadNoticeImageToR2 } from "@/services/storageService";
 import { DangerousActionModal } from "@/components/admin/DangerousActionModal";
 import { logAdminAction } from "@/services/auditService";
 

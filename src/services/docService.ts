@@ -66,94 +66,6 @@ export interface Doc {
   section?: DocSection;
 }
 
-const WORKER_URL =
-  (import.meta as any).env?.VITE_R2_WORKER_URL || "";
-
-const UPLOAD_TOKEN = "";
-
-/**
- * Client-side WebP image optimization for documentation assets.
- */
-export async function convertDocImageToWebP(file: File, maxDimension = 1400): Promise<Blob> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onerror = () => reject(new Error("Failed to read image file."));
-    reader.onload = () => {
-      const img = new Image();
-      img.onerror = () => reject(new Error("Invalid image format."));
-      img.onload = () => {
-        let width = img.width;
-        let height = img.height;
-
-        if (width > maxDimension || height > maxDimension) {
-          if (width > height) {
-            height = Math.round((height * maxDimension) / width);
-            width = maxDimension;
-          } else {
-            width = Math.round((width * maxDimension) / height);
-            height = maxDimension;
-          }
-        }
-
-        const canvas = document.createElement("canvas");
-        canvas.width = width;
-        canvas.height = height;
-        const ctx = canvas.getContext("2d");
-        if (!ctx) {
-          return reject(new Error("Canvas context initialization failed."));
-        }
-        ctx.drawImage(img, 0, 0, width, height);
-
-        canvas.toBlob(
-          (blob) => {
-            if (blob) resolve(blob);
-            else reject(new Error("WebP conversion failed."));
-          },
-          "image/webp",
-          0.85
-        );
-      };
-      img.src = reader.result as string;
-    };
-    reader.readAsDataURL(file);
-  });
-}
-
-/**
- * Uploads documentation illustration/image to Cloudflare R2 under docs/{docId}/
- */
-export async function uploadDocImageToR2(
-  docId: string,
-  file: File
-): Promise<{ publicUrl: string; storageKey: string }> {
-  const safeId = docId.replace(/[^a-zA-Z0-9_-]/g, "");
-  const webpBlob = await convertDocImageToWebP(file);
-  const timestamp = Date.now();
-  const storageKey = `docs/${safeId}/image-${timestamp}.webp`;
-
-  const response = await fetch(`${WORKER_URL}/upload`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "image/webp",
-      "X-Paper-Id": safeId,
-      "X-Storage-Key": storageKey,
-      "X-Upload-Token": UPLOAD_TOKEN,
-    },
-    body: webpBlob,
-  });
-
-  if (!response.ok) {
-    const errorText = await response.text();
-    throw new Error(`Docs image upload failed (${response.status}): ${errorText}`);
-  }
-
-  const result = await response.json();
-  return {
-    publicUrl: result.publicUrl,
-    storageKey: result.storageKey || storageKey,
-  };
-}
-
 import {
   DOC_CONTENT_ENHANCEMENTS,
   DOC_SLUG_REDIRECTS,
@@ -414,6 +326,8 @@ export async function searchPublicDocs(query: string): Promise<
           blockText = `${block.title || ""} ${block.text || ""}`;
         } else if (block.type === "list" && Array.isArray(block.items)) {
           blockText = block.items.join(" ");
+        } else if (block.type === "checklist" && Array.isArray(block.items)) {
+          blockText = block.items.map((it) => it.text).join(" ");
         }
 
         const cleanText = blockText.replace(/<[^>]*>?/gm, "");

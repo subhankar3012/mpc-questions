@@ -1,11 +1,21 @@
+import {
+  formatStandardPostTitle,
+  generateStandardPostSlug,
+  normalizeSubjectKey,
+} from "@/lib/postNaming";
 import { supabase, sanitizeSlugOrCode } from "@/lib/supabase";
 import { isUuid, generateUuid } from "@/lib/uuid";
-import { uploadPageToR2, deleteR2Paper } from "@/lib/r2Upload";
-import { convertToWebp, type ConvertedWebp } from "@/lib/webpConverter";
+import {
+  convertToWebp,
+  deleteR2Paper,
+  triggerPaperApprovedWebhook,
+  uploadPaperPage,
+  type ConvertedWebp,
+} from "@/services/storageService";
 import { formatQuestionPaperTitle } from "@/lib/format";
 import type { ActivityItem, PendingUpload, QuestionPaper, UploadPayload } from "@/types";
 import { ApiError, R2_PUBLIC_BASE } from "./questionPaperService";
-import { checkDuplicateQuestionPaper, createPaperTag, linkPaperToCourse } from "./paperTagService";
+import { checkDuplicateQuestionPaper } from "./paperTagService";
 import { getSiteSettings } from "./siteSettingsService";
 import { store } from "./store";
 
@@ -31,7 +41,9 @@ const activity = (type: ActivityItem["type"], text: string): ActivityItem => ({
  * Converts all images to optimized WebP server/client side
  * Immediately publishes to public archive with status = 'approved'
  */
-export async function submitUpload(payload: UploadPayload): Promise<{ id: string; title: string; status: "approved" | "pending" }> {
+export async function submitUpload(
+  payload: UploadPayload
+): Promise<{ id: string; slug: string; title: string; status: "approved" | "pending" }> {
   // Check maintenance mode for public student uploads
   try {
     const { data: authUser } = await supabase.auth.getUser();
@@ -75,15 +87,14 @@ export async function submitUpload(payload: UploadPayload): Promise<{ id: string
   }
 
   // 1. Resolve Course (UUID, shortName, name)
-  let courseUuid = isUuid(payload.courseId) ? payload.courseId : "";
+  let courseUuid = isUuid(payload.courseId as unknown) ? payload.courseId : "";
   let courseShort = payload.courseId.toUpperCase();
   let courseName = payload.courseId;
   let courseSlug = payload.courseId;
-  let courseCollegeId: string | null = payload.collegeId || null;
 
   try {
-    let query = supabase.from("courses").select("id, name, short_name, slug, college_id");
-    if (isUuid(payload.courseId)) {
+    let query = supabase.from("departments").select("id, name, short_name, slug");
+    if (isUuid(payload.courseId as unknown)) {
       query = query.eq("id", payload.courseId);
     } else {
       const cleanId = sanitizeSlugOrCode(payload.courseId);
@@ -99,20 +110,17 @@ export async function submitUpload(payload: UploadPayload): Promise<{ id: string
       courseShort = courseRow.short_name || courseRow.slug?.toUpperCase() || "COURSE";
       courseName = courseRow.name;
       courseSlug = courseRow.slug;
-      if (courseRow.college_id) {
-        courseCollegeId = courseRow.college_id;
-      }
     }
   } catch (err) {
     console.warn("[UploadService] Course lookup failed:", err);
   }
 
   // Fallback to fetch all courses if not resolved yet
-  if (!isUuid(courseUuid)) {
+  if (!isUuid(courseUuid as unknown)) {
     try {
       const { data: allCourses } = await supabase
-        .from("courses")
-        .select("id, name, short_name, slug, college_id");
+        .from("departments")
+        .select("id, name, short_name, slug");
       const match = (allCourses || []).find(
         (c) =>
           c.slug?.toLowerCase() === payload.courseId.toLowerCase() ||
@@ -123,9 +131,6 @@ export async function submitUpload(payload: UploadPayload): Promise<{ id: string
         courseShort = match.short_name || match.slug?.toUpperCase() || "COURSE";
         courseName = match.name;
         courseSlug = match.slug;
-        if (match.college_id) {
-          courseCollegeId = match.college_id;
-        }
       }
     } catch {
       /* ignore */
@@ -136,69 +141,62 @@ export async function submitUpload(payload: UploadPayload): Promise<{ id: string
     throw new ApiError("invalid", "Selected course could not be found. Please re-select the course programme.");
   }
 
-  // 2. Resolve or Create Paper Tag / Search Metadata
-  let paperUuid = payload.paperId && isUuid(payload.paperId) ? payload.paperId : undefined;
-  let finalPaperName = payload.paperName.trim();
-  let finalShortTag: string | undefined = undefined;
-  const rawCode = payload.paperCode?.trim() || undefined;
-
-  if (paperUuid) {
-    // User picked an existing suggested paper
-    const { data: pRow } = await supabase
-      .from("papers")
-      .select("id, name, code, short_tag")
-      .eq("id", paperUuid)
-      .maybeSingle();
-
-    if (pRow) {
-      finalPaperName = pRow.name;
-      finalShortTag = pRow.short_tag || undefined;
-      if (rawCode && !pRow.code) {
-        await supabase.from("papers").update({ code: rawCode }).eq("id", pRow.id);
-      }
-      await linkPaperToCourse(courseUuid, paperUuid);
-    }
-  } else if (finalPaperName) {
-    // Automatically find existing similar paper or create a new paper record
-    const createdOrFound = await createPaperTag({
-      name: finalPaperName,
-      code: rawCode,
-      shortTag: payload.newPaperShortTag,
-      courseId: courseUuid,
-    });
-    if (createdOrFound?.id && isUuid(createdOrFound.id)) {
-      paperUuid = createdOrFound.id;
-      finalPaperName = createdOrFound.name;
-      finalShortTag = createdOrFound.shortTag || undefined;
-    }
+  // 2. Normalize Subject Name & Paper Code directly for v2 `question_papers`
+  const finalPaperName = payload.paperName.trim().replace(/\s+/g, " ");
+  const rawCode = payload.paperCode?.trim().toUpperCase() || undefined;
+  if (finalPaperName.length < 2) {
+    throw new ApiError("invalid", "Please enter a valid subject or paper name.");
   }
 
-  if (!paperUuid || !isUuid(paperUuid)) {
-    throw new ApiError("invalid", "Failed to resolve subject or paper. Please enter a valid paper name.");
-  }
+  const rawExamLower = String(payload.examType || "").trim().toLowerCase();
+  const canonicalExamType: "Semester" | "Mid Semester" | "Practical" =
+    ["mid", "mid-sem", "mid sem", "mid semester", "internal", "sessional"].includes(rawExamLower)
+      ? "Mid Semester"
+      : ["practical", "lab"].includes(rawExamLower)
+      ? "Practical"
+      : "Semester";
 
-  // 3. Duplicate Prevention Check
+  // 3. Duplicate Prevention Check (matching uq_question_papers_fingerprint)
   const dupCheck = await checkDuplicateQuestionPaper(
     courseUuid,
-    paperUuid,
+    finalPaperName,
     payload.year,
-    payload.examType
+    canonicalExamType,
+    payload.semester
   );
   if (dupCheck.exists) {
     throw new ApiError(
       "invalid",
-      `A question paper for ${courseShort} - ${finalPaperName} (${payload.year} ${payload.examType}) is already archived in the question bank.`
+      `A question paper for ${courseShort} Sem ${payload.semester} - ${finalPaperName} (${payload.year} ${canonicalExamType}) is already archived.`
     );
   }
 
-  // 4. Resolve Title: User-provided Question Paper Title or fallback
+  // 4. Standardized SEO post title & slug
   const finalTitle =
     payload.title?.trim() ||
-    formatQuestionPaperTitle(courseShort, payload.semester || 1, finalPaperName);
+    formatStandardPostTitle({
+      courseShortName: courseShort,
+      semester: payload.semester || 1,
+      subjectName: finalPaperName,
+      paperCode: rawCode,
+      examType: canonicalExamType,
+      examYear: payload.year,
+    });
+  const finalSlug = generateStandardPostSlug({
+    courseShortName: courseShort,
+    semester: payload.semester || 1,
+    subjectName: finalPaperName,
+    paperCode: rawCode,
+    examType: canonicalExamType,
+    examYear: payload.year,
+  });
   const uploaderName = payload.uploadedByName?.trim() || "Student Contributor";
 
   // 5. Finalize Question Paper record and R2 image mappings
-  let qpId = payload.paperSessionId && isUuid(payload.paperSessionId) ? payload.paperSessionId : generateUuid();
+  const qpId =
+    payload.paperSessionId && isUuid(payload.paperSessionId as unknown)
+      ? payload.paperSessionId
+      : generateUuid();
   let finalPagesList: {
     storageKey: string;
     fileSize: number;
@@ -208,43 +206,32 @@ export async function submitUpload(payload: UploadPayload): Promise<{ id: string
   }[] = [];
   let paperStatus: "approved" | "pending" = "pending";
 
-  const DEFAULT_MPC_COLLEGE_ID = "a58cc112-04d2-46f3-9feb-5149acb9c735";
-  const validCollegeId =
-    courseCollegeId && isUuid(courseCollegeId)
-      ? courseCollegeId
-      : payload.collegeId && isUuid(payload.collegeId)
-      ? payload.collegeId
-      : DEFAULT_MPC_COLLEGE_ID;
-
   try {
-    const validSemesterId = payload.semesterId && isUuid(payload.semesterId) ? payload.semesterId : null;
+    const validSemesterId =
+      payload.semesterId && isUuid(payload.semesterId as unknown) ? payload.semesterId : null;
     const { data: authData } = await supabase.auth.getUser();
     let isAdminUser = false;
     if (authData?.user) {
-      const { data: adminRow } = await supabase
-        .from("admin_users")
-        .select("id")
-        .eq("id", authData.user.id)
-        .eq("is_active", true)
-        .maybeSingle();
-      isAdminUser = Boolean(adminRow);
+      const { data: isAdm } = await supabase.rpc("is_admin", { lookup_uid: authData.user.id });
+      isAdminUser = isAdm === true;
     }
 
     const siteSettings = await getSiteSettings();
     const shouldAutoApprove = isAdminUser || siteSettings.autoApproveUploads;
     paperStatus = shouldAutoApprove ? "approved" : "pending";
 
-    const qpInsertObj: any = {
+    const qpInsertObj: Record<string, any> = {
       id: qpId,
-      college_id: validCollegeId,
-      course_id: courseUuid,
-      paper_id: paperUuid,
+      department_id: courseUuid,
+      subject_name: finalPaperName,
+      subject_normalized: normalizeSubjectKey(finalPaperName),
       paper_code: rawCode || null,
       semester: payload.semester,
       semester_id: validSemesterId,
-      year: payload.year,
-      exam_type: payload.examType,
+      exam_year: payload.year,
+      exam_type: canonicalExamType,
       title: finalTitle,
+      slug: finalSlug,
       note: payload.note?.trim() || null,
       uploaded_by_name: uploaderName,
       status: paperStatus,
@@ -256,9 +243,11 @@ export async function submitUpload(payload: UploadPayload): Promise<{ id: string
 
     if (qpErr) {
       console.warn("[UploadService] question_papers initial insert notice:", qpErr);
-      // If RLS blocked insert with status 'approved' (e.g. DB auto-approval is disabled), fallback gracefully to 'pending'
-      if (paperStatus === "approved") {
-        console.info("[UploadService] Retrying question paper submission with 'pending' moderation status...");
+      if (qpErr.code === "23505" && String(qpErr.message || "").includes("uq_question_papers_slug")) {
+        qpInsertObj.slug = `${finalSlug}-${qpId.slice(0, 4)}`;
+        const slugRetry = await supabase.from("question_papers").insert(qpInsertObj);
+        qpErr = slugRetry.error;
+      } else if (paperStatus === "approved") {
         qpInsertObj.status = "pending";
         paperStatus = "pending";
         const retryRes = await supabase.from("question_papers").insert(qpInsertObj);
@@ -268,6 +257,12 @@ export async function submitUpload(payload: UploadPayload): Promise<{ id: string
 
     if (qpErr) {
       console.error("[UploadService] question_papers insert definitively failed:", qpErr);
+      if (qpErr.code === "23505") {
+        throw new ApiError(
+          "invalid",
+          "This question paper already exists in the archive or is awaiting admin review."
+        );
+      }
       throw new ApiError("server", qpErr.message || "Failed to archive question paper.");
     }
 
@@ -290,7 +285,10 @@ export async function submitUpload(payload: UploadPayload): Promise<{ id: string
 
       for (let idx = 0; idx < convertedPages.length; idx++) {
         const page = convertedPages[idx];
-        const result = await uploadPageToR2(qpId, idx + 1, page.blob);
+        const result = await uploadPaperPage(qpId, idx + 1, page.blob, {
+          turnstileToken: payload.turnstileToken,
+          signal: payload.signal,
+        });
         finalPagesList.push({
           storageKey: result.storageKey,
           fileSize: result.fileSize,
@@ -334,18 +332,19 @@ export async function submitUpload(payload: UploadPayload): Promise<{ id: string
 
   const newPaper: QuestionPaper = {
     id: qpId,
+    slug: finalSlug,
     courseId: courseSlug,
     course: courseShort,
     courseName,
-    paperId: paperUuid,
+    paperId: qpId,
     paperName: finalPaperName,
     paperCode: rawCode || null,
-    shortTag: finalShortTag,
+    shortTag: rawCode || undefined,
     title: finalTitle,
     semester: payload.semester,
     semesterId: payload.semesterId,
     year: payload.year,
-    examType: payload.examType,
+    examType: canonicalExamType,
     note: payload.note || null,
     uploadedByName: uploaderName,
     status: paperStatus,
@@ -353,9 +352,9 @@ export async function submitUpload(payload: UploadPayload): Promise<{ id: string
     pageCount: pages.length,
     uploadedAt: new Date().toISOString(),
     subject: finalPaperName,
-    subjectShort: finalShortTag || finalPaperName,
-    subjectId: paperUuid,
-    collegeId: validCollegeId,
+    subjectShort: rawCode || finalPaperName,
+    subjectId: qpId,
+    collegeId: "mpc",
     college: "MPC",
   };
 
@@ -367,7 +366,11 @@ export async function submitUpload(payload: UploadPayload): Promise<{ id: string
     ];
   });
 
-  return { id: qpId, title: finalTitle, status: paperStatus };
+  if (paperStatus === "approved") {
+    void triggerPaperApprovedWebhook(finalSlug);
+  }
+
+  return { id: qpId, slug: finalSlug, title: finalTitle, status: paperStatus };
 }
 
 /**
@@ -379,7 +382,8 @@ export async function getPendingUploads(): Promise<PendingUpload[]> {
       .from("question_papers")
       .select(`
         id,
-        year,
+        exam_year,
+        subject_name,
         semester,
         exam_type,
         title,
@@ -400,12 +404,12 @@ export async function getPendingUploads(): Promise<PendingUpload[]> {
         collegeId: "mpc",
         college: "MPC",
         subjectId: d.papers?.id || "",
-        subject: d.papers?.name || "Paper",
-        subjectShort: d.papers?.short_tag || d.papers?.name || "Paper",
+        subject: d.subject_name || d.papers?.name || "Paper",
+        subjectShort: d.papers?.short_tag || d.subject_name || d.papers?.name || "Paper",
         courseId: d.courses?.slug || "",
         course: d.courses?.short_name || "Course",
         semester: d.semester || 1,
-        year: d.year,
+        year: d.exam_year,
         examType: d.exam_type,
         fileName: `${d.title}.pdf`,
         fileSize: 1024 * 1024,
@@ -426,10 +430,22 @@ export async function getPendingUploads(): Promise<PendingUpload[]> {
  * Review upload: Approve or Reject
  */
 export async function reviewUpload(id: string, status: "approved" | "rejected"): Promise<QuestionPaper | null> {
+  let approvedSlug: string | undefined;
   try {
-    const { error } = await supabase.from("question_papers").update({ status }).eq("id", id);
+    const patch =
+      status === "approved"
+        ? { status, approved_at: new Date().toISOString() }
+        : { status };
+    const { data, error } = await supabase
+      .from("question_papers")
+      .update(patch)
+      .eq("id", id)
+      .select("slug")
+      .maybeSingle();
     if (error) {
       console.error("[UploadService] reviewUpload error:", error);
+    } else if (data?.slug) {
+      approvedSlug = data.slug;
     }
   } catch {
     /* fallback */
@@ -441,9 +457,15 @@ export async function reviewUpload(id: string, status: "approved" | "rejected"):
     const target = db.papers.find((p) => p.id === id);
     if (target) {
       target.status = status;
+      if (approvedSlug && !target.slug) target.slug = approvedSlug;
       result = target;
     }
   });
+
+  if (status === "approved") {
+    const fallbackSlug = (result as QuestionPaper | null)?.slug;
+    void triggerPaperApprovedWebhook(approvedSlug || fallbackSlug);
+  }
 
   return result;
 }
@@ -456,7 +478,7 @@ export async function approveAllPendingUploads(ids: string[]): Promise<number> {
   try {
     const { error } = await supabase
       .from("question_papers")
-      .update({ status: "approved" })
+      .update({ status: "approved", approved_at: new Date().toISOString() })
       .in("id", ids);
 
     if (error) {
@@ -473,6 +495,8 @@ export async function approveAllPendingUploads(ids: string[]): Promise<number> {
     db.uploads = db.uploads.map((x) => (idSet.has(x.id) ? { ...x, status: "approved" } : x));
     db.papers = db.papers.map((p) => (idSet.has(p.id) ? { ...p, status: "approved" } : p));
   });
+
+  void triggerPaperApprovedWebhook();
 
   return ids.length;
 }

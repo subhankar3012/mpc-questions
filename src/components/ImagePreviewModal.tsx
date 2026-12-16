@@ -121,6 +121,8 @@ export function ImagePreviewModal({
             <img
               src={currentImage.url}
               alt={currentImage.title || `Page ${currentIndex + 1}`}
+              width={900}
+              height={1200}
               style={{ transform: `scale(${zoom})`, transformOrigin: "center center" }}
               className="max-h-full max-w-full object-contain rounded-lg shadow-lg transition-transform duration-200"
             />
@@ -166,7 +168,7 @@ export function ImagePreviewModal({
                   currentIndex === idx ? "border-[#2563EB] scale-105 shadow-md" : "border-white/20 opacity-60 hover:opacity-100"
                 }`}
               >
-                <img src={img.url} alt={`Thumb ${idx + 1}`} className="h-full w-full object-cover" />
+                <img src={img.url} alt={`Thumb ${idx + 1}`} width={36} height={48} className="h-full w-full object-cover" />
                 <span className="absolute bottom-0 inset-x-0 bg-black/70 font-mono text-[9px] text-center text-white font-bold">
                   {idx + 1}
                 </span>

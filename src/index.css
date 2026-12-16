@@ -47,6 +47,15 @@
   --color-danger: #DC2626;
 }
 
+:root {
+  --z-base: 0;
+  --z-dropdown: 20;
+  --z-sticky: 30;
+  --z-overlay: 40;
+  --z-modal: 50;
+  --z-toast: 60;
+}
+
 html {
   -webkit-tap-highlight-color: transparent;
   scroll-behavior: smooth;
@@ -65,30 +74,10 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Universal Link Reset: Eliminate all browser default & hover underlines across the entire website */
-a,
-a:hover,
-a:focus,
-a:active,
-a:visited,
-button,
-button:hover,
-.group,
-.group:hover,
-.group:hover * {
-  text-decoration: none !important;
-}
-
-/* Ensure child elements inside links never inherit underlines */
-a *,
-a:hover * {
-  text-decoration: none !important;
-}
-
-/* Opt-in only for inline prose article body paragraphs */
+/* Opt-in inline prose article link underline */
 .prose-notice a,
 .prose a {
-  text-decoration: underline !important;
+  text-decoration: underline;
 }
 
 /* Subtle academic paper grid pattern */
@@ -145,6 +134,9 @@ a:hover * {
 }
 
 /* ─── Glowing Heart & Donation CTA Animations ─── */
+:root {
+  --ease-snappy: cubic-bezier(0.22, 1, 0.36, 1);
+}
 
 @keyframes heart-ping {
   0%   { transform: scale(1);   opacity: 0.6; }
@@ -287,8 +279,9 @@ a:hover * {
     text-size-adjust: 100%;
   }
 
-  /* Compact touch targets: keep usability around 36px-40px minimum */
-  button, a[role="button"], input[type="button"], input[type="submit"] {
+  /* Enforce WCAG/mobile 44px minimum touch targets */
+  button, a[role="button"], input[type="button"], input[type="submit"], input[type="reset"] {
+    min-height: 44px;
     touch-action: manipulation;
   }
 
@@ -472,20 +465,19 @@ a:hover * {
   }
 }
 
-/* Math, Chemistry & Tables Responsive Guardrails (Module 4) */
+/* Screen-reader accessible sr-only MathML (restored per WCAG/a11y requirements) */
 .katex .katex-mathml,
 .katex-mathml {
-  display: none !important;
-  visibility: hidden !important;
-  position: absolute !important;
-  clip: rect(1px, 1px, 1px, 1px) !important;
-  clip-path: inset(50%) !important;
-  height: 1px !important;
-  width: 1px !important;
-  overflow: hidden !important;
-  padding: 0 !important;
-  border: 0 !important;
-  white-space: nowrap !important;
+  position: absolute;
+  clip: rect(1px, 1px, 1px, 1px);
+  clip-path: inset(50%);
+  height: 1px;
+  width: 1px;
+  overflow: hidden;
+  padding: 0;
+  margin: -1px;
+  border: 0;
+  white-space: nowrap;
 }
 
 .question-paper-article .katex-display,
@@ -569,6 +561,53 @@ a:hover * {
   color: #64748B;
   margin-top: 0.5rem;
   text-align: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ─── Clean Academic Print Stylesheet ─── */
+@media print {
+  header,
+  nav,
+  footer,
+  [data-ad-slot],
+  [aria-label="Cookie consent banner"],
+  .print\:hidden {
+    display: none !important;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+
+  main,
+  article,
+  .question-paper-article {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+    box-shadow: none !important;
+  }
+
+  img {
+    max-width: 100% !important;
+    page-break-inside: avoid;
+  }
 }
 
 

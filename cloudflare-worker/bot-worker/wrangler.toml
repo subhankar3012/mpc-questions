@@ -1,0 +1,17 @@
+name = "mpc-whatsapp-bot-worker"
+main = "src/index.js"
+compatibility_date = "2025-01-01"
+
+[ai]
+binding = "AI"
+
+[triggers]
+crons = ["*/10 * * * *"]
+
+[[r2_buckets]]
+binding = "PAPERS_BUCKET"
+bucket_name = "mpc-questions-papers"
+
+[vars]
+SITE_BASE_URL = "https://mpcquestions.com"
+ENABLE_PROACTIVE = "false"

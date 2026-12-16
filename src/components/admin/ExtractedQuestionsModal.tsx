@@ -68,6 +68,7 @@ export function ExtractedQuestionsModal({ paper, onClose }: ExtractedQuestionsMo
 
   // Deleting state
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [confirmDeleteQuestion, setConfirmDeleteQuestion] = useState<PaperQuestion | null>(null);
 
   useEffect(() => {
     if (!paper) {
@@ -688,15 +689,7 @@ export function ExtractedQuestionsModal({ paper, onClose }: ExtractedQuestionsMo
                         <button
                           type="button"
                           disabled={deletingId === q.id}
-                          onClick={() => {
-                            if (
-                              window.confirm(
-                                `Are you sure you want to delete Question ${q.questionNumber}?`
-                              )
-                            ) {
-                              handleDelete(q.id);
-                            }
-                          }}
+                          onClick={() => setConfirmDeleteQuestion(q)}
                           className="grid h-6 w-6 place-items-center rounded text-[#64748B] hover:bg-red-50 hover:text-red-700 transition-colors cursor-pointer disabled:opacity-50"
                           title="Delete question"
                         >
@@ -719,6 +712,49 @@ export function ExtractedQuestionsModal({ paper, onClose }: ExtractedQuestionsMo
           </div>
         </div>
       )}
+
+      <Modal
+        open={Boolean(confirmDeleteQuestion)}
+        onClose={() => {
+          if (!deletingId) setConfirmDeleteQuestion(null);
+        }}
+        title="Delete Extracted Question"
+        description={
+          confirmDeleteQuestion
+            ? `Are you sure you want to delete Question ${confirmDeleteQuestion.questionNumber}${confirmDeleteQuestion.subQuestion ? ` (${confirmDeleteQuestion.subQuestion})` : ""}?`
+            : undefined
+        }
+        size="sm"
+      >
+        <div className="space-y-4">
+          <p className="text-xs sm:text-sm text-[#4B5563]">
+            This action removes the extracted question from the paper index permanently.
+          </p>
+          <div className="flex justify-end gap-2.5 pt-2">
+            <button
+              type="button"
+              disabled={Boolean(deletingId)}
+              onClick={() => setConfirmDeleteQuestion(null)}
+              className="rounded-lg border border-[#D9DEE5] bg-white px-3.5 py-2 text-xs font-semibold text-[#081C2C] hover:bg-[#F1F3F5] cursor-pointer disabled:opacity-50"
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              disabled={!confirmDeleteQuestion || Boolean(deletingId)}
+              onClick={async () => {
+                if (!confirmDeleteQuestion) return;
+                await handleDelete(confirmDeleteQuestion.id);
+                setConfirmDeleteQuestion(null);
+              }}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-red-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-red-700 cursor-pointer disabled:opacity-50"
+            >
+              {deletingId ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Trash2 className="h-3.5 w-3.5" />}
+              <span>Delete</span>
+            </button>
+          </div>
+        </div>
+      </Modal>
     </Modal>
   );
 }

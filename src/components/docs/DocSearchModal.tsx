@@ -92,7 +92,7 @@ export function DocSearchModal({ isOpen, onClose }: DocSearchModalProps) {
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search documentation (e.g. upload, zip download, syllabus)..."
+              placeholder="Search documentation (e.g. upload, pdf download, syllabus)..."
               className="flex-1 bg-transparent text-sm text-[#081C2C] placeholder:text-[#9CA3AF] focus:outline-hidden"
             />
             {query && (

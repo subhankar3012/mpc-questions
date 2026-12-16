@@ -1,0 +1,12 @@
+{
+  "name": "mpc-local-supabase-sandbox",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node supabase-local.mjs",
+    "reset": "node db-reset.mjs"
+  },
+  "dependencies": {
+    "@electric-sql/pglite": "^0.3.15"
+  }
+}

@@ -281,6 +281,8 @@ export function UploadDropzone({
                       <img
                         src={page.previewUrl}
                         alt={`Page ${idx + 1}`}
+                        width={240}
+                        height={320}
                         className="h-full w-full object-cover transition-transform duration-200 group-hover:scale-105"
                       />
                     ) : (

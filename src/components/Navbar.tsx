@@ -1,11 +1,11 @@
-import { AnimatePresence, motion } from "framer-motion";
-import { BookOpen, Building2, FileUp, GraduationCap, Layers, Menu, Search, X } from "lucide-react";
+import { motion } from "framer-motion";
+import { BookOpen, FileUp, GraduationCap, Search } from "lucide-react";
 import { useEffect, useState } from "react";
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
+import { HOME_CONTAINER_CLASS } from "@/components/Layout";
 import { cn } from "@/utils/cn";
 import {
   AnimatedHeartSvg,
-  GlowingHeart,
   NavbarHeartLink,
   NavbarSupportButton,
 } from "./GlowingHeart";
@@ -18,25 +18,33 @@ export function Navbar() {
   const navigate = useNavigate();
 
   useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 8);
-    };
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => {
-      window.removeEventListener("scroll", handleScroll);
-    };
-  }, []);
-
-  useEffect(() => {
     setMobileMenuOpen(false);
   }, [pathname]);
 
-  // Global Ctrl+K / Cmd+K listener routes straight to dedicated Search page
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const onKey = (e: globalThis.KeyboardEvent) => {
+      if (e.key === "Escape") setMobileMenuOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [mobileMenuOpen]);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      setIsScrolled(window.scrollY > 8);
+    };
+    handleScroll();
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
+  // Global Ctrl+K / Cmd+K listener routes to Question Bank search
   useEffect(() => {
     const handleKeyDown = (e: globalThis.KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
-        navigate("/search");
+        navigate("/questions");
       }
     };
     window.addEventListener("keydown", handleKeyDown);
@@ -46,9 +54,7 @@ export function Navbar() {
   }, [navigate]);
 
   const navLinks = [
-    { label: "Colleges", path: "/colleges", icon: Building2 },
     { label: "Question Bank", path: "/questions", icon: BookOpen },
-    { label: "Courses", path: "/courses", icon: Layers },
     { label: "Syllabus", path: "/syllabus", icon: GraduationCap },
     { label: "Upload", path: "/upload", icon: FileUp },
   ];
@@ -56,130 +62,149 @@ export function Navbar() {
   return (
     <header
       className={cn(
-        "sticky top-0 z-50 w-full transition-all duration-200 border-b border-[#D9DEE5]",
-        isScrolled
-          ? "bg-white/95 backdrop-blur-md shadow-xs"
-          : "bg-[#F7F7F4]",
+        "sticky top-0 z-50 w-full border-b border-[#D9DEE5] transition-colors duration-150",
+        isScrolled ? "bg-white/95 backdrop-blur-md shadow-xs" : "bg-[#F7F7F4]"
       )}
     >
       <a
         href="#main"
-        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-50 focus:rounded-md focus:bg-white focus:px-3 focus:py-1.5 focus:text-xs focus:font-semibold focus:text-[#081C2C] focus:shadow-md focus:ring-2 focus:ring-[#2563EB]"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-[var(--z-toast)] focus:rounded-md focus:bg-white focus:px-3 focus:py-1.5 focus:text-xs focus:font-semibold focus:text-[#081C2C] focus:shadow-md focus:ring-2 focus:ring-[#2563EB]"
       >
         Skip to content
       </a>
 
-      <div className="mx-auto flex h-[58px] sm:h-[68px] w-full max-w-7xl xl:max-w-[1440px] 2xl:max-w-[1536px] items-center justify-between px-3.5 sm:px-6 lg:px-8 xl:px-10">
-        {/* LEFT: University Brand Identity & Home Button */}
+      <div className={cn(HOME_CONTAINER_CLASS, "flex h-[58px] sm:h-[68px] items-center justify-between")}>
+        {/* Left: Brand Identity */}
         <div className="flex items-center gap-6">
           <Logo onClick={() => setMobileMenuOpen(false)} />
         </div>
 
-        {/* CENTER & RIGHT: Clean University Navigation */}
+        {/* Center & Right: Clean University Navigation */}
         <div className="flex items-center gap-3 sm:gap-8">
           <nav
-            className="hidden md:flex items-center gap-1.5"
+            className="hidden md:flex items-center gap-1"
             aria-label="Main Navigation"
           >
-            {navLinks.map((item) => (
-              <NavLink
-                key={item.path}
-                to={item.path}
-                className={({ isActive }) =>
-                  cn(
-                    "px-3.5 py-1.5 rounded-lg text-sm font-semibold transition-all duration-150 cursor-pointer",
-                    isActive
-                      ? "bg-[#081C2C] text-white shadow-xs font-bold"
-                      : "text-[#4B5563] hover:text-[#081C2C] hover:bg-[#E5E9EF]/80",
-                  )
-                }
-              >
-                <span>{item.label}</span>
-              </NavLink>
-            ))}
+            {navLinks.map((item) => {
+              const active = pathname === item.path || (item.path !== "/" && pathname.startsWith(item.path + "/"));
+              return (
+                <NavLink
+                  key={item.path}
+                  to={item.path}
+                  className={cn(
+                    "relative px-3.5 py-2 rounded-[8px] text-sm font-medium transition-colors duration-150 cursor-pointer",
+                    active
+                      ? "text-[#081C2C] font-semibold"
+                      : "text-[#4B5563] hover:text-[#081C2C] hover:bg-[#E5E9EF]/60"
+                  )}
+                >
+                  {active && (
+                    <motion.span
+                      layoutId="mpc-navbar-active-pill"
+                      transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+                      className="absolute inset-0 rounded-[8px] border border-[#D9DEE5] bg-white shadow-2xs"
+                    />
+                  )}
+                  <span className="relative z-10">{item.label}</span>
+                </NavLink>
+              );
+            })}
           </nav>
 
           <div className="flex items-center gap-2.5">
-            {/* Dedicated search page button */}
             <button
               type="button"
-              onClick={() => navigate("/search")}
-              className="grid h-8 w-8 place-items-center rounded-lg text-[#111827] hover:bg-[#E5E9EF] hover:text-[#2563EB] transition-colors"
+              onClick={() => navigate("/questions")}
+              className="grid h-10 w-10 place-items-center rounded-[8px] border border-transparent text-[#0F172A] hover:border-[#D9DEE5] hover:bg-white hover:text-[#2563EB] transition-colors cursor-pointer"
               aria-label="Search question papers (Ctrl+K)"
               title="Search archive (Ctrl+K)"
             >
-              <Search className="h-4 w-4" />
+              <Search className="h-4 w-4" strokeWidth={1.5} />
             </button>
 
-            {/* Animated Heart - mobile only (next to search) */}
+            {/* Original Glowing Heart (mobile) + Support Pill (desktop) */}
             <NavbarHeartLink />
-
-            {/* Support Button - desktop/tablet with glowing outline and animated heart */}
             <NavbarSupportButton />
 
-            {/* Mobile menu toggle */}
+            {/* Unique Theme-Matched 3-Bar Menu Toggle (mobile) */}
             <button
               type="button"
               onClick={() => setMobileMenuOpen((prev) => !prev)}
-              className="grid h-9 w-9 place-items-center rounded-lg border border-[#D9DEE5] text-[#081C2C] hover:bg-[#E5E9EF] md:hidden transition-colors"
+              className={cn(
+                "grid h-10 w-10 place-items-center rounded-[10px] border md:hidden transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer",
+                mobileMenuOpen
+                  ? "border-[#1D4ED8]/40 bg-[#EFF6FF] text-[#0F172A]"
+                  : "border-[rgba(8,28,44,0.12)] bg-white text-[#0F172A] hover:border-[rgba(8,28,44,0.24)] hover:bg-[#F7F7F4]"
+              )}
               aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
               aria-expanded={mobileMenuOpen}
             >
-              {mobileMenuOpen ? <X className="h-4.5 w-4.5" /> : <Menu className="h-4.5 w-4.5" />}
+              <span className="flex w-[18px] flex-col items-end justify-center gap-[4px]" aria-hidden="true">
+                <span
+                  className={cn(
+                    "h-[1.75px] rounded-full bg-[#0F172A] transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]",
+                    mobileMenuOpen ? "w-[18px] translate-y-[5.75px] rotate-45" : "w-[18px]"
+                  )}
+                />
+                <span
+                  className={cn(
+                    "h-[1.75px] rounded-full bg-[#1D4ED8] transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]",
+                    mobileMenuOpen ? "w-0 opacity-0" : "w-[12px] opacity-100"
+                  )}
+                />
+                <span
+                  className={cn(
+                    "h-[1.75px] rounded-full bg-[#0F172A] transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]",
+                    mobileMenuOpen ? "w-[18px] -translate-y-[5.75px] -rotate-45" : "w-[15px]"
+                  )}
+                />
+              </span>
             </button>
           </div>
         </div>
       </div>
 
       {/* Mobile Drawer Menu */}
-      <AnimatePresence>
-        {mobileMenuOpen && (
-          <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: "auto" }}
-            exit={{ opacity: 0, height: 0 }}
-            transition={{ duration: 0.2, ease: "easeOut" }}
-            className="border-t border-[#D9DEE5] bg-white px-3.5 py-3.5 sm:px-5 sm:py-5 md:hidden shadow-paper max-h-[calc(100dvh-58px)] overflow-y-auto"
-          >
-            <nav className="flex flex-col space-y-1 sm:space-y-1.5" aria-label="Mobile Navigation">
-              {navLinks.map((item) => (
-                <NavLink
-                  key={item.path}
-                  to={item.path}
-                  onClick={() => setMobileMenuOpen(false)}
-                  className={({ isActive }) =>
-                    cn(
-                      "flex items-center justify-between rounded-xl px-3.5 py-2.5 sm:px-4 sm:py-3 text-xs sm:text-sm font-semibold transition-all min-h-[38px]",
-                      isActive
-                        ? "bg-[#081C2C] text-white shadow-xs font-bold"
-                        : "text-[#081C2C] hover:bg-[#F1F3F5]",
-                    )
-                  }
-                >
-                  <span className="flex items-center gap-2.5 sm:gap-3">
-                    <item.icon className="h-4 w-4" />
-                    <span>{item.label}</span>
-                  </span>
-                  <span className="text-xs font-mono opacity-60">→</span>
-                </NavLink>
-              ))}
-
-              <div className="my-1.5 sm:my-2 border-t border-[#D9DEE5]" />
-
+      {mobileMenuOpen && (
+        <div className="border-t border-[rgba(8,28,44,0.08)] bg-white px-4 py-3 md:hidden max-h-[calc(100dvh-56px)] overflow-y-auto">
+          <nav className="flex flex-col space-y-1" aria-label="Mobile Navigation">
+            {navLinks.map((item) => (
               <NavLink
-                to="/donate"
-                className="flex items-center justify-between rounded-xl bg-gradient-to-r from-rose-600 via-red-500 to-rose-600 px-3.5 py-2.5 sm:px-4 sm:py-3 text-xs sm:text-sm font-bold text-white shadow-md animate-glowing-outline transition-all min-h-[40px]"
+                key={item.path}
+                to={item.path}
+                onClick={() => setMobileMenuOpen(false)}
+                className={({ isActive }) =>
+                  cn(
+                    "flex items-center justify-between rounded-[8px] px-3 py-2.5 text-sm font-medium transition-colors duration-200 min-h-[44px]",
+                    isActive
+                      ? "bg-[#0F172A] text-white"
+                      : "text-[#0F172A] hover:bg-[#F7F7F4]"
+                  )
+                }
               >
-                <span className="flex items-center gap-2.5 sm:gap-3">
-                  <AnimatedHeartSvg size={16} color="white" />
-                  <span>Support the Archive ❤️</span>
+                <span className="flex items-center gap-2.5">
+                  <item.icon className="h-4 w-4" strokeWidth={1.5} />
+                  <span>{item.label}</span>
                 </span>
-                <span className="text-white/80 text-xs font-mono">→</span>
               </NavLink>
-            </nav>
-          </motion.div>
-        )}
-      </AnimatePresence>
+            ))}
+
+            <div className="my-1 border-t border-[rgba(8,28,44,0.08)]" />
+
+            <NavLink
+              to="/donate"
+              onClick={() => setMobileMenuOpen(false)}
+              className="flex items-center justify-between rounded-xl bg-gradient-to-r from-rose-600 via-red-500 to-rose-600 px-3.5 py-2.5 text-xs sm:text-sm font-bold text-white shadow-md animate-glowing-outline transition-all min-h-[44px]"
+            >
+              <span className="flex items-center gap-2.5">
+                <AnimatedHeartSvg size={16} color="white" />
+                <span>Support the Archive</span>
+              </span>
+              <span className="text-white/80 text-xs font-mono">→</span>
+            </NavLink>
+          </nav>
+        </div>
+      )}
     </header>
   );
 }

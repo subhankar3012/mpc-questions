@@ -86,41 +86,47 @@ export function ExtractedQuestionsSection({ paper, questions = [] }: Props) {
   // If no questions exist yet
   if (!renderedHtml) {
     return (
-      <section className="extracted-questions-card rounded-2xl border border-[#D9DEE5] bg-white p-3.5 sm:p-5 shadow-paper" aria-labelledby="extracted-questions-heading">
-        <header className="border-b border-[#E5E7EB] pb-2.5 mb-3">
-          <h2 id="extracted-questions-heading" className="text-sm sm:text-base font-bold text-[#081C2C]">
+      <section
+        className="extracted-questions-card border-t border-[rgba(8,28,44,0.08)] pt-4 lg:border-t-0 lg:pt-0"
+        aria-labelledby="extracted-questions-heading"
+      >
+        <header className="border-b border-[rgba(8,28,44,0.08)] pb-3 mb-4">
+          <h2 id="extracted-questions-heading" className="text-base sm:text-lg font-medium text-[#0F172A]">
             {headingText}
           </h2>
-          <p className="text-[11px] sm:text-xs text-[#667085] mt-0.5 leading-normal">
+          <p className="text-xs text-[#64748B] mt-1 leading-relaxed">
             {geoSummaryText}
           </p>
         </header>
 
-        <div className="rounded-xl border border-dashed border-[#D9DEE5] bg-[#F8FAFC] p-4 sm:p-6 text-center">
-          <div className="mx-auto grid h-8 w-8 place-items-center rounded-lg bg-blue-50 text-[#2563EB] mb-2">
-            <HelpCircle className="h-4 w-4" />
+        <div className="flex items-start gap-3 py-2">
+          <HelpCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#64748B]" strokeWidth={1.5} />
+          <div>
+            <h3 className="text-sm font-medium text-[#0F172A]">
+              Questions available in scanned pages
+            </h3>
+            <p className="mt-1 text-xs text-[#64748B] leading-relaxed">
+              Transcribed text has not been added for this paper yet. View all examination questions directly in the scanned page viewer.
+            </p>
           </div>
-          <h3 className="text-xs sm:text-sm font-bold text-[#081C2C]">
-            Questions Available in Scanned Pages Viewer
-          </h3>
-          <p className="mt-1 text-[11px] sm:text-xs text-[#64748B] max-w-md mx-auto leading-normal">
-            Examination questions are available in the scanned pages viewer on the left.
-          </p>
         </div>
       </section>
     );
   }
 
   return (
-    <section className="extracted-questions-card rounded-2xl border border-[#D9DEE5] bg-white p-3.5 sm:p-5 shadow-paper space-y-4" aria-labelledby="extracted-questions-heading">
-      {/* Clean minimalist header matching MPC Questions UI */}
-      <header className="border-b border-[#D9DEE5] pb-3">
+    <section
+      className="extracted-questions-card border-t border-[rgba(8,28,44,0.08)] pt-4 lg:border-t-0 lg:pt-0 space-y-4"
+      aria-labelledby="extracted-questions-heading"
+    >
+      {/* Clean hairline header directly on surface */}
+      <header className="border-b border-[rgba(8,28,44,0.08)] pb-3">
         <div className="flex items-center justify-between gap-3">
           <div className="min-w-0 flex-1">
-            <h2 id="extracted-questions-heading" className="text-sm sm:text-base font-bold text-[#081C2C] truncate">
+            <h2 id="extracted-questions-heading" className="text-base sm:text-lg font-medium text-[#0F172A] truncate">
               {headingText}
             </h2>
-            <p className="text-[11px] sm:text-xs text-[#667085] mt-0.5 leading-normal line-clamp-2">
+            <p className="text-xs text-[#64748B] mt-0.5 leading-relaxed line-clamp-2">
               {geoSummaryText}
             </p>
           </div>
@@ -128,11 +134,11 @@ export function ExtractedQuestionsSection({ paper, questions = [] }: Props) {
           <button
             type="button"
             onClick={handleCopyFull}
-            className="inline-flex items-center gap-1 rounded-md border border-[#D9DEE5] bg-white px-2.5 py-1 font-mono text-[11px] font-bold text-[#081C2C] shadow-2xs hover:bg-[#F8FAFC] hover:border-[#081C2C] transition-all cursor-pointer shrink-0"
+            className="inline-flex h-8 items-center gap-1.5 rounded-[8px] border border-[rgba(8,28,44,0.12)] bg-white px-2.5 font-mono text-[11px] font-medium text-[#0F172A] hover:border-[rgba(8,28,44,0.24)] transition-colors cursor-pointer shrink-0"
             title="Copy questions"
           >
-            {copiedAll ? <Check className="h-3.5 w-3.5 text-emerald-600" /> : <Copy className="h-3.5 w-3.5 text-[#667085]" />}
-            <span>{copiedAll ? "COPIED" : "COPY"}</span>
+            {copiedAll ? <Check className="h-3.5 w-3.5 text-emerald-600" strokeWidth={1.5} /> : <Copy className="h-3.5 w-3.5 text-[#64748B]" strokeWidth={1.5} />}
+            <span>{copiedAll ? "Copied" : "Copy"}</span>
           </button>
         </div>
       </header>

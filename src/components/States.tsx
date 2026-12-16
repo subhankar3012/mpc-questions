@@ -2,7 +2,7 @@ import { motion } from "framer-motion";
 import { AlertCircle, FileQuestion, RefreshCw, RotateCcw, Upload, WifiOff } from "lucide-react";
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { ApiError } from "@/services/api";
+import { ApiError } from "@/services/questionPaperService";
 import { normalizeError, type NormalizedError } from "@/lib/errorHandler";
 import { cn } from "@/utils/cn";
 
@@ -31,14 +31,15 @@ export function EmptyState({
     <motion.div
       initial={{ opacity: 0, y: 6 }}
       animate={{ opacity: 1, y: 0 }}
-      className="rounded-2xl border border-line bg-surface p-8 sm:p-10 text-center shadow-xs"
+      transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+      className="rounded-[12px] border border-[#D9DEE5] bg-white p-8 sm:p-10 text-center"
     >
-      <div className="mx-auto mb-3.5 grid h-12 w-12 place-items-center rounded-xl bg-blue-50 text-academic-blue">
-        <FileQuestion className="h-6 w-6" aria-hidden="true" />
+      <div className="mx-auto mb-3.5 grid h-11 w-11 place-items-center rounded-[10px] border border-[#D9DEE5] bg-[#F7F7F4] text-[#2563EB]">
+        <FileQuestion className="h-5 w-5" strokeWidth={1.5} aria-hidden="true" />
       </div>
 
-      <h3 className="text-base font-bold text-navy">{title}</h3>
-      <p className="mt-1.5 text-xs text-ink-muted max-w-sm mx-auto leading-relaxed">
+      <h3 className="text-base font-semibold text-[#081C2C]">{title}</h3>
+      <p className="mt-1.5 text-xs text-[#64748B] max-w-sm mx-auto leading-relaxed">
         {message}
       </p>
 
@@ -47,18 +48,18 @@ export function EmptyState({
           <button
             type="button"
             onClick={onSecondaryAction}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface px-3.5 py-2 text-xs font-semibold text-navy hover:bg-surface-soft transition-colors shadow-2xs"
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[8px] border border-[#D9DEE5] bg-white px-4 py-2 text-xs font-medium text-[#081C2C] hover:border-[#081C2C]/40 hover:bg-[#F7F7F4] transition-colors cursor-pointer"
           >
-            <RotateCcw className="h-3.5 w-3.5 text-ink-muted" />
+            <RotateCcw className="h-3.5 w-3.5 text-[#64748B]" strokeWidth={1.5} />
             <span>{secondaryActionLabel}</span>
           </button>
         )}
 
         <Link
           to={actionTo}
-          className="inline-flex items-center gap-1.5 rounded-lg bg-academic-blue px-4 py-2 text-xs font-semibold text-white shadow-xs hover:bg-academic-blue-dark transition-colors"
+          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[8px] bg-[#081C2C] px-4 py-2 text-xs font-medium text-white hover:bg-[#2563EB] transition-colors"
         >
-          <Upload className="h-3.5 w-3.5" />
+          <Upload className="h-3.5 w-3.5" strokeWidth={1.5} />
           <span>{actionLabel}</span>
         </Link>
       </div>

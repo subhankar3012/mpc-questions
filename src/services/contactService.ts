@@ -1,11 +1,12 @@
 /**
- * MPC Questions - Contact & Feedback Submissions Service
- * Manages public contact inquiries, copyright takedown requests,
- * blurry paper reports, admin status updates, and auto-replies.
+ * MPC Questions v2 - Contact & Feedback Submissions Service
+ * Persists directly to PostgreSQL `contact_submissions` via Supabase with explicit error reporting.
  */
 
 import { supabase } from "@/lib/supabase";
+import { WORKER_URL } from "./storageService";
 import { logAdminAction } from "./auditService";
+import { fetchWithTimeout } from "@/utils/fetchWithTimeout";
 
 export type ContactStatus = "unread" | "in_progress" | "resolved" | "archived";
 
@@ -29,37 +30,13 @@ export interface ContactPayload {
   email: string;
   reason: string;
   message: string;
-}
-
-const LOCAL_STORAGE_KEY = "mpc_contact_submissions";
-
-/**
- * Helper to retrieve local fallback submissions
- */
-function getLocalSubmissions(): ContactSubmission[] {
-  try {
-    const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
-    return raw ? JSON.parse(raw) : [];
-  } catch {
-    return [];
-  }
+  turnstileToken?: string;
 }
 
 /**
- * Helper to save local fallback submissions
+ * Public: Submits a contact/feedback message through the Turnstile + rate-limited Cloudflare Worker.
  */
-function saveLocalSubmissions(items: ContactSubmission[]): void {
-  try {
-    localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(items));
-  } catch (err) {
-    console.warn("[ContactService] Failed to cache submissions locally:", err);
-  }
-}
-
-/**
- * Public: Submits a new contact/feedback note from the student portal
- */
-export async function submitContact(payload: ContactPayload): Promise<{ ok: boolean; id?: string }> {
+export async function submitContact(payload: ContactPayload): Promise<{ ok: boolean; id: string }> {
   const cleanName = (payload.name || "").trim().slice(0, 100);
   const cleanEmail = (payload.email || "").trim().slice(0, 150);
   const cleanReason = (payload.reason || "feedback").trim().slice(0, 50);
@@ -69,158 +46,89 @@ export async function submitContact(payload: ContactPayload): Promise<{ ok: bool
     throw new Error("Name, email, and message are required.");
   }
 
-  const submissionObj = {
-    name: cleanName,
-    email: cleanEmail,
-    reason: cleanReason,
-    message: cleanMessage,
-    status: "unread" as ContactStatus,
-    created_at: new Date().toISOString(),
-    updated_at: new Date().toISOString(),
-  };
+  const res = await fetchWithTimeout(`${WORKER_URL}/api/public/contact`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      name: cleanName,
+      email: cleanEmail,
+      reason: cleanReason,
+      message: cleanMessage,
+      turnstileToken: payload.turnstileToken || "",
+    }),
+  });
 
-  // Attempt Supabase insert
-  try {
-    const { data, error } = await supabase
-      .from("contact_submissions")
-      .insert(submissionObj)
-      .select("id")
-      .single();
-
-    if (!error && data?.id) {
-      // Also cache locally for immediate administrative resilience
-      const current = getLocalSubmissions();
-      saveLocalSubmissions([{ id: data.id, ...submissionObj }, ...current]);
-      return { ok: true, id: data.id };
-    }
-
-    if (error) {
-      console.warn("[ContactService] Supabase insert warning (falling back to resilient store):", error.message);
-    }
-  } catch (err) {
-    console.warn("[ContactService] Network error during submission:", err);
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok || !data?.ok) {
+    throw new Error(data?.error || data?.message || "Unable to submit your message right now. Please try again.");
   }
 
-  // Resilient fallback storage: store locally with generated ID
-  const localId = `local-${Date.now()}-${Math.random().toString(36).substring(2, 8)}`;
-  const localEntry: ContactSubmission = {
-    id: localId,
-    ...submissionObj,
-  };
-  const current = getLocalSubmissions();
-  saveLocalSubmissions([localEntry, ...current]);
-
-  return { ok: true, id: localId };
+  return { ok: true, id: String(data.id || "") };
 }
 
 /**
- * Admin: Fetches all contact submissions with optional filters
+ * Admin: Fetches contact submissions with optional server-side filters.
  */
 export async function getContactSubmissions(filters?: {
   status?: string;
   reason?: string;
   search?: string;
 }): Promise<ContactSubmission[]> {
-  let remoteItems: ContactSubmission[] = [];
+  let query = supabase
+    .from("contact_submissions")
+    .select("*")
+    .order("created_at", { ascending: false });
 
-  try {
-    let query = supabase
-      .from("contact_submissions")
-      .select("*")
-      .order("created_at", { ascending: false });
-
-    if (filters?.status && filters.status !== "all") {
-      query = query.eq("status", filters.status);
-    }
-    if (filters?.reason && filters.reason !== "all") {
-      query = query.eq("reason", filters.reason);
-    }
-
-    const { data, error } = await query;
-    if (!error && data) {
-      remoteItems = data as ContactSubmission[];
-    }
-  } catch (err) {
-    console.warn("[ContactService] Error reading remote submissions:", err);
+  if (filters?.status && filters.status !== "all") {
+    query = query.eq("status", filters.status);
+  }
+  if (filters?.reason && filters.reason !== "all") {
+    query = query.eq("reason", filters.reason);
   }
 
-  // Merge remote items with any local fallback items not yet in remote
-  const localItems = getLocalSubmissions();
-  const remoteIds = new Set(remoteItems.map((r) => r.id));
-  const merged = [...remoteItems];
-
-  for (const local of localItems) {
-    if (!remoteIds.has(local.id)) {
-      merged.push(local);
-    }
+  const { data, error } = await query;
+  if (error) {
+    throw new Error(error.message || "Failed to load contact submissions.");
   }
 
-  // Sort newest first
-  merged.sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
+  const rows = (data || []) as ContactSubmission[];
+  if (!filters?.search?.trim()) return rows;
 
-  // Apply in-memory search and filter if specified
-  return merged.filter((item) => {
-    if (filters?.status && filters.status !== "all" && item.status !== filters.status) {
-      return false;
-    }
-    if (filters?.reason && filters.reason !== "all" && item.reason !== filters.reason) {
-      return false;
-    }
-    if (filters?.search && filters.search.trim()) {
-      const q = filters.search.trim().toLowerCase();
-      const matchName = item.name.toLowerCase().includes(q);
-      const matchEmail = item.email.toLowerCase().includes(q);
-      const matchMsg = item.message.toLowerCase().includes(q);
-      const matchNotes = (item.admin_notes || "").toLowerCase().includes(q);
-      if (!matchName && !matchEmail && !matchMsg && !matchNotes) {
-        return false;
-      }
-    }
-    return true;
-  });
+  const q = filters.search.trim().toLowerCase();
+  return rows.filter(
+    (item) =>
+      item.name.toLowerCase().includes(q) ||
+      item.email.toLowerCase().includes(q) ||
+      item.message.toLowerCase().includes(q) ||
+      (item.admin_notes || "").toLowerCase().includes(q)
+  );
 }
 
-/**
- * Admin: Updates submission status and optional internal notes
- */
 export async function updateContactStatus(
   id: string,
   newStatus: ContactStatus,
   adminNotes?: string
 ): Promise<void> {
-  const now = new Date().toISOString();
   const updatePayload: Record<string, any> = {
     status: newStatus,
-    updated_at: now,
+    updated_at: new Date().toISOString(),
   };
   if (adminNotes !== undefined) {
     updatePayload.admin_notes = adminNotes;
   }
 
-  // Update Supabase
-  try {
-    await supabase.from("contact_submissions").update(updatePayload).eq("id", id);
-  } catch (err) {
-    console.warn("[ContactService] Failed to update remote submission:", err);
+  const { error } = await supabase.from("contact_submissions").update(updatePayload).eq("id", id);
+  if (error) {
+    throw new Error(error.message || "Failed to update contact submission status.");
   }
-
-  // Update local cache
-  const localItems = getLocalSubmissions();
-  const updated = localItems.map((item) =>
-    item.id === id ? { ...item, ...updatePayload } : item
-  );
-  saveLocalSubmissions(updated);
 
   await logAdminAction({
     action: "CONTACT_STATUS_UPDATED",
     targetId: id,
     metadata: { newStatus, adminNotes: adminNotes ? "updated" : undefined },
-  });
+  }).catch(() => {});
 }
 
-/**
- * Admin: Records an email reply sent to the submitter
- */
 export async function recordContactReply(
   id: string,
   replyContent: string,
@@ -237,63 +145,55 @@ export async function recordContactReply(
     updatePayload.admin_notes = adminNotes;
   }
 
-  // Update Supabase
-  try {
-    await supabase.from("contact_submissions").update(updatePayload).eq("id", id);
-  } catch (err) {
-    console.warn("[ContactService] Failed to record remote reply:", err);
+  const { error } = await supabase.from("contact_submissions").update(updatePayload).eq("id", id);
+  if (error) {
+    throw new Error(error.message || "Failed to record reply.");
   }
-
-  // Update local cache
-  const localItems = getLocalSubmissions();
-  const updated = localItems.map((item) =>
-    item.id === id ? { ...item, ...updatePayload } : item
-  );
-  saveLocalSubmissions(updated);
 
   await logAdminAction({
     action: "CONTACT_REPLY_RECORDED",
     targetId: id,
     metadata: { repliedAt: now },
-  });
+  }).catch(() => {});
 }
 
-/**
- * Admin: Deletes a contact submission
- */
 export async function deleteContactSubmission(id: string): Promise<void> {
-  try {
-    await supabase.from("contact_submissions").delete().eq("id", id);
-  } catch (err) {
-    console.warn("[ContactService] Failed to delete remote submission:", err);
+  const { error } = await supabase.from("contact_submissions").delete().eq("id", id);
+  if (error) {
+    throw new Error(error.message || "Failed to delete contact submission.");
   }
-
-  const localItems = getLocalSubmissions();
-  const filtered = localItems.filter((item) => item.id !== id);
-  saveLocalSubmissions(filtered);
 
   await logAdminAction({
     action: "CONTACT_SUBMISSION_DELETED",
     targetId: id,
-  });
+  }).catch(() => {});
 }
 
-/**
- * Admin: Calculates aggregate metrics for badges and dashboard
- */
 export async function getContactMetrics(): Promise<{
   total: number;
   unread: number;
   takedowns: number;
   blurry: number;
-  resolved: number;
 }> {
-  const items = await getContactSubmissions();
-  return {
-    total: items.length,
-    unread: items.filter((i) => i.status === "unread").length,
-    takedowns: items.filter((i) => i.reason === "takedown" && i.status !== "resolved").length,
-    blurry: items.filter((i) => i.reason === "incorrect" && i.status !== "resolved").length,
-    resolved: items.filter((i) => i.status === "resolved").length,
-  };
+  const { data, error } = await supabase
+    .from("contact_submissions")
+    .select("status, reason");
+
+  if (error || !Array.isArray(data)) {
+    return { total: 0, unread: 0, takedowns: 0, blurry: 0 };
+  }
+
+  let unread = 0;
+  let takedowns = 0;
+  let blurry = 0;
+
+  for (const row of data) {
+    if (row.status === "unread") unread += 1;
+    if (row.status === "unread" || row.status === "in_progress") {
+      if (row.reason === "takedown") takedowns += 1;
+      if (row.reason === "incorrect") blurry += 1;
+    }
+  }
+
+  return { total: data.length, unread, takedowns, blurry };
 }

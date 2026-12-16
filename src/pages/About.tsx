@@ -5,7 +5,7 @@ import { usePageMeta } from "@/hooks/usePageMeta";
 
 export default function About() {
   const navigate = useNavigate();
-  usePageMeta("About MPC Questions", "A student-focused digital question-paper archive for MPC Autonomous College, Baripada.");
+  usePageMeta("About MPC Questions | MPC Autonomous College Archive", "A student-focused digital question-paper archive for MPC Autonomous College, Baripada.");
 
   return (
     <Page>
@@ -59,8 +59,8 @@ export default function About() {
       </section>
 
       {/* Structured Editorial Content */}
-      <Container className="max-w-4xl py-6 sm:py-16">
-        <article className="space-y-8 sm:space-y-12 text-xs sm:text-base leading-relaxed text-[#4B5563]">
+      <Container className="py-6 sm:py-16">
+        <article className="max-w-4xl space-y-8 sm:space-y-12 text-xs sm:text-base leading-relaxed text-[#4B5563]">
           {/* Section 18: The Problem */}
           <div>
             <span className="font-mono text-[11px] sm:text-xs font-bold uppercase tracking-wider text-[#2563EB] block mb-1">
@@ -106,6 +106,23 @@ export default function About() {
             </p>
             <p>
               Submissions are automatically processed, converted into optimized web-ready pages, and catalogued in the public Question Bank so fellow students can access them immediately.
+            </p>
+          </div>
+
+          {/* Section 04: Institutional Non-Affiliation & Takedown */}
+          <div className="rounded-xl sm:rounded-2xl border border-[#D9DEE5] bg-[#F7F7F4] p-4 sm:p-6">
+            <span className="font-mono text-[11px] sm:text-xs font-bold uppercase tracking-wider text-[#2563EB] block mb-1">
+              04 / DISCLAIMER
+            </span>
+            <h2 className="text-lg sm:text-xl font-bold tracking-tight text-[#081C2C] mb-2">
+              Independent Student Initiative
+            </h2>
+            <p className="text-xs sm:text-sm text-[#4B5563] leading-relaxed">
+              MPC Questions (<span className="font-mono text-[#081C2C]">mpcquestions.com</span>) is an independent, student-built academic resource and is not an official administrative portal of Maharaja Purna Chandra (Autonomous) College, Takhatpur, Baripada. All archived question papers and syllabi are provided strictly for non-commercial educational reference. Faculty or institutional representatives requesting corrections or takedowns may reach us anytime via the{" "}
+              <Link to="/contact" className="font-semibold text-[#2563EB] hover:underline">
+                Contact &amp; Takedown page
+              </Link>
+              .
             </p>
           </div>
 

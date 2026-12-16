@@ -1,10 +1,10 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { AlertCircle, CheckCircle2, Flag, X } from "lucide-react";
 import { submitIssueReport, ISSUE_TYPES } from "@/services/issueReportService";
 import { useToast } from "@/components/Toast";
 import { TurnstileWidget } from "@/components/TurnstileWidget";
-import { verifyTurnstileToken } from "@/lib/turnstile";
 import { HumanErrorAlert } from "@/components/HumanErrorAlert";
+import { SelectDropdown } from "@/components/SelectDropdown";
 import { normalizeError, type NormalizedError } from "@/lib/errorHandler";
 
 interface Props {
@@ -33,6 +33,15 @@ export function ReportIssueModal({
   const [error, setError] = useState<NormalizedError | null>(null);
   const [turnstileToken, setTurnstileToken] = useState("");
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [isOpen, onClose]);
+
   if (!isOpen) return null;
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -51,24 +60,13 @@ export function ReportIssueModal({
 
     setBusy(true);
 
-    const verifyRes = await verifyTurnstileToken(turnstileToken, "report");
-    if (!verifyRes.success) {
-      setError(
-        normalizeError(
-          new Error(verifyRes.error || "Security verification failed. Please try again."),
-          "report"
-        )
-      );
-      setBusy(false);
-      return;
-    }
-
     try {
       await submitIssueReport({
         questionPaperId,
         issueType,
         pageNumber: pageNumber ? parseInt(pageNumber, 10) : undefined,
         message,
+        turnstileToken,
       });
 
       setSubmitted(true);
@@ -144,22 +142,15 @@ export function ReportIssueModal({
               )}
 
               {/* Issue Type */}
-              <div>
-                <label className="block text-xs font-bold text-[#081C2C] uppercase tracking-wider mb-1.5">
-                  Issue Type *
-                </label>
-                <select
-                  value={issueType}
-                  onChange={(e) => setIssueType(e.target.value)}
-                  className="w-full rounded-xl border border-[#D9DEE5] bg-[#F7F7F4] px-3.5 py-2.5 text-xs text-[#081C2C] font-semibold focus:border-[#2563EB] focus:bg-white focus:outline-none"
-                >
-                  {ISSUE_TYPES.map((t) => (
-                    <option key={t} value={t}>
-                      {t}
-                    </option>
-                  ))}
-                </select>
-              </div>
+              <SelectDropdown
+                label="Issue Type *"
+                placeholder="Select issue..."
+                value={issueType}
+                options={ISSUE_TYPES.map((t) => ({ value: t, label: t }))}
+                onChange={(val) => setIssueType(val)}
+                searchable={false}
+                sortMode="alpha"
+              />
 
               {/* Page Number (optional) */}
               <div>

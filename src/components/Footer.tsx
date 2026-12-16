@@ -1,7 +1,9 @@
-import { useRef, useEffect } from "react";
+import { useRef } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { SOCIAL_LINKS } from "@/config/social";
+import { HOME_CONTAINER_CLASS } from "@/components/Layout";
 import { routes } from "@/config/routes";
+import { SOCIAL_LINKS } from "@/config/social";
+import { cn } from "@/utils/cn";
 import {
   IconGithub,
   IconInstagram,
@@ -15,20 +17,16 @@ import { Logo } from "./Logo";
 const archiveLinks = [
   { to: "/", label: "Home" },
   { to: "/questions", label: "Question Bank" },
-  { to: "/question-papers", label: "Question Papers Index" },
-  { to: "/search", label: "Search Archive" },
-  { to: "/years", label: "Examination Years" },
-  { to: "/subjects", label: "Subjects & Topics" },
+  { to: "/syllabus", label: "Course Syllabi" },
+  { to: "/upload", label: "Contribute Paper" },
 ];
 
 const academicLinks = [
-  { to: "/colleges", label: "Colleges Directory" },
-  { to: "/courses", label: "Courses & Syllabus" },
+  { to: "/syllabus/upload", label: "Submit Syllabus" },
   { to: "/docs", label: "Documentation & Guides" },
-  { to: "/upload", label: "Contribute Paper" },
   { to: "/about", label: "About Repository" },
   { to: "/contact", label: "Contact & Feedback" },
-  { to: "/donate", label: "Support the Project" },
+  { to: "/donate", label: "Support the Archive" },
 ];
 
 const legalLinks = [
@@ -54,26 +52,15 @@ function SocialIcon({ icon }: { icon: string }) {
 }
 
 export function Footer() {
-  const activeSocials = SOCIAL_LINKS.filter((s) => Boolean(s.url?.trim()));
   const navigate = useNavigate();
+  const activeSocials = SOCIAL_LINKS.filter((s) => Boolean(s.url?.trim()));
 
-  // Desktop Shortcut State:
-  // 1. Press Ctrl + Shift + A (arms secret trigger for 35 seconds)
-  // 2. Click "© 2026 MPC Questions" 4 times -> Navigates to Admin
-  const desktopArmedRef = useRef(false);
-  const desktopClicksRef = useRef(0);
-  const armTimeoutRef = useRef<any>(null);
-
-  // Safety Fallback (6 rapid clicks in 3 seconds)
+  // Secret 6-click (desktop) / 5-tap or 3s long-press (mobile) on "© 2026 MPC Questions" -> Admin
   const rapidClicksRef = useRef(0);
-  const rapidTimerRef = useRef<any>(null);
-
-  // Mobile Shortcut State (No physical keyboard):
-  // 1. Tap "© 2026 MPC Questions" 5 times on touch release
-  // 2. Long-press (touch & hold) for 3 seconds
+  const rapidTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const mobileTapCountRef = useRef(0);
-  const mobileTapTimerRef = useRef<any>(null);
-  const longPressTimerRef = useRef<any>(null);
+  const mobileTapTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const openAdmin = () => {
     try {
@@ -83,52 +70,8 @@ export function Footer() {
     }
   };
 
-  const openCookiePreferences = () => {
-    window.dispatchEvent(new CustomEvent("open-cookie-settings"));
-  };
-
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      const isA = e.key === "a" || e.key === "A" || e.code === "KeyA";
-      if ((e.ctrlKey || e.metaKey) && e.shiftKey && isA) {
-        // Prevent browser native "Search tabs" menu on Windows/Chrome
-        e.preventDefault();
-        e.stopPropagation();
-        desktopArmedRef.current = true;
-        desktopClicksRef.current = 0;
-        if (armTimeoutRef.current) clearTimeout(armTimeoutRef.current);
-        armTimeoutRef.current = setTimeout(() => {
-          desktopArmedRef.current = false;
-          desktopClicksRef.current = 0;
-        }, 35000);
-      }
-    };
-
-    window.addEventListener("keydown", handleKeyDown, { capture: true });
-    return () => {
-      window.removeEventListener("keydown", handleKeyDown, { capture: true });
-      if (armTimeoutRef.current) clearTimeout(armTimeoutRef.current);
-      if (mobileTapTimerRef.current) clearTimeout(mobileTapTimerRef.current);
-      if (longPressTimerRef.current) clearTimeout(longPressTimerRef.current);
-      if (rapidTimerRef.current) clearTimeout(rapidTimerRef.current);
-    };
-  }, []);
-
   const handleCopyrightClick = (e: React.MouseEvent) => {
     e.preventDefault();
-
-    // 1. Desktop Check: if armed by Ctrl + Shift + A
-    if (desktopArmedRef.current) {
-      desktopClicksRef.current += 1;
-      if (desktopClicksRef.current >= 4) {
-        desktopArmedRef.current = false;
-        desktopClicksRef.current = 0;
-        openAdmin();
-        return;
-      }
-    }
-
-    // 2. Safety Fallback: 6 rapid clicks in 3 seconds
     rapidClicksRef.current += 1;
     if (rapidClicksRef.current === 1) {
       if (rapidTimerRef.current) clearTimeout(rapidTimerRef.current);
@@ -136,7 +79,6 @@ export function Footer() {
         rapidClicksRef.current = 0;
       }, 3000);
     }
-
     if (rapidClicksRef.current >= 6) {
       rapidClicksRef.current = 0;
       if (rapidTimerRef.current) clearTimeout(rapidTimerRef.current);
@@ -145,7 +87,6 @@ export function Footer() {
   };
 
   const handleTouchStart = () => {
-    // Mobile long press: hold for 3 seconds
     if (longPressTimerRef.current) clearTimeout(longPressTimerRef.current);
     longPressTimerRef.current = setTimeout(() => {
       openAdmin();
@@ -153,19 +94,14 @@ export function Footer() {
   };
 
   const handleTouchEnd = () => {
-    if (longPressTimerRef.current) {
-      clearTimeout(longPressTimerRef.current);
-    }
-
-    // Direct touch tap counting on mobile
+    if (longPressTimerRef.current) clearTimeout(longPressTimerRef.current);
     mobileTapCountRef.current += 1;
     if (mobileTapCountRef.current === 1) {
       if (mobileTapTimerRef.current) clearTimeout(mobileTapTimerRef.current);
       mobileTapTimerRef.current = setTimeout(() => {
         mobileTapCountRef.current = 0;
-      }, 3500);
+      }, 3000);
     }
-
     if (mobileTapCountRef.current >= 5) {
       mobileTapCountRef.current = 0;
       if (mobileTapTimerRef.current) clearTimeout(mobileTapTimerRef.current);
@@ -173,16 +109,20 @@ export function Footer() {
     }
   };
 
+  const openCookiePreferences = () => {
+    window.dispatchEvent(new CustomEvent("open-cookie-settings"));
+  };
+
   return (
-    <footer className="mt-10 sm:mt-20 border-t border-line bg-surface">
-      <div className="mx-auto w-full max-w-7xl xl:max-w-[1440px] 2xl:max-w-[1536px] px-3.5 py-8 sm:px-6 sm:py-12 lg:px-8 xl:px-10">
+    <footer className="mt-10 sm:mt-16 border-t border-[#D9DEE5] bg-white">
+      <div className={cn(HOME_CONTAINER_CLASS, "py-8 sm:py-12")}>
         {/* Main Footer Grid */}
         <div className="grid grid-cols-1 gap-6 sm:gap-8 md:grid-cols-12 lg:gap-10">
-          {/* Column 1: Brand & Identity (Span 4) */}
-          <div className="md:col-span-4 space-y-2.5 sm:space-y-3">
+          {/* Column 1: Brand & Identity (Span 5) */}
+          <div className="md:col-span-5 space-y-2.5 sm:space-y-3">
             <Logo showSubtext={false} />
-            <p className="text-xs font-medium text-ink-muted leading-relaxed max-w-sm">
-              Previous Year Questions, All in One Place. A digital, non-commercial academic repository built for students of MPC Autonomous College, Baripada.
+            <p className="text-xs font-medium text-[#4B5563] leading-relaxed max-w-sm">
+              Previous-year question papers and official syllabi for students of Maharaja Purna Chandra (Autonomous) College, Baripada. Independent student-run repository — not affiliated with official college administration.
             </p>
             {activeSocials.length > 0 && (
               <div className="pt-2 sm:pt-3 flex flex-wrap items-center gap-2 sm:gap-2.5" aria-label="Social Media Links">
@@ -195,7 +135,7 @@ export function Footer() {
                         target="_blank"
                         rel="noopener noreferrer"
                         aria-label={s.ariaLabel}
-                        className="group inline-flex items-center gap-2 sm:gap-2.5 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl border border-line bg-surface hover:border-[#d6249f]/40 hover:bg-gradient-to-r hover:from-amber-500/5 hover:via-pink-500/5 hover:to-purple-500/5 shadow-2xs hover:shadow-xs transition-all duration-200 min-h-[38px]"
+                        className="group inline-flex min-h-[44px] items-center gap-2 sm:gap-2.5 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl border border-line bg-surface hover:border-[#d6249f]/40 hover:bg-gradient-to-r hover:from-amber-500/5 hover:via-pink-500/5 hover:to-purple-500/5 shadow-2xs hover:shadow-xs transition-all duration-200"
                       >
                         <div className="shrink-0 rounded-[7px] overflow-hidden shadow-xs group-hover:scale-105 transition-transform duration-200">
                           <IconInstagramColor size={22} />
@@ -218,7 +158,7 @@ export function Footer() {
                       target="_blank"
                       rel="noopener noreferrer"
                       aria-label={s.ariaLabel}
-                      className="grid h-8 w-8 place-items-center rounded-lg border border-line bg-surface text-ink-muted hover:border-[#081C2C] hover:text-[#081C2C] transition-colors focus:outline-none focus:ring-1 focus:ring-[#081C2C]"
+                      className="grid min-h-[44px] min-w-[44px] md:min-h-[36px] md:min-w-[36px] place-items-center rounded-lg border border-line bg-surface text-ink-muted hover:border-[#081C2C] hover:text-[#081C2C] transition-colors focus:outline-none focus:ring-1 focus:ring-[#081C2C]"
                     >
                       <SocialIcon icon={s.icon} />
                     </a>
@@ -228,17 +168,17 @@ export function Footer() {
             )}
           </div>
 
-          {/* Column 2: Question Archive (Span 3) */}
-          <div className="md:col-span-3">
+          {/* Column 2: Archive (Span 2) */}
+          <div className="md:col-span-2">
             <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#081C2C] block mb-3">
-              Question Archive
+              Archive
             </span>
-            <ul className="space-y-2 text-xs">
+            <ul className="space-y-1 md:space-y-2 text-xs">
               {archiveLinks.map((l) => (
-                <li key={l.to}>
+                <li key={`${l.to}-${l.label}`}>
                   <Link
                     to={l.to}
-                    className="text-[#4B5563] hover:text-[#081C2C] hover:translate-x-0.5 transition-all inline-block"
+                    className="inline-flex min-h-[44px] md:min-h-0 items-center text-[#4B5563] hover:text-[#081C2C] hover:translate-x-0.5 transition-all"
                   >
                     {l.label}
                   </Link>
@@ -247,17 +187,17 @@ export function Footer() {
             </ul>
           </div>
 
-          {/* Column 3: Academic & Community (Span 3) */}
+          {/* Column 3: Information (Span 3) */}
           <div className="md:col-span-3">
             <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#081C2C] block mb-3">
-              Academics & Support
+              Information
             </span>
-            <ul className="space-y-2 text-xs">
+            <ul className="space-y-1 md:space-y-2 text-xs">
               {academicLinks.map((l) => (
                 <li key={l.to}>
                   <Link
                     to={l.to}
-                    className="text-[#4B5563] hover:text-[#081C2C] hover:translate-x-0.5 transition-all inline-block"
+                    className="inline-flex min-h-[44px] md:min-h-0 items-center text-[#4B5563] hover:text-[#081C2C] hover:translate-x-0.5 transition-all"
                   >
                     {l.label}
                   </Link>
@@ -266,17 +206,17 @@ export function Footer() {
             </ul>
           </div>
 
-          {/* Column 4: Legal & Policy (Span 2) */}
+          {/* Column 4: Legal (Span 2) */}
           <div className="md:col-span-2">
             <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#081C2C] block mb-3">
-              Legal & Policy
+              Legal
             </span>
-            <ul className="space-y-2 text-xs">
+            <ul className="space-y-1 md:space-y-2 text-xs">
               {legalLinks.map((l) => (
                 <li key={l.to}>
                   <Link
                     to={l.to}
-                    className="text-[#4B5563] hover:text-[#081C2C] hover:translate-x-0.5 transition-all inline-block"
+                    className="inline-flex min-h-[44px] md:min-h-0 items-center text-[#4B5563] hover:text-[#081C2C] hover:translate-x-0.5 transition-all"
                   >
                     {l.label}
                   </Link>
@@ -286,7 +226,7 @@ export function Footer() {
                 <button
                   type="button"
                   onClick={openCookiePreferences}
-                  className="text-[#4B5563] hover:text-[#081C2C] hover:translate-x-0.5 transition-all text-left cursor-pointer inline-block"
+                  className="inline-flex min-h-[44px] md:min-h-0 items-center text-[#4B5563] hover:text-[#081C2C] hover:translate-x-0.5 transition-all text-left cursor-pointer"
                 >
                   Cookie Settings
                 </button>
@@ -295,7 +235,7 @@ export function Footer() {
           </div>
         </div>
 
-        {/* Subtle Bottom Bar */}
+        {/* Bottom Bar */}
         <div className="mt-6 sm:mt-10 border-t border-line/70 pt-4 sm:pt-6 flex flex-col gap-2 sm:gap-3 sm:flex-row sm:items-center sm:justify-between text-[11px] sm:text-xs text-ink-muted">
           <p>
             <span

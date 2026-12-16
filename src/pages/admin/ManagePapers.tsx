@@ -23,7 +23,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import { routes } from "@/config/routes";
 import { Button } from "@/components/Button";
 import { Modal } from "@/components/Modal";
-import { CollegeSelector } from "@/components/CollegeSelector";
+import { SelectDropdown } from "@/components/SelectDropdown";
 import { ErrorState, PaperRowSkeleton } from "@/components/States";
 import { useToast } from "@/components/Toast";
 import { useQuery } from "@/hooks/useQuery";
@@ -442,21 +442,6 @@ export default function ManagePapers() {
 
       {/* Filter and Search Bar */}
       <div className="flex flex-col sm:flex-row gap-3 items-end">
-        <div className="w-full sm:w-60">
-          <CollegeSelector
-            value={collegeFilter}
-            onChange={(val) => {
-              setCollegeFilter(val);
-              setCourse("");
-              setLimit(PAGE);
-            }}
-            includeAllOption={true}
-            allOptionLabel="All Colleges"
-            label="College Filter"
-            placeholder="All Colleges"
-          />
-        </div>
-
         <div className="relative flex-1 max-w-md w-full">
           <label className="block font-mono text-[11px] font-bold uppercase tracking-wider text-[#081C2C] mb-1.5">
             Search
@@ -479,25 +464,30 @@ export default function ManagePapers() {
           </div>
         </div>
 
-        <div className="w-full sm:w-56">
+        <div className="w-full sm:w-64">
           <label className="block font-mono text-[11px] font-bold uppercase tracking-wider text-[#081C2C] mb-1.5">
             Course Filter
           </label>
-          <select
+          <SelectDropdown
+            label="Course Filter"
+            placeholder={`All Courses (${papers.data?.length ?? 0})`}
             value={course}
-            onChange={(e) => {
-              setCourse(e.target.value);
+            options={[
+              { value: "", label: `All Courses (${papers.data?.length ?? 0})` },
+              ...(courses.data ?? []).map((c) => ({
+                value: c.slug || c.id,
+                label: c.name,
+                sublabel: c.code || c.shortName || undefined,
+              })),
+            ]}
+            onChange={(val) => {
+              setCourse(val);
               setLimit(PAGE);
             }}
-            className="h-10.5 w-full rounded-xl border border-[#D9DEE5] bg-white px-3 py-2 text-xs text-[#081C2C] focus:border-[#2563EB] focus:outline-none focus:ring-1 focus:ring-[#2563EB]"
-          >
-            <option value="">All Courses ({papers.data?.length ?? 0})</option>
-            {(courses.data ?? []).map((c) => (
-              <option key={c.id} value={c.slug || c.id}>
-                {c.code || c.shortName || c.name}: {c.name}
-              </option>
-            ))}
-          </select>
+            compact
+            searchable
+            sortMode="alpha"
+          />
         </div>
       </div>
 
@@ -702,6 +692,8 @@ export default function ManagePapers() {
                     <img
                       src={resolvePageSrc(p, viewing)}
                       alt={`${viewing.paperName || viewing.title} - Page ${idx + 1}`}
+                      width={800}
+                      height={1060}
                       className="w-full rounded-lg border border-[#D9DEE5] shadow-xs bg-white"
                       loading="lazy"
                     />
@@ -816,22 +808,19 @@ export default function ManagePapers() {
 
           {/* Academic Hierarchy: Course, Semester, Year, Exam Type */}
           <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
-            <div>
-              <label className="block text-xs font-bold text-[#081C2C] uppercase tracking-wider mb-1.5">
-                Course Programme
-              </label>
-              <select
-                value={draft.courseId}
-                onChange={(e) => setDraft((d) => ({ ...d, courseId: e.target.value }))}
-                className="w-full rounded-lg border border-[#D9DEE5] bg-white px-2.5 py-2 text-xs text-[#081C2C] focus:border-[#2563EB] focus:outline-none focus:ring-1 focus:ring-[#2563EB]"
-              >
-                {(courses.data ?? []).map((c) => (
-                  <option key={c.id} value={c.slug || c.id}>
-                    {c.code || c.shortName || c.name}
-                  </option>
-                ))}
-              </select>
-            </div>
+            <SelectDropdown
+              label="Course Programme"
+              placeholder="Select course..."
+              value={draft.courseId}
+              options={(courses.data ?? []).map((c) => ({
+                value: c.slug || c.id,
+                label: c.name,
+                sublabel: c.code || c.shortName || undefined,
+              }))}
+              onChange={(val) => setDraft((d) => ({ ...d, courseId: val }))}
+              searchable
+              sortMode="alpha"
+            />
 
             <div>
               <label className="block text-xs font-bold text-[#081C2C] uppercase tracking-wider mb-1.5">
@@ -847,35 +836,28 @@ export default function ManagePapers() {
               />
             </div>
 
-            <div>
-              <label className="block text-xs font-bold text-[#081C2C] uppercase tracking-wider mb-1.5">
-                Examination Year
-              </label>
-              <select
-                value={draft.year}
-                onChange={(e) => setDraft((d) => ({ ...d, year: e.target.value }))}
-                className="w-full rounded-lg border border-[#D9DEE5] bg-white px-2.5 py-2 text-xs text-[#081C2C] focus:border-[#2563EB] focus:outline-none focus:ring-1 focus:ring-[#2563EB]"
-              >
-                {Array.from({ length: 14 }, (_, i) => String(2026 - i)).map((y) => (
-                  <option key={y} value={y}>{y}</option>
-                ))}
-              </select>
-            </div>
+            <SelectDropdown
+              label="Examination Year"
+              placeholder="Select year..."
+              value={String(draft.year)}
+              options={Array.from({ length: 14 }, (_, i) => String(2026 - i)).map((y) => ({
+                value: y,
+                label: y,
+              }))}
+              onChange={(val) => setDraft((d) => ({ ...d, year: val }))}
+              searchable
+              sortMode="year-desc"
+            />
 
-            <div>
-              <label className="block text-xs font-bold text-[#081C2C] uppercase tracking-wider mb-1.5">
-                Exam Type
-              </label>
-              <select
-                value={draft.examType}
-                onChange={(e) => setDraft((d) => ({ ...d, examType: e.target.value }))}
-                className="w-full rounded-lg border border-[#D9DEE5] bg-white px-2.5 py-2 text-xs text-[#081C2C] focus:border-[#2563EB] focus:outline-none focus:ring-1 focus:ring-[#2563EB]"
-              >
-                {(examTypes.data ?? []).map((t) => (
-                  <option key={t} value={t}>{t}</option>
-                ))}
-              </select>
-            </div>
+            <SelectDropdown
+              label="Exam Type"
+              placeholder="Select type..."
+              value={draft.examType}
+              options={(examTypes.data ?? []).map((t) => ({ value: t, label: t }))}
+              onChange={(val) => setDraft((d) => ({ ...d, examType: val }))}
+              searchable={false}
+              sortMode="alpha"
+            />
           </div>
 
           {/* Contributor and Notes */}
@@ -940,6 +922,8 @@ export default function ManagePapers() {
                     <img
                       src={resolvePageSrc(p, editing)}
                       alt={`Page ${idx + 1}`}
+                      width={80}
+                      height={112}
                       className="w-full h-full object-cover"
                     />
                     <div className="absolute inset-x-0 bottom-0 bg-[#081C2C]/80 text-[10px] text-white text-center font-mono py-0.5">
@@ -997,6 +981,8 @@ export default function ManagePapers() {
                             <img
                               src={page.previewUrl}
                               alt={`Replacement Page ${idx + 1}`}
+                              width={240}
+                              height={320}
                               className="w-full h-full object-cover"
                             />
                             <div className="absolute top-1 left-1 bg-[#081C2C]/80 text-white rounded px-1.5 py-0.5 text-[9px] font-mono">
@@ -1073,20 +1059,6 @@ export default function ManagePapers() {
         size="lg"
       >
         <form onSubmit={handleAdminSubmitUpload} className="space-y-4 pt-2 max-h-[75vh] overflow-y-auto pr-1">
-          {/* Institution / College */}
-          <div>
-            <CollegeSelector
-              value={uploadCollege}
-              onChange={(val) => {
-                setUploadCollege(val);
-                setUploadCourse("");
-              }}
-              required={true}
-              label="Select Institution / College *"
-              placeholder="Select college for paper..."
-            />
-          </div>
-
           {/* Course Programme & Semester */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
@@ -1270,6 +1242,8 @@ export default function ManagePapers() {
                       <img
                         src={page.previewUrl}
                         alt={`Scan Page ${idx + 1}`}
+                        width={240}
+                        height={320}
                         className="w-full h-full object-cover"
                       />
                       <div className="absolute top-1 left-1 bg-[#081C2C]/80 text-white rounded px-1.5 py-0.5 text-[9px] font-mono">

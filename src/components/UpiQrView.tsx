@@ -19,6 +19,8 @@ export function UpiQrView({
         <img
           src={staticQrUrl}
           alt={`Official UPI QR Code (${upiId})`}
+          width={256}
+          height={256}
           className="h-56 w-56 sm:h-64 sm:w-64 object-contain rounded-xl"
           loading="eager"
         />
