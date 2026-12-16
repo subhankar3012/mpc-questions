@@ -1,5 +1,5 @@
 import { ImageOff, RefreshCw } from "lucide-react";
-import { useEffect, useState, type MouseEventHandler } from "react";
+import { useEffect, useRef, useState, type MouseEventHandler } from "react";
 import { cn } from "@/utils/cn";
 
 export interface ResilientImageProps {
@@ -30,24 +30,63 @@ export function ResilientImage({
   wrapperClassName,
   onClick,
 }: ResilientImageProps) {
+  const imgRef = useRef<HTMLImageElement>(null);
+  const retryTimerRef = useRef<number | null>(null);
   const [loaded, setLoaded] = useState(false);
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
+    if (retryTimerRef.current !== null) {
+      window.clearTimeout(retryTimerRef.current);
+      retryTimerRef.current = null;
+    }
     setLoaded(false);
     setFailed(false);
     setAttempt(0);
+
+    // Immediately reveal if browser already has the image cached in memory
+    if (imgRef.current?.complete && imgRef.current.naturalWidth > 0) {
+      setLoaded(true);
+    }
+
+    return () => {
+      if (retryTimerRef.current !== null) {
+        window.clearTimeout(retryTimerRef.current);
+        retryTimerRef.current = null;
+      }
+    };
   }, [src]);
+
+  useEffect(() => {
+    if (imgRef.current?.complete && imgRef.current.naturalWidth > 0) {
+      setLoaded(true);
+    }
+  }, [attempt]);
 
   const effectiveSrc =
     attempt === 0
       ? src
       : `${src}${src.includes("?") ? "&" : "?"}retry=${attempt}`;
 
+  const handleImageError = () => {
+    if (attempt === 0) {
+      retryTimerRef.current = window.setTimeout(() => {
+        retryTimerRef.current = null;
+        setAttempt(1);
+      }, 800);
+      return;
+    }
+    setFailed(true);
+  };
+
   const handleRetry = (e: React.MouseEvent<HTMLButtonElement>) => {
     e.preventDefault();
     e.stopPropagation();
+    if (retryTimerRef.current !== null) {
+      window.clearTimeout(retryTimerRef.current);
+      retryTimerRef.current = null;
+    }
     setFailed(false);
     setLoaded(false);
     setAttempt((n) => n + 1);
@@ -90,6 +129,7 @@ export function ResilientImage({
         />
       )}
       <img
+        ref={imgRef}
         key={`${src}-${attempt}`}
         src={effectiveSrc}
         alt={alt}
@@ -100,7 +140,7 @@ export function ResilientImage({
         fetchPriority={fetchPriority}
         onClick={onClick}
         onLoad={() => setLoaded(true)}
-        onError={() => setFailed(true)}
+        onError={handleImageError}
         className={cn(
           "transition-opacity duration-200",
           loaded ? "opacity-100" : "opacity-0",

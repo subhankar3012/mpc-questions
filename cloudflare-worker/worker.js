@@ -1894,7 +1894,7 @@ async function handleMediaGet(key, request, env, cors, ctx) {
   const cacheReq = edgeCache ? new Request(request.url, { method: "GET" }) : null;
   if (edgeCache && cacheReq) {
     const cached = await edgeCache.match(cacheReq).catch(() => null);
-    if (cached) {
+    if (cached && cached.status === 200) {
       const cachedEtag = cached.headers.get("ETag");
       const ifNoneMatch = request.headers.get("If-None-Match");
       if (cachedEtag && ifNoneMatch && ifNoneMatch === cachedEtag) {
@@ -1902,6 +1902,7 @@ async function handleMediaGet(key, request, env, cors, ctx) {
           status: 304,
           headers: {
             ...cors,
+            "Access-Control-Allow-Origin": "*",
             ETag: cachedEtag,
             "Cache-Control": "public, max-age=31536000, immutable",
             "X-Edge-Cache": "HIT",
@@ -1910,6 +1911,7 @@ async function handleMediaGet(key, request, env, cors, ctx) {
       }
       const hitHeaders = new Headers(cached.headers);
       for (const [k, v] of Object.entries(cors)) hitHeaders.set(k, v);
+      hitHeaders.set("Access-Control-Allow-Origin", "*");
       hitHeaders.set("X-Edge-Cache", "HIT");
       return new Response(cached.body, { status: 200, headers: hitHeaders });
     }
@@ -1940,6 +1942,7 @@ async function handleMediaGet(key, request, env, cors, ctx) {
       status: 304,
       headers: {
         ...cors,
+        "Access-Control-Allow-Origin": "*",
         ETag: etag,
         "Cache-Control": "public, max-age=31536000, immutable",
         "X-Edge-Cache": "MISS",
@@ -1949,6 +1952,7 @@ async function handleMediaGet(key, request, env, cors, ctx) {
 
   const headers = {
     ...cors,
+    "Access-Control-Allow-Origin": "*",
     "Content-Type": safeMime,
     ETag: etag,
     "Cache-Control": "public, max-age=31536000, immutable",
@@ -1958,7 +1962,7 @@ async function handleMediaGet(key, request, env, cors, ctx) {
   };
 
   const response = new Response(obj.body, { status: 200, headers });
-  if (edgeCache && cacheReq) {
+  if (edgeCache && cacheReq && response.status === 200) {
     const putPromise = edgeCache.put(cacheReq, response.clone()).catch(() => {});
     if (ctx && typeof ctx.waitUntil === "function") {
       ctx.waitUntil(putPromise);
