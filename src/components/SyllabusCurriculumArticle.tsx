@@ -427,34 +427,57 @@ export function SyllabusCurriculumArticle({
             dangerouslySetInnerHTML={{ __html: renderedArticleHtml }}
           />
         ) : (
-          /* Honest PDF-backed syllabus summary (zero fabricated structure or admin route leaks) */
-          <div className="rounded-xl border border-[#D9DEE5] bg-[#F7F7F4] p-5 sm:p-6">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div className="flex items-start gap-3">
-                <div className="grid h-10 w-10 place-items-center rounded-xl bg-[#081C2C] text-white shrink-0 mt-0.5">
-                  <FileText className="h-5 w-5" />
+          <div className="space-y-5">
+            {/* PDF Download Banner */}
+            <div className="rounded-xl border border-[#D9DEE5] bg-[#F7F7F4] p-5 sm:p-6">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="flex items-start gap-3">
+                  <div className="grid h-10 w-10 place-items-center rounded-xl bg-[#081C2C] text-white shrink-0 mt-0.5">
+                    <FileText className="h-5 w-5" />
+                  </div>
+                  <div>
+                    <h3 className="text-sm sm:text-base font-bold text-[#081C2C]">
+                      Official Syllabus PDF — {courseName}
+                    </h3>
+                    <p className="mt-1 text-xs text-[#4B5563] leading-relaxed max-w-xl">
+                      Unit-by-unit syllabus topics, paper codes, credit distribution, and prescribed readings for this {regulationYear} regulation syllabus are provided in the attached official PDF document.
+                    </p>
+                  </div>
                 </div>
-                <div>
-                  <h3 className="text-sm sm:text-base font-bold text-[#081C2C]">
-                    Official Syllabus PDF — {courseName}
-                  </h3>
-                  <p className="mt-1 text-xs text-[#4B5563] leading-relaxed max-w-xl">
-                    Unit-by-unit syllabus topics, paper codes, credits, and prescribed readings for this {regulationYear} regulation syllabus are provided in the attached official PDF document.
-                  </p>
-                </div>
+
+                {syllabus.fileUrl && (
+                  <a
+                    href={syllabus.fileUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex min-h-[42px] shrink-0 items-center justify-center gap-2 rounded-xl bg-[#081C2C] px-4 py-2 font-mono text-xs font-bold text-white hover:bg-[#2563EB] transition-colors"
+                  >
+                    <span>Open Official PDF</span>
+                    <ExternalLink className="h-3.5 w-3.5" />
+                  </a>
+                )}
+              </div>
+            </div>
+
+            {/* Structured Academic & Exam Preparation Context */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="rounded-xl border border-[#D9DEE5] bg-white p-4 sm:p-5 space-y-2">
+                <h4 className="text-sm font-semibold text-[#081C2C]">
+                  Curriculum &amp; Credit Structure ({regulationYear})
+                </h4>
+                <p className="text-xs sm:text-[13px] text-[#4B5563] leading-relaxed">
+                  The {courseName} syllabus at {collegeName} follows the {regulationYear} NEP/CBCS semester framework. Undergraduate programmes span up to 8 semesters while postgraduate programmes follow a 4-semester structure, combining Core/Major papers with Minor, Multidisciplinary (MDC), Ability Enhancement (AEC), Skill Enhancement (SEC), and Value Added (VAC) courses.
+                </p>
               </div>
 
-              {syllabus.fileUrl && (
-                <a
-                  href={syllabus.fileUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex min-h-[42px] shrink-0 items-center justify-center gap-2 rounded-xl bg-[#081C2C] px-4 py-2 font-mono text-xs font-bold text-white hover:bg-[#2563EB] transition-colors"
-                >
-                  <span>Open Official PDF</span>
-                  <ExternalLink className="h-3.5 w-3.5" />
-                </a>
-              )}
+              <div className="rounded-xl border border-[#D9DEE5] bg-white p-4 sm:p-5 space-y-2">
+                <h4 className="text-sm font-semibold text-[#081C2C]">
+                  Assessment &amp; Exam Preparation Guide
+                </h4>
+                <p className="text-xs sm:text-[13px] text-[#4B5563] leading-relaxed">
+                  Each semester paper is evaluated through Mid-Semester internal tests, End-Semester written examinations, and Practical/Lab assessments where applicable. Download the official PDF above to verify exact unit weightage and reference textbooks, then pair each unit with previous-year question papers in the Question Bank to spot recurring long-answer and short-note topics.
+                </p>
+              </div>
             </div>
           </div>
         )}
