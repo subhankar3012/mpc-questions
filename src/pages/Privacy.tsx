@@ -71,8 +71,8 @@ export default function Privacy() {
       </section>
 
       {/* Main Content */}
-      <Container className="max-w-4xl py-6 sm:py-16">
-        <article className="space-y-8 sm:space-y-12 text-xs sm:text-base leading-relaxed text-[#4B5563]">
+      <Container className="py-6 sm:py-16">
+        <article className="max-w-4xl space-y-8 sm:space-y-12 text-xs sm:text-base leading-relaxed text-[#4B5563]">
 
           {/* Section 01: Overview */}
           <div>
@@ -104,7 +104,7 @@ export default function Privacy() {
             <div className="space-y-4 text-sm text-[#4B5563]">
               <div className="border-l-2 border-[#2563EB] pl-3">
                 <strong className="text-[#081C2C] block">A. Voluntary Contributor Details:</strong>
-                When you contribute a question paper to the archive, you may optionally provide a contributor display name. You are free to provide your name, a pseudonym, or leave it anonymous. We also record the academic metadata associated with the paper (college, course, semester, subject name, exam year, and exam type).
+                When you contribute a question paper to the archive, you may optionally provide a contributor display name. You are free to provide your name, a pseudonym, or leave it anonymous. We also record the academic metadata associated with the paper (department/programme, semester, subject name, exam year, and exam type).
               </div>
               <div className="border-l-2 border-[#2563EB] pl-3">
                 <strong className="text-[#081C2C] block">B. Contact & Support Communications:</strong>
@@ -162,11 +162,21 @@ export default function Privacy() {
 
               <div className="rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] p-4">
                 <div className="flex items-center gap-2 text-[#081C2C] font-bold mb-1">
+                  <Sliders className="h-4 w-4 text-[#2563EB]" />
+                  <span>Analytics & Performance Cookies</span>
+                </div>
+                <p className="text-[#4B5563]">
+                  Optional Google Analytics (consent-gated via Google Consent Mode v2 with IP anonymization) used solely to understand aggregate student traffic across departments and semesters during exam seasons. Disabled by default until you explicitly opt in.
+                </p>
+              </div>
+
+              <div className="rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] p-4">
+                <div className="flex items-center gap-2 text-[#081C2C] font-bold mb-1">
                   <Cookie className="h-4 w-4 text-[#2563EB]" />
-                  <span>Google AdSense & Third-Party Advertising</span>
+                  <span>Google AdSense & Third-Party Advertising Cookies</span>
                 </div>
                 <p className="text-[#4B5563] mb-3">
-                  To keep MPC Questions 100% free for all students while covering server hosting, image storage (Cloudflare R2), and domain registration costs, we may display third-party advertisements served by Google AdSense and its certified advertising partners.
+                  To keep MPC Questions 100% free for all students while covering server hosting, image storage (Cloudflare R2), and domain registration costs, we may display third-party advertisements served by Google AdSense (and DoubleClick partners) when advertising cookies are consented.
                 </p>
                 <div className="space-y-2 text-xs text-[#4B5563] pl-2 border-l-2 border-[#2563EB]">
                   <p>
@@ -287,6 +297,9 @@ export default function Privacy() {
               </p>
               <p>
                 • <strong>Contact Message Retention:</strong> Messages received via the contact form are retained only for as long as necessary to address the matter, after which they are purged.
+              </p>
+              <p>
+                • <strong>DPDP Act 2023 & Consent Withdrawal:</strong> In alignment with India&apos;s Digital Personal Data Protection (DPDP) Act, 2023, you may withdraw Analytics or Advertising cookie consent at any time via <strong>Cookie Settings</strong> in the footer, or request correction/erasure of submitted contact records.
               </p>
             </div>
           </div>

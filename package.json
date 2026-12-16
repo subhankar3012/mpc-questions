@@ -5,8 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build && node scripts/generate-static-site.js",
-    "prerender": "node scripts/generate-static-site.js",
+    "build": "vite build",
     "preview": "vite preview"
   },
   "dependencies": {
@@ -17,6 +16,7 @@
     "clsx": "2.1.1",
     "framer-motion": "^13.4.6",
     "html-to-image": "^1.11.13",
+    "jspdf": "^4.2.1",
     "jszip": "^3.10.2",
     "katex": "^0.19.1",
     "lucide-react": "^1.49.0",

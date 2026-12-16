@@ -68,6 +68,8 @@ export function NoticeImageUploader({
           <img
             src={activeUrl}
             alt="Notice Banner"
+            width={600}
+            height={180}
             className="w-full max-h-[180px] object-cover object-center"
           />
           <div className="absolute inset-0 bg-[#081C2C]/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-3">

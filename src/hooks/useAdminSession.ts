@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { logAdminAction } from "@/services/auditService";
+import { safeGetStorage, safeRemoveStorage, safeSetStorage } from "@/utils/safeStorage";
 
 export const ADMIN_LAST_ACTIVITY_KEY = "mpc_admin_last_activity";
 export const ADMIN_SESSION_TIMEOUT_MINUTES = 30;
@@ -50,8 +51,7 @@ export function parseUserAgent(ua: string): {
  * will reliably expire the session upon next visit.
  */
 export function isStoredAdminSessionExpired(timeoutMs: number = ADMIN_SESSION_TIMEOUT_MS): boolean {
-  if (typeof window === "undefined" || !window.localStorage) return false;
-  const stored = localStorage.getItem(ADMIN_LAST_ACTIVITY_KEY);
+  const stored = safeGetStorage(ADMIN_LAST_ACTIVITY_KEY);
   if (!stored) return false;
   const lastActive = parseInt(stored, 10);
   if (isNaN(lastActive) || lastActive <= 0) return false;
@@ -62,8 +62,7 @@ export function isStoredAdminSessionExpired(timeoutMs: number = ADMIN_SESSION_TI
  * Returns the milliseconds remaining before session inactivity timeout.
  */
 export function getAdminSessionRemainingMs(timeoutMs: number = ADMIN_SESSION_TIMEOUT_MS): number {
-  if (typeof window === "undefined" || !window.localStorage) return timeoutMs;
-  const stored = localStorage.getItem(ADMIN_LAST_ACTIVITY_KEY);
+  const stored = safeGetStorage(ADMIN_LAST_ACTIVITY_KEY);
   if (!stored) return timeoutMs;
   const lastActive = parseInt(stored, 10);
   if (isNaN(lastActive) || lastActive <= 0) return timeoutMs;
@@ -75,25 +74,20 @@ export function getAdminSessionRemainingMs(timeoutMs: number = ADMIN_SESSION_TIM
  * Updates the persistent admin last activity timestamp in localStorage.
  */
 export function touchAdminActivity(): void {
-  if (typeof window !== "undefined" && window.localStorage) {
-    try {
-      localStorage.setItem(ADMIN_LAST_ACTIVITY_KEY, String(Date.now()));
-    } catch {}
-  }
+  safeSetStorage(ADMIN_LAST_ACTIVITY_KEY, String(Date.now()));
 }
 
 /**
  * Clears the persistent admin activity timestamp and Supabase browser credentials upon explicit logout or expiration.
  */
 export function clearAdminActivity(): void {
+  safeRemoveStorage(ADMIN_LAST_ACTIVITY_KEY);
   if (typeof window !== "undefined" && window.localStorage) {
     try {
-      localStorage.removeItem(ADMIN_LAST_ACTIVITY_KEY);
-      // Clean up Supabase tokens to prevent unverified auto-login
       for (let i = localStorage.length - 1; i >= 0; i--) {
         const key = localStorage.key(i);
         if (key && (key.startsWith("sb-") || key.includes("supabase.auth"))) {
-          localStorage.removeItem(key);
+          safeRemoveStorage(key);
         }
       }
     } catch {}

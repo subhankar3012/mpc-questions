@@ -2,6 +2,29 @@ import { useEffect } from "react";
 import { getCanonicalUrl } from "@/config/routes";
 
 const SITE = "MPC Questions";
+const DEFAULT_HOME_TITLE = "MPC Questions | M.P.C. Autonomous College Papers & Syllabus";
+const MAX_SEO_TITLE_LENGTH = 65;
+
+export function truncateSeoTitle(raw: string, maxLen = MAX_SEO_TITLE_LENGTH): string {
+  const clean = String(raw || "").replace(/\s+/g, " ").trim();
+  if (!clean) return DEFAULT_HOME_TITLE;
+  if (clean.length <= maxLen) return clean;
+
+  const suffix = ` | ${SITE}`;
+  const withoutBrand = clean
+    .replace(/\s*[–—-]\s*MPC Autonomous College$/i, "")
+    .replace(/\s*\|\s*MPC Questions$/i, "")
+    .trim();
+
+  const budget = Math.max(18, maxLen - suffix.length);
+  let head = withoutBrand;
+  if (head.length > budget) {
+    const cut = head.slice(0, budget);
+    const lastSpace = cut.lastIndexOf(" ");
+    head = (lastSpace > 14 ? cut.slice(0, lastSpace) : cut).replace(/[|,:\-–—]+$/, "").trim();
+  }
+  return `${head}${suffix}`.slice(0, maxLen);
+}
 
 export interface PageMetaOptions {
   isLoading?: boolean;
@@ -47,31 +70,29 @@ function setMeta(attr: "name" | "property", key: string, content: string) {
   el.content = content;
 }
 
-/** Formats page titles cleanly, eliminating redundant brand suffixes and enforcing single branding. */
+/** Formats page titles cleanly, enforcing Bing's <= 65-char cutoff and single branding. */
 export function formatPageTitle(title: string): string {
   if (!title || title.trim() === "") {
-    return "MPC Questions: Previous Year Question Papers & CBCS Syllabi";
+    return DEFAULT_HOME_TITLE;
   }
 
   let clean = title.trim();
 
-  // Deduplicate redundant double brand suffixes (| College | MPC Questions)
+  // Deduplicate redundant double brand suffixes
   clean = clean
-    .replace(/\s*\|\s*MPC Autonomous College\s*\|\s*MPC Questions$/i, " | MPC Autonomous College")
-    .replace(/\s*\|\s*NC Autonomous College\s*\|\s*MPC Questions$/i, " | NC Autonomous College")
+    .replace(/\s*\|\s*MPC Autonomous College\s*\|\s*MPC Questions$/i, " | MPC Questions")
+    .replace(/\s*\|\s*NC Autonomous College\s*\|\s*MPC Questions$/i, " | MPC Questions")
     .replace(/\s*\|\s*MPC Questions\s*\|\s*MPC Questions$/i, " | MPC Questions");
 
-  // If already ends with "| MPC Questions" but the preceding text also contains "MPC Questions", strip the redundant suffix
   if (clean.endsWith(" | MPC Questions") && clean.slice(0, -16).includes("MPC Questions")) {
     clean = clean.slice(0, -16).trim();
   }
 
-  // If already contains a pipe delimiter or site prefix, preserve it as formatted
   if (clean.includes("|") || clean.startsWith("MPC Questions:") || clean.includes(SITE)) {
-    return clean;
+    return truncateSeoTitle(clean, MAX_SEO_TITLE_LENGTH);
   }
 
-  return `${clean} | ${SITE}`;
+  return truncateSeoTitle(`${clean} | ${SITE}`, MAX_SEO_TITLE_LENGTH);
 }
 
 /**
@@ -111,6 +132,7 @@ export function usePageMeta(
       "Find previous-year question papers from MPC Autonomous College, Baripada. Search by course, semester, subject, year, and exam type.";
 
     setMeta("name", "description", desc);
+    setMeta("name", "application-name", SITE);
     setMeta("property", "og:site_name", SITE);
     setMeta("property", "og:title", ogFull);
     setMeta("property", "og:description", desc);
@@ -130,6 +152,8 @@ export function usePageMeta(
 
     if (options?.isNotFound || options?.isNoindex) {
       setMeta("name", "robots", "noindex, follow");
+    } else {
+      setMeta("name", "robots", "index, follow");
     }
 
     const canonical = getCanonicalUrl(currentPath);

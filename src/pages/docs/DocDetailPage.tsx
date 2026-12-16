@@ -14,12 +14,14 @@ import {
   Search,
   X,
 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
+import { AsyncBoundary } from "@/components/AsyncBoundary";
 import { Container, Page } from "@/components/Layout";
 import { DocBlockRenderer } from "@/components/docs/DocBlockRenderer";
 import { DocSearchModal } from "@/components/docs/DocSearchModal";
 import { DocTOC } from "@/components/docs/DocTOC";
+import { usePageMeta } from "@/hooks/usePageMeta";
 import { cn } from "@/utils/cn";
 import {
   getPublicDocBySlug,
@@ -38,101 +40,81 @@ export default function DocDetailPage() {
   const [nextDoc, setNextDoc] = useState<DocSummary | null>(null);
   const [allSections, setAllSections] = useState<DocSection[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<unknown>(null);
   const [searchOpen, setSearchOpen] = useState(false);
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const [leftSidebarCollapsed, setLeftSidebarCollapsed] = useState(false);
   const [rightTocCollapsed, setRightTocCollapsed] = useState(false);
 
-  useEffect(() => {
-    let isMounted = true;
+  const loadDoc = useCallback(async () => {
     setLoading(true);
-
-    async function load() {
-      try {
-        // If docSlug is missing, check shortcuts or redirect to first doc in section
-        if (sectionSlug && !docSlug) {
-          const res = await getPublicDocBySlug(sectionSlug, "");
-          if (res.doc && res.section) {
-            navigate(`/docs/${res.section.slug}/${res.doc.slug}`, { replace: true });
-            return;
-          }
-          const sec = res.allSections.find((s) => s.slug === sectionSlug);
-          if (sec && sec.docs && sec.docs.length > 0) {
-            navigate(`/docs/${sectionSlug}/${sec.docs[0].slug}`, { replace: true });
-            return;
-          }
-        }
-
-        const res = await getPublicDocBySlug(sectionSlug, docSlug);
-        if (!isMounted) return;
-
-        // Canonicalize URL if requested slug was a legacy alias or redirect
-        if (
-          res.doc &&
-          res.section &&
-          (res.section.slug !== sectionSlug || res.doc.slug !== docSlug)
-        ) {
+    setError(null);
+    try {
+      if (sectionSlug && !docSlug) {
+        const res = await getPublicDocBySlug(sectionSlug, "");
+        if (res.doc && res.section) {
           navigate(`/docs/${res.section.slug}/${res.doc.slug}`, { replace: true });
           return;
         }
-
-        setDoc(res.doc);
-        setSection(res.section);
-        setPrevDoc(res.prevDoc);
-        setNextDoc(res.nextDoc);
-        setAllSections(res.allSections);
-
-        if (res.doc) {
-          document.title = `${res.doc.title} | MPC Questions Docs`;
-        } else {
-          document.title = "Document Not Found | MPC Questions";
+        const sec = res.allSections.find((s) => s.slug === sectionSlug);
+        if (sec && sec.docs && sec.docs.length > 0) {
+          navigate(`/docs/${sectionSlug}/${sec.docs[0].slug}`, { replace: true });
+          return;
         }
-      } catch (err) {
-        console.warn("[DocDetailPage] error loading document:", err);
-      } finally {
-        if (isMounted) setLoading(false);
       }
+
+      const res = await getPublicDocBySlug(sectionSlug, docSlug);
+
+      if (
+        res.doc &&
+        res.section &&
+        (res.section.slug !== sectionSlug || res.doc.slug !== docSlug)
+      ) {
+        navigate(`/docs/${res.section.slug}/${res.doc.slug}`, { replace: true });
+        return;
+      }
+
+      setDoc(res.doc);
+      setSection(res.section);
+      setPrevDoc(res.prevDoc);
+      setNextDoc(res.nextDoc);
+      setAllSections(res.allSections);
+    } catch (err) {
+      setError(err);
+    } finally {
+      setLoading(false);
     }
-
-    load();
-
-    return () => {
-      isMounted = false;
-    };
   }, [sectionSlug, docSlug, navigate]);
 
-  if (loading) {
-    return (
-      <Page className="py-16">
-        <Container>
-          <div className="py-20 text-center">
-            <div className="h-8 w-8 animate-spin rounded-full border-2 border-[#2563EB] border-t-transparent mx-auto" />
-            <p className="mt-3 font-mono text-xs text-[#6B7280]">Loading documentation...</p>
-          </div>
-        </Container>
-      </Page>
-    );
-  }
+  usePageMeta(
+    doc ? `${doc.title} | MPC Questions` : "Documentation | MPC Questions",
+    doc?.description || "MPC Questions archive documentation and student guide.",
+    undefined,
+    { isLoading: loading, isNotFound: !loading && (!doc || !section) }
+  );
 
-  if (!doc || !section) {
+  useEffect(() => {
+    void loadDoc();
+  }, [loadDoc]);
+
+  if (loading || error || !doc || !section) {
     return (
-      <Page className="py-16">
-        <Container>
-          <div className="max-w-md mx-auto text-center py-16">
-            <BookOpen className="h-10 w-10 text-[#D1D5DB] mx-auto mb-3" />
-            <h1 className="text-xl font-bold text-[#081C2C]">Document Not Found</h1>
-            <p className="mt-2 text-xs sm:text-sm text-[#6B7280]">
-              The requested article may have been moved, renamed, or is currently unpublished.
-            </p>
-            <div className="mt-6 flex justify-center gap-3">
-              <Link
-                to="/docs"
-                className="inline-flex h-9 items-center justify-center rounded-xl bg-[#081C2C] px-4 font-mono text-xs font-bold uppercase tracking-wider text-white shadow-paper hover:bg-[#2563EB] transition-colors"
-              >
-                BACK
-              </Link>
-            </div>
-          </div>
+      <Page className="py-10 sm:py-16">
+        <Container className="max-w-4xl">
+          <AsyncBoundary
+            loading={loading}
+            error={error}
+            isEmpty={!doc || !section}
+            onRetry={loadDoc}
+            errorContext="general"
+            skeletonPreset="article"
+            emptyTitle="Document Not Found"
+            emptyMessage="The requested article may have been moved, renamed, or is currently unpublished."
+            emptyActionTo="/docs"
+            emptyActionLabel="Back to Documentation"
+          >
+            {null}
+          </AsyncBoundary>
         </Container>
       </Page>
     );

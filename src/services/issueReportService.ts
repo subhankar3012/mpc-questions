@@ -1,11 +1,14 @@
 import { supabase } from "@/lib/supabase";
+import { WORKER_URL } from "@/services/storageService";
 import { isUuid } from "@/lib/uuid";
+import { fetchWithTimeout } from "@/utils/fetchWithTimeout";
 
 export interface IssueReportPayload {
   questionPaperId: string;
   pageNumber?: number;
   issueType: string;
   message?: string;
+  turnstileToken?: string;
 }
 
 export interface QuestionPaperReport {
@@ -19,8 +22,10 @@ export interface QuestionPaperReport {
   question_paper?: {
     id: string;
     title: string;
-    year: number;
+    exam_year?: number;
+    year?: number;
     exam_type: string;
+    departments?: { short_name: string; name: string };
     courses?: { short_name: string; name: string };
   };
 }
@@ -57,22 +62,24 @@ export async function submitIssueReport(payload: IssueReportPayload): Promise<{ 
   // Sanitize and limit message to 500 characters
   const cleanMessage = payload.message ? payload.message.trim().slice(0, 500) : null;
 
-  const insertObj: Record<string, any> = {
-    question_paper_id: payload.questionPaperId,
-    issue_type: cleanIssueType,
-    message: cleanMessage,
-    status: "pending",
-  };
+  const res = await fetchWithTimeout(`${WORKER_URL}/api/public/report`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      questionPaperId: payload.questionPaperId,
+      issueType: cleanIssueType,
+      pageNumber:
+        typeof payload.pageNumber === "number" && payload.pageNumber > 0 && payload.pageNumber <= 50
+          ? Math.floor(payload.pageNumber)
+          : undefined,
+      message: cleanMessage,
+      turnstileToken: payload.turnstileToken || "",
+    }),
+  });
 
-  if (typeof payload.pageNumber === "number" && payload.pageNumber > 0 && payload.pageNumber <= 50) {
-    insertObj.page_number = Math.floor(payload.pageNumber);
-  }
-
-  const { error } = await supabase.from("question_paper_reports").insert(insertObj);
-
-  if (error) {
-    console.error("[IssueReportService] Submit error:", error);
-    throw new Error(error.message || "Failed to submit issue report.");
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok || !data?.success) {
+    throw new Error(data?.error || data?.message || "Failed to submit issue report.");
   }
 
   return { success: true };
@@ -92,9 +99,9 @@ export async function getIssueReports(): Promise<QuestionPaperReport[]> {
       question_papers (
         id,
         title,
-        year,
+        exam_year,
         exam_type,
-        courses ( short_name, name )
+        departments ( short_name, name )
       )
     `)
     .order("created_at", { ascending: false });

@@ -42,13 +42,13 @@
  *                   and do NOT publish
  */
 
-import { uploadPageToR2 } from "@/lib/r2Upload";
 import {
   convertToWebp,
   isAlreadyWebp,
+  uploadPaperPage,
   validateImageFile,
   type ConvertedWebp,
-} from "@/lib/webpConverter";
+} from "@/services/storageService";
 
 export type PageStatus = "inspecting" | "converting" | "uploading" | "ready" | "error";
 
@@ -113,7 +113,8 @@ export async function processAndUploadSinglePage(
   item: ManagedPageItem,
   paperSessionId: string,
   pageSlot: number,
-  onProgress?: (updated: ManagedPageItem) => void
+  onProgress?: (updated: ManagedPageItem) => void,
+  turnstileToken?: string
 ): Promise<ManagedPageItem> {
   const update = (patch: Partial<ManagedPageItem>) => {
     Object.assign(item, patch);
@@ -192,12 +193,10 @@ export async function processAndUploadSinglePage(
     const paddedPage = String(pageSlot).padStart(2, "0");
     const deterministicKey = `question-papers/${paperSessionId}/page-${paddedPage}.webp`;
 
-    const r2Result = await uploadPageToR2(
-      paperSessionId,
-      pageSlot,
-      finalBlob,
-      deterministicKey
-    );
+    const r2Result = await uploadPaperPage(paperSessionId, pageSlot, finalBlob, {
+      storageKey: deterministicKey,
+      turnstileToken,
+    });
 
     // 4. Mark page READY & store verified metadata
     update({

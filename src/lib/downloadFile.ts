@@ -10,6 +10,8 @@
  * and programmatically triggers an immediate download into the user's Downloads directory.
  */
 
+import { fetchWithTimeout, OCR_PDF_TIMEOUT_MS } from "@/utils/fetchWithTimeout";
+
 export interface DownloadOptions {
   /** Optional custom content type override */
   contentType?: string;
@@ -47,10 +49,11 @@ export async function downloadFileFromUrl(
   const filename = sanitizeFilename(suggestedFilename, ".pdf");
 
   try {
-    const response = await fetch(url, {
+    const response = await fetchWithTimeout(url, {
       method: "GET",
       mode: "cors",
       credentials: "omit",
+      timeoutMs: OCR_PDF_TIMEOUT_MS,
     });
 
     if (!response.ok) {

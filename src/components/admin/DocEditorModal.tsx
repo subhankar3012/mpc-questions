@@ -29,13 +29,13 @@ import {
   createDoc,
   getAdminDocById,
   updateDoc,
-  uploadDocImageToR2,
   type CalloutType,
   type Doc,
   type DocBlock,
   type DocSection,
   type DocStatus,
 } from "@/services/docService";
+import { uploadDocImageToR2 } from "@/services/storageService";
 
 interface DocEditorModalProps {
   isOpen: boolean;
@@ -902,6 +902,8 @@ export function DocEditorModal({
                               <img
                                 src={block.url}
                                 alt={block.alt || "Uploaded doc image"}
+                                width={400}
+                                height={144}
                                 className="w-full h-36 object-contain"
                               />
                             </div>

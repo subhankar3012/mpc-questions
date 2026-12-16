@@ -18,11 +18,11 @@ import {
   getDonationSettings,
   getRecentConfirmations,
   updateDonationSettings,
-  uploadStaticQrToR2,
   validateUpiId,
   type DonationConfirmation,
   type DonationSettings,
 } from "@/services/donationService";
+import { uploadStaticQrToR2 } from "@/services/storageService";
 
 export default function ManageDonations() {
   const toast = useToast();
@@ -320,6 +320,8 @@ export default function ManageDonations() {
                   <img
                     src={qrImageUrl}
                     alt="R2 Hosted QR"
+                    width={192}
+                    height={192}
                     className="h-48 w-48 object-contain rounded-xl"
                   />
                 ) : (

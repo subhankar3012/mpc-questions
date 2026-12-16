@@ -4,7 +4,6 @@ import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/Button";
 import { Modal } from "@/components/Modal";
-import { CollegeSelector } from "@/components/CollegeSelector";
 import { PaperViewer } from "@/components/PaperViewer";
 import { ErrorState, PaperRowSkeleton } from "@/components/States";
 import { useToast } from "@/components/Toast";
@@ -286,17 +285,10 @@ export default function PendingUploads() {
         )}
       </AnimatePresence>
 
-      {/* College Scope Filter */}
-      <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
-        <div className="w-full sm:w-64">
-          <CollegeSelector
-            value={selectedCollege}
-            onChange={(val) => setSelectedCollege(val)}
-            includeAllOption={true}
-            allOptionLabel="All Colleges"
-            label="College Scope"
-            placeholder="All Colleges"
-          />
+      {/* Submission Count */}
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <div className="text-xs font-medium text-[#667085]">
+          MPC Autonomous College, Baripada — Pending Queue
         </div>
         <div className="font-mono text-xs text-[#667085]">
           Showing {filteredList.length} of {list.length} pending submissions

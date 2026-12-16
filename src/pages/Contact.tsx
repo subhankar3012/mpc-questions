@@ -3,16 +3,16 @@ import { useState, type FormEvent } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { Container, Page } from "@/components/Layout";
 import { SelectDropdown, type DropdownOption } from "@/components/SelectDropdown";
+import { TurnstileWidget } from "@/components/TurnstileWidget";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { submitContact } from "@/services/api";
 
 const REASONS: DropdownOption[] = [
-  { value: "add_college", label: "Add My College / School (+2, Degree, Private, Autonomous)", sublabel: "Request to list a new institution & courses for ₹0" },
-  { value: "missing", label: "Missing Paper Request", sublabel: "Request a specific year/paper" },
-  { value: "incorrect", label: "Report Broken / Blurry Paper", sublabel: "Wrong year, subject, or blurry scan" },
+  { value: "missing", label: "Missing Paper Request", sublabel: "Request a specific MPC semester/year paper" },
+  { value: "incorrect", label: "Report Broken / Blurry Paper", sublabel: "Wrong year, department, subject, or blurry scan" },
   { value: "takedown", label: "Request Paper Removal / Copyright Takedown", sublabel: "Institutional or copyright inquiry" },
-  { value: "upload", label: "Upload Issue", sublabel: "Trouble submitting a document" },
-  { value: "feedback", label: "General Feedback / Suggestion", sublabel: "Ideas to improve the platform" },
+  { value: "upload", label: "Upload Issue", sublabel: "Trouble submitting a paper or syllabus" },
+  { value: "feedback", label: "General Feedback / Suggestion", sublabel: "Ideas to improve MPC Questions" },
   { value: "privacy", label: "Privacy / Data Request", sublabel: "Inquiries regarding privacy or contributor data" },
 ];
 
@@ -29,6 +29,8 @@ export default function Contact() {
   });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
+  const [turnstileToken, setTurnstileToken] = useState("");
+  const [submitError, setSubmitError] = useState("");
 
   const setField = (key: keyof typeof form, val: string) => {
     setForm((prev) => ({ ...prev, [key]: val }));
@@ -42,15 +44,18 @@ export default function Contact() {
     if (!/^\S+@\S+\.\S+$/.test(form.email)) errs.email = "Please enter a valid email address.";
     if (!form.reason) errs.reason = "Please select a reason.";
     if (!form.message.trim()) errs.message = "Please enter a message.";
+    if (!turnstileToken) errs.turnstile = "Please complete the human verification check.";
 
     setErrors(errs);
     if (Object.keys(errs).length > 0) return;
 
     setStatus("sending");
+    setSubmitError("");
     try {
-      await submitContact(form);
+      await submitContact({ ...form, turnstileToken });
       setStatus("sent");
-    } catch {
+    } catch (err: any) {
+      setSubmitError(err?.message || "Failed to send message. Please try again.");
       setStatus("error");
     }
   };
@@ -237,6 +242,20 @@ export default function Contact() {
                 className="w-full rounded-xl border border-line bg-surface p-2.5 sm:p-3 text-xs sm:text-sm text-ink placeholder:text-ink-faint shadow-2xs focus:border-academic-blue focus:outline-none focus:ring-2 focus:ring-blue-500/15"
               />
               {errors.message && <p className="mt-1 text-xs text-danger font-medium">{errors.message}</p>}
+            </div>
+
+            <div>
+              <TurnstileWidget
+                action="general"
+                onSuccess={(token) => {
+                  setTurnstileToken(token);
+                  setErrors((prev) => ({ ...prev, turnstile: "" }));
+                }}
+                onExpire={() => setTurnstileToken("")}
+                onError={() => setTurnstileToken("")}
+              />
+              {errors.turnstile && <p className="mt-1 text-xs text-danger font-medium">{errors.turnstile}</p>}
+              {submitError && <p className="mt-1 text-xs text-danger font-medium">{submitError}</p>}
             </div>
 
             <button

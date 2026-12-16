@@ -1,7 +1,9 @@
 import type { QuestionPaper } from "@/types";
+import { safeGetJsonStorage, safeSetJsonStorage } from "@/utils/safeStorage";
 
 export interface LibraryPaperMeta {
   id: string;
+  slug?: string;
   title: string;
   paperName?: string;
   subject: string;
@@ -25,29 +27,19 @@ const MAX_RECENT_PAPERS = 15;
 const LIBRARY_EVENT_NAME = "mpc_library_updated";
 
 function safeGetItem<T>(key: string, fallback: T): T {
-  if (typeof window === "undefined") return fallback;
-  try {
-    const raw = window.localStorage.getItem(key);
-    if (!raw) return fallback;
-    return JSON.parse(raw) as T;
-  } catch {
-    return fallback;
-  }
+  return safeGetJsonStorage<T>(key, fallback);
 }
 
 function safeSetItem<T>(key: string, value: T): void {
-  if (typeof window === "undefined") return;
-  try {
-    window.localStorage.setItem(key, JSON.stringify(value));
+  if (safeSetJsonStorage(key, value) && typeof window !== "undefined") {
     window.dispatchEvent(new CustomEvent(LIBRARY_EVENT_NAME, { detail: { key } }));
-  } catch {
-    // Quota exceeded or private mode
   }
 }
 
 function extractMeta(p: QuestionPaper): Omit<LibraryPaperMeta, "timestamp"> {
   return {
     id: p.id,
+    slug: p.slug,
     title: p.title || p.paperName || p.subject,
     paperName: p.paperName || p.subject,
     subject: p.subject,

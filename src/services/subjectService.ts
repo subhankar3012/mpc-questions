@@ -23,7 +23,7 @@ export async function getSubjects(
         const cleanSlug = sanitizeSlugOrCode(courseId);
         if (cleanSlug) {
           const { data: cRow } = await supabase
-            .from("courses")
+            .from("departments")
             .select("id")
             .or(`slug.ilike.${cleanSlug},short_name.ilike.${cleanSlug}`)
             .maybeSingle();
@@ -34,32 +34,33 @@ export async function getSubjects(
       if (courseUuid) {
         const { data: qpRows } = await supabase
           .from("question_papers")
-          .select("paper_id, papers(id, name, code, slug, short_tag, is_active)")
-          .eq("course_id", courseUuid)
+          .select("id, subject_name, subject_normalized, paper_code")
+          .eq("department_id", courseUuid)
           .eq("semester", semester)
           .eq("status", "approved");
 
         if (qpRows && qpRows.length > 0) {
           const paperMap = new Map<string, Subject>();
           for (const row of qpRows) {
-            const p = Array.isArray(row.papers) ? row.papers[0] : row.papers;
-            if (p && (p.is_active ?? true) && !paperMap.has(p.id)) {
-              paperMap.set(p.id, {
-                id: p.id,
+            const key = row.subject_normalized || row.id;
+            if (!paperMap.has(key)) {
+              paperMap.set(key, {
+                id: row.id,
                 courseId,
                 semester,
-                shortName: p.short_tag || p.name,
-                name: p.name,
+                shortName: row.paper_code || row.subject_name,
+                name: row.subject_name,
                 collegeId: collegeId || "mpc",
               });
             }
           }
 
-          // Also merge course_papers for the course
+          // Also merge department subjects
           const tags = await getPapersForCourse(courseId);
           for (const t of tags) {
-            if (!paperMap.has(t.id)) {
-              paperMap.set(t.id, {
+            const key = t.normalizedName || t.id;
+            if (!paperMap.has(key)) {
+              paperMap.set(key, {
                 id: t.id,
                 courseId,
                 semester,

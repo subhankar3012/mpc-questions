@@ -123,6 +123,8 @@ export function NoticeModal({
                 <img
                   src={notice.image_url}
                   alt={notice.title}
+                  width={800}
+                  height={400}
                   className="w-full max-h-[220px] object-cover object-center"
                   loading="eager"
                 />

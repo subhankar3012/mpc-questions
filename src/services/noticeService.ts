@@ -4,6 +4,7 @@
  */
 
 import { supabase } from "@/lib/supabase";
+import { deleteR2Objects } from "@/services/storageService";
 
 export type NoticeType =
   | "important"
@@ -66,106 +67,14 @@ export const INTERNAL_NOTICE_ROUTES = [
   { path: "/contact", label: "Contact Maintainers (/contact)" },
 ];
 
-const WORKER_URL =
-  (import.meta as any).env?.VITE_R2_WORKER_URL ||
-  "https://mpc-r2-upload.subhankardas1534.workers.dev";
-
-const UPLOAD_TOKEN =
-  (import.meta as any).env?.VITE_R2_UPLOAD_TOKEN || "mpc-upload-2025-secure-token";
-
-/**
- * Converts any browser Image File (JPEG, PNG, WebP) into an optimized WebP Blob.
- */
-export async function convertImageToWebP(file: File, maxDimension = 1200): Promise<Blob> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onerror = () => reject(new Error("Failed to read image file."));
-    reader.onload = () => {
-      const img = new Image();
-      img.onerror = () => reject(new Error("Invalid image format."));
-      img.onload = () => {
-        let width = img.width;
-        let height = img.height;
-
-        if (width > maxDimension || height > maxDimension) {
-          if (width > height) {
-            height = Math.round((height * maxDimension) / width);
-            width = maxDimension;
-          } else {
-            width = Math.round((width * maxDimension) / height);
-            height = maxDimension;
-          }
-        }
-
-        const canvas = document.createElement("canvas");
-        canvas.width = width;
-        canvas.height = height;
-        const ctx = canvas.getContext("2d");
-        if (!ctx) {
-          return reject(new Error("Canvas context initialization failed."));
-        }
-        ctx.drawImage(img, 0, 0, width, height);
-
-        canvas.toBlob(
-          (blob) => {
-            if (blob) resolve(blob);
-            else reject(new Error("WebP conversion failed."));
-          },
-          "image/webp",
-          0.85
-        );
-      };
-      img.src = reader.result as string;
-    };
-    reader.readAsDataURL(file);
-  });
-}
-
-/**
- * Uploads a notice image to Cloudflare R2 under notices/{noticeId}/
- */
-export async function uploadNoticeImageToR2(
-  noticeId: string,
-  file: File
-): Promise<{ publicUrl: string; storageKey: string }> {
-  const webpBlob = await convertImageToWebP(file);
-  const storageKey = `notices/${noticeId}/image-${Date.now()}.webp`;
-
-  const res = await fetch(`${WORKER_URL}/upload`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "image/webp",
-      "X-Paper-Id": noticeId,
-      "X-Storage-Key": storageKey,
-      "X-Upload-Token": UPLOAD_TOKEN,
-    },
-    body: webpBlob,
-  });
-
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({ error: res.statusText }));
-    throw new Error(err?.error || `Image upload failed (HTTP ${res.status})`);
-  }
-
-  const json = await res.json();
-  return {
-    publicUrl: json.publicUrl,
-    storageKey: json.storageKey || storageKey,
-  };
-}
-
 /**
  * Deletes notice assets from R2 if needed
  */
 export async function deleteNoticeImageFromR2(noticeId: string): Promise<void> {
   try {
-    await fetch(`${WORKER_URL}/delete`, {
-      method: "DELETE",
-      headers: {
-        "X-Paper-Id": `notices-${noticeId}`,
-        "X-Upload-Token": UPLOAD_TOKEN,
-      },
-    });
+    const safeId = noticeId.replace(/[^a-zA-Z0-9_-]/g, "");
+    if (!safeId) return;
+    await deleteR2Objects({ paperId: `notices/${safeId}` });
   } catch (err) {
     console.warn("[NoticeService] R2 delete image error:", err);
   }
@@ -196,13 +105,6 @@ export async function getActivePublicNotice(): Promise<Notice | null> {
     }
 
     if (!notices || notices.length === 0) {
-      console.log("[Notice]");
-      console.log("Fetched active notice: null");
-      console.log("Notice status: none");
-      console.log("Notice start_at: none");
-      console.log("Notice end_at: none");
-      console.log("Should display: false");
-      console.log("Dismissed: false");
       return null;
     }
 
@@ -217,14 +119,6 @@ export async function getActivePublicNotice(): Promise<Notice | null> {
       ...row,
       buttons,
     };
-
-    console.log("[Notice]");
-    console.log("Fetched active notice:", notice.title);
-    console.log("Notice status:", notice.status);
-    console.log("Notice start_at:", notice.start_at || "null (immediate)");
-    console.log("Notice end_at:", notice.end_at || "null (indefinite)");
-    console.log("Should display: true");
-    console.log("Dismissed: false");
 
     return notice;
   } catch (err) {

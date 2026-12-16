@@ -1,869 +1,425 @@
-import { ArrowLeft, ArrowRight, ArrowUpDown, Bookmark, BookmarkCheck, Clock, Home, Search, Trash2, X } from "lucide-react";
-import { Fragment, useEffect, useMemo, useState } from "react";
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { FilterBar, EMPTY_FILTERS, type FilterValues } from "@/components/FilterBar";
+import { Bookmark, Clock, Home as HomeIcon, Layers, Plus, Trash2 } from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Link, useSearchParams } from "react-router-dom";
+import { AsyncBoundary } from "@/components/AsyncBoundary";
 import { Container, Page } from "@/components/Layout";
-import { EmptyState, ErrorState, PaperRowSkeleton } from "@/components/States";
+import {
+  FeedSkeletonCards,
+  ProgressiveLoadMoreButton,
+} from "@/components/ProgressiveFeedFooter";
+import { QuestionPostCard } from "@/components/QuestionPostCard";
+import { QuestionFeedSkeleton } from "@/components/Skeletons";
+import {
+  EMPTY_UNIFIED_FILTERS,
+  UnifiedFilterBar,
+  type UnifiedFilterValues,
+} from "@/components/UnifiedFilterBar";
 import { useToast } from "@/components/Toast";
 import { usePageMeta } from "@/hooks/usePageMeta";
+import { useIntersectionSentinel } from "@/hooks/useProgressiveFeed";
 import { useQuery } from "@/hooks/useQuery";
 import { useUserLibrary } from "@/hooks/useUserLibrary";
-import { paperUrl } from "@/lib/format";
 import {
-  getColleges,
-  getCourses,
-  getExamTypes,
-  getQuestions,
-  getSubjectTypes,
-  getSubjects,
-  getYears,
-} from "@/services/api";
-import {
-  getAcademicCategoriesForDegree,
-  getDegreeTypes,
-} from "@/services/academicStructureService";
+  getAvailableFacets,
+  searchQuestionPosts,
+} from "@/services/questionPaperService";
+import type { LibraryPaperMeta } from "@/services/userLibraryService";
 import type { QuestionPaper } from "@/types";
 import { cn } from "@/utils/cn";
 
-type SortOption = "newest" | "oldest" | "subject";
-type ViewTab = "all" | "saved" | "recent";
-
-function formatRelativeTime(ts: number): string {
-  const diff = Date.now() - ts;
-  const minutes = Math.floor(diff / 60000);
-  if (minutes < 1) return "Just now";
-  if (minutes < 60) return `${minutes}m ago`;
-  const hours = Math.floor(minutes / 60);
-  if (hours < 24) return `${hours}h ago`;
-  const days = Math.floor(hours / 24);
-  if (days < 7) return `${days}d ago`;
-  return new Date(ts).toLocaleDateString();
+function toQuestionPost(item: LibraryPaperMeta): QuestionPaper {
+  return {
+    id: item.id,
+    paperId: item.id,
+    slug: item.slug,
+    title: item.title,
+    paperName: item.paperName || item.subject,
+    subject: item.subject,
+    subjectShort: item.subjectShort || item.subject,
+    course: item.course,
+    courseId: item.courseId || "",
+    semester: item.semester,
+    year: item.year,
+    examType: item.examType as QuestionPaper["examType"],
+    paperCode: item.paperCode,
+    pageCount: item.pageCount,
+    status: "approved",
+    pages: [],
+    collegeId: "mpc",
+    college: "MPC",
+    uploadedAt: new Date(item.timestamp || Date.now()).toISOString(),
+    uploadedByName: "MPC Student Contributor",
+  };
 }
 
+type ViewTab = "all" | "saved" | "recent";
+const PAGE_SIZE = 9;
+
 export default function QuestionBank() {
-  const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
-  const [sortBy, setSortBy] = useState<SortOption>("newest");
-  const [searchTerm, setSearchTerm] = useState("");
-  const [viewTab, setViewTab] = useState<ViewTab>("all");
-  const [visibleCount, setVisibleCount] = useState(20);
+  const [viewTab, setViewTab] = useState<ViewTab>(
+    (params.get("tab") as ViewTab) || "all"
+  );
   const toast = useToast();
 
-  // Reset pagination when search query, filter values or active tab changes
-  useEffect(() => {
-    setVisibleCount(20);
-  }, [searchTerm, params, viewTab]);
+  const { savedPapers, recentPapers, isSaved, toggleSave, clearSaved, clearRecent } =
+    useUserLibrary();
 
-  const {
-    savedPapers,
-    recentPapers,
-    isSaved,
-    toggleSave,
-    removeSaved,
-    clearSaved,
-    clearRecent,
-  } = useUserLibrary();
-
-  const values: FilterValues = {
-    college: params.get("college") ?? "",
-    courseType: params.get("degree") || params.get("courseType") || "",
-    subjectType: params.get("stream") || params.get("subjectType") || "",
+  const values: UnifiedFilterValues = {
+    q: params.get("q") ?? "",
+    department: params.get("dept") ?? params.get("stream") ?? "",
     course: params.get("course") ?? "",
-    semester: params.get("semester") ?? "",
+    semester: params.get("semester") ?? params.get("sem") ?? "",
     subject: params.get("subject") ?? "",
     year: params.get("year") ?? "",
-    examType: params.get("exam") || params.get("examType") || "",
+    examType: params.get("exam") ?? params.get("type") ?? params.get("examType") ?? "",
   };
 
-  const collegesQuery = useQuery(getColleges);
-  const degreeTypesQuery = useQuery(
-    () => getDegreeTypes({ collegeId: values.college || undefined }),
-    [values.college]
-  );
-  const streamsQuery = useQuery(
-    () =>
-      values.college && values.courseType
-        ? getAcademicCategoriesForDegree({
-            collegeId: values.college,
-            courseTypeId: values.courseType,
-          })
-        : getSubjectTypes(),
-    [values.college, values.courseType]
-  );
-  const coursesQuery = useQuery(
-    () =>
-      getCourses({
-        collegeId: values.college || undefined,
-        courseTypeId: values.courseType || undefined,
-        subjectTypeId: values.subjectType || undefined,
-      }),
-    [values.college, values.courseType, values.subjectType]
-  );
-  const subjectsQuery = useQuery(
-    () =>
-      getSubjects(
-        values.course || undefined,
-        values.semester ? Number(values.semester) : undefined,
-        values.college || undefined,
-      ),
-    [values.course, values.semester, values.college],
-  );
-  const examTypesQuery = useQuery(getExamTypes);
-  const yearsQuery = useQuery(getYears);
+  const facetsQuery = useQuery(() => getAvailableFacets(), []);
 
-  const papersQuery = useQuery(
-    () =>
-      getQuestions({
-        college: values.college || undefined,
-        courseType: values.courseType || undefined,
-        subjectType: values.subjectType || undefined,
-        course: values.course || undefined,
-        semester: values.semester ? Number(values.semester) : undefined,
-        subject: values.subject || undefined,
-        year: values.year ? Number(values.year) : undefined,
-        examType: values.examType || undefined,
-      }),
+  // Progressive infinite feed state (9 posts per viewport batch)
+  const [posts, setPosts] = useState<QuestionPaper[]>([]);
+  const [totalCount, setTotalCount] = useState(0);
+  const [page, setPage] = useState(1);
+  const [initialLoading, setInitialLoading] = useState(true);
+  const [isRefreshing, setIsRefreshing] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [fetchError, setFetchError] = useState<Error | null>(null);
+  const activeAbortRef = useRef<AbortController | null>(null);
+  const hasLoadedOnceRef = useRef(false);
+
+  const filterKey = JSON.stringify({
+    q: values.q,
+    d: values.department,
+    c: values.course,
+    s: values.semester,
+    sub: values.subject,
+    y: values.year,
+    e: values.examType,
+  });
+
+  const loadPage = useCallback(
+    async (targetPage: number, replace: boolean) => {
+      activeAbortRef.current?.abort();
+      const controller = new AbortController();
+      activeAbortRef.current = controller;
+
+      if (replace) {
+        if (!hasLoadedOnceRef.current) {
+          setInitialLoading(true);
+        } else {
+          setIsRefreshing(true);
+        }
+        setFetchError(null);
+      } else {
+        setLoadingMore(true);
+      }
+
+      try {
+        const res = await searchQuestionPosts({
+          searchQuery: values.q || undefined,
+          department: values.department || undefined,
+          course: values.course || undefined,
+          semester: values.semester ? Number(values.semester) : undefined,
+          subject: values.subject || undefined,
+          year: values.year ? Number(values.year) : undefined,
+          examType: values.examType || undefined,
+          page: targetPage,
+          pageSize: PAGE_SIZE,
+          signal: controller.signal,
+        });
+
+        if (controller.signal.aborted) return;
+
+        hasLoadedOnceRef.current = true;
+        setTotalCount(res.totalCount);
+        setPage(targetPage);
+        setPosts((prev) => {
+          if (replace) return res.papers;
+          const existing = new Set(prev.map((p) => p.id));
+          return [...prev, ...res.papers.filter((p) => !existing.has(p.id))];
+        });
+      } catch (err: any) {
+        if (controller.signal.aborted) return;
+        setFetchError(err instanceof Error ? err : new Error("Failed to load question papers"));
+      } finally {
+        if (!controller.signal.aborted) {
+          setInitialLoading(false);
+          setIsRefreshing(false);
+          setLoadingMore(false);
+        }
+      }
+    },
     [
-      values.college,
-      values.courseType,
-      values.subjectType,
+      values.q,
+      values.department,
       values.course,
       values.semester,
       values.subject,
       values.year,
       values.examType,
-    ],
+    ]
   );
+
+  // Reset and load first 9 posts whenever filterKey changes
+  useEffect(() => {
+    void loadPage(1, true);
+  }, [filterKey, loadPage]);
+
+  const hasMore = viewTab === "all" && posts.length < totalCount;
+
+  // Shared IntersectionObserver sentinel for seamless progressive loading
+  const sentinelRef = useIntersectionSentinel({
+    enabled: hasMore && !initialLoading && !loadingMore,
+    onLoadMore: () => void loadPage(page + 1, false),
+  });
+
+  const isEmptySearch = viewTab === "all" && !initialLoading && posts.length === 0;
+  const activeFiltersSummary = [
+    values.q.trim() ? `Query: "${values.q.trim()}"` : null,
+    values.department || values.course ? `Dept: ${values.department || values.course}` : null,
+    values.semester ? `Sem ${values.semester}` : null,
+    values.year ? `Year ${values.year}` : null,
+    values.examType ? values.examType : null,
+    values.subject ? values.subject : null,
+  ].filter(Boolean);
+  const hasFilterSelection = activeFiltersSummary.length > 0;
+  const isDeptOnlyEmpty =
+    !values.q.trim() &&
+    Boolean(values.department || values.course || values.semester) &&
+    isEmptySearch;
 
   usePageMeta(
-    "Previous Year Question Papers | MPC Questions",
-    "Browse and search previous-year question papers from MPC Autonomous College, Baripada across all courses, semesters, and subjects."
+    "Question Bank | MPC Autonomous College | MPC Questions",
+    "Browse verified previous-year question papers by department, semester, exam year, and exam type for MPC Autonomous College, Baripada.",
+    undefined,
+    { isNoindex: isEmptySearch || Boolean(values.q.trim()) }
   );
 
-  const handleFilterChange = (nextValues: FilterValues) => {
-    const next = new URLSearchParams();
-    if (nextValues.college) next.set("college", nextValues.college);
-    if (nextValues.courseType) next.set("degree", nextValues.courseType);
-    if (nextValues.subjectType) next.set("stream", nextValues.subjectType);
-    if (nextValues.course) next.set("course", nextValues.course);
-    if (nextValues.semester) next.set("semester", nextValues.semester);
-    if (nextValues.subject) next.set("subject", nextValues.subject);
-    if (nextValues.year) next.set("year", nextValues.year);
-    if (nextValues.examType) next.set("exam", nextValues.examType);
-    setParams(next, { replace: true });
+  const syncParams = (next: UnifiedFilterValues, nextTab = viewTab) => {
+    const p = new URLSearchParams();
+    if (next.q.trim()) p.set("q", next.q);
+    if (next.department) p.set("dept", next.department);
+    if (next.course) p.set("course", next.course);
+    if (next.semester) p.set("semester", next.semester);
+    if (next.subject) p.set("subject", next.subject);
+    if (next.year) p.set("year", next.year);
+    if (next.examType) p.set("exam", next.examType);
+    if (nextTab !== "all") p.set("tab", nextTab);
+    setParams(p, { replace: true });
   };
 
-  const rawList = papersQuery.data ?? [];
+  const handleFilterChange = (next: UnifiedFilterValues) => {
+    if (viewTab !== "all") setViewTab("all");
+    syncParams(next, "all");
+  };
 
-  // Filter by local search term if typed (supports paper name, code, search tag, or course)
-  const filteredList = useMemo(() => {
-    if (!searchTerm.trim()) return rawList;
-    const q = searchTerm.toLowerCase().trim().replace(/^#/, "");
-    return rawList.filter(
-      (p) =>
-        (p.paperName && p.paperName.toLowerCase().includes(q)) ||
-        (p.subject && p.subject.toLowerCase().includes(q)) ||
-        (p.shortTag && p.shortTag.toLowerCase().includes(q)) ||
-        (p.paperCode && p.paperCode.toLowerCase().includes(q)) ||
-        p.course.toLowerCase().includes(q) ||
-        String(p.year).includes(q) ||
-        p.examType.toLowerCase().includes(q),
-    );
-  }, [rawList, searchTerm]);
+  const handleTabChange = (nextTab: ViewTab) => {
+    setViewTab(nextTab);
+    syncParams(values, nextTab);
+  };
 
-  // Sort list for All Papers
-  const sortedList = useMemo(() => {
-    const copy = [...filteredList];
-    if (sortBy === "newest") {
-      copy.sort((a, b) => b.year - a.year || b.uploadedAt.localeCompare(a.uploadedAt));
-    } else if (sortBy === "oldest") {
-      copy.sort((a, b) => a.year - b.year || a.uploadedAt.localeCompare(b.uploadedAt));
-    } else if (sortBy === "subject") {
-      copy.sort((a, b) => a.subjectShort.localeCompare(b.subjectShort));
-    }
-    return copy;
-  }, [filteredList, sortBy]);
-
-  // Filtered Saved Papers by search term
-  const savedFilteredList = useMemo(() => {
-    if (!searchTerm.trim()) return savedPapers;
-    const q = searchTerm.toLowerCase().trim();
-    return savedPapers.filter(
-      (p) =>
-        p.title.toLowerCase().includes(q) ||
-        p.subject.toLowerCase().includes(q) ||
-        p.course.toLowerCase().includes(q) ||
-        String(p.year).includes(q) ||
-        p.examType.toLowerCase().includes(q),
-    );
-  }, [savedPapers, searchTerm]);
-
-  // Filtered Recently Viewed Papers by search term
-  const recentFilteredList = useMemo(() => {
-    if (!searchTerm.trim()) return recentPapers;
-    const q = searchTerm.toLowerCase().trim();
-    return recentPapers.filter(
-      (p) =>
-        p.title.toLowerCase().includes(q) ||
-        p.subject.toLowerCase().includes(q) ||
-        p.course.toLowerCase().includes(q) ||
-        String(p.year).includes(q) ||
-        p.examType.toLowerCase().includes(q),
-    );
-  }, [recentPapers, searchTerm]);
+  const displayedPosts: QuestionPaper[] =
+    viewTab === "saved"
+      ? savedPapers.map(toQuestionPost)
+      : viewTab === "recent"
+      ? recentPapers.map(toQuestionPost)
+      : posts;
 
   return (
-    <Page>
-      {/* 15. Header Banner */}
-      <section className="border-b border-[#D9DEE5] bg-[#F7F7F4] py-6 sm:py-12 bg-archive-grid">
-        <Container className="max-w-7xl">
-          {/* Breadcrumb Navigation & Back to Home - Spans full width of container */}
-          <div className="flex items-center justify-between gap-4 mb-4 sm:mb-6">
-            <nav className="flex items-center gap-1.5 sm:gap-2 text-[10px] sm:text-xs font-mono font-semibold text-[#667085]" aria-label="Breadcrumb">
-              <Link to="/" className="inline-flex items-center gap-1 sm:gap-1.5 hover:text-[#2563EB] transition-colors">
-                <Home className="h-3.5 w-3.5" />
-                <span>HOME</span>
-              </Link>
-              <span>/</span>
-              <span className="text-[#081C2C] font-bold">
-                <span className="sm:hidden">QB</span>
-                <span className="hidden sm:inline">QUESTION BANK</span>
-              </span>
-            </nav>
+    <Page className="pb-16 bg-[#F7F7F4]">
+      {/* Hybrid Intro Header (Dotted Archive Grid + SEO Description, No AI Pill) */}
+      <section className="border-b border-[#D9DEE5] bg-[#F7F7F4] bg-archive-grid py-6 sm:py-8">
+        <Container>
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div className="max-w-2xl">
+              <nav
+                className="mb-2 flex items-center gap-2 font-mono text-xs font-semibold text-[#667085]"
+                aria-label="Breadcrumb"
+              >
+                <Link to="/" className="inline-flex items-center gap-1 hover:text-[#2563EB] transition-colors">
+                  <HomeIcon className="h-3.5 w-3.5" />
+                  <span>HOME</span>
+                </Link>
+                <span>/</span>
+                <span className="font-bold text-[#081C2C]">QUESTION BANK</span>
+              </nav>
+              <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#081C2C]">
+                Question Bank
+              </h1>
+              <p className="mt-1.5 text-xs sm:text-sm text-[#4B5563] leading-relaxed">
+                Explore catalogued examination papers from MPC Autonomous College, Baripada. Filter by department, semester, examination year, or exam type.
+              </p>
+            </div>
 
-            <button
-              type="button"
-              onClick={() => {
-                if (window.history.state && typeof window.history.state.idx === "number" && window.history.state.idx > 0) {
-                  navigate(-1);
-                } else {
-                  navigate("/");
-                }
-              }}
-              className="group inline-flex items-center gap-1.5 rounded-lg border border-[#D9DEE5] bg-white px-2.5 py-1 sm:px-3 sm:py-1.5 font-mono text-[11px] sm:text-xs font-bold text-[#081C2C] shadow-2xs hover:bg-[#F1F3F5] hover:text-[#2563EB] transition-all cursor-pointer min-h-[36px]"
-              title="Go back"
+            <Link
+              to="/upload"
+              className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-xl bg-[#081C2C] px-4 py-2 font-mono text-xs font-bold text-white shadow-paper hover:bg-[#2563EB] transition-colors duration-200"
             >
-              <ArrowLeft className="h-3.5 w-3.5 transition-transform group-hover:-translate-x-0.5" />
-              <span>BACK</span>
-            </button>
-          </div>
-
-          <div className="max-w-3xl">
-
-            {/* Top Insignia Tag */}
-            <div className="inline-flex items-center gap-2 rounded-md border border-[#D9DEE5] bg-white px-2.5 py-0.5 sm:px-3 sm:py-1 font-mono text-[10px] sm:text-xs font-bold text-[#081C2C] shadow-2xs mb-2.5 sm:mb-3">
-              <span className="text-[#2563EB]">●</span>
-              <span>ARCHIVE / ALL PAPERS</span>
-              <span className="text-[#CBD5E1]">|</span>
-              <span className="text-[#667085]">MPC AUTONOMOUS</span>
-            </div>
-
-            <h1 className="text-2xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-[#081C2C]">
-              Question Bank
-            </h1>
-            <p className="mt-1.5 sm:mt-2 text-xs sm:text-lg text-[#4B5563] leading-relaxed">
-              Explore catalogued examination papers. Use the filters to narrow down by academic
-              course, semester, examination year, or specific subject.
-            </p>
-
-            {/* View Mode Switcher: All Papers / Saved Papers / Recently Viewed */}
-            <div className="mt-4 sm:mt-6 flex flex-wrap items-center gap-1.5 sm:gap-2">
-              <button
-                type="button"
-                onClick={() => setViewTab("all")}
-                className={cn(
-                  "inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 sm:px-4 sm:py-2 font-mono text-[11px] sm:text-xs font-bold transition-all cursor-pointer min-h-[36px]",
-                  viewTab === "all"
-                    ? "bg-[#081C2C] text-white shadow-2xs"
-                    : "border border-[#D9DEE5] bg-white text-[#667085] hover:text-[#081C2C] hover:bg-[#F1F3F5]"
-                )}
-              >
-                <span>ALL PAPERS</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setViewTab("saved")}
-                className={cn(
-                  "inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 sm:px-4 sm:py-2 font-mono text-[11px] sm:text-xs font-bold transition-all cursor-pointer min-h-[36px]",
-                  viewTab === "saved"
-                    ? "bg-[#081C2C] text-white shadow-2xs"
-                    : "border border-[#D9DEE5] bg-white text-[#667085] hover:text-[#081C2C] hover:bg-[#F1F3F5]"
-                )}
-              >
-                <Bookmark className="h-3.5 w-3.5" />
-                <span>SAVED PAPERS</span>
-                {savedPapers.length > 0 && (
-                  <span
-                    className={cn(
-                      "ml-1 rounded-full px-1.5 py-0.5 text-[10px] font-mono font-extrabold",
-                      viewTab === "saved" ? "bg-[#2563EB] text-white" : "bg-[#EAEFE9] text-[#081C2C]"
-                    )}
-                  >
-                    {savedPapers.length}
-                  </span>
-                )}
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setViewTab("recent")}
-                className={cn(
-                  "inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 sm:px-4 sm:py-2 font-mono text-[11px] sm:text-xs font-bold transition-all cursor-pointer min-h-[36px]",
-                  viewTab === "recent"
-                    ? "bg-[#081C2C] text-white shadow-2xs"
-                    : "border border-[#D9DEE5] bg-white text-[#667085] hover:text-[#081C2C] hover:bg-[#F1F3F5]"
-                )}
-              >
-                <Clock className="h-3.5 w-3.5" />
-                <span>RECENTLY VIEWED</span>
-                {recentPapers.length > 0 && (
-                  <span
-                    className={cn(
-                      "ml-1 rounded-full px-1.5 py-0.5 text-[10px] font-mono font-extrabold",
-                      viewTab === "recent" ? "bg-[#2563EB] text-white" : "bg-[#EAEFE9] text-[#081C2C]"
-                    )}
-                  >
-                    {recentPapers.length}
-                  </span>
-                )}
-              </button>
-            </div>
+              <Plus className="h-4 w-4" strokeWidth={2} />
+              <span>Upload Paper</span>
+            </Link>
           </div>
         </Container>
       </section>
 
-      {/* Sticky Search Bar - Sticks directly below Navbar while scrolling */}
-      <div className="sticky top-[58px] sm:top-[68px] z-30 bg-[#F7F7F4]/95 backdrop-blur-md border-b border-[#D9DEE5] py-2.5 sm:py-3 shadow-2xs transition-all">
-        <Container className="max-w-7xl">
-          <div className="relative">
-            <Search className="pointer-events-none absolute left-3.5 sm:left-4 top-1/2 h-4 w-4 sm:h-5 sm:w-5 -translate-y-1/2 text-[#667085]" />
-            <input
-              type="text"
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              placeholder="Search by subject name (DBMS, C, Java), course (BCA, MCA), or year..."
-              className="h-10 sm:h-12 w-full rounded-xl border border-[#D9DEE5] bg-white pl-10 sm:pl-11 pr-9 sm:pr-10 font-sans text-xs sm:text-sm text-[#081C2C] placeholder:text-[#98A2B3] shadow-paper focus:border-[#2563EB] focus:outline-none focus:ring-2 focus:ring-[#2563EB]/20 transition-all"
-            />
-            {searchTerm && (
+      {/* Sticky Search & 4-Filter Bar (Strictly below Navbar z-50 -> z-30) */}
+      <div className="sticky top-[58px] sm:top-[68px] z-30 border-b border-[#D9DEE5] bg-white/95 backdrop-blur-md">
+        {isRefreshing && (
+          <div className="h-0.5 w-full overflow-hidden bg-[#E5E9EF]" aria-hidden="true">
+            <div className="h-full w-1/2 animate-pulse bg-[#1D4ED8]" />
+          </div>
+        )}
+        <Container className="py-2 sm:py-3">
+          <UnifiedFilterBar
+            values={values}
+            onChange={handleFilterChange}
+            facets={facetsQuery.data}
+          />
+
+          <div className="mt-2 flex items-center justify-between gap-2 overflow-x-auto no-scrollbar">
+            <div className="flex items-center gap-1.5" role="tablist" aria-label="Question views">
               <button
                 type="button"
-                onClick={() => setSearchTerm("")}
-                className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-[#667085] hover:text-[#081C2C] cursor-pointer"
-                aria-label="Clear search"
+                role="tab"
+                aria-selected={viewTab === "all"}
+                onClick={() => handleTabChange("all")}
+                className={cn(
+                  "inline-flex h-8 shrink-0 items-center gap-1.5 rounded-[8px] border px-3 text-xs font-medium transition-colors duration-200 cursor-pointer",
+                  viewTab === "all"
+                    ? "border-[#0F172A] bg-[#0F172A] text-white"
+                    : "border-[rgba(8,28,44,0.1)] bg-white text-[#475569] hover:text-[#0F172A]"
+                )}
               >
-                <X className="h-4 w-4" />
+                <Layers className="h-3.5 w-3.5" strokeWidth={1.5} />
+                <span>All archive</span>
+              </button>
+
+              <button
+                type="button"
+                role="tab"
+                aria-selected={viewTab === "saved"}
+                onClick={() => handleTabChange("saved")}
+                className={cn(
+                  "inline-flex h-8 shrink-0 items-center gap-1.5 rounded-[8px] border px-3 text-xs font-medium transition-colors duration-200 cursor-pointer",
+                  viewTab === "saved"
+                    ? "border-[#1D4ED8] bg-[#1D4ED8] text-white"
+                    : "border-[rgba(8,28,44,0.1)] bg-white text-[#475569] hover:text-[#0F172A]"
+                )}
+              >
+                <Bookmark className="h-3.5 w-3.5" strokeWidth={1.5} />
+                <span>Saved</span>
+              </button>
+
+              <button
+                type="button"
+                role="tab"
+                aria-selected={viewTab === "recent"}
+                onClick={() => handleTabChange("recent")}
+                className={cn(
+                  "inline-flex h-8 shrink-0 items-center gap-1.5 rounded-[8px] border px-3 text-xs font-medium transition-colors duration-200 cursor-pointer",
+                  viewTab === "recent"
+                    ? "border-[#0F172A] bg-[#0F172A] text-white"
+                    : "border-[rgba(8,28,44,0.1)] bg-white text-[#475569] hover:text-[#0F172A]"
+                )}
+              >
+                <Clock className="h-3.5 w-3.5" strokeWidth={1.5} />
+                <span>Recent</span>
+              </button>
+            </div>
+
+            {viewTab === "saved" && savedPapers.length > 0 && (
+              <button
+                type="button"
+                onClick={() => {
+                  clearSaved();
+                  toast("Cleared saved papers", "info");
+                }}
+                className="inline-flex h-8 shrink-0 items-center gap-1 rounded-[8px] px-2 text-xs font-medium text-red-600 hover:bg-red-50 cursor-pointer"
+              >
+                <Trash2 className="h-3.5 w-3.5" strokeWidth={1.5} />
+                <span>Clear</span>
+              </button>
+            )}
+
+            {viewTab === "recent" && recentPapers.length > 0 && (
+              <button
+                type="button"
+                onClick={() => {
+                  clearRecent();
+                  toast("Cleared viewing history", "info");
+                }}
+                className="inline-flex h-8 shrink-0 items-center gap-1 rounded-[8px] px-2 text-xs font-medium text-red-600 hover:bg-red-50 cursor-pointer"
+              >
+                <Trash2 className="h-3.5 w-3.5" strokeWidth={1.5} />
+                <span>Clear</span>
               </button>
             )}
           </div>
         </Container>
       </div>
 
-      {/* Main Content Area */}
-      <Container className="max-w-7xl py-8 sm:py-12">
-        {/* ==================================================== */}
-        {/* VIEW TAB: ALL PAPERS (Standard Archive with Filters) */}
-        {/* ==================================================== */}
-        {viewTab === "all" && (
-          <>
-            {/* Filter Controls Bar */}
-            <div className="mb-6">
-              <FilterBar
-                values={values}
-                onChange={handleFilterChange}
-                colleges={collegesQuery.data ?? []}
-                degreeTypes={degreeTypesQuery.data ?? []}
-                streams={streamsQuery.data ?? []}
-                courses={coursesQuery.data ?? []}
-                subjects={subjectsQuery.data ?? []}
-                examTypes={examTypesQuery.data ?? []}
-                years={yearsQuery.data ?? []}
-                totalPapersCount={papersQuery.loading ? undefined : filteredList.length}
-              />
+      {/* Instagram-Style Post Feed (3 columns desktop, 1 full-width column mobile) */}
+      <section className="pt-6">
+        <Container>
+          <AsyncBoundary
+            loading={viewTab === "all" && initialLoading}
+            error={viewTab === "all" ? fetchError : null}
+            isEmpty={displayedPosts.length === 0}
+            onRetry={() => void loadPage(1, true)}
+            errorContext="search"
+            skeleton={<QuestionFeedSkeleton count={6} />}
+            emptyTitle={
+              viewTab === "saved"
+                ? "No saved question papers"
+                : viewTab === "recent"
+                ? "No recently viewed papers"
+                : isDeptOnlyEmpty
+                ? "No papers uploaded for this selection yet"
+                : "No question papers match those filters"
+            }
+            emptyMessage={
+              viewTab === "all"
+                ? hasFilterSelection
+                  ? `Active filters: ${activeFiltersSummary.join(" · ")}. Reset filters or help fellow students by uploading the first paper.`
+                  : "No papers uploaded for this selection yet. Be the first to contribute!"
+                : "Browse the archive to bookmark or view question papers."
+            }
+            emptyActionTo="/upload"
+            emptyActionLabel={isDeptOnlyEmpty ? "Upload first paper" : "Upload a Paper"}
+            onClearFilters={
+              viewTab === "all" && hasFilterSelection
+                ? () => handleFilterChange(EMPTY_UNIFIED_FILTERS)
+                : undefined
+            }
+            clearFiltersLabel="Reset filters"
+          >
+            <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+              {displayedPosts.map((post, idx) => (
+                <QuestionPostCard
+                  key={post.id}
+                  post={post}
+                  isSaved={isSaved(post.id)}
+                  onToggleSave={(p) => toggleSave(p)}
+                  priority={idx < 3}
+                />
+              ))}
+
+              {loadingMore && <FeedSkeletonCards count={3} />}
             </div>
 
-            {/* Results Metadata Bar: Count + Sorting */}
-            <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-[#D9DEE5] pb-3 text-xs">
-              <div className="font-mono font-bold text-[#081C2C]">
-                {papersQuery.loading ? (
-                  <span className="text-[#667085]">SEARCHING ARCHIVE...</span>
-                ) : (
-                  <span>
-                    {sortedList.length > 20 ? (
-                      <>
-                        SHOWING {Math.min(visibleCount, sortedList.length)} OF {sortedList.length} PAPERS CATALOGUED
-                      </>
-                    ) : (
-                      <>
-                        {sortedList.length} {sortedList.length === 1 ? "PAPER" : "PAPERS"} CATALOGUED
-                      </>
-                    )}
-                  </span>
-                )}
-              </div>
-
-              <div className="flex items-center gap-2">
-                <span className="font-mono text-[#667085] flex items-center gap-1">
-                  <ArrowUpDown className="h-3 w-3" /> SORT:
-                </span>
-                <select
-                  value={sortBy}
-                  onChange={(e) => setSortBy(e.target.value as SortOption)}
-                  className="rounded-lg border border-[#D9DEE5] bg-white px-3 py-1 font-mono text-xs font-semibold text-[#081C2C] hover:border-[#081C2C] focus:outline-none focus:ring-1 focus:ring-[#2563EB] cursor-pointer shadow-2xs"
-                >
-                  <option value="newest">Newest First</option>
-                  <option value="oldest">Oldest First</option>
-                  <option value="subject">Subject A-Z</option>
-                </select>
-              </div>
-            </div>
-
-            {/* Results Area */}
-            {papersQuery.error ? (
-              <ErrorState error={papersQuery.error} onRetry={papersQuery.retry} />
-            ) : papersQuery.loading ? (
-              <div className="space-y-3">
-                <PaperRowSkeleton count={6} />
-              </div>
-            ) : sortedList.length === 0 ? (
-              <EmptyState
-                title="No question papers found"
-                message="Try broadening your search criteria or be the first to upload this paper to help other students."
-                actionLabel="Upload Missing Paper"
-                actionTo="/upload"
-                onSecondaryAction={() => {
-                  setSearchTerm("");
-                  handleFilterChange(EMPTY_FILTERS);
-                }}
-                secondaryActionLabel="Clear All Filters"
-              />
-            ) : (
-              /* Editorial Document Rows */
-              <>
-                <div className="rounded-2xl border border-[#D9DEE5] bg-white divide-y divide-[#D9DEE5] shadow-paper overflow-hidden">
-                  {sortedList.slice(0, visibleCount).map((paper) => {
-                    const paperSaved = isSaved(paper.id);
-                    return (
-                      <Fragment key={paper.id}>
-                        <Link
-                          to={paperUrl(paper)}
-                          className="group relative flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-4 p-3.5 sm:px-7 sm:py-5 transition-colors hover:bg-[#F7F7F4] cursor-pointer focus:outline-none focus:bg-[#F7F7F4] block"
-                        >
-                        {/* Expandable blue accent line on hover */}
-                        <span className="absolute left-0 top-0 bottom-0 w-1 bg-[#2563EB] scale-y-0 group-hover:scale-y-100 transition-transform duration-150 origin-top" />
-
-                        <div className="flex items-start sm:items-center gap-3 sm:gap-6 min-w-0">
-                          {/* Year & Exam Badge */}
-                          <div className="shrink-0 text-left sm:text-center w-12 sm:w-16">
-                            <span className="font-mono text-sm sm:text-base font-extrabold text-[#081C2C] group-hover:text-[#2563EB] transition-colors block">
-                              {paper.year}
-                            </span>
-                            <span className="font-mono text-[9px] sm:text-[10px] uppercase tracking-wider text-[#667085] block">
-                              {paper.examType.replace(" Examination", "")}
-                            </span>
-                          </div>
-
-                          {/* Separator Pipe */}
-                          <div className="hidden sm:block h-9 w-px bg-[#D9DEE5]" />
-
-                          {/* Large Subject Name & Metadata */}
-                          <div className="min-w-0">
-                            <h3 className="font-sans text-sm sm:text-lg font-bold text-[#081C2C] group-hover:text-[#2563EB] transition-colors leading-snug line-clamp-2 break-words">
-                              {paper.paperName || paper.subject}
-                            </h3>
-                            <div className="mt-0.5 sm:mt-1 flex flex-wrap items-center gap-1.5 sm:gap-2 font-mono text-[11px] sm:text-xs text-[#667085]">
-                              <span className="font-bold text-[#081C2C]">{paper.course}</span>
-                              <span>·</span>
-                              <span>Semester {paper.semester || 1}</span>
-                              <span>·</span>
-                              <span>{paper.year}</span>
-                              <span>·</span>
-                              <span className="text-[#2563EB] font-medium">{paper.examType}</span>
-                              {paper.paperCode && (
-                                <>
-                                  <span>·</span>
-                                  <span className="text-[#4B5563] font-medium">{paper.paperCode}</span>
-                                </>
-                              )}
-                              {paper.pageCount ? (
-                                <>
-                                  <span>·</span>
-                                  <span>{paper.pageCount} {paper.pageCount === 1 ? "page" : "pages"}</span>
-                                </>
-                              ) : null}
-                            </div>
-                            <div className="mt-0.5 sm:mt-1 text-[11px] sm:text-xs text-[#667085]">
-                              <span>Uploaded by: </span>
-                              <span className="font-medium text-[#4B5563]">{paper.uploadedByName || "Student Contributor"}</span>
-                            </div>
-                          </div>
-                        </div>
-
-                        {/* Row Actions: Bookmark toggle & View */}
-                        <div className="flex items-center gap-2 sm:gap-2.5 self-end sm:self-center shrink-0">
-                          <button
-                            type="button"
-                            onClick={(e) => {
-                              e.preventDefault();
-                              e.stopPropagation();
-                              const nowSaved = toggleSave(paper);
-                              toast(nowSaved ? "Paper saved to bookmarks" : "Paper removed from bookmarks");
-                            }}
-                            className={cn(
-                              "grid h-8 w-8 place-items-center rounded-lg border transition-colors cursor-pointer",
-                              paperSaved
-                                ? "border-[#2563EB] bg-[#EFF6FF] text-[#2563EB]"
-                                : "border-[#D9DEE5] bg-white text-[#667085] hover:border-[#081C2C] hover:text-[#081C2C]"
-                            )}
-                            title={paperSaved ? "Remove from bookmarks" : "Save paper"}
-                            aria-label={paperSaved ? "Remove from bookmarks" : "Save paper"}
-                          >
-                            {paperSaved ? (
-                              <BookmarkCheck className="h-4 w-4 fill-[#2563EB]" />
-                            ) : (
-                              <Bookmark className="h-4 w-4" />
-                            )}
-                          </button>
-
-                          <span
-                            className="inline-flex items-center gap-1 rounded-lg bg-[#081C2C] px-2.5 py-1 sm:px-3.5 sm:py-1.5 font-mono text-[11px] sm:text-xs font-bold text-white shadow-2xs group-hover:bg-[#2563EB] transition-all min-h-[32px]"
-                          >
-                            <span>VIEW</span>
-                            <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
-                          </span>
-                        </div>
-                      </Link>
-                    </Fragment>
-                  );
-                })}
-              </div>
-
-              {/* Show More Pagination Button */}
-              {sortedList.length > visibleCount && (
-                <div className="mt-8 flex flex-col items-center justify-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setVisibleCount((prev) => prev + 20)}
-                    className="group inline-flex items-center justify-center rounded-xl bg-[#081C2C] px-6 py-2.5 sm:py-3 font-mono text-xs sm:text-sm font-bold text-white shadow-paper hover:bg-[#2563EB] transition-all cursor-pointer min-h-[42px]"
-                  >
-                    <span>SHOW MORE PAPERS</span>
-                  </button>
-                  <p className="font-mono text-[11px] text-[#667085]">
-                    Showing {Math.min(visibleCount, sortedList.length)} of {sortedList.length} question papers
-                  </p>
-                </div>
-              )}
-            </>
-          )}
-        </>
-      )}
-
-        {/* ==================================================== */}
-        {/* VIEW TAB: SAVED PAPERS (Client-side localStorage)     */}
-        {/* ==================================================== */}
-        {viewTab === "saved" && (
-          <div>
-            <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-[#D9DEE5] pb-3 text-xs">
-              <div className="font-mono font-bold text-[#081C2C]">
-                <span>
-                  {savedFilteredList.length} {savedFilteredList.length === 1 ? "SAVED PAPER" : "SAVED PAPERS"}
-                </span>
-                <span className="ml-2 font-normal text-[#667085]">(Stored locally on this device)</span>
-              </div>
-
-              {savedPapers.length > 0 && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    clearSaved();
-                    toast("Cleared all saved papers");
-                  }}
-                  className="inline-flex items-center gap-1 font-mono text-xs font-semibold text-[#667085] hover:text-rose-600 transition-colors cursor-pointer"
-                >
-                  <Trash2 className="h-3.5 w-3.5" />
-                  <span>Clear All Saved</span>
-                </button>
-              )}
-            </div>
-
-            {savedFilteredList.length === 0 ? (
-              <EmptyState
-                title="No saved papers found"
-                message={
-                  savedPapers.length === 0
-                    ? "Click the SAVE button on any question paper to bookmark it here for fast revision during your exams."
-                    : "No saved papers match your search term."
-                }
-                actionLabel="Explore Question Bank"
-                actionTo="/questions"
-                onSecondaryAction={() => {
-                  setSearchTerm("");
-                  setViewTab("all");
-                }}
-                secondaryActionLabel="Browse All Papers"
-              />
-            ) : (
-              <>
-                <div className="rounded-2xl border border-[#D9DEE5] bg-white divide-y divide-[#D9DEE5] shadow-paper overflow-hidden">
-                  {savedFilteredList.slice(0, visibleCount).map((paper) => (
-                    <Link
-                      key={paper.id}
-                      to={`/questions/${paper.id}`}
-                      className="group relative flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-4 p-3.5 sm:px-7 sm:py-5 transition-colors hover:bg-[#F7F7F4] cursor-pointer focus:outline-none focus:bg-[#F7F7F4] block"
-                    >
-                      <span className="absolute left-0 top-0 bottom-0 w-1 bg-[#2563EB] scale-y-0 group-hover:scale-y-100 transition-transform duration-150 origin-top" />
-
-                      <div className="flex items-start sm:items-center gap-3 sm:gap-6 min-w-0">
-                        <div className="shrink-0 text-left sm:text-center w-12 sm:w-16">
-                          <span className="font-mono text-sm sm:text-base font-extrabold text-[#081C2C] group-hover:text-[#2563EB] transition-colors block">
-                            {paper.year}
-                          </span>
-                          <span className="font-mono text-[9px] sm:text-[10px] uppercase tracking-wider text-[#667085] block">
-                            {paper.examType.replace(" Examination", "")}
-                          </span>
-                        </div>
-
-                        <div className="hidden sm:block h-9 w-px bg-[#D9DEE5]" />
-
-                        <div className="min-w-0">
-                          <h3 className="font-sans text-sm sm:text-lg font-bold text-[#081C2C] group-hover:text-[#2563EB] transition-colors leading-snug line-clamp-2 break-words">
-                            {paper.paperName || paper.subject || paper.title}
-                          </h3>
-                          <div className="mt-0.5 sm:mt-1 flex flex-wrap items-center gap-1.5 sm:gap-2 font-mono text-[11px] sm:text-xs text-[#667085]">
-                            <span className="font-bold text-[#081C2C]">{paper.course}</span>
-                            <span>·</span>
-                            <span>Semester {paper.semester || 1}</span>
-                            <span>·</span>
-                            <span>{paper.year}</span>
-                            <span>·</span>
-                            <span className="text-[#2563EB] font-medium">{paper.examType}</span>
-                            {paper.paperCode && (
-                              <>
-                                <span>·</span>
-                                <span className="text-[#4B5563] font-medium">{paper.paperCode}</span>
-                              </>
-                            )}
-                            <span>·</span>
-                            <span className="text-[#98A2B3]">Saved {formatRelativeTime(paper.timestamp)}</span>
-                          </div>
-                        </div>
-                      </div>
-
-                      <div className="flex items-center gap-2.5 self-end sm:self-center shrink-0">
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.preventDefault();
-                            e.stopPropagation();
-                            removeSaved(paper.id);
-                            toast("Removed from bookmarks");
-                          }}
-                          className="grid h-8 w-8 place-items-center rounded-lg border border-[#2563EB] bg-[#EFF6FF] text-[#2563EB] hover:bg-rose-50 hover:border-rose-300 hover:text-rose-600 transition-colors cursor-pointer"
-                          title="Remove from bookmarks"
-                          aria-label="Remove from bookmarks"
-                        >
-                          <BookmarkCheck className="h-4 w-4 fill-[#2563EB]" />
-                        </button>
-
-                        <span
-                          className="inline-flex items-center gap-1 rounded-lg bg-[#081C2C] px-3.5 py-1.5 font-mono text-xs font-bold text-white shadow-2xs group-hover:bg-[#2563EB] transition-all"
-                        >
-                          <span>VIEW</span>
-                          <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
-                        </span>
-                      </div>
-                    </Link>
-                  ))}
-                </div>
-
-                {savedFilteredList.length > visibleCount && (
-                  <div className="mt-8 flex flex-col items-center justify-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => setVisibleCount((prev) => prev + 20)}
-                      className="group inline-flex items-center justify-center rounded-xl bg-[#081C2C] px-6 py-2.5 sm:py-3 font-mono text-xs sm:text-sm font-bold text-white shadow-paper hover:bg-[#2563EB] transition-all cursor-pointer min-h-[42px]"
-                    >
-                      <span>SHOW MORE PAPERS</span>
-                    </button>
-                    <p className="font-mono text-[11px] text-[#667085]">
-                      Showing {Math.min(visibleCount, savedFilteredList.length)} of {savedFilteredList.length} saved papers
-                    </p>
-                  </div>
-                )}
-              </>
-            )}
-          </div>
-        )}
-
-        {/* ==================================================== */}
-        {/* VIEW TAB: RECENTLY VIEWED (Client-side localStorage) */}
-        {/* ==================================================== */}
-        {viewTab === "recent" && (
-          <div>
-            <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-[#D9DEE5] pb-3 text-xs">
-              <div className="font-mono font-bold text-[#081C2C]">
-                <span>
-                  {recentFilteredList.length} {recentFilteredList.length === 1 ? "RECENT PAPER" : "RECENT PAPERS"}
-                </span>
-                <span className="ml-2 font-normal text-[#667085]">(Last viewed in this browser)</span>
-              </div>
-
-              {recentPapers.length > 0 && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    clearRecent();
-                    toast("Cleared recent paper history");
-                  }}
-                  className="inline-flex items-center gap-1 font-mono text-xs font-semibold text-[#667085] hover:text-rose-600 transition-colors cursor-pointer"
-                >
-                  <Trash2 className="h-3.5 w-3.5" />
-                  <span>Clear History</span>
-                </button>
-              )}
-            </div>
-
-            {recentFilteredList.length === 0 ? (
-              <EmptyState
-                title="No recently viewed papers"
-                message={
-                  recentPapers.length === 0
-                    ? "Question papers you open from the archive will appear here automatically for quick re-reading."
-                    : "No recently viewed papers match your search term."
-                }
-                actionLabel="Explore Question Bank"
-                actionTo="/questions"
-                onSecondaryAction={() => {
-                  setSearchTerm("");
-                  setViewTab("all");
-                }}
-                secondaryActionLabel="Browse All Papers"
-              />
-            ) : (
-              <>
-                <div className="rounded-2xl border border-[#D9DEE5] bg-white divide-y divide-[#D9DEE5] shadow-paper overflow-hidden">
-                  {recentFilteredList.slice(0, visibleCount).map((paper) => {
-                    const paperSaved = isSaved(paper.id);
-                    return (
-                      <Link
-                        key={paper.id}
-                        to={`/questions/${paper.id}`}
-                        className="group relative flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-4 p-3.5 sm:px-7 sm:py-5 transition-colors hover:bg-[#F7F7F4] cursor-pointer focus:outline-none focus:bg-[#F7F7F4] block"
-                      >
-                        <span className="absolute left-0 top-0 bottom-0 w-1 bg-[#2563EB] scale-y-0 group-hover:scale-y-100 transition-transform duration-150 origin-top" />
-
-                        <div className="flex items-start sm:items-center gap-3 sm:gap-6 min-w-0">
-                          <div className="shrink-0 text-left sm:text-center w-12 sm:w-16">
-                            <span className="font-mono text-sm sm:text-base font-extrabold text-[#081C2C] group-hover:text-[#2563EB] transition-colors block">
-                              {paper.year}
-                            </span>
-                            <span className="font-mono text-[9px] sm:text-[10px] uppercase tracking-wider text-[#667085] block">
-                              {paper.examType.replace(" Examination", "")}
-                            </span>
-                          </div>
-
-                          <div className="hidden sm:block h-9 w-px bg-[#D9DEE5]" />
-
-                          <div className="min-w-0">
-                            <h3 className="font-sans text-sm sm:text-lg font-bold text-[#081C2C] group-hover:text-[#2563EB] transition-colors leading-snug line-clamp-2 break-words">
-                              {paper.paperName || paper.subject || paper.title}
-                            </h3>
-                            <div className="mt-0.5 sm:mt-1 flex flex-wrap items-center gap-1.5 sm:gap-2 font-mono text-[11px] sm:text-xs text-[#667085]">
-                              <span className="font-bold text-[#081C2C]">{paper.course}</span>
-                              <span>·</span>
-                              <span>Semester {paper.semester || 1}</span>
-                              <span>·</span>
-                              <span>{paper.year}</span>
-                              <span>·</span>
-                              <span className="text-[#2563EB] font-medium">{paper.examType}</span>
-                              {paper.paperCode && (
-                                <>
-                                  <span>·</span>
-                                  <span className="text-[#4B5563] font-medium">{paper.paperCode}</span>
-                                </>
-                              )}
-                              <span>·</span>
-                              <span className="text-[#98A2B3]">Viewed {formatRelativeTime(paper.timestamp)}</span>
-                            </div>
-                          </div>
-                        </div>
-
-                        <div className="flex items-center gap-2.5 self-end sm:self-center shrink-0">
-                          <button
-                            type="button"
-                            onClick={(e) => {
-                              e.preventDefault();
-                              e.stopPropagation();
-                              const savedPaper: QuestionPaper = {
-                                id: paper.id,
-                                paperId: paper.id,
-                                status: "approved",
-                                title: paper.title,
-                                paperName: paper.paperName || paper.title,
-                                subject: paper.subject,
-                                subjectShort: paper.subjectShort,
-                                course: paper.course,
-                                courseId: paper.courseId || "general",
-                                semester: paper.semester,
-                                year: paper.year,
-                                examType: paper.examType,
-                                paperCode: paper.paperCode,
-                                pageCount: paper.pageCount,
-                                college: "MPC Autonomous College",
-                                collegeId: "mpc",
-                                uploadedAt: new Date(paper.timestamp).toISOString(),
-                                pages: [],
-                              };
-                              const nowSaved = toggleSave(savedPaper);
-                              toast(nowSaved ? "Paper saved to bookmarks" : "Paper removed from bookmarks");
-                            }}
-                            className={cn(
-                              "grid h-8 w-8 place-items-center rounded-lg border transition-colors cursor-pointer",
-                              paperSaved
-                                ? "border-[#2563EB] bg-[#EFF6FF] text-[#2563EB]"
-                                : "border-[#D9DEE5] bg-white text-[#667085] hover:border-[#081C2C] hover:text-[#081C2C]"
-                            )}
-                            title={paperSaved ? "Remove from bookmarks" : "Save paper"}
-                            aria-label={paperSaved ? "Remove from bookmarks" : "Save paper"}
-                          >
-                            {paperSaved ? (
-                              <BookmarkCheck className="h-4 w-4 fill-[#2563EB]" />
-                            ) : (
-                              <Bookmark className="h-4 w-4" />
-                            )}
-                          </button>
-
-                          <span
-                            className="inline-flex items-center gap-1 rounded-lg bg-[#081C2C] px-3.5 py-1.5 font-mono text-xs font-bold text-white shadow-2xs group-hover:bg-[#2563EB] transition-all"
-                          >
-                            <span>VIEW</span>
-                            <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
-                          </span>
-                        </div>
-                      </Link>
-                    );
-                  })}
-                </div>
-
-                {recentFilteredList.length > visibleCount && (
-                  <div className="mt-8 flex flex-col items-center justify-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => setVisibleCount((prev) => prev + 20)}
-                      className="group inline-flex items-center justify-center rounded-xl bg-[#081C2C] px-6 py-2.5 sm:py-3 font-mono text-xs sm:text-sm font-bold text-white shadow-paper hover:bg-[#2563EB] transition-all cursor-pointer min-h-[42px]"
-                    >
-                      <span>SHOW MORE PAPERS</span>
-                    </button>
-                    <p className="font-mono text-[11px] text-[#667085]">
-                      Showing {Math.min(visibleCount, recentFilteredList.length)} of {recentFilteredList.length} recent papers
-                    </p>
-                  </div>
-                )}
-              </>
-            )}
-          </div>
-        )}
-      </Container>
+            <ProgressiveLoadMoreButton
+              sentinelRef={sentinelRef}
+              hasMore={hasMore}
+              loadingMore={loadingMore}
+              loadedCount={posts.length}
+              totalCount={totalCount}
+              itemLabel="papers"
+              onLoadMore={() => void loadPage(page + 1, false)}
+            />
+          </AsyncBoundary>
+        </Container>
+      </section>
     </Page>
   );
 }

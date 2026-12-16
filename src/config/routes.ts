@@ -8,7 +8,7 @@ export const SITE_URL = "https://mpcquestions.com";
 // Centralized default public college slug for legacy public route compatibility
 export const DEFAULT_PUBLIC_COLLEGE_SLUG = "mpc-autonomous-college";
 
-// Obfuscated non-guessable Admin Route Segment
+// Canonical Admin Route Segment
 export const ADMIN_PATH_SEGMENT = (
   (typeof import.meta !== "undefined" && (import.meta as any).env?.VITE_ADMIN_PATH) ||
   "secure-mpc-mgmt-9x7k2"
@@ -31,29 +31,27 @@ export const routes = {
     return qs ? `/questions?${qs}` : "/questions";
   },
   question: (idOrSlug: string) => `/questions/${idOrSlug}`,
-  // Multi-College Academic Hierarchy Public Routes
-  colleges: () => "/colleges",
-  college: (collegeSlug: string) => `/colleges/${collegeSlug}`,
-  collegeDegree: (collegeSlug: string, degreeSlug: string) => `/colleges/${collegeSlug}/degrees/${degreeSlug}`,
-  collegeStream: (collegeSlug: string, degreeSlug: string, streamSlug: string) =>
-    `/colleges/${collegeSlug}/degrees/${degreeSlug}/streams/${streamSlug}`,
-  collegeCourses: (collegeSlug: string) => `/colleges/${collegeSlug}/courses`,
-  collegeCourse: (collegeSlug: string, courseSlug: string) => `/colleges/${collegeSlug}/courses/${courseSlug}`,
-  collegeCourseSemester: (collegeSlug: string, courseSlug: string, semester: number | string) =>
-    `/colleges/${collegeSlug}/courses/${courseSlug}/semester/${semester}`,
+  // MPC-only canonical route aliases (legacy multi-college & directory helpers point here cleanly)
+  colleges: () => "/questions",
+  college: (_collegeSlug?: string) => "/questions",
+  collegeDegree: (_collegeSlug?: string, _degreeSlug?: string) => "/questions",
+  collegeStream: (_collegeSlug?: string, _degreeSlug?: string, _streamSlug?: string) => "/questions",
+  collegeCourses: (_collegeSlug?: string) => "/courses",
+  collegeCourse: (_collegeSlug: string, courseSlug: string) => `/courses/${courseSlug}`,
+  collegeCourseSemester: (_collegeSlug: string, courseSlug: string, semester: number | string) =>
+    `/questions?course=${encodeURIComponent(courseSlug)}&semester=${encodeURIComponent(String(semester))}`,
   collegeCourseSemesterPaper: (
-    collegeSlug: string,
-    courseSlug: string,
-    semester: number | string,
+    _collegeSlug: string,
+    _courseSlug: string,
+    _semester: number | string,
     paperSlug: string
-  ) => `/colleges/${collegeSlug}/courses/${courseSlug}/semester/${semester}/papers/${paperSlug}`,
-  collegeCourseSyllabus: (collegeSlug: string, courseSlug: string) =>
-    `/colleges/${collegeSlug}/courses/${courseSlug}/syllabus`,
-  collegeSyllabus: (collegeSlug: string) => `/colleges/${collegeSlug}/syllabus`,
+  ) => `/questions/${encodeURIComponent(paperSlug)}`,
+  collegeCourseSyllabus: (_collegeSlug: string, courseSlug: string) =>
+    `/courses/${courseSlug}/syllabus`,
+  collegeSyllabus: (_collegeSlug?: string) => "/syllabus",
   syllabus: (params?: { college?: string; degree?: string; stream?: string }) => {
     if (!params) return "/syllabus";
     const q = new URLSearchParams();
-    if (params.college) q.set("college", params.college);
     if (params.degree) q.set("degree", params.degree);
     if (params.stream) q.set("stream", params.stream);
     const qs = q.toString();
@@ -62,7 +60,6 @@ export const routes = {
   syllabusUpload: (params?: { college?: string; course?: string; year?: string }) => {
     if (!params) return "/syllabus/upload";
     const q = new URLSearchParams();
-    if (params.college) q.set("college", params.college);
     if (params.course) q.set("course", params.course);
     if (params.year) q.set("year", params.year);
     const qs = q.toString();
@@ -80,31 +77,29 @@ export const routes = {
   contact: () => "/contact",
   search: () => "/search",
   docs: () => "/docs",
-  questionPapers: (year?: number | string, subject?: string) => {
-    if (year && subject) return `/question-papers/${year}/${subject}`;
-    if (year) return `/question-papers/${year}`;
-    return "/question-papers";
-  },
-  subjects: (slug?: string) => (slug ? `/subjects/${slug}` : "/subjects"),
-  years: (year?: number | string) => (year ? `/years/${year}` : "/years"),
+  questionPapers: (year?: number | string, _subject?: string) =>
+    year ? `/questions?year=${encodeURIComponent(String(year))}` : "/questions",
+  subjects: (slug?: string) => (slug ? `/questions?subject=${encodeURIComponent(slug)}` : "/questions"),
+  years: (year?: number | string) => (year ? `/questions?year=${encodeURIComponent(String(year))}` : "/questions"),
 
-  // Admin Portal Routes
+  // Admin Portal Routes (5-Tab Command Center)
   admin: {
     dashboard: () => ADMIN_BASE_PATH,
-    questions: () => `${ADMIN_BASE_PATH}/questions`,
-    syllabus: () => `${ADMIN_BASE_PATH}/syllabus`,
-    uploads: () => `${ADMIN_BASE_PATH}/uploads`,
-    notices: () => `${ADMIN_BASE_PATH}/notices`,
-    docs: () => `${ADMIN_BASE_PATH}/docs`,
-    colleges: () => `${ADMIN_BASE_PATH}/colleges`,
-    collegeDetail: (collegeId: string) => `${ADMIN_BASE_PATH}/colleges/${collegeId}`,
-    categories: () => `${ADMIN_BASE_PATH}/categories`,
-    streams: () => `${ADMIN_BASE_PATH}/streams`,
-    courses: () => `${ADMIN_BASE_PATH}/courses`,
-    semesters: () => `${ADMIN_BASE_PATH}/semesters`,
+    questions: () => `${ADMIN_BASE_PATH}/papers`,
     papers: () => `${ADMIN_BASE_PATH}/papers`,
     paperQuestions: (id: string) => `${ADMIN_BASE_PATH}/papers/${id}/questions`,
-    examTypes: () => `${ADMIN_BASE_PATH}/exam-types`,
+    departments: () => `${ADMIN_BASE_PATH}/departments`,
+    content: (tab?: "syllabus" | "notices" | "docs") =>
+      tab ? `${ADMIN_BASE_PATH}/${tab}` : `${ADMIN_BASE_PATH}/syllabus`,
+    syllabus: () => `${ADMIN_BASE_PATH}/syllabus`,
+    notices: () => `${ADMIN_BASE_PATH}/notices`,
+    docs: () => `${ADMIN_BASE_PATH}/docs`,
+    uploads: () => `${ADMIN_BASE_PATH}/uploads`,
+    categories: () => `${ADMIN_BASE_PATH}/departments`,
+    streams: () => `${ADMIN_BASE_PATH}/departments`,
+    courses: () => `${ADMIN_BASE_PATH}/departments`,
+    semesters: () => `${ADMIN_BASE_PATH}/departments`,
+    examTypes: () => `${ADMIN_BASE_PATH}/papers`,
     donations: () => `${ADMIN_BASE_PATH}/donations`,
     contacts: () => `${ADMIN_BASE_PATH}/contacts`,
     reports: () => `${ADMIN_BASE_PATH}/reports`,

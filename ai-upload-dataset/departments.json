@@ -1,0 +1,692 @@
+[
+  {
+    "id": "e30ad8cf-05f2-4202-8eba-de6c8d94a55f",
+    "name": "BA Anthropology",
+    "short_name": "BA ANTH",
+    "slug": "ba-anthropology",
+    "program_level": "UG",
+    "is_active": true,
+    "display_order": 1,
+    "max_semesters": 8
+  },
+  {
+    "id": "26290c52-f796-4074-8d3b-e829c5607ef4",
+    "name": "BA Economics",
+    "short_name": "BA ECO",
+    "slug": "ba-economics",
+    "program_level": "UG",
+    "is_active": true,
+    "display_order": 2,
+    "max_semesters": 8
+  },
+  {
+    "id": "33fd7c1e-68f5-4c9b-a258-1cb49dd011dc",
+    "name": "BA Education",
+    "short_name": "BA EDN",
+    "slug": "ba-education",
+    "program_level": "UG",
+    "is_active": true,
+    "display_order": 3,
+    "max_semesters": 8
+  },
+  {
+    "id": "c251308b-2c9f-455f-a516-d8631f0f7b83",
+    "name": "BA English",
+    "short_name": "BA ENG",
+    "slug": "ba-english",
+    "program_level": "UG",
+    "is_active": true,
+    "display_order": 4,
+    "max_semesters": 8
+  },
+  {
+    "id": "8a614f77-82e8-4713-9a76-45ba60acb4b2",
+    "name": "BA Geography",
+    "short_name": "BA GEO",
+    "slug": "ba-geography",
+    "program_level": "UG",
+    "is_active": true,
+    "display_order": 5,
+    "max_semesters": 8
+  },
+  {
+    "id": "4fd1b877-8573-46d9-82c2-1e3c8b0f97a5",
+    "name": "BA Hindi",
+    "short_name": "BA HIN",
+    "slug": "ba-hindi",
+    "program_level": "UG",
+    "is_active": true,
+    "display_order": 6,
+    "max_semesters": 8
+  },
+  {
+    "id": "76359f27-1703-44e8-b38c-9c1669eecf1f",
+    "name": "BA History",
+    "short_name": "BA HIST",
+    "slug": "ba-history",
+    "program_level": "UG",
+    "is_active": true,
+    "display_order": 7,
+    "max_semesters": 8
+  },
+  {
+    "id": "ce670b94-091c-46aa-a42f-2d3db5492512",
+    "name": "BA Home Science",
+    "short_name": "BA H.SC",
+    "slug": "ba-home-science",
+    "program_level": "UG",
+    "is_active": true,
+    "display_order": 8,
+    "max_semesters": 8
+  },
+  {
+    "id": "da2224dd-3e30-4568-97c7-b1ef59d2988c",
+    "name": "BA Philosophy",
+    "short_name": "BA PHIL",
+    "slug": "ba-philosophy",
+    "program_level": "UG",
+    "is_active": true,
+    "display_order": 9,
+    "max_semesters": 8
+  },
+  {
+    "id": "188a6703-65d2-4459-bbce-6a2ec34fad28",
+    "name": "BA Industrial Sociology",
+    "short_name": "BA IND.SOC",
+    "slug": "ba-industrial-sociology",
+    "program_level": "UG",
+    "is_active": true,
+    "display_order": 10,
+    "max_semesters": 8
+  },
+  {
+    "id": "2a4b3869-083a-401d-8dbd-4bdc4bc4f625",
+    "name": "BA Odia",
+    "short_name": "BA ODIA",
+    "slug": "ba-odia",
+    "program_level": "UG",
+    "is_active": true,
+    "display_order": 11,
+    "max_semesters": 8
+  },
+  {
+    "id": "e77e592b-d0c6-41de-b593-ffc9d697e84b",
+    "name": "BA Political Science",
+    "short_name": "BA POL.SC",
+    "slug": "ba-political-science",
+    "program_level": "UG",
+    "is_active": true,
+    "display_order": 12,
+    "max_semesters": 8
+  },
+  {
+    "id": "5139f404-3a01-4dc9-bf5e-94792b4ff258",
+    "name": "BA Psychology",
+    "short_name": "BA PSY",
+    "slug": "ba-psychology",
+    "program_level": "UG",
+    "is_active": true,
+    "display_order": 13,
+    "max_semesters": 8
+  },
+  {
+    "id": "7ec8aebd-650a-4b49-a73a-9797f3567325",
+    "name": "BA Public Administration",
+    "short_name": "BA PUB.ADM",
+    "slug": "ba-public-administration",
+    "program_level": "UG",
+    "is_active": true,
+    "display_order": 14,
+    "max_semesters": 8
+  },
+  {
+    "id": "a9ebc31f-3991-4a6b-a4ed-c1bd447c9996",
+    "name": "BA Sanskrit",
+    "short_name": "BA SKT",
+    "slug": "ba-sanskrit",
+    "program_level": "UG",
+    "is_active": true,
+    "display_order": 15,
+    "max_semesters": 8
+  },
+  {
+    "id": "0897c818-b0ec-4736-8e85-d730efe83e46",
+    "name": "BA Santali",
+    "short_name": "BA SAN",
+    "slug": "ba-santali",
+    "program_level": "UG",
+    "is_active": true,
+    "display_order": 16,
+    "max_semesters": 8
+  },
+  {
+    "id": "74c28065-13be-4b7a-8859-9904e490eae3",
+    "name": "BA Sociology",
+    "short_name": "BA SOC",
+    "slug": "ba-sociology",
+    "program_level": "UG",
+    "is_active": true,
+    "display_order": 17,
+    "max_semesters": 8
+  },
+  {
+    "id": "b28cc6c9-37d7-4b2a-aa58-c89763eee89b",
+    "name": "BA Statistics",
+    "short_name": "BA STAT",
+    "slug": "ba-statistics",
+    "program_level": "UG",
+    "is_active": true,
+    "display_order": 18,
+    "max_semesters": 8
+  },
+  {
+    "id": "cd0b9326-dc77-47cc-82ec-6f47fb754472",
+    "name": "BA Tourism and Hospitality Management (SFC)",
+    "short_name": "BA THM",
+    "slug": "ba-thm-sfc",
+    "program_level": "UG",
+    "is_active": true,
+    "display_order": 19,
+    "max_semesters": 8
+  },
+  {
+    "id": "cc9a899a-3a5b-4729-bb3b-9d106ea01185",
+    "name": "BA Personal Management & Industrial Relation (SFC)",
+    "short_name": "BA PMIR",
+    "slug": "ba-pmir-sfc",
+    "program_level": "UG",
+    "is_active": true,
+    "display_order": 20,
+    "max_semesters": 8
+  },
+  {
+    "id": "09b1777e-8ea0-4779-bc80-cca9f8e2b473",
+    "name": "BA Journalism and Mass Communication (SFC)",
+    "short_name": "BA JMC",
+    "slug": "ba-jmc-sfc",
+    "program_level": "UG",
+    "is_active": true,
+    "display_order": 21,
+    "max_semesters": 8
+  },
+  {
+    "id": "1574c11f-58eb-4e3a-a901-2f3372874f75",
+    "name": "B.Com Commerce",
+    "short_name": "B.Com",
+    "slug": "bcom-commerce",
+    "program_level": "UG",
+    "is_active": true,
+    "display_order": 22,
+    "max_semesters": 8
+  },
+  {
+    "id": "c1127012-77ed-4f10-8b74-332091a71d56",
+    "name": "Int. B.Ed. Arts (ITEP)",
+    "short_name": "Int. B.Ed. Arts",
+    "slug": "int-bed-arts-itep",
+    "program_level": "UG",
+    "is_active": true,
+    "display_order": 23,
+    "max_semesters": 8
+  },
+  {
+    "id": "f59aa02d-b2ec-4821-805a-f72bb888c063",
+    "name": "Int. B.Ed. Science (ITEP)",
+    "short_name": "Int. B.Ed. Sci",
+    "slug": "int-bed-science-itep",
+    "program_level": "UG",
+    "is_active": true,
+    "display_order": 24,
+    "max_semesters": 8
+  },
+  {
+    "id": "7251a21b-13fb-46ea-b333-cf5bec991e31",
+    "name": "B.Sc. Chemistry",
+    "short_name": "B.Sc. Chem",
+    "slug": "bsc-chemistry",
+    "program_level": "UG",
+    "is_active": true,
+    "display_order": 25,
+    "max_semesters": 8
+  },
+  {
+    "id": "bbd23d4e-53c6-4c85-8ad0-d37ad13c9563",
+    "name": "B.Sc. Geology",
+    "short_name": "B.Sc. Geol",
+    "slug": "bsc-geology",
+    "program_level": "UG",
+    "is_active": true,
+    "display_order": 26,
+    "max_semesters": 8
+  },
+  {
+    "id": "1c49953a-c8b6-4a7a-968f-90499c89d2f5",
+    "name": "B.Sc. Mathematics",
+    "short_name": "B.Sc. Math",
+    "slug": "bsc-mathematics",
+    "program_level": "UG",
+    "is_active": true,
+    "display_order": 27,
+    "max_semesters": 8
+  },
+  {
+    "id": "b682ae7c-78a3-41ae-9dd5-6e126709e762",
+    "name": "B.Sc. Physics",
+    "short_name": "B.Sc. Physics",
+    "slug": "bsc-physics",
+    "program_level": "UG",
+    "is_active": true,
+    "display_order": 28,
+    "max_semesters": 8
+  },
+  {
+    "id": "50cfb36d-641e-4b3b-b70b-7cfde0a68434",
+    "name": "B.Sc. Botany",
+    "short_name": "B.Sc. Bot",
+    "slug": "bsc-botany",
+    "program_level": "UG",
+    "is_active": true,
+    "display_order": 29,
+    "max_semesters": 8
+  },
+  {
+    "id": "7a053ab6-a945-4ec2-b746-af2fcb31b4a2",
+    "name": "B.Sc. Zoology",
+    "short_name": "B.Sc. Zool",
+    "slug": "bsc-zoology",
+    "program_level": "UG",
+    "is_active": true,
+    "display_order": 30,
+    "max_semesters": 8
+  },
+  {
+    "id": "701b2d01-d1f9-4e47-81b1-a04c42312190",
+    "name": "B.Sc. Computer Science (SFC)",
+    "short_name": "B.Sc. CS",
+    "slug": "bsc-cs-sfc",
+    "program_level": "UG",
+    "is_active": true,
+    "display_order": 31,
+    "max_semesters": 8
+  },
+  {
+    "id": "a864f7a4-dc52-4947-89fa-517fe05ce03e",
+    "name": "B.Sc. (Hons.) Data Science (PPP - SFC)",
+    "short_name": "B.Sc. DS",
+    "slug": "bsc-data-science-sfc",
+    "program_level": "UG",
+    "is_active": true,
+    "display_order": 32,
+    "max_semesters": 8
+  },
+  {
+    "id": "0a92913b-2782-44e6-a2a8-5f2ed294290c",
+    "name": "B.Sc. ITM (PPP - SFC)",
+    "short_name": "B.Sc. ITM",
+    "slug": "bsc-itm-sfc",
+    "program_level": "UG",
+    "is_active": true,
+    "display_order": 33,
+    "max_semesters": 8
+  },
+  {
+    "id": "a1bad426-7f63-4e1f-a175-58e80083caad",
+    "name": "BBA (SFC)",
+    "short_name": "BBA",
+    "slug": "bba-sfc",
+    "program_level": "UG",
+    "is_active": true,
+    "display_order": 34,
+    "max_semesters": 8
+  },
+  {
+    "id": "6da253ec-e696-45dc-9cf4-97e62a38d400",
+    "name": "BCA (PPP - SFC)",
+    "short_name": "BCA",
+    "slug": "bca-sfc",
+    "program_level": "UG",
+    "is_active": true,
+    "display_order": 35,
+    "max_semesters": 8
+  },
+  {
+    "id": "6c306d16-326c-4171-8aa2-f0d7bd024c6a",
+    "name": "MA Anthropology",
+    "short_name": "MA ANTH",
+    "slug": "ma-anthropology",
+    "program_level": "PG",
+    "is_active": true,
+    "display_order": 36,
+    "max_semesters": 4
+  },
+  {
+    "id": "18f63cbc-ef26-4c2a-81e5-963ddcae4231",
+    "name": "MA Economics",
+    "short_name": "MA ECO",
+    "slug": "ma-economics",
+    "program_level": "PG",
+    "is_active": true,
+    "display_order": 37,
+    "max_semesters": 4
+  },
+  {
+    "id": "91c72a04-26af-4251-aa5f-ff3d43a717ad",
+    "name": "MA Education",
+    "short_name": "MA EDN",
+    "slug": "ma-education",
+    "program_level": "PG",
+    "is_active": true,
+    "display_order": 38,
+    "max_semesters": 4
+  },
+  {
+    "id": "7ac99cb3-6f0b-4045-8b39-00201984036f",
+    "name": "MA English",
+    "short_name": "MA ENG",
+    "slug": "ma-english",
+    "program_level": "PG",
+    "is_active": true,
+    "display_order": 39,
+    "max_semesters": 4
+  },
+  {
+    "id": "5b2c0a6b-bbd1-4486-bccf-06771a4af2e0",
+    "name": "MA Geography",
+    "short_name": "MA GEO",
+    "slug": "ma-geography",
+    "program_level": "PG",
+    "is_active": true,
+    "display_order": 40,
+    "max_semesters": 4
+  },
+  {
+    "id": "7679208a-5fb4-432e-885c-69cd970c8638",
+    "name": "MA Hindi",
+    "short_name": "MA HIN",
+    "slug": "ma-hindi",
+    "program_level": "PG",
+    "is_active": true,
+    "display_order": 41,
+    "max_semesters": 4
+  },
+  {
+    "id": "258fc4bc-e6f3-4ea4-8556-ff008c59ac31",
+    "name": "MA History",
+    "short_name": "MA HIST",
+    "slug": "ma-history",
+    "program_level": "PG",
+    "is_active": true,
+    "display_order": 42,
+    "max_semesters": 4
+  },
+  {
+    "id": "b54549eb-fa1e-4959-866c-f87b9c62f698",
+    "name": "MA Odia",
+    "short_name": "MA ODIA",
+    "slug": "ma-odia",
+    "program_level": "PG",
+    "is_active": true,
+    "display_order": 43,
+    "max_semesters": 4
+  },
+  {
+    "id": "b65852e4-58e8-4322-ad0c-84019bbddedf",
+    "name": "MA Philosophy",
+    "short_name": "MA PHIL",
+    "slug": "ma-philosophy",
+    "program_level": "PG",
+    "is_active": true,
+    "display_order": 44,
+    "max_semesters": 4
+  },
+  {
+    "id": "12d2674c-8e5d-41ef-9a58-67657961e211",
+    "name": "MA Political Science",
+    "short_name": "MA POL.SC",
+    "slug": "ma-political-science",
+    "program_level": "PG",
+    "is_active": true,
+    "display_order": 45,
+    "max_semesters": 4
+  },
+  {
+    "id": "5a1e08a2-7c27-49ce-8452-28db58f535ff",
+    "name": "MA Psychology",
+    "short_name": "MA PSY",
+    "slug": "ma-psychology",
+    "program_level": "PG",
+    "is_active": true,
+    "display_order": 46,
+    "max_semesters": 4
+  },
+  {
+    "id": "1037a282-c767-441c-9df7-271ff0dbce15",
+    "name": "MA Public Administration",
+    "short_name": "MA PUB.ADM",
+    "slug": "ma-public-administration",
+    "program_level": "PG",
+    "is_active": true,
+    "display_order": 47,
+    "max_semesters": 4
+  },
+  {
+    "id": "79038a87-90e5-4977-a145-f6ae597ab188",
+    "name": "MA Sanskrit",
+    "short_name": "MA SKT",
+    "slug": "ma-sanskrit",
+    "program_level": "PG",
+    "is_active": true,
+    "display_order": 48,
+    "max_semesters": 4
+  },
+  {
+    "id": "b4a73cb7-3110-424d-9722-246f75268fb8",
+    "name": "MA Santali",
+    "short_name": "MA SAN",
+    "slug": "ma-santali",
+    "program_level": "PG",
+    "is_active": true,
+    "display_order": 49,
+    "max_semesters": 4
+  },
+  {
+    "id": "121b88e3-42e1-4102-9171-2bdde27b66a5",
+    "name": "MA Sociology",
+    "short_name": "MA SOC",
+    "slug": "ma-sociology",
+    "program_level": "PG",
+    "is_active": true,
+    "display_order": 50,
+    "max_semesters": 4
+  },
+  {
+    "id": "34c6b6b9-cba4-4dc2-81db-1e8e4c7e7ad1",
+    "name": "MA Statistics",
+    "short_name": "MA STAT",
+    "slug": "ma-statistics",
+    "program_level": "PG",
+    "is_active": true,
+    "display_order": 51,
+    "max_semesters": 4
+  },
+  {
+    "id": "24cc9fa0-21a1-4592-bfc5-721da58193e9",
+    "name": "MA Journalism and Mass Communication (SFC)",
+    "short_name": "MA JMC",
+    "slug": "ma-jmc-sfc",
+    "program_level": "PG",
+    "is_active": true,
+    "display_order": 52,
+    "max_semesters": 4
+  },
+  {
+    "id": "125d998b-5c7b-408d-a8f6-19d8abc49b5a",
+    "name": "MSW (Master of Social Work - SFC)",
+    "short_name": "MSW",
+    "slug": "msw-sfc",
+    "program_level": "PG",
+    "is_active": true,
+    "display_order": 53,
+    "max_semesters": 4
+  },
+  {
+    "id": "56e25207-2bb5-4911-9b49-38e9d8ad040e",
+    "name": "M.Com Commerce",
+    "short_name": "M.Com",
+    "slug": "mcom-commerce",
+    "program_level": "PG",
+    "is_active": true,
+    "display_order": 54,
+    "max_semesters": 4
+  },
+  {
+    "id": "d3ad0b0d-71ab-4198-b8f9-c97dbe1a9059",
+    "name": "M.Com Entrepreneurship (SFC)",
+    "short_name": "M.Com Ent",
+    "slug": "mcom-entrepreneurship-sfc",
+    "program_level": "PG",
+    "is_active": true,
+    "display_order": 55,
+    "max_semesters": 4
+  },
+  {
+    "id": "c3e8f08c-9a49-4cd5-a1a0-7db2ae5a1e52",
+    "name": "M.Sc. Bio Chemistry (SFC)",
+    "short_name": "M.Sc. Biochem",
+    "slug": "msc-biochemistry-sfc",
+    "program_level": "PG",
+    "is_active": true,
+    "display_order": 56,
+    "max_semesters": 4
+  },
+  {
+    "id": "16744912-9e72-44b5-b1da-da9e8524f789",
+    "name": "M.Sc. Botany",
+    "short_name": "M.Sc. Bot",
+    "slug": "msc-botany",
+    "program_level": "PG",
+    "is_active": true,
+    "display_order": 57,
+    "max_semesters": 4
+  },
+  {
+    "id": "d14260cc-0923-4c78-b804-f46417ff8ee2",
+    "name": "M.Sc. Chemistry",
+    "short_name": "M.Sc. Chem",
+    "slug": "msc-chemistry",
+    "program_level": "PG",
+    "is_active": true,
+    "display_order": 58,
+    "max_semesters": 4
+  },
+  {
+    "id": "266d3fd8-648b-472c-85ad-5cbb4f0dea81",
+    "name": "M.Sc. Geology",
+    "short_name": "M.Sc. Geol",
+    "slug": "msc-geology",
+    "program_level": "PG",
+    "is_active": true,
+    "display_order": 59,
+    "max_semesters": 4
+  },
+  {
+    "id": "d5e4847c-0959-4db8-9a53-f6d60bf9c65c",
+    "name": "M.Sc. Mathematics",
+    "short_name": "M.Sc. Math",
+    "slug": "msc-mathematics",
+    "program_level": "PG",
+    "is_active": true,
+    "display_order": 60,
+    "max_semesters": 4
+  },
+  {
+    "id": "37fde5cd-565b-48ab-ad93-4947031091c0",
+    "name": "M.Sc. Physics",
+    "short_name": "M.Sc. Physics",
+    "slug": "msc-physics",
+    "program_level": "PG",
+    "is_active": true,
+    "display_order": 61,
+    "max_semesters": 4
+  },
+  {
+    "id": "951d9f27-4d61-4fd3-b6a8-f8afd8bc27f8",
+    "name": "M.Sc. Microbiology (SFC)",
+    "short_name": "M.Sc. Micro",
+    "slug": "msc-microbiology-sfc",
+    "program_level": "PG",
+    "is_active": true,
+    "display_order": 62,
+    "max_semesters": 4
+  },
+  {
+    "id": "24f5dc27-70a4-43bb-9cc7-b6c4a49d94c8",
+    "name": "M.Sc. Zoology",
+    "short_name": "M.Sc. Zool",
+    "slug": "msc-zoology",
+    "program_level": "PG",
+    "is_active": true,
+    "display_order": 63,
+    "max_semesters": 4
+  },
+  {
+    "id": "e3c11f28-7690-4888-a276-e706fc7f0ab3",
+    "name": "M.Sc. Information Technology and Management (SFC)",
+    "short_name": "M.Sc. ITM",
+    "slug": "msc-itm-sfc",
+    "program_level": "PG",
+    "is_active": true,
+    "display_order": 64,
+    "max_semesters": 4
+  },
+  {
+    "id": "ed9d0a9d-3d7f-447f-801d-1ebdb42c280c",
+    "name": "M.Sc. in Computer Science (PPP - SFC)",
+    "short_name": "M.Sc. CS",
+    "slug": "msc-cs-sfc",
+    "program_level": "PG",
+    "is_active": true,
+    "display_order": 65,
+    "max_semesters": 4
+  },
+  {
+    "id": "8d320d38-3d02-4761-bd58-27d35a95d134",
+    "name": "MBA (PPP - SFC)",
+    "short_name": "MBA",
+    "slug": "mba-sfc",
+    "program_level": "PG",
+    "is_active": true,
+    "display_order": 66,
+    "max_semesters": 4
+  },
+  {
+    "id": "6b7d5680-e21b-40e7-9925-5b2fb32802e1",
+    "name": "MCA (PPP - SFC)",
+    "short_name": "MCA",
+    "slug": "mca-sfc",
+    "program_level": "PG",
+    "is_active": true,
+    "display_order": 67,
+    "max_semesters": 4
+  },
+  {
+    "id": "44007584-d5de-408a-882f-9e2b2a8cbffb",
+    "name": "PGDCA (PPP - SFC)",
+    "short_name": "PGDCA",
+    "slug": "pgdca-sfc",
+    "program_level": "PG",
+    "is_active": true,
+    "display_order": 68,
+    "max_semesters": 2
+  },
+  {
+    "id": "c0000000-0000-4000-8000-000000000001",
+    "name": "B.Sc. (Common)",
+    "short_name": "B.SC COMMON",
+    "slug": "ug-science-common",
+    "program_level": "UG",
+    "is_active": true,
+    "display_order": 99,
+    "max_semesters": 8
+  }
+]

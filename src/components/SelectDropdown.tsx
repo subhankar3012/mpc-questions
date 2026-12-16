@@ -5,6 +5,7 @@ import {
   useEffect,
   useId,
   useLayoutEffect,
+  useMemo,
   useRef,
   useState,
   type KeyboardEvent,
@@ -30,9 +31,37 @@ interface Props {
   disabled?: boolean;
   required?: boolean;
   searchable?: boolean;
+  compact?: boolean;
+  sortMode?: "none" | "alpha" | "year-desc" | "semester-asc";
   className?: string;
   icon?: React.ReactNode;
   clearable?: boolean;
+}
+
+function sortDropdownOptions(
+  opts: DropdownOption[],
+  sortMode: Props["sortMode"] = "none"
+): DropdownOption[] {
+  if (sortMode === "none" || opts.length <= 1) return opts;
+  const pinnedEmpty = opts.filter((o) => o.value === "");
+  const rest = opts.filter((o) => o.value !== "");
+  const sorted = [...rest].sort((a, b) => {
+    if (sortMode === "alpha") {
+      return a.label.localeCompare(b.label, undefined, { sensitivity: "base", numeric: true });
+    }
+    if (sortMode === "year-desc") {
+      const na = Number.parseInt(a.value, 10) || Number.parseInt(a.label, 10) || 0;
+      const nb = Number.parseInt(b.value, 10) || Number.parseInt(b.label, 10) || 0;
+      return nb - na;
+    }
+    if (sortMode === "semester-asc") {
+      const na = Number.parseInt(a.value, 10) || Number.parseInt(a.label.replace(/\D+/g, ""), 10) || 0;
+      const nb = Number.parseInt(b.value, 10) || Number.parseInt(b.label.replace(/\D+/g, ""), 10) || 0;
+      return na - nb;
+    }
+    return 0;
+  });
+  return [...pinnedEmpty, ...sorted];
 }
 
 export function SelectDropdown({
@@ -42,7 +71,9 @@ export function SelectDropdown({
   options,
   onChange,
   disabled = false,
-  searchable = false,
+  searchable,
+  compact = false,
+  sortMode = "none",
   className,
   icon,
   clearable = false,
@@ -58,17 +89,22 @@ export function SelectDropdown({
   const listboxRef = useRef<HTMLUListElement>(null);
   const dropdownId = useId();
 
-  const selectedOption = options.find((o) => o.value === value);
+  const sortedOptions = useMemo(
+    () => sortDropdownOptions(options, sortMode),
+    [options, sortMode]
+  );
+  const isSearchable = searchable ?? sortedOptions.length >= 8;
+  const selectedOption = sortedOptions.find((o) => o.value === value);
 
   // Filter options if searchable
-  const filteredOptions = searchable && search.trim()
-    ? options.filter(
+  const filteredOptions = isSearchable && search.trim()
+    ? sortedOptions.filter(
         (o) =>
           o.label.toLowerCase().includes(search.toLowerCase()) ||
           (o.sublabel && o.sublabel.toLowerCase().includes(search.toLowerCase())) ||
           (o.badge && o.badge.toLowerCase().includes(search.toLowerCase())),
       )
-    : options;
+    : sortedOptions;
 
   // Measure available space to decide auto-flip (top vs bottom) and clamp height within container bounds
   const updatePlacement = useCallback(() => {
@@ -148,10 +184,15 @@ export function SelectDropdown({
     }
   }, [isOpen, updatePlacement]);
 
-  // Recalculate on window resize or scroll
+  // Recalculate on window resize or outer scroll (never reset when scrolling inside the dropdown list!)
   useEffect(() => {
     if (!isOpen) return;
-    const handleReposition = () => {
+    const handleReposition = (e: Event) => {
+      if (e.type === "scroll" && listboxRef.current && e.target instanceof Node) {
+        if (listboxRef.current.contains(e.target) || containerRef.current?.contains(e.target)) {
+          return;
+        }
+      }
       updatePlacement();
     };
     window.addEventListener("resize", handleReposition, { passive: true });
@@ -176,20 +217,21 @@ export function SelectDropdown({
     };
   }, [isOpen]);
 
-  // Focus search input when opened
+  // Focus search input and set initial highlight ONLY when menu opens
   useEffect(() => {
-    if (isOpen && searchable) {
+    if (isOpen && isSearchable) {
       setTimeout(() => {
-        searchInputRef.current?.focus();
+        searchInputRef.current?.focus({ preventScroll: true });
       }, 50);
     }
     if (isOpen) {
-      const idx = options.findIndex((o) => o.value === value);
+      const idx = sortedOptions.findIndex((o) => o.value === value);
       setHighlightedIndex(idx >= 0 ? idx : 0);
     } else {
       setSearch("");
     }
-  }, [isOpen, searchable, options, value]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isOpen]);
 
   // Keep highlighted item visible during keyboard navigation
   useEffect(() => {
@@ -255,74 +297,110 @@ export function SelectDropdown({
         onKeyDown={handleKeyDown}
         aria-haspopup="listbox"
         aria-expanded={isOpen}
-        aria-labelledby={`${dropdownId}-label ${dropdownId}-value`}
+        aria-label={compact ? label : undefined}
+        aria-labelledby={compact ? undefined : `${dropdownId}-label ${dropdownId}-value`}
         className={cn(
-          "group relative flex w-full flex-col justify-center rounded-lg border bg-white px-3.5 py-2 text-left transition-all duration-150",
+          "group relative flex w-full text-left transition-all duration-150 cursor-pointer",
+          compact
+            ? "h-10 items-center justify-between gap-2 rounded-[8px] border bg-white px-3 text-xs font-medium"
+            : "flex-col justify-center rounded-lg border bg-white px-3.5 py-2",
           disabled
             ? "cursor-not-allowed border-[#D9DEE5] bg-[#F1F3F5]/60 opacity-60 text-[#667085]"
             : isOpen
-              ? "border-[#2563EB] ring-2 ring-blue-500/15 bg-white shadow-xs"
-              : "border-[#D9DEE5] hover:border-[#CBD5E1] hover:bg-[#F7F7F4] shadow-xs active:bg-[#F1F3F5]",
+              ? "border-[#1D4ED8] ring-2 ring-blue-500/15 bg-white shadow-xs"
+              : "border-[rgba(8,28,44,0.12)] hover:border-[#CBD5E1] hover:bg-[#F7F7F4] active:bg-[#F1F3F5]",
         )}
       >
-        {/* Label */}
-        <div className="flex items-center justify-between">
-          <span
-            id={`${dropdownId}-label`}
-            className={cn(
-              "text-[10px] font-bold uppercase tracking-wider transition-colors",
-              disabled
-                ? "text-ink-faint"
-                : isOpen
-                  ? "text-academic-blue"
-                  : "text-ink-muted group-hover:text-ink-secondary",
-            )}
-          >
-            {label}
-          </span>
-          {clearable && value && !disabled && (
-            <span
-              role="button"
-              tabIndex={0}
-              onClick={(e) => {
-                e.stopPropagation();
-                onChange("");
-              }}
-              className="text-ink-faint hover:text-ink -mr-1 p-0.5 rounded transition-colors"
-              title="Clear selection"
-            >
-              <X className="h-3 w-3" />
-            </span>
-          )}
-        </div>
-
-        {/* Selected Value & Chevron */}
-        <div className="mt-0.5 flex items-center justify-between gap-2">
-          <div className="flex min-w-0 items-center gap-1.5 truncate">
-            {icon && <span className="shrink-0 text-ink-muted">{icon}</span>}
-            <span
-              id={`${dropdownId}-value`}
+        {compact ? (
+          <>
+            <div className="flex min-w-0 items-center gap-1.5 truncate">
+              {icon && <span className="shrink-0 text-[#64748B]">{icon}</span>}
+              <span
+                id={`${dropdownId}-value`}
+                className={cn(
+                  "truncate text-xs",
+                  selectedOption && selectedOption.value !== ""
+                    ? "font-medium text-[#0F172A]"
+                    : "font-medium text-[#475569]",
+                )}
+              >
+                {selectedOption ? selectedOption.label : placeholder}
+              </span>
+            </div>
+            <ChevronDown
               className={cn(
-                "truncate text-[13.5px] font-semibold tracking-tight",
-                selectedOption ? "text-ink" : "text-ink-faint font-normal",
+                "h-3.5 w-3.5 shrink-0 transition-transform duration-200",
+                disabled
+                  ? "text-[#94A3B8]"
+                  : isOpen
+                    ? "rotate-180 text-[#1D4ED8]"
+                    : "text-[#64748B] group-hover:text-[#0F172A]",
               )}
-            >
-              {selectedOption ? selectedOption.label : placeholder}
-            </span>
-          </div>
+              aria-hidden="true"
+            />
+          </>
+        ) : (
+          <>
+            {/* Label */}
+            <div className="flex items-center justify-between">
+              <span
+                id={`${dropdownId}-label`}
+                className={cn(
+                  "text-[10px] font-bold uppercase tracking-wider transition-colors",
+                  disabled
+                    ? "text-ink-faint"
+                    : isOpen
+                      ? "text-academic-blue"
+                      : "text-ink-muted group-hover:text-ink-secondary",
+                )}
+              >
+                {label}
+              </span>
+              {clearable && value && !disabled && (
+                <span
+                  role="button"
+                  tabIndex={0}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onChange("");
+                  }}
+                  className="text-ink-faint hover:text-ink -mr-1 p-0.5 rounded transition-colors"
+                  title="Clear selection"
+                >
+                  <X className="h-3 w-3" />
+                </span>
+              )}
+            </div>
 
-          <ChevronDown
-            className={cn(
-              "h-4 w-4 shrink-0 transition-transform duration-200",
-              disabled
-                ? "text-ink-faint"
-                : isOpen
-                  ? "rotate-180 text-academic-blue"
-                  : "text-ink-muted group-hover:text-ink",
-            )}
-            aria-hidden="true"
-          />
-        </div>
+            {/* Selected Value & Chevron */}
+            <div className="mt-0.5 flex items-center justify-between gap-2">
+              <div className="flex min-w-0 items-center gap-1.5 truncate">
+                {icon && <span className="shrink-0 text-ink-muted">{icon}</span>}
+                <span
+                  id={`${dropdownId}-value`}
+                  className={cn(
+                    "truncate text-[13.5px] font-semibold tracking-tight",
+                    selectedOption ? "text-ink" : "text-ink-faint font-normal",
+                  )}
+                >
+                  {selectedOption ? selectedOption.label : placeholder}
+                </span>
+              </div>
+
+              <ChevronDown
+                className={cn(
+                  "h-4 w-4 shrink-0 transition-transform duration-200",
+                  disabled
+                    ? "text-ink-faint"
+                    : isOpen
+                      ? "rotate-180 text-academic-blue"
+                      : "text-ink-muted group-hover:text-ink",
+                )}
+                aria-hidden="true"
+              />
+            </div>
+          </>
+        )}
       </button>
 
       {/* Dropdown Menu Popover with Smart Auto-Flip & Dynamic Clamping */}
@@ -342,7 +420,7 @@ export function SelectDropdown({
             onKeyDown={handleListboxKeyDown}
           >
             {/* Search filter if enabled */}
-            {searchable && (
+            {isSearchable && (
               <div className="relative mb-1.5 border-b border-line pb-1.5 px-1 pt-0.5">
                 <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-ink-muted" />
                 <input

@@ -19,13 +19,16 @@ import {
   Power,
   RotateCw,
   Search,
+  Sparkles,
   Trash2,
   Upload,
   X,
+  Code,
 } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Modal } from "@/components/Modal";
+import { SelectDropdown } from "@/components/SelectDropdown";
 import { DangerousActionModal } from "@/components/admin/DangerousActionModal";
 import { useToast } from "@/components/Toast";
 import { useQuery } from "@/hooks/useQuery";
@@ -38,6 +41,10 @@ import {
   uploadSyllabus,
   type SyllabusRecord,
 } from "@/services/syllabusService";
+import { parseCurriculumMarkdown } from "@/components/SyllabusCurriculumArticle";
+import { renderMathAndChemistry } from "@/lib/katexRenderer";
+import { sanitizeQuestionArticleHtml } from "@/utils/sanitizeHtml";
+import { cn } from "@/utils/cn";
 import { AdminHeading } from "./AdminLayout";
 
 export default function ManageSyllabus() {
@@ -63,6 +70,7 @@ export default function ManageSyllabus() {
   const [editingItem, setEditingItem] = useState<SyllabusRecord | null>(null);
   const [modalBusy, setModalBusy] = useState(false);
   const [modalError, setModalError] = useState("");
+  const [editorTab, setEditorTab] = useState<"edit" | "preview">("edit");
 
   // Form Fields
   const [formCollegeId, setFormCollegeId] = useState("");
@@ -119,6 +127,56 @@ export default function ManageSyllabus() {
     return "";
   };
 
+  // Generate and insert structured CBCS syllabus template
+  const handleInsertSyllabusTemplate = () => {
+    const col = colleges.find((c) => c.id === formCollegeId);
+    const crs = courses.find((c) => c.id === formCourseId);
+    const cName = crs?.name || "Academic Programme";
+    const cCode = crs?.shortName || "COURSE";
+    const colName = col?.shortName || col?.name || "MPC Autonomous College";
+    const sems = crs?.durationSemesters || 6;
+
+    const template = `# ${cName} (${cCode}) Model CBCS Syllabus
+**Regulation:** ${formRegulationYear} | **Institution:** ${colName} | **Total Span:** ${sems} Semesters
+
+## Academic Program Overview & Objectives
+- Provide students with rigorous conceptual understanding and experimental skills in ${cName}.
+- Curriculum framed as per UGC / State Model CBCS Guidelines for Autonomous Colleges.
+
+## Examination & Evaluation Scheme
+| Assessment Component | Maximum Marks | Minimum Pass Marks |
+| :--- | :--- | :--- |
+| End-Semester Theory Examination | 80 Marks | 32 Marks (40%) |
+| Mid-Semester Internal Assessment | 20 Marks | 8 Marks (40%) |
+| Practical Examination (where applicable) | 50 Marks | 20 Marks (40%) |
+
+## Semester I
+
+### Core Paper I: [Course Paper Title]
+**Paper Code:** [e.g. C-1] | **Credits:** 4 Theory + 2 Practical | **Total Marks:** 100
+
+#### Unit - I: [Topic / Module Heading]
+- Comprehensive fundamental principles, laws, and analytical derivations.
+- Core conceptual foundations and problem solving.
+
+#### Unit - II: [Topic / Module Heading]
+- Methodologies, mechanisms, structural properties, and laboratory procedures.
+
+#### Unit - III: [Topic / Module Heading]
+- Advanced topics, analytical formulations, and real-world case applications.
+
+#### Unit - IV: [Topic / Module Heading]
+- Emerging trends, modern applications, and comprehensive review topics.
+
+#### Prescribed Textbooks & Reference Books
+1. Primary Textbook - Author Name (Publisher)
+2. Reference Guide - Author Name (Edition)
+`;
+
+    setFormDescription(template);
+    toast("Inserted structured CBCS curriculum template", "info");
+  };
+
   // Open Create Modal
   const openCreateModal = () => {
     const defaultCol = colleges[0]?.id || "";
@@ -137,6 +195,7 @@ export default function ManageSyllabus() {
     setFormStatus("approved");
     setFormIsActive(true);
     setFormFile(null);
+    setEditorTab("edit");
     setModalError("");
     setIsModalOpen(true);
   };
@@ -154,6 +213,7 @@ export default function ManageSyllabus() {
     setFormStatus(item.status);
     setFormIsActive(item.isActive);
     setFormFile(null);
+    setEditorTab("edit");
     setModalError("");
     setIsModalOpen(true);
   };
@@ -383,51 +443,61 @@ export default function ManageSyllabus() {
 
           {/* College Filter */}
           <div className="w-full sm:w-56">
-            <select
+            <SelectDropdown
+              label="College"
+              placeholder="All Colleges (Odisha)"
               value={selectedCollegeId}
-              onChange={(e) => setSelectedCollegeId(e.target.value)}
-              aria-label="Filter by College"
-              className="h-10 w-full rounded-xl border border-[#D9DEE5] bg-white px-3 font-mono text-xs text-[#081C2C] focus:border-[#2563EB] focus:outline-none focus:ring-2 focus:ring-[#2563EB]/15 transition-all"
-            >
-              <option value="all">All Colleges (Odisha)</option>
-              {colleges.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.shortName || c.name}
-                </option>
-              ))}
-            </select>
+              options={[
+                { value: "all", label: "All Colleges (Odisha)" },
+                ...colleges.map((c) => ({
+                  value: c.id,
+                  label: c.shortName || c.name,
+                })),
+              ]}
+              onChange={(val) => setSelectedCollegeId(val)}
+              compact
+              searchable
+              sortMode="alpha"
+            />
           </div>
 
           {/* Course Filter */}
-          <div className="w-full sm:w-52">
-            <select
+          <div className="w-full sm:w-56">
+            <SelectDropdown
+              label="Course"
+              placeholder="All Courses"
               value={selectedCourseId}
-              onChange={(e) => setSelectedCourseId(e.target.value)}
-              aria-label="Filter by Academic Course"
-              className="h-10 w-full rounded-xl border border-[#D9DEE5] bg-white px-3 font-mono text-xs text-[#081C2C] focus:border-[#2563EB] focus:outline-none focus:ring-2 focus:ring-[#2563EB]/15 transition-all"
-            >
-              <option value="all">All Courses</option>
-              {courses.map((crs) => (
-                <option key={crs.id} value={crs.id}>
-                  {crs.shortName || crs.name}
-                </option>
-              ))}
-            </select>
+              options={[
+                { value: "all", label: "All Courses" },
+                ...courses.map((crs) => ({
+                  value: crs.id,
+                  label: crs.name,
+                  sublabel: crs.shortName || undefined,
+                })),
+              ]}
+              onChange={(val) => setSelectedCourseId(val)}
+              compact
+              searchable
+              sortMode="alpha"
+            />
           </div>
 
           {/* Status Filter */}
           <div className="w-full sm:w-40">
-            <select
+            <SelectDropdown
+              label="Status"
+              placeholder="All Statuses"
               value={selectedStatus}
-              onChange={(e) => setSelectedStatus(e.target.value)}
-              aria-label="Filter by Moderation Status"
-              className="h-10 w-full rounded-xl border border-[#D9DEE5] bg-white px-3 font-mono text-xs text-[#081C2C] focus:border-[#2563EB] focus:outline-none focus:ring-2 focus:ring-[#2563EB]/15 transition-all"
-            >
-              <option value="all">All Statuses</option>
-              <option value="approved">Approved</option>
-              <option value="pending">Pending</option>
-              <option value="archived">Archived</option>
-            </select>
+              options={[
+                { value: "all", label: "All Statuses" },
+                { value: "approved", label: "Approved" },
+                { value: "pending", label: "Pending" },
+                { value: "archived", label: "Archived" },
+              ]}
+              onChange={(val) => setSelectedStatus(val)}
+              compact
+              searchable={false}
+            />
           </div>
         </div>
       </div>
@@ -598,6 +668,18 @@ export default function ManageSyllabus() {
 
                           <button
                             type="button"
+                            onClick={() => {
+                              openEditModal(item);
+                              setEditorTab("edit");
+                            }}
+                            className="rounded-lg border border-blue-200 bg-blue-50/60 p-1.5 text-[#2563EB] hover:bg-blue-100 transition-colors cursor-pointer"
+                            title="Edit Curriculum Article & Extracted Units"
+                          >
+                            <FileText className="h-3.5 w-3.5" />
+                          </button>
+
+                          <button
+                            type="button"
                             onClick={() => openEditModal(item)}
                             className="rounded-lg border border-[#D9DEE5] bg-white p-1.5 text-[#4B5563] hover:text-[#2563EB] hover:bg-[#F1F3F5] transition-colors cursor-pointer"
                             title="Edit Syllabus Details"
@@ -628,8 +710,8 @@ export default function ManageSyllabus() {
       <Modal
         open={isModalOpen}
         onClose={() => !modalBusy && setIsModalOpen(false)}
-        title={editingItem ? "Edit CBCS Syllabus Record" : "Upload & Publish CBCS Syllabus"}
-        size="lg"
+        title={editingItem ? "Edit CBCS Syllabus Record & Curriculum" : "Upload & Publish CBCS Syllabus"}
+        size="xl"
       >
         <form onSubmit={handleSave} className="space-y-4">
           {modalError && (
@@ -803,19 +885,95 @@ export default function ManageSyllabus() {
             </div>
           )}
 
-          {/* Description / Notes */}
-          <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-[#081C2C] mb-1 font-mono">
-              Academic Description &amp; Notes
-            </label>
-            <textarea
-              rows={3}
-              value={formDescription}
-              onChange={(e) => setFormDescription(e.target.value)}
-              placeholder="Choice Based Credit System (CBCS) curriculum structure, core papers (CC), generic electives (GE), and discipline specific electives..."
-              disabled={modalBusy}
-              className="w-full rounded-xl border border-[#D9DEE5] bg-white p-3 font-sans text-xs text-[#081C2C] focus:border-[#2563EB] focus:outline-none"
-            />
+          {/* Digital Curriculum Article & Extracted Syllabus Units */}
+          <div className="rounded-xl border border-[#D9DEE5] bg-[#F8FAFC] p-3 sm:p-4 space-y-3">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#E2E8F0] pb-2.5">
+              <div>
+                <label className="block text-xs font-bold uppercase tracking-wider text-[#081C2C] font-mono flex items-center gap-1.5">
+                  <FileText className="h-3.5 w-3.5 text-[#2563EB]" />
+                  <span>Digital Curriculum Article &amp; Extracted Units</span>
+                </label>
+                <p className="text-[11px] text-[#667085] mt-0.5">
+                  Full unit-wise topics, marking scheme, and reference books (Markdown &amp; HTML supported). Saves directly to database!
+                </p>
+              </div>
+
+              <div className="flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={handleInsertSyllabusTemplate}
+                  disabled={modalBusy}
+                  className="inline-flex items-center gap-1 rounded-lg border border-blue-200 bg-blue-50 px-2.5 py-1 font-mono text-[11px] font-bold text-[#2563EB] hover:bg-blue-100 transition-colors cursor-pointer"
+                  title="Generate structured CBCS curriculum outline template"
+                >
+                  <Sparkles className="h-3 w-3" />
+                  <span>Insert CBCS Template</span>
+                </button>
+
+                <div className="inline-flex rounded-lg border border-[#D9DEE5] bg-white p-0.5 text-[11px] font-mono shadow-2xs">
+                  <button
+                    type="button"
+                    onClick={() => setEditorTab("edit")}
+                    className={cn(
+                      "px-2.5 py-1 rounded transition-colors cursor-pointer flex items-center gap-1",
+                      editorTab === "edit"
+                        ? "bg-[#081C2C] text-white font-bold"
+                        : "text-[#667085] hover:text-[#081C2C]"
+                    )}
+                  >
+                    <Code className="h-3 w-3" />
+                    <span>Editor</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setEditorTab("preview")}
+                    className={cn(
+                      "px-2.5 py-1 rounded transition-colors cursor-pointer flex items-center gap-1",
+                      editorTab === "preview"
+                        ? "bg-[#081C2C] text-white font-bold"
+                        : "text-[#667085] hover:text-[#081C2C]"
+                    )}
+                  >
+                    <Eye className="h-3 w-3" />
+                    <span>Live Preview</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            {editorTab === "edit" ? (
+              <div className="space-y-2">
+                <textarea
+                  rows={12}
+                  value={formDescription}
+                  onChange={(e) => setFormDescription(e.target.value)}
+                  placeholder={`# Course Title\n## Semester I\n### Core Paper 1: Title\n#### Unit - I: Heading\n- Detailed topics...\n- Key formulas and theorems...\n\n#### Prescribed Books\n1. Book Title - Author`}
+                  disabled={modalBusy}
+                  className="w-full rounded-xl border border-[#D9DEE5] bg-white p-3 font-mono text-xs text-[#081C2C] focus:border-[#2563EB] focus:outline-none leading-relaxed resize-y min-h-[220px]"
+                />
+                <div className="flex flex-wrap items-center justify-between text-[11px] font-mono text-[#667085]">
+                  <div className="flex items-center gap-2">
+                    <span>Syntax: <code># H1</code> <code>## Semester</code> <code>### Paper</code> <code>#### Unit</code> <code>**bold**</code> <code>$math$</code></span>
+                  </div>
+                  <span>{formDescription.length} chars ({formDescription.trim() ? formDescription.trim().split(/\s+/).length : 0} words)</span>
+                </div>
+              </div>
+            ) : (
+              <div className="rounded-xl border border-[#D9DEE5] bg-white p-4 max-h-[350px] overflow-y-auto scrollbar-thin">
+                {formDescription.trim() ? (
+                  <div
+                    className="prose max-w-none text-xs text-[#081C2C]"
+                    dangerouslySetInnerHTML={{
+                      __html: sanitizeQuestionArticleHtml(renderMathAndChemistry(parseCurriculumMarkdown(formDescription)))
+                    }}
+                  />
+                ) : (
+                  <div className="text-center py-8 text-xs text-[#94A3B8] font-mono">
+                    No curriculum text entered yet. Type in the Editor tab or click &quot;Insert CBCS Template&quot; above.
+                  </div>
+                )}
+              </div>
+            )}
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">

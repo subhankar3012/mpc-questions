@@ -2,21 +2,16 @@ import {
   ArrowRight,
   Award,
   BookOpen,
-  Building2,
   Calendar,
   Check,
   CheckCircle2,
   Clock,
-  ExternalLink,
   Eye,
   FileStack,
   FileText,
-  Filter,
-  Flag,
   GitBranch,
   Inbox,
   Layers,
-  Lock,
   MessageSquare,
   Plus,
   RefreshCw,
@@ -28,107 +23,83 @@ import {
   Terminal,
   X,
 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Modal } from "@/components/Modal";
-import { CollegeSelector } from "@/components/CollegeSelector";
 import { ErrorState, Skeleton } from "@/components/States";
 import { useToast } from "@/components/Toast";
 import { routes } from "@/config/routes";
 import { useQuery } from "@/hooks/useQuery";
 import { resolvePageSrc } from "@/lib/paperImage";
-import {
-  getAdminColleges,
-  getAdminCourses,
-  getAdminCourseTypes,
-  getAdminExamTypes,
-  getAdminSemesters,
-  getAdminStats,
-  getAdminSubjectTypes,
-  getPendingUploads,
-  getQuestions,
-  reviewUpload,
-} from "@/services/api";
 import { getAuditLogs, type AdminAuditLogItem } from "@/services/auditService";
 import { getContactMetrics } from "@/services/contactService";
+import { getAdminStats } from "@/services/paperTagService";
+import { getAvailableFacets, searchQuestionPosts } from "@/services/questionPaperService";
+import { getPendingUploads, reviewUpload } from "@/services/uploadService";
 import type { PendingUpload, QuestionPaper } from "@/types";
 import { AdminHeading } from "./AdminLayout";
 
+interface AdminOverviewSnapshot {
+  stats: Awaited<ReturnType<typeof getAdminStats>>;
+  pending: PendingUpload[];
+  recentPapers: QuestionPaper[];
+  departmentCount: number;
+  courseCount: number;
+  examTypeCount: number;
+  auditLogs: AdminAuditLogItem[];
+  inquiryMetrics: { total: number; unread: number; takedowns: number; blurry: number } | null;
+}
+
+async function fetchAdminOverviewSnapshot(): Promise<AdminOverviewSnapshot> {
+  const [stats, pending, recentRes, facets, auditLogs, inquiryMetrics] = await Promise.all([
+    getAdminStats(),
+    getPendingUploads(),
+    searchQuestionPosts({ page: 1, pageSize: 12 }),
+    getAvailableFacets(),
+    getAuditLogs(6).catch(() => [] as AdminAuditLogItem[]),
+    getContactMetrics().catch(() => null),
+  ]);
+
+  return {
+    stats,
+    pending,
+    recentPapers: recentRes.papers,
+    departmentCount: facets.departments.length,
+    courseCount: facets.courses.length,
+    examTypeCount: facets.examTypes.length,
+    auditLogs,
+    inquiryMetrics,
+  };
+}
+
 export default function Dashboard() {
   const toast = useToast();
-  const [selectedCollegeId, setSelectedCollegeId] = useState<string>("");
-
-  const statsQuery = useQuery(
-    () => getAdminStats(selectedCollegeId || undefined),
-    [selectedCollegeId]
-  );
-  const pendingQuery = useQuery(getPendingUploads);
-  const collegesQuery = useQuery(getAdminColleges);
-  const categoriesQuery = useQuery(getAdminCourseTypes);
-  const streamsQuery = useQuery(getAdminSubjectTypes);
-  const coursesQuery = useQuery(
-    () => getAdminCourses(selectedCollegeId || undefined),
-    [selectedCollegeId]
-  );
-  const semestersQuery = useQuery(getAdminSemesters);
-  const papersQuery = useQuery(
-    () => getQuestions({ collegeId: selectedCollegeId || undefined }),
-    [selectedCollegeId]
-  );
-  const examTypesQuery = useQuery(getAdminExamTypes);
+  const overviewQuery = useQuery(fetchAdminOverviewSnapshot, []);
 
   const [previewItem, setPreviewItem] = useState<PendingUpload | null>(null);
   const [viewingPaper, setViewingPaper] = useState<QuestionPaper | null>(null);
   const [actingId, setActingId] = useState<string | null>(null);
   const [tableSearch, setTableSearch] = useState("");
   const [courseFilter, setCourseFilter] = useState("all");
-  const [auditLogs, setAuditLogs] = useState<AdminAuditLogItem[]>([]);
-  const [auditLoading, setAuditLoading] = useState(true);
-  const [inquiryMetrics, setInquiryMetrics] = useState<{
-    total: number;
-    unread: number;
-    takedowns: number;
-    blurry: number;
-  } | null>(null);
 
-  const stats = statsQuery.data;
-  const pendingList = pendingQuery.data ?? [];
-  const papersList = papersQuery.data ?? [];
-
-  useEffect(() => {
-    let mounted = true;
-    getAuditLogs(6)
-      .then((logs) => {
-        if (mounted) {
-          setAuditLogs(logs);
-          setAuditLoading(false);
-        }
-      })
-      .catch(() => {
-        if (mounted) setAuditLoading(false);
-      });
-
-    getContactMetrics()
-      .then((m) => {
-        if (mounted) setInquiryMetrics(m);
-      })
-      .catch(() => {});
-
-    return () => {
-      mounted = false;
-    };
-  }, []);
+  const data = overviewQuery.data;
+  const stats = data?.stats;
+  const pendingList = data?.pending ?? [];
+  const papersList = data?.recentPapers ?? [];
+  const auditLogs = data?.auditLogs ?? [];
+  const inquiryMetrics = data?.inquiryMetrics ?? null;
 
   const handleReview = async (id: string, action: "approved" | "rejected") => {
     setActingId(id);
     try {
       await reviewUpload(id, action);
       toast(
-        action === "approved" ? "Upload approved and published live" : "Upload rejected",
+        action === "approved"
+          ? "Upload approved, published live, and sitemap cache purged"
+          : "Upload rejected",
         action === "approved" ? "info" : "error"
       );
-      pendingQuery.retry();
-      statsQuery.retry();
+      overviewQuery.retry();
       if (previewItem?.id === id) setPreviewItem(null);
     } catch {
       toast("Action failed. Please try again.", "error");
@@ -137,7 +108,6 @@ export default function Dashboard() {
     }
   };
 
-  // Filter papers for recent management table
   const filteredPapers = papersList.filter((p) => {
     const term = tableSearch.toLowerCase();
     const matchesSearch =
@@ -156,359 +126,341 @@ export default function Dashboard() {
     return matchesSearch && matchesCourse;
   });
 
-  if (statsQuery.error) return <ErrorState error={statsQuery.error} onRetry={statsQuery.retry} />;
+  if (overviewQuery.error) {
+    return <ErrorState error={overviewQuery.error} onRetry={overviewQuery.retry} />;
+  }
 
   return (
     <div className="space-y-8 w-full max-w-full">
-      {/* Top Workstation Banner & Quick Action Bar (Stitch Screen 1 Design) */}
+      {/* Top Workstation Banner */}
       <div className="rounded-2xl border border-[#D9DEE5] bg-white p-6 sm:p-8 shadow-xs flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
         <div>
           <div className="inline-flex items-center gap-2 rounded-full bg-blue-50 border border-blue-200 px-3 py-1 font-mono text-[10px] font-bold text-[#2563EB] uppercase mb-3">
             <Terminal className="h-3.5 w-3.5" />
-            <span>SESSION: 2025-2026 ACADEMIC CATALOG - CBCS AUTONOMOUS</span>
+            <span>MPC AUTONOMOUS COLLEGE • BARIPADA • COMMAND CENTER</span>
           </div>
           <h1 className="text-2xl sm:text-3xl font-extrabold text-[#081C2C] tracking-tight">
-            Repository Administration Workstation
+            Overview &amp; Moderation Queue
           </h1>
           <p className="mt-1.5 text-xs sm:text-sm text-[#64748B] max-w-2xl leading-relaxed">
-            Central command console for institutional question paper archives. Supervise question papers, triage student submissions, and enforce security policies.
+            Unified workstation for MPC Autonomous College question papers, pending student uploads, OCR indexing, and edge cache webhooks.
           </p>
         </div>
 
-        {/* Primary Command Actions + College Scope */}
-        <div className="flex flex-col sm:flex-row sm:items-end gap-3 shrink-0">
-          <div className="w-full sm:w-64">
-            <CollegeSelector
-              value={selectedCollegeId}
-              onChange={(val) => setSelectedCollegeId(val)}
-              includeAllOption={true}
-              allOptionLabel="All Colleges (Global)"
-              label="College Scope"
-              placeholder="Filter by college..."
-            />
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            <Link
-              to={`${routes.admin.questions()}?upload=true`}
-              className="inline-flex items-center gap-2 rounded-xl bg-[#081C2C] px-3.5 py-2.5 font-mono text-xs font-bold uppercase tracking-wider text-white shadow-sm hover:bg-[#2563EB] transition-all cursor-pointer"
-            >
-              <Plus className="h-4 w-4" />
-              <span>+ Upload</span>
-            </Link>
-
-            <Link
-              to={routes.admin.uploads()}
-              className="inline-flex items-center gap-2 rounded-xl border border-[#D9DEE5] bg-white px-3.5 py-2.5 font-mono text-xs font-bold text-[#081C2C] hover:bg-[#F8FAFC] hover:border-[#2563EB] transition-all shadow-2xs"
-            >
-              <Inbox className="h-4 w-4 text-[#2563EB]" />
-              <span>Queue ({pendingList.length})</span>
-              {pendingList.length > 0 && <span className="h-2 w-2 rounded-full bg-amber-500" />}
-            </Link>
-
-            <Link
-              to={routes.admin.security()}
-              className="inline-flex items-center gap-2 rounded-xl border border-[#D9DEE5] bg-white px-3 py-2.5 font-mono text-xs font-bold text-[#64748B] hover:text-[#081C2C] hover:bg-[#F8FAFC] transition-all shadow-2xs"
-              title="Open Security Center"
-            >
-              <ShieldCheck className="h-4 w-4 text-emerald-600" />
-            </Link>
-          </div>
+        <div className="flex items-center gap-2.5 shrink-0">
+          <Link
+            to={routes.admin.questions()}
+            className="inline-flex h-10 items-center gap-2 rounded-xl bg-[#081C2C] px-4 font-mono text-xs font-bold text-white shadow-sm hover:bg-[#2563EB] transition-colors"
+          >
+            <Plus className="h-3.5 w-3.5" />
+            <span>Add Paper</span>
+          </Link>
+          <button
+            type="button"
+            onClick={() => overviewQuery.retry()}
+            className="grid h-10 w-10 place-items-center rounded-xl border border-[#D9DEE5] bg-white text-[#64748B] hover:text-[#081C2C] hover:bg-[#F8FAFC] transition-colors cursor-pointer"
+            title="Refresh overview"
+            aria-label="Refresh overview"
+          >
+            <RefreshCw className={`h-4 w-4 ${overviewQuery.loading ? "animate-spin text-[#2563EB]" : ""}`} />
+          </button>
         </div>
       </div>
 
-      {/* Contact & Feedback Inquiries Alert Banner */}
-      {inquiryMetrics && (inquiryMetrics.unread > 0 || inquiryMetrics.takedowns > 0) && (
-        <div className="rounded-2xl border border-blue-200 bg-blue-50/70 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-2xs">
-          <div className="flex items-center gap-3">
-            <div className="grid h-10 w-10 place-items-center rounded-xl bg-blue-100 text-[#2563EB] shrink-0">
-              <MessageSquare className="h-5 w-5" />
-            </div>
-            <div>
-              <div className="text-xs font-bold text-[#081C2C] flex items-center gap-2">
-                <span>{inquiryMetrics.unread} Unread Contact & Feedback Notes</span>
-                {inquiryMetrics.takedowns > 0 && (
-                  <span className="rounded-full bg-red-100 text-red-800 px-2 py-0.5 text-[10px] font-mono font-bold">
-                    {inquiryMetrics.takedowns} Takedown / Copyright
-                  </span>
-                )}
+      {/* KPI Metrics */}
+      {overviewQuery.loading ? (
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {[1, 2, 3, 4].map((i) => (
+            <Skeleton key={i} className="h-32 w-full rounded-2xl" />
+          ))}
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="rounded-2xl border border-[#D9DEE5] bg-white p-5 shadow-2xs">
+            <div className="flex items-center justify-between">
+              <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#64748B]">
+                Live Papers
+              </span>
+              <div className="grid h-9 w-9 place-items-center rounded-xl bg-blue-50 text-[#2563EB]">
+                <FileStack className="h-4.5 w-4.5" />
               </div>
-              <p className="text-xs text-[#4B5563] mt-0.5">
-                Students and institutional contacts have submitted inquiries requiring moderator review or reply.
-              </p>
             </div>
+            <p className="mt-3 text-3xl font-extrabold text-[#081C2C]">
+              {stats?.totalPapers ?? 0}
+            </p>
+            <p className="mt-1 text-xs text-[#64748B] font-mono">
+              {stats?.totalPages ?? 0} R2 WebP scans indexed
+            </p>
           </div>
-          <Link
-            to={routes.admin.contacts()}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-[#2563EB] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#1D4ED8] transition-colors shrink-0 shadow-xs cursor-pointer"
-          >
-            <span>Review & Reply</span>
-            <ArrowRight className="h-3.5 w-3.5" />
-          </Link>
+
+          <div className="rounded-2xl border border-[#D9DEE5] bg-white p-5 shadow-2xs">
+            <div className="flex items-center justify-between">
+              <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#64748B]">
+                Pending Queue
+              </span>
+              <div className="grid h-9 w-9 place-items-center rounded-xl bg-amber-50 text-amber-600">
+                <Inbox className="h-4.5 w-4.5" />
+              </div>
+            </div>
+            <p className="mt-3 text-3xl font-extrabold text-[#081C2C]">
+              {pendingList.length}
+            </p>
+            <Link
+              to={routes.admin.uploads()}
+              className="mt-1 inline-flex items-center gap-1 text-xs font-mono font-bold text-[#2563EB] hover:underline"
+            >
+              <span>Review student submissions</span>
+              <ArrowRight className="h-3 w-3" />
+            </Link>
+          </div>
+
+          <div className="rounded-2xl border border-[#D9DEE5] bg-white p-5 shadow-2xs">
+            <div className="flex items-center justify-between">
+              <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#64748B]">
+                Active Courses
+              </span>
+              <div className="grid h-9 w-9 place-items-center rounded-xl bg-emerald-50 text-emerald-600">
+                <BookOpen className="h-4.5 w-4.5" />
+              </div>
+            </div>
+            <p className="mt-3 text-3xl font-extrabold text-[#081C2C]">
+              {data?.courseCount ?? stats?.courses ?? 0}
+            </p>
+            <p className="mt-1 text-xs text-[#64748B] font-mono">
+              {data?.departmentCount ?? 0} populated departments
+            </p>
+          </div>
+
+          <div className="rounded-2xl border border-[#D9DEE5] bg-white p-5 shadow-2xs">
+            <div className="flex items-center justify-between">
+              <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#64748B]">
+                Unread Inquiries
+              </span>
+              <div className="grid h-9 w-9 place-items-center rounded-xl bg-purple-50 text-purple-600">
+                <MessageSquare className="h-4.5 w-4.5" />
+              </div>
+            </div>
+            <p className="mt-3 text-3xl font-extrabold text-[#081C2C]">
+              {inquiryMetrics?.unread ?? 0}
+            </p>
+            <Link
+              to={routes.admin.contacts()}
+              className="mt-1 inline-flex items-center gap-1 text-xs font-mono font-bold text-[#2563EB] hover:underline"
+            >
+              <span>Open inbox ({inquiryMetrics?.total ?? 0} total)</span>
+              <ArrowRight className="h-3 w-3" />
+            </Link>
+          </div>
         </div>
       )}
 
-      {/* 4 High-Density Key Metric Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {/* Metric 1: Total Catalogued Papers */}
-        <Link
-          to={routes.admin.questions()}
-          className="group rounded-2xl border border-[#D9DEE5] bg-white p-5 shadow-2xs hover:border-[#2563EB]/60 hover:shadow-subtle transition-all duration-150"
-        >
-          <div className="flex items-center justify-between">
-            <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#64748B]">
-              Catalogued Papers
-            </span>
-            <div className="grid h-8 w-8 place-items-center rounded-xl border border-blue-200 bg-blue-50 text-[#2563EB]">
-              <FileStack className="h-4 w-4" />
-            </div>
-          </div>
-          <div className="mt-3 flex items-baseline gap-2">
-            <span className="text-3xl font-extrabold text-[#081C2C] tracking-tight group-hover:text-[#2563EB] transition-colors tabular-nums">
-              {stats?.totalPapers ?? <Skeleton className="h-8 w-16" />}
-            </span>
-            <span className="font-mono text-xs font-semibold text-emerald-600">100% Indexed</span>
-          </div>
-          <p className="mt-1 text-xs text-[#64748B]">CBCS examination papers in permanent archive</p>
-        </Link>
-
-        {/* Metric 2: Pending Moderation Submissions */}
-        <Link
-          to={routes.admin.uploads()}
-          className="group rounded-2xl border border-[#D9DEE5] bg-white p-5 shadow-2xs hover:border-amber-400 hover:shadow-subtle transition-all duration-150"
-        >
-          <div className="flex items-center justify-between">
-            <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#64748B]">
-              Submissions Queue
-            </span>
-            <div className="grid h-8 w-8 place-items-center rounded-xl border border-amber-200 bg-amber-50 text-amber-600">
-              <Inbox className="h-4 w-4" />
-            </div>
-          </div>
-          <div className="mt-3 flex items-baseline gap-2">
-            <span className="text-3xl font-extrabold text-[#081C2C] tracking-tight group-hover:text-amber-600 transition-colors tabular-nums">
-              {pendingList.length}
-            </span>
-            <span className="font-mono text-xs font-semibold text-amber-600">
-              {pendingList.length > 0 ? "Awaiting Review" : "Queue Clean"}
-            </span>
-          </div>
-          <p className="mt-1 text-xs text-[#64748B]">Crowdsourced papers pending moderation</p>
-        </Link>
-
-        {/* Metric 3: Active Degree Programs */}
-        <Link
-          to={routes.admin.courses()}
-          className="group rounded-2xl border border-[#D9DEE5] bg-white p-5 shadow-2xs hover:border-emerald-400 hover:shadow-subtle transition-all duration-150"
-        >
-          <div className="flex items-center justify-between">
-            <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#64748B]">
-              Degree Courses
-            </span>
-            <div className="grid h-8 w-8 place-items-center rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-600">
-              <BookOpen className="h-4 w-4" />
-            </div>
-          </div>
-          <div className="mt-3 flex items-baseline gap-2">
-            <span className="text-3xl font-extrabold text-[#081C2C] tracking-tight group-hover:text-emerald-600 transition-colors tabular-nums">
-              {coursesQuery.data?.length ?? stats?.courses ?? <Skeleton className="h-8 w-16" />}
-            </span>
-            <span className="font-mono text-xs font-semibold text-[#2563EB]">UG / PG Programs</span>
-          </div>
-          <p className="mt-1 text-xs text-[#64748B]">Academic curriculums with mapped syllabi</p>
-        </Link>
-
-        {/* Metric 4: Integrity & Security Status */}
-        <Link
-          to={routes.admin.security()}
-          className="group rounded-2xl border border-[#D9DEE5] bg-white p-5 shadow-2xs hover:border-purple-400 hover:shadow-subtle transition-all duration-150"
-        >
-          <div className="flex items-center justify-between">
-            <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#64748B]">
-              Security & Compliance
-            </span>
-            <div className="grid h-8 w-8 place-items-center rounded-xl border border-purple-200 bg-purple-50 text-purple-600">
-              <ShieldCheck className="h-4 w-4" />
-            </div>
-          </div>
-          <div className="mt-3 flex items-baseline gap-2">
-            <span className="text-3xl font-extrabold text-[#081C2C] tracking-tight group-hover:text-purple-600 transition-colors tabular-nums">
-              100%
-            </span>
-            <span className="font-mono text-xs font-semibold text-emerald-600">Server RLS Active</span>
-          </div>
-          <p className="mt-1 text-xs text-[#64748B]">Append-only audit trail & TOTP protection</p>
-        </Link>
-      </div>
-
-      {/* Main Expansive 2-Column Split Workspace (Utilizing full display width) */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        {/* Left Column: Catalogued Question Papers Data Grid (8 cols ~67%) */}
-        <div className="lg:col-span-8 space-y-6">
+      {/* Main Split Grid */}
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+        <div className="xl:col-span-8 space-y-6">
+          {/* Pending Moderation Queue */}
           <section className="rounded-2xl border border-[#D9DEE5] bg-white shadow-2xs overflow-hidden">
-            {/* Table Header & Interactive Filter Bar */}
-            <div className="p-5 border-b border-[#E2E8F0] space-y-4">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div>
-                  <h2 className="text-base font-bold text-[#081C2C]">Catalogued Examination Papers</h2>
-                  <p className="text-xs text-[#64748B] mt-0.5">
-                    Search and manage digitized papers across degree tracks.
-                  </p>
-                </div>
-                <Link
-                  to={routes.admin.questions()}
-                  className="font-mono text-xs font-bold text-[#2563EB] hover:underline shrink-0"
-                >
-                  Manage All Papers →
-                </Link>
+            <div className="px-6 py-4 border-b border-[#E2E8F0] flex items-center justify-between">
+              <div className="flex items-center gap-2.5">
+                <Clock className="h-4 w-4 text-amber-600" />
+                <h2 className="text-sm font-bold uppercase tracking-wider font-mono text-[#081C2C]">
+                  Pending Moderation Queue
+                </h2>
+                <span className="rounded-full bg-amber-100 px-2 py-0.5 font-mono text-[11px] font-bold text-amber-800">
+                  {pendingList.length}
+                </span>
               </div>
+              <Link
+                to={routes.admin.uploads()}
+                className="font-mono text-xs font-bold text-[#2563EB] hover:underline"
+              >
+                Manage All →
+              </Link>
+            </div>
 
-              {/* Filters */}
-              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-                <div className="relative flex-1">
-                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#94A3B8]" />
+            {pendingList.length === 0 ? (
+              <div className="p-8 text-center text-xs text-[#64748B] font-mono">
+                All student submissions are reviewed and up to date.
+              </div>
+            ) : (
+              <div className="divide-y divide-[#E2E8F0]">
+                {pendingList.slice(0, 6).map((item) => (
+                  <div
+                    key={item.id}
+                    className="p-4 sm:px-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-[#F8FAFC]"
+                  >
+                    <div className="min-w-0">
+                      <p className="text-sm font-bold text-[#081C2C] truncate">{item.subject}</p>
+                      <p className="text-xs font-mono text-[#64748B] mt-0.5">
+                        {item.course} · Sem {item.semester} · {item.year} · {item.examType}
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-2 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => setPreviewItem(item)}
+                        className="inline-flex h-8 items-center gap-1 rounded-lg border border-[#D9DEE5] bg-white px-2.5 text-xs font-semibold text-[#081C2C] hover:bg-[#F1F3F5] cursor-pointer"
+                      >
+                        <Eye className="h-3.5 w-3.5" />
+                        <span>Inspect</span>
+                      </button>
+                      <button
+                        type="button"
+                        disabled={actingId === item.id}
+                        onClick={() => handleReview(item.id, "approved")}
+                        className="inline-flex h-8 items-center gap-1 rounded-lg bg-emerald-600 px-3 text-xs font-bold text-white hover:bg-emerald-700 disabled:opacity-50 cursor-pointer"
+                      >
+                        <Check className="h-3.5 w-3.5" />
+                        <span>Approve</span>
+                      </button>
+                      <button
+                        type="button"
+                        disabled={actingId === item.id}
+                        onClick={() => handleReview(item.id, "rejected")}
+                        className="inline-flex h-8 items-center gap-1 rounded-lg border border-red-200 bg-red-50 px-2.5 text-xs font-bold text-red-700 hover:bg-red-100 disabled:opacity-50 cursor-pointer"
+                      >
+                        <X className="h-3.5 w-3.5" />
+                        <span>Reject</span>
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </section>
+
+          {/* Recent Approved Repository */}
+          <section className="rounded-2xl border border-[#D9DEE5] bg-white shadow-2xs overflow-hidden">
+            <div className="px-6 py-4 border-b border-[#E2E8F0] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h2 className="text-sm font-bold uppercase tracking-wider font-mono text-[#081C2C]">
+                  Recent Approved Papers
+                </h2>
+                <p className="text-xs text-[#64748B] mt-0.5">
+                  Latest canonical posts live on MPC Questions.
+                </p>
+              </div>
+              <div className="flex items-center gap-2">
+                <div className="relative">
+                  <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#64748B]" />
                   <input
                     type="text"
                     value={tableSearch}
                     onChange={(e) => setTableSearch(e.target.value)}
-                    placeholder="Search by subject, code, course..."
-                    className="h-9 w-full rounded-xl border border-[#D9DEE5] bg-[#F8FAFC] pl-8 pr-3 text-xs text-[#081C2C] placeholder:text-[#94A3B8] focus:border-[#2563EB] focus:bg-white focus:outline-none"
+                    placeholder="Search title, code..."
+                    className="h-8 rounded-lg border border-[#D9DEE5] bg-[#F8FAFC] pl-8 pr-2.5 text-xs text-[#081C2C] focus:border-[#2563EB] focus:bg-white focus:outline-none"
                   />
                 </div>
-
-                <div className="flex items-center gap-2">
-                  <select
-                    value={courseFilter}
-                    onChange={(e) => setCourseFilter(e.target.value)}
-                    className="h-9 rounded-xl border border-[#D9DEE5] bg-[#F8FAFC] px-3 font-mono text-xs text-[#081C2C] focus:border-[#2563EB] focus:bg-white focus:outline-none"
-                  >
-                    <option value="all">All Degree Tracks</option>
-                    {(coursesQuery.data ?? []).map((c) => (
-                      <option key={c.id} value={c.shortName || c.name}>
-                        {c.shortName ? `${c.shortName}: ` : ""}{c.name}
-                      </option>
-                    ))}
-                  </select>
-                </div>
+                <select
+                  value={courseFilter}
+                  onChange={(e) => setCourseFilter(e.target.value)}
+                  className="h-8 rounded-lg border border-[#D9DEE5] bg-[#F8FAFC] px-2 text-xs text-[#081C2C]"
+                  aria-label="Filter by course"
+                >
+                  <option value="all">All Courses</option>
+                  {Array.from(new Set(papersList.map((p) => p.course).filter(Boolean))).map((c) => (
+                    <option key={c} value={c}>
+                      {c}
+                    </option>
+                  ))}
+                </select>
               </div>
             </div>
 
-            {/* Papers Data Table */}
             <div className="overflow-x-auto">
-              {papersQuery.loading ? (
-                <div className="p-6 space-y-3">
-                  {Array.from({ length: 5 }).map((_, i) => (
-                    <Skeleton key={i} className="h-10 w-full rounded-lg" />
-                  ))}
-                </div>
-              ) : filteredPapers.length === 0 ? (
-                <div className="p-12 text-center text-xs text-[#64748B]">
-                  <FileStack className="mx-auto h-8 w-8 text-[#94A3B8] mb-2" />
-                  <p className="font-semibold text-[#081C2C]">No question papers match criteria</p>
-                  <p className="mt-1">Try adjusting your search query or department filter.</p>
-                </div>
-              ) : (
-                <table className="w-full text-left border-collapse text-xs">
-                  <thead>
-                    <tr className="border-b border-[#E2E8F0] bg-[#F8FAFC] font-mono text-[11px] font-bold text-[#64748B] uppercase">
-                      <th className="py-3 px-4">Subject & Paper</th>
-                      <th className="py-3 px-4">Course & Sem</th>
-                      <th className="py-3 px-4">Session & Type</th>
-                      <th className="py-3 px-4">Status & Pages</th>
-                      <th className="py-3 px-4 text-right">Actions</th>
+              <table className="w-full text-left text-xs">
+                <thead className="bg-[#F8FAFC] font-mono text-[10px] uppercase tracking-wider text-[#64748B] border-b border-[#E2E8F0]">
+                  <tr>
+                    <th className="px-6 py-3">Paper</th>
+                    <th className="px-4 py-3">Course / Sem</th>
+                    <th className="px-4 py-3">Year / Exam</th>
+                    <th className="px-4 py-3 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#E2E8F0]">
+                  {filteredPapers.slice(0, 8).map((p) => (
+                    <tr key={p.id} className="hover:bg-[#F8FAFC]">
+                      <td className="px-6 py-3">
+                        <p className="font-bold text-[#081C2C]">{p.paperName || p.subject}</p>
+                        {p.paperCode && (
+                          <p className="font-mono text-[10px] text-[#64748B]">{p.paperCode}</p>
+                        )}
+                      </td>
+                      <td className="px-4 py-3 font-mono text-[#081C2C]">
+                        {p.course} · Sem {p.semester}
+                      </td>
+                      <td className="px-4 py-3 font-mono text-[#64748B]">
+                        {p.year} · {p.examType}
+                      </td>
+                      <td className="px-4 py-3 text-right">
+                        <div className="inline-flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => setViewingPaper(p)}
+                            className="inline-flex items-center gap-1 rounded-lg border border-[#D9DEE5] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#081C2C] hover:bg-[#F1F3F5] cursor-pointer"
+                          >
+                            <Eye className="h-3 w-3" />
+                            <span>View</span>
+                          </button>
+                          <Link
+                            to={routes.admin.paperQuestions(p.id)}
+                            className="inline-flex items-center gap-1 rounded-lg border border-blue-200 bg-blue-50 px-2.5 py-1 text-[11px] font-bold text-[#2563EB] hover:bg-blue-100"
+                          >
+                            <Sparkles className="h-3 w-3" />
+                            <span>OCR</span>
+                          </Link>
+                        </div>
+                      </td>
                     </tr>
-                  </thead>
-                  <tbody className="divide-y divide-[#E2E8F0]">
-                    {filteredPapers.slice(0, 7).map((p) => (
-                      <tr key={p.id} className="hover:bg-[#F8FAFC]/80 transition-colors">
-                        <td className="py-3 px-4">
-                          <div className="font-bold text-[#081C2C]">{p.paperName || p.title}</div>
-                          <div className="font-mono text-[11px] text-[#64748B] mt-0.5">
-                            {p.paperCode || `ID: ${p.id.substring(0, 8)}`}
-                          </div>
-                        </td>
-                        <td className="py-3 px-4">
-                          <span className="font-semibold text-[#081C2C]">
-                            {p.course}
-                          </span>
-                          <span className="text-[#64748B] font-mono text-[11px] block">
-                            Semester {p.semester || 1}
-                          </span>
-                        </td>
-                        <td className="py-3 px-4">
-                          <span className="font-mono font-bold text-[#081C2C]">{p.year}</span>
-                          <span className="ml-1 text-[10px] rounded bg-blue-50 border border-blue-200 text-[#2563EB] px-1.5 py-0.2 font-mono">
-                            {p.examType || "Regular"}
-                          </span>
-                        </td>
-                        <td className="py-3 px-4">
-                          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200 px-2 py-0.5 text-[10px] font-mono font-bold text-emerald-800">
-                            <CheckCircle2 className="h-3 w-3" />
-                            Approved
-                          </span>
-                          <span className="font-mono text-[11px] text-[#64748B] block mt-0.5">
-                            {p.pages?.length || 0} pages
-                          </span>
-                        </td>
-                        <td className="py-3 px-4 text-right">
-                          <div className="inline-flex items-center gap-1.5">
-                            <button
-                              type="button"
-                              onClick={() => setViewingPaper(p)}
-                              className="rounded-lg border border-[#D9DEE5] bg-white p-1.5 text-[#64748B] hover:text-[#2563EB] hover:bg-[#F8FAFC] transition-colors shadow-2xs cursor-pointer"
-                              title="Preview Scanned Pages in Admin Console"
-                            >
-                              <Eye className="h-3.5 w-3.5" />
-                            </button>
-                            <Link
-                              to={`/questions/${p.id}`}
-                              target="_blank"
-                              className="rounded-lg border border-[#D9DEE5] bg-white p-1.5 text-[#64748B] hover:text-[#2563EB] hover:bg-[#F8FAFC] transition-colors shadow-2xs"
-                              title="View Document in Student Reader"
-                            >
-                              <ExternalLink className="h-3.5 w-3.5" />
-                            </Link>
-                          </div>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              )}
+                  ))}
+                </tbody>
+              </table>
             </div>
 
             <div className="p-4 border-t border-[#E2E8F0] bg-[#F8FAFC] flex items-center justify-between text-xs text-[#64748B]">
-              <span>Showing {Math.min(7, filteredPapers.length)} of {papersList.length} documents</span>
+              <span>
+                Showing {Math.min(8, filteredPapers.length)} of {papersList.length} recent entries
+              </span>
               <Link to={routes.admin.questions()} className="font-mono font-bold text-[#2563EB] hover:underline">
-                View complete archive →
+                Open Bulk Papers &amp; OCR →
               </Link>
             </div>
           </section>
 
-          {/* Academic Master Data Matrix Quick Access */}
+          {/* MPC Academic Structure Matrix */}
           <div className="rounded-2xl border border-[#D9DEE5] bg-white p-6 shadow-2xs space-y-4">
-            <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-3">
-              <div>
-                <h3 className="text-sm font-bold text-[#081C2C] uppercase tracking-wider font-mono">
-                  Academic Structure Matrix
-                </h3>
-                <p className="text-xs text-[#64748B] mt-0.5">
-                  Direct navigation to curriculum structuring entities.
-                </p>
-              </div>
+            <div className="border-b border-[#E2E8F0] pb-3">
+              <h3 className="text-sm font-bold text-[#081C2C] uppercase tracking-wider font-mono">
+                MPC Academic Structure Matrix
+              </h3>
+              <p className="text-xs text-[#64748B] mt-0.5">
+                Direct navigation to MPC Autonomous College academic entities.
+              </p>
             </div>
 
             <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
               <Link
-                to={routes.admin.colleges()}
+                to={routes.admin.streams()}
                 className="p-3.5 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] hover:border-[#2563EB] hover:bg-white transition-all group"
               >
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold text-[#64748B]">Colleges</span>
-                  <Building2 className="h-4 w-4 text-[#64748B] group-hover:text-[#2563EB]" />
+                  <span className="text-xs font-semibold text-[#64748B]">Departments</span>
+                  <GitBranch className="h-4 w-4 text-[#64748B] group-hover:text-[#2563EB]" />
                 </div>
                 <p className="text-lg font-bold text-[#081C2C] mt-2 group-hover:text-[#2563EB]">
-                  {collegesQuery.data?.length ?? 2}
+                  {data?.departmentCount ?? 4}
+                </p>
+              </Link>
+
+              <Link
+                to={routes.admin.courses()}
+                className="p-3.5 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] hover:border-[#2563EB] hover:bg-white transition-all group"
+              >
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-semibold text-[#64748B]">Courses</span>
+                  <BookOpen className="h-4 w-4 text-[#64748B] group-hover:text-[#2563EB]" />
+                </div>
+                <p className="text-lg font-bold text-[#081C2C] mt-2 group-hover:text-[#2563EB]">
+                  {data?.courseCount ?? 6}
                 </p>
               </Link>
 
@@ -521,20 +473,7 @@ export default function Dashboard() {
                   <Layers className="h-4 w-4 text-[#64748B] group-hover:text-[#2563EB]" />
                 </div>
                 <p className="text-lg font-bold text-[#081C2C] mt-2 group-hover:text-[#2563EB]">
-                  {categoriesQuery.data?.length ?? 2}
-                </p>
-              </Link>
-
-              <Link
-                to={routes.admin.streams()}
-                className="p-3.5 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] hover:border-[#2563EB] hover:bg-white transition-all group"
-              >
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold text-[#64748B]">Streams</span>
-                  <GitBranch className="h-4 w-4 text-[#64748B] group-hover:text-[#2563EB]" />
-                </div>
-                <p className="text-lg font-bold text-[#081C2C] mt-2 group-hover:text-[#2563EB]">
-                  {streamsQuery.data?.length ?? 4}
+                  UG / PG
                 </p>
               </Link>
 
@@ -547,320 +486,179 @@ export default function Dashboard() {
                   <Calendar className="h-4 w-4 text-[#64748B] group-hover:text-[#2563EB]" />
                 </div>
                 <p className="text-lg font-bold text-[#081C2C] mt-2 group-hover:text-[#2563EB]">
-                  {semestersQuery.data?.length ?? 6}
+                  1–8
                 </p>
               </Link>
 
               <Link
-                to={routes.admin.syllabus()}
+                to={routes.admin.examTypes()}
                 className="p-3.5 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] hover:border-[#2563EB] hover:bg-white transition-all group"
               >
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold text-[#64748B]">Syllabi</span>
-                  <BookOpen className="h-4 w-4 text-[#64748B] group-hover:text-[#2563EB]" />
+                  <span className="text-xs font-semibold text-[#64748B]">Exam Types</span>
+                  <Award className="h-4 w-4 text-[#64748B] group-hover:text-[#2563EB]" />
                 </div>
                 <p className="text-lg font-bold text-[#081C2C] mt-2 group-hover:text-[#2563EB]">
-                  CBCS
+                  {data?.examTypeCount ?? 3}
                 </p>
               </Link>
             </div>
           </div>
         </div>
 
-        {/* Right Column: Auxiliary Command Panels (4 cols ~33%) */}
-        <div className="lg:col-span-4 space-y-6">
-          {/* Panel 1: Pending Student Submissions Review Queue */}
-          <section className="rounded-2xl border border-[#D9DEE5] bg-white p-5 shadow-2xs space-y-4">
+        {/* Right Column: Security & Audit Feed */}
+        <div className="xl:col-span-4 space-y-6">
+          <div className="rounded-2xl border border-[#D9DEE5] bg-white p-5 shadow-2xs space-y-4">
             <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-3">
-              <div>
-                <div className="flex items-center gap-2">
-                  <h3 className="text-sm font-bold text-[#081C2C] uppercase tracking-wider font-mono">
-                    Moderation Queue
-                  </h3>
-                  {pendingList.length > 0 && (
-                    <span className="rounded-full bg-amber-500 px-2 py-0.2 text-[10px] font-bold text-white font-mono">
-                      {pendingList.length}
-                    </span>
-                  )}
-                </div>
-                <p className="text-xs text-[#64748B] mt-0.5">Crowdsourced student paper uploads</p>
-              </div>
-              <Link to={routes.admin.uploads()} className="font-mono text-xs font-bold text-[#2563EB] hover:underline">
-                View all →
-              </Link>
-            </div>
-
-            {pendingQuery.loading ? (
-              <div className="space-y-3 py-2">
-                <Skeleton className="h-16 w-full rounded-xl" />
-                <Skeleton className="h-16 w-full rounded-xl" />
-              </div>
-            ) : pendingList.length === 0 ? (
-              <div className="py-8 text-center text-xs text-[#64748B]">
-                <CheckCircle2 className="mx-auto h-8 w-8 text-emerald-600 mb-2" />
-                <p className="font-bold text-[#081C2C]">All submissions moderated</p>
-                <p className="mt-0.5">The upload queue is clean. New contributions will appear here.</p>
-              </div>
-            ) : (
-              <div className="space-y-3">
-                {pendingList.slice(0, 3).map((u) => (
-                  <div key={u.id} className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-4 space-y-3">
-                    <div>
-                      <h4 className="text-xs font-bold text-[#081C2C] truncate">
-                        {u.subjectShort || u.subject}
-                      </h4>
-                      <p className="text-[11px] text-[#64748B] mt-0.5">
-                        {u.course} • Sem {u.semester} • {u.year} ({u.examType})
-                      </p>
-                      <p className="text-[10px] text-[#94A3B8] font-mono mt-0.5">
-                        Contributor: {u.uploadedBy || "Student"}
-                      </p>
-                    </div>
-
-                    <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#E2E8F0]">
-                      <button
-                        type="button"
-                        onClick={() => setPreviewItem(u)}
-                        className="rounded-lg border border-[#D9DEE5] bg-white px-2.5 py-1 text-xs font-semibold text-[#081C2C] hover:bg-[#F1F3F5] transition-colors cursor-pointer shadow-2xs"
-                      >
-                        Preview
-                      </button>
-                      <button
-                        type="button"
-                        disabled={actingId === u.id}
-                        onClick={() => handleReview(u.id, "approved")}
-                        className="rounded-lg bg-emerald-600 px-2.5 py-1 text-xs font-semibold text-white hover:bg-emerald-700 transition-colors disabled:opacity-50 cursor-pointer shadow-2xs inline-flex items-center gap-1"
-                      >
-                        <Check className="h-3 w-3" />
-                        <span>Approve</span>
-                      </button>
-                      <button
-                        type="button"
-                        disabled={actingId === u.id}
-                        onClick={() => handleReview(u.id, "rejected")}
-                        className="rounded-lg border border-red-200 bg-red-50 px-2 py-1 text-xs font-semibold text-red-700 hover:bg-red-100 transition-colors disabled:opacity-50 cursor-pointer shadow-2xs"
-                      >
-                        <X className="h-3 w-3" />
-                      </button>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </section>
-
-          {/* Panel 2: Live Security & Activity Stream */}
-          <section className="rounded-2xl border border-[#D9DEE5] bg-white p-5 shadow-2xs space-y-4">
-            <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-3">
-              <div>
-                <h3 className="text-sm font-bold text-[#081C2C] uppercase tracking-wider font-mono">
-                  Live Security Stream
+              <div className="flex items-center gap-2">
+                <ShieldCheck className="h-4 w-4 text-emerald-600" />
+                <h3 className="font-mono text-xs font-bold uppercase tracking-wider text-[#081C2C]">
+                  Security &amp; Audit Feed
                 </h3>
-                <p className="text-xs text-[#64748B] mt-0.5">Real-time append-only administrative audit</p>
               </div>
-              <Link to={routes.admin.security()} className="font-mono text-xs font-bold text-[#2563EB] hover:underline">
-                Full Log →
+              <Link to={routes.admin.security()} className="font-mono text-[11px] font-bold text-[#2563EB] hover:underline">
+                Security →
               </Link>
             </div>
 
-            {auditLoading ? (
-              <div className="space-y-2 py-2">
-                <Skeleton className="h-10 w-full rounded-lg" />
-                <Skeleton className="h-10 w-full rounded-lg" />
-                <Skeleton className="h-10 w-full rounded-lg" />
-              </div>
-            ) : auditLogs.length === 0 ? (
-              <p className="text-xs text-[#64748B] text-center py-4">No audit events recorded yet.</p>
+            {auditLogs.length === 0 ? (
+              <p className="text-xs text-[#64748B] font-mono">No recent audit events logged.</p>
             ) : (
               <div className="space-y-2.5">
-                {auditLogs.slice(0, 5).map((log) => (
+                {auditLogs.map((log) => (
                   <div
                     key={log.id}
-                    className="flex items-center justify-between p-2.5 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] text-xs"
+                    className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-3 text-xs"
                   >
-                    <div className="min-w-0 pr-2">
-                      <div className="font-mono font-bold text-[#081C2C] truncate">{log.action}</div>
-                      <div className="text-[10px] text-[#64748B] font-mono truncate">
-                        {log.admin_email}
-                      </div>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-mono font-bold text-[#081C2C] truncate">
+                        {log.action}
+                      </span>
+                      <span className="font-mono text-[10px] text-[#64748B] shrink-0">
+                        {new Date(log.created_at).toLocaleDateString()}
+                      </span>
                     </div>
-                    <span className="font-mono text-[10px] text-[#94A3B8] shrink-0">
-                      {new Date(log.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
-                    </span>
+                    {log.admin_email && (
+                      <p className="mt-1 font-mono text-[10px] text-[#64748B] truncate">
+                        {log.admin_email}
+                      </p>
+                    )}
                   </div>
                 ))}
               </div>
             )}
-          </section>
+          </div>
 
-          {/* Panel 3: Infrastructure & Health Checklist */}
-          <div className="rounded-2xl border border-[#D9DEE5] bg-white p-5 shadow-2xs space-y-3">
-            <h3 className="text-sm font-bold text-[#081C2C] uppercase tracking-wider font-mono">
-              System Telemetry
-            </h3>
-            <div className="space-y-2 text-xs font-mono">
-              <div className="flex items-center justify-between p-2 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0]">
-                <span className="text-[#64748B]">PostgreSQL RLS Policies</span>
-                <span className="text-emerald-700 font-bold">19 Tables Locked</span>
-              </div>
-              <div className="flex items-center justify-between p-2 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0]">
-                <span className="text-[#64748B]">Cloudflare R2 Storage</span>
-                <span className="text-emerald-700 font-bold">Connected</span>
-              </div>
-              <div className="flex items-center justify-between p-2 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0]">
-                <span className="text-[#64748B]">Authentication Assurance</span>
-                <span className="text-emerald-700 font-bold">AAL2 Ready</span>
-              </div>
+          <div className="rounded-2xl border border-[#D9DEE5] bg-[#081C2C] p-5 text-white space-y-3">
+            <div className="flex items-center gap-2 text-emerald-400 font-mono text-xs font-bold">
+              <Shield className="h-4 w-4" />
+              <span>v2 Security Posture Active</span>
+            </div>
+            <p className="text-xs text-slate-300 leading-relaxed">
+              Public reads strictly enforce <code className="text-blue-300">status = 'approved'</code>. Approving any paper triggers Edge Cache purge &amp; IndexNow webhook.
+            </p>
+            <div className="pt-2 flex flex-wrap gap-2">
+              <Link
+                to={routes.admin.syllabus()}
+                className="inline-flex items-center gap-1 rounded-lg bg-white/10 px-3 py-1.5 font-mono text-[11px] font-bold text-white hover:bg-white/20"
+              >
+                <FileText className="h-3 w-3" />
+                <span>Syllabi</span>
+              </Link>
+              <Link
+                to={routes.admin.reports()}
+                className="inline-flex items-center gap-1 rounded-lg bg-white/10 px-3 py-1.5 font-mono text-[11px] font-bold text-white hover:bg-white/20"
+              >
+                <ShieldAlert className="h-3 w-3" />
+                <span>Reports</span>
+              </Link>
+              <Link
+                to={routes.admin.settings()}
+                className="inline-flex items-center gap-1 rounded-lg bg-white/10 px-3 py-1.5 font-mono text-[11px] font-bold text-white hover:bg-white/20"
+              >
+                <CheckCircle2 className="h-3 w-3" />
+                <span>Settings</span>
+              </Link>
             </div>
           </div>
         </div>
       </div>
 
-      {/* Preview Modal for Uploads */}
+      {/* Pending Submission Inspection Modal */}
       <Modal
         open={Boolean(previewItem)}
         onClose={() => setPreviewItem(null)}
-        title={previewItem ? `${previewItem.subjectShort || previewItem.subject}` : ""}
-        description={
-          previewItem
-            ? `${previewItem.college} · ${previewItem.course} · Sem ${previewItem.semester} · ${previewItem.year}`
-            : ""
-        }
+        title={previewItem ? `${previewItem.subject} (${previewItem.year})` : "Inspect Submission"}
         size="lg"
       >
         {previewItem && (
-          <div className="space-y-4 pt-2">
-            <div className="rounded-xl border border-[#D9DEE5] p-3 bg-[#F8FAFC] max-h-96 overflow-y-auto space-y-3">
-              {previewItem.pages.map((p, idx) => (
+          <div className="space-y-4">
+            <div className="flex flex-wrap gap-2 font-mono text-xs text-[#64748B]">
+              <span>{previewItem.course}</span>
+              <span>•</span>
+              <span>Semester {previewItem.semester}</span>
+              <span>•</span>
+              <span>{previewItem.examType}</span>
+            </div>
+            <div className="max-h-[60vh] overflow-y-auto space-y-3">
+              {(previewItem.pages || []).map((p, idx) => (
                 <img
                   key={idx}
                   src={resolvePageSrc(p, previewItem)}
                   alt={`Scanned Page ${idx + 1}`}
+                  width={800}
+                  height={1060}
                   className="w-full rounded-lg border border-[#D9DEE5] shadow-xs"
                 />
               ))}
             </div>
-
-            <div className="flex justify-end gap-2.5 pt-3 border-t border-[#D9DEE5]">
+            <div className="flex justify-end gap-2 pt-3 border-t border-[#D9DEE5]">
               <button
                 type="button"
-                onClick={() => setPreviewItem(null)}
-                className="rounded-xl border border-[#D9DEE5] bg-white px-4 py-2 text-xs font-semibold text-[#081C2C] hover:bg-[#F1F3F5] transition-colors cursor-pointer"
+                disabled={actingId === previewItem.id}
+                onClick={() => handleReview(previewItem.id, "rejected")}
+                className="rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-xs font-bold text-red-700 hover:bg-red-100 cursor-pointer"
               >
-                Close Preview
+                Reject
               </button>
               <button
                 type="button"
+                disabled={actingId === previewItem.id}
                 onClick={() => handleReview(previewItem.id, "approved")}
-                className="rounded-xl bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-700 transition-colors cursor-pointer shadow-xs"
+                className="rounded-lg bg-emerald-600 px-4 py-2 text-xs font-bold text-white hover:bg-emerald-700 cursor-pointer"
               >
-                Approve & Publish to Archive
+                Approve &amp; Publish
               </button>
             </div>
           </div>
         )}
       </Modal>
 
-      {/* Question Paper In-Panel Preview Modal */}
+      {/* Approved Paper Quick View Modal */}
       <Modal
         open={Boolean(viewingPaper)}
         onClose={() => setViewingPaper(null)}
-        title={viewingPaper ? (viewingPaper.paperName || viewingPaper.title) : ""}
-        description={
-          viewingPaper
-            ? `${viewingPaper.course} • Semester ${viewingPaper.semester || 1} • ${viewingPaper.year} (${viewingPaper.examType}) • ${viewingPaper.pages?.length || 0} Pages`
-            : ""
-        }
+        title={viewingPaper ? viewingPaper.title : "Paper Scans"}
         size="lg"
       >
         {viewingPaper && (
-          <div className="space-y-4 pt-2">
-            <div className="flex flex-wrap items-center gap-2 pb-2 border-b border-[#E2E8F0] text-xs">
-              <span className="font-mono bg-blue-50 text-[#2563EB] border border-blue-200 px-2 py-0.5 rounded font-bold">
-                {viewingPaper.course}
-              </span>
-              <span className="font-mono bg-[#F1F3F5] text-[#081C2C] border border-[#D9DEE5] px-2 py-0.5 rounded">
-                Sem {viewingPaper.semester || 1}
-              </span>
-              <span className="font-mono bg-[#F1F3F5] text-[#081C2C] border border-[#D9DEE5] px-2 py-0.5 rounded">
-                Year: {viewingPaper.year}
-              </span>
-              <span className="font-mono bg-[#F1F3F5] text-[#081C2C] border border-[#D9DEE5] px-2 py-0.5 rounded">
-                {viewingPaper.examType}
-              </span>
-              {viewingPaper.paperCode && (
-                <span className="font-mono bg-purple-50 text-purple-700 border border-purple-200 px-2 py-0.5 rounded">
-                  Code: {viewingPaper.paperCode}
-                </span>
-              )}
-              {viewingPaper.uploadedByName && (
-                <span className="text-[#64748B] ml-auto">
-                  Contributor: {viewingPaper.uploadedByName}
-                </span>
-              )}
-            </div>
-
-            <div className="rounded-xl border border-[#D9DEE5] p-3 bg-[#F8FAFC] max-h-[60vh] overflow-y-auto space-y-4">
-              {viewingPaper.pages && viewingPaper.pages.length > 0 ? (
-                viewingPaper.pages.map((p, idx) => (
-                  <div key={idx} className="space-y-1.5">
-                    <div className="flex items-center justify-between text-[11px] font-mono text-[#64748B]">
-                      <span>Page {idx + 1} of {viewingPaper.pages.length}</span>
-                      <a
-                        href={resolvePageSrc(p, viewingPaper)}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="text-[#2563EB] hover:underline inline-flex items-center gap-1"
-                      >
-                        <ExternalLink className="h-3 w-3" />
-                        <span>Open High-Res</span>
-                      </a>
-                    </div>
-                    <img
-                      src={resolvePageSrc(p, viewingPaper)}
-                      alt={`${viewingPaper.paperName || viewingPaper.title} - Page ${idx + 1}`}
-                      className="w-full rounded-lg border border-[#D9DEE5] shadow-xs bg-white"
-                      loading="lazy"
-                    />
-                  </div>
-                ))
-              ) : (
-                <div className="py-12 text-center text-xs text-[#64748B]">
-                  <FileText className="mx-auto h-8 w-8 text-[#94A3B8] mb-2" />
-                  <p className="font-bold text-[#081C2C]">No scanned pages attached</p>
-                  <p className="mt-1">This question paper record has no page images stored.</p>
-                </div>
-              )}
-            </div>
-
-            <div className="flex flex-wrap items-center justify-between gap-2.5 pt-3 border-t border-[#D9DEE5]">
-              <Link
-                to={`/questions/${viewingPaper.id}`}
-                target="_blank"
-                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#2563EB] hover:underline"
-              >
-                <ExternalLink className="h-3.5 w-3.5" />
-                <span>Open in Student Interactive Reader</span>
-              </Link>
-              <div className="flex items-center gap-2">
-                <Link
-                  to={`${routes.admin.questions()}?edit=${viewingPaper.id}`}
-                  className="rounded-xl border border-[#D9DEE5] bg-white px-3.5 py-2 text-xs font-semibold text-[#081C2C] hover:bg-[#F1F3F5] transition-colors"
-                >
-                  Edit Paper Details
-                </Link>
-                <button
-                  type="button"
-                  onClick={() => setViewingPaper(null)}
-                  className="rounded-xl bg-[#081C2C] px-4 py-2 text-xs font-semibold text-white hover:bg-[#2563EB] transition-colors cursor-pointer shadow-xs"
-                >
-                  Close
-                </button>
-              </div>
-            </div>
+          <div className="max-h-[70vh] overflow-y-auto space-y-3">
+            {(viewingPaper.pages || []).map((p, idx) => (
+              <img
+                key={idx}
+                src={resolvePageSrc(p, viewingPaper)}
+                alt={`${viewingPaper.paperName || viewingPaper.title} - Page ${idx + 1}`}
+                width={800}
+                height={1060}
+                className="w-full rounded-lg border border-[#D9DEE5] shadow-xs bg-white"
+                loading="lazy"
+              />
+            ))}
           </div>
         )}
       </Modal>
+
+      <AdminHeading title="System Readiness" description="All v2 RLS, Turnstile, and R2 storage guards active." />
     </div>
   );
 }

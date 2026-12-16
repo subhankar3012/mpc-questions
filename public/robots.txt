@@ -1,34 +1,38 @@
-# MPC Questions: Question Paper Archive Robots Configuration
+# MPC Questions — Robots & Crawler Policy
 # Production Domain: https://mpcquestions.com
 
 User-agent: *
 Allow: /
-Allow: /question-papers
-Allow: /question-papers/*
 Allow: /questions
 Allow: /questions/*
-Allow: /subjects
-Allow: /subjects/*
-Allow: /years
-Allow: /years/*
-Allow: /courses
-Allow: /courses/*
-Allow: /colleges
-Allow: /colleges/*
 Allow: /syllabus
 Allow: /syllabus/*
-Allow: /syllabus/upload
-Allow: /upload
 Allow: /docs
 Allow: /docs/*
 Allow: /about
 Allow: /contact
-Allow: /donate
-Allow: /search
-Allow: /assets/*
+Allow: /privacy
+Allow: /terms
 Allow: /ads.txt
+Allow: /llms.txt
+Allow: /llms-full.txt
+Allow: /rss.xml
+Allow: /favicon.ico
+Allow: /favicon-*.png
+Allow: /apple-touch-icon.png
+Allow: /pwa-*.png
+Allow: /logo-512.png
+Allow: /logo/*
+Allow: /site.webmanifest
+Allow: /assets/*
 
-# Explicitly permit Google AdSense and ads.txt crawler
+# Search Engine & AdSense Crawlers
+User-agent: Googlebot
+Allow: /
+
+User-agent: Bingbot
+Allow: /
+
 User-agent: Mediapartners-Google
 Allow: /
 
@@ -36,23 +40,23 @@ User-agent: Google-adstxt
 Allow: /ads.txt
 Allow: /
 
-# Explicitly permit Generative AI & Search Engine Crawlers (GEO Optimization)
+# AI Search & LLM Discovery Crawlers
+User-agent: OAI-SearchBot
+Allow: /
+
 User-agent: GPTBot
-Allow: /
-
-User-agent: ChatGPT-User
-Allow: /
-
-User-agent: PerplexityBot
 Allow: /
 
 User-agent: ClaudeBot
 Allow: /
 
+User-agent: PerplexityBot
+Allow: /
+
 User-agent: Google-Extended
 Allow: /
 
-User-agent: Bingbot
+User-agent: ChatGPT-User
 Allow: /
 
 User-agent: Applebot
@@ -67,14 +71,19 @@ Allow: /
 User-agent: cohere-ai
 Allow: /
 
-# Explicitly disallow administrative paths and scanner traps
+# Disallow administrative, utility forms, and crawl-trap parameters
 Disallow: /admin
 Disallow: /admin/*
 Disallow: /dashboard
 Disallow: /dashboard/*
 Disallow: /secure-mpc-mgmt-*
+Disallow: /upload
+Disallow: /syllabus/upload
+Disallow: /donate
 Disallow: /auth
 Disallow: /private
 Disallow: /api/private
+Disallow: /*?q=*
+Disallow: /*?page=*
 
-Sitemap: https://mpcquestions.com/sitemap.xml
+Sitemap: https://mpcquestions.com/sitemap-index.xml

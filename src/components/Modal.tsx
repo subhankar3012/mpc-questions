@@ -57,23 +57,23 @@ export function Modal({ open, onClose, title, description, children, size = "md"
             exit={{ opacity: 0, scale: 0.96, y: 12 }}
             transition={{ duration: 0.16 }}
             className={cn(
-              "relative z-100 max-h-[90vh] w-full overflow-y-auto rounded-xl border border-[#D9DEE5] bg-white p-6 shadow-2xl outline-none",
+              "relative z-100 max-h-[90vh] w-full overflow-y-auto rounded-[12px] border border-[#D9DEE5] bg-white p-6 shadow-paper-elevated outline-none",
               widths[size],
             )}
           >
             <div className="mb-4 flex items-start justify-between gap-4 border-b border-[#D9DEE5] pb-3">
               <div>
-                <h2 id="modal-title" className="text-base font-bold text-[#081C2C]">
+                <h2 id="modal-title" className="text-base font-semibold text-[#081C2C]">
                   {title}
                 </h2>
                 {description && <p className="mt-0.5 text-xs text-[#667085]">{description}</p>}
               </div>
               <button
                 onClick={onClose}
-                className="grid h-8 w-8 shrink-0 place-items-center rounded-lg text-[#667085] hover:bg-[#F1F3F5] hover:text-[#081C2C] transition-colors cursor-pointer"
+                className="grid h-9 w-9 shrink-0 place-items-center rounded-[8px] text-[#667085] hover:bg-[#F7F7F4] hover:text-[#081C2C] transition-colors cursor-pointer"
                 aria-label="Close modal"
               >
-                <X className="h-4 w-4" />
+                <X className="h-4 w-4" strokeWidth={1.5} />
               </button>
             </div>
             {children}

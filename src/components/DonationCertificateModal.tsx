@@ -15,7 +15,6 @@ import {
   type DonationConfirmation,
 } from "@/services/donationService";
 import { TurnstileWidget } from "@/components/TurnstileWidget";
-import { verifyTurnstileToken } from "@/lib/turnstile";
 import { HumanErrorAlert } from "@/components/HumanErrorAlert";
 import { normalizeError, type NormalizedError } from "@/lib/errorHandler";
 
@@ -85,19 +84,6 @@ export function DonationCertificateModal({
 
     setBusy(true);
 
-    // Verify Turnstile server-side
-    const verifyRes = await verifyTurnstileToken(turnstileToken, "donation");
-    if (!verifyRes.success) {
-      setError(
-        normalizeError(
-          new Error(verifyRes.error || "Security verification failed. Please try again."),
-          "donation"
-        )
-      );
-      setBusy(false);
-      return;
-    }
-
     const certId = generateCertificateId();
 
     try {
@@ -108,6 +94,7 @@ export function DonationCertificateModal({
         amount: Number(amount),
         utr_number: utrNumber.trim(),
         upi_id_paid_to: upiId,
+        turnstileToken,
       });
 
       setCertificateData(record);

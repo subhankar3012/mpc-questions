@@ -5,6 +5,7 @@ import { IconTelegram, IconWhatsApp, IconX } from "@/components/SocialIcons";
 import { useToast } from "@/components/Toast";
 import { getCanonicalUrl, ADMIN_BASE_PATH } from "@/config/routes";
 import { cn } from "@/utils/cn";
+import { copyTextWithFallback } from "@/utils/copyToClipboard";
 
 export function FloatingShareButton() {
   const [open, setOpen] = useState(false);
@@ -78,12 +79,12 @@ export function FloatingShareButton() {
 
   const handleCopyLink = async () => {
     const { url } = getShareData();
-    try {
-      await navigator.clipboard.writeText(url);
+    const ok = await copyTextWithFallback(url);
+    if (ok) {
       setCopied(true);
       toast("Link copied to clipboard");
       setTimeout(() => setCopied(false), 2000);
-    } catch {
+    } else {
       toast("Failed to copy link", "error");
     }
   };
@@ -95,7 +96,7 @@ export function FloatingShareButton() {
   return (
     <div
       ref={containerRef}
-      className="fixed bottom-5 right-5 z-40 sm:bottom-6 sm:right-6 print:hidden"
+      className="fixed bottom-5 right-5 z-[var(--z-overlay)] sm:bottom-6 sm:right-6 print:hidden"
     >
       {/* Popover Fallback Menu */}
       {open && (

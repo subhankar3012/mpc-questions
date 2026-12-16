@@ -139,8 +139,8 @@ export function logInternalError(entry: {
     memoryLogs.pop();
   }
 
-  // Developer console diagnostic output (never user-visible UI)
-  if (typeof console !== "undefined") {
+  // Developer console diagnostic output (skip console.error for expected 404/NOT_FOUND lookups)
+  if (typeof console !== "undefined" && entry.category !== "NOT_FOUND") {
     console.error(
       `[MPC-ERROR] [${entry.referenceId}] [${entry.category}] on ${route} (${operation}):`,
       logRecord.message

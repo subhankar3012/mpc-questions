@@ -361,8 +361,22 @@ export default function AdminLayout() {
       }
     });
 
-    return () => subscription.unsubscribe();
-  }, []);
+    const handleApiUnauthorized = () => {
+      clearAdminActivity();
+      supabase.auth.signOut().catch(() => {});
+      setSession(null);
+      setPendingSession(null);
+      setMfaStep(false);
+      navigate(ADMIN_BASE_PATH, { replace: true });
+      toast("Session expired, please sign in again", "error");
+    };
+    window.addEventListener("mpc:admin-session-expired", handleApiUnauthorized);
+
+    return () => {
+      subscription.unsubscribe();
+      window.removeEventListener("mpc:admin-session-expired", handleApiUnauthorized);
+    };
+  }, [navigate, toast]);
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -548,72 +562,67 @@ export default function AdminLayout() {
     }
   };
 
-  // Structured Scalable Navigation Architecture (Phase 8 Spec)
+  // 5-Tab Command Center Navigation Architecture
   const navSections: NavSection[] = [
     {
       id: "overview",
-      collapsible: false,
-      links: [
-        { to: routes.admin.dashboard(), label: "Dashboard", icon: LayoutDashboard, end: true },
-      ],
-    },
-    {
-      id: "repository",
-      title: "Repository Content",
+      title: "1. Overview & Queue",
       collapsible: true,
       links: [
-        { to: routes.admin.questions(), label: "Question Papers", icon: FileStack },
-        { to: routes.admin.syllabus(), label: "CBCS Syllabi", icon: BookOpen },
+        { to: routes.admin.dashboard(), label: "Overview", icon: LayoutDashboard, end: true },
         {
           to: routes.admin.uploads(),
-          label: "Student Uploads",
+          label: "Approval Queue",
           icon: Inbox,
           badgeCount: pendingCount,
           badgeVariant: "amber",
         },
-        { to: routes.admin.notices(), label: "Notices & Popups", icon: Megaphone },
-        { to: routes.admin.docs(), label: "Documentation", icon: BookMarked },
+      ],
+    },
+    {
+      id: "papers",
+      title: "2. Papers & Bulk OCR",
+      collapsible: true,
+      links: [
+        { to: `${ADMIN_BASE_PATH}/papers`, label: "Papers & Bulk OCR", icon: FileStack },
       ],
     },
     {
       id: "academic",
-      title: "Academic Master Data",
+      title: "3. Departments & Semesters",
       collapsible: true,
       links: [
-        { to: routes.admin.colleges(), label: "Colleges", icon: Building2 },
-        { to: routes.admin.categories(), label: "Degree Categories", icon: Layers },
-        { to: routes.admin.streams(), label: "Streams", icon: GitBranch },
-        { to: routes.admin.courses(), label: "Courses & Tracks", icon: BookOpen },
-        { to: routes.admin.semesters(), label: "Semesters", icon: Calendar },
-        { to: routes.admin.papers(), label: "Papers / Subjects", icon: FileText },
-        { to: routes.admin.examTypes(), label: "Examination Types", icon: Award },
+        { to: `${ADMIN_BASE_PATH}/departments`, label: "Departments & Semesters", icon: GitBranch },
       ],
     },
     {
-      id: "operations",
-      title: "Operations & Support",
+      id: "syllabus-docs",
+      title: "4. Syllabus, Notices & Docs",
       collapsible: true,
       links: [
+        { to: `${ADMIN_BASE_PATH}/content?tab=syllabus`, label: "CBCS Syllabi", icon: BookOpen },
+        { to: `${ADMIN_BASE_PATH}/content?tab=notices`, label: "Notices & Popups", icon: Megaphone },
+        { to: `${ADMIN_BASE_PATH}/content?tab=docs`, label: "Documentation", icon: BookMarked },
+      ],
+    },
+    {
+      id: "settings-security",
+      title: "5. Settings, Donations & Security",
+      collapsible: true,
+      links: [
+        { to: `${ADMIN_BASE_PATH}/settings?tab=general`, label: "Site & Maintenance", icon: Settings },
+        { to: `${ADMIN_BASE_PATH}/settings?tab=donations`, label: "Donations & UPI", icon: QrCode },
         {
-          to: routes.admin.contacts(),
-          label: "Contact & Feedback",
+          to: `${ADMIN_BASE_PATH}/settings?tab=contacts`,
+          label: "Messages",
           icon: MessageSquare,
           badgeCount: unreadInquiriesCount,
           badgeVariant: "blue",
         },
-        { to: routes.admin.reports(), label: "Paper Reports", icon: Flag },
-        { to: routes.admin.donations(), label: "Donations & UPI", icon: QrCode },
-        { to: routes.admin.settings(), label: "System Settings", icon: Settings },
-      ],
-    },
-    {
-      id: "security",
-      title: "Security & Compliance",
-      collapsible: true,
-      links: [
+        { to: `${ADMIN_BASE_PATH}/settings?tab=reports`, label: "Paper Reports", icon: Flag },
         {
-          to: routes.admin.security(),
-          label: "Security Center",
+          to: `${ADMIN_BASE_PATH}/settings?tab=security`,
+          label: "Security & Admins",
           icon: ShieldCheck,
           badgeVariant: "emerald",
         },
@@ -651,10 +660,9 @@ export default function AdminLayout() {
     if (pathname.includes("/admin/syllabus")) return ["Administration", "Content", "CBCS Syllabi Directory"];
     if (pathname.includes("/admin/uploads")) return ["Administration", "Content", "Student Submissions"];
     if (pathname.includes("/admin/notices")) return ["Administration", "Content", "Notices & Alerts"];
-    if (pathname.includes("/admin/docs")) return ["Administration", "Content", "Documentation Guidelines"];
-    if (pathname.includes("/admin/colleges")) return ["Administration", "Academic", "Colleges & Centers"];
-    if (pathname.includes("/admin/categories")) return ["Administration", "Academic", "Degree Categories"];
-    if (pathname.includes("/admin/streams")) return ["Administration", "Academic", "Academic Streams"];
+    if (pathname.includes("/admin/docs")) return ["Administration", "Syllabus & Docs", "Documentation Guidelines"];
+    if (pathname.includes("/admin/categories")) return ["Administration", "Departments & Courses", "Degree Categories"];
+    if (pathname.includes("/admin/streams")) return ["Administration", "Departments & Courses", "Departments"];
     if (pathname.includes("/admin/courses")) return ["Administration", "Academic", "Courses & Syllabi"];
     if (pathname.includes("/admin/semesters")) return ["Administration", "Academic", "Academic Semesters"];
     if (pathname.includes("/admin/papers")) return ["Administration", "Academic", "Papers & Subjects"];
@@ -1438,8 +1446,38 @@ export default function AdminLayout() {
           </div>
         )}
 
-        {/* Expansive Main Content Area (Utilizing Full Display Width) */}
-        <main id="main" className="flex-1 min-w-0 w-full p-4 sm:p-6 lg:p-8 pb-20 bg-[#F8FAFC]">
+        {/* Expansive Main Content Area */}
+        <main id="main" className="flex-1 min-w-0 w-full px-3.5 py-4 sm:px-6 sm:py-6 lg:px-8 xl:px-10 pb-20 bg-[#F7F7F4]">
+          {/* 5-Tab Command Center Switcher */}
+          <nav
+            aria-label="Admin Command Center Tabs"
+            className="mb-6 flex flex-wrap items-center gap-1.5 rounded-[12px] border border-[#D9DEE5] bg-white p-1.5"
+          >
+            {[
+              { label: "Overview & Queue", to: routes.admin.dashboard(), match: (p: string) => p === routes.admin.dashboard() || p.startsWith(routes.admin.uploads()) },
+              { label: "Papers & Bulk OCR", to: `${ADMIN_BASE_PATH}/papers`, match: (p: string) => p.includes("/papers") || p.includes("/questions") },
+              { label: "Departments & Semesters", to: `${ADMIN_BASE_PATH}/departments`, match: (p: string) => p.includes("/departments") },
+              { label: "Syllabus, Notices & Docs", to: `${ADMIN_BASE_PATH}/content`, match: (p: string) => p.includes("/content") || p.includes("/syllabus") || p.includes("/notices") || p.includes("/docs") },
+              { label: "Settings & Security", to: `${ADMIN_BASE_PATH}/settings`, match: (p: string) => p.includes("/settings") || p.includes("/donations") || p.includes("/contacts") || p.includes("/reports") || p.includes("/security") },
+            ].map((tab) => {
+              const active = tab.match(pathname);
+              return (
+                <Link
+                  key={tab.to}
+                  to={tab.to}
+                  className={cn(
+                    "inline-flex min-h-[40px] items-center rounded-[8px] px-3.5 py-1.5 font-mono text-xs font-medium transition-colors",
+                    active
+                      ? "bg-[#081C2C] text-white"
+                      : "text-[#4B5563] hover:bg-[#F7F7F4] hover:text-[#081C2C]"
+                  )}
+                >
+                  {tab.label}
+                </Link>
+              );
+            })}
+          </nav>
+
           <Outlet />
         </main>
       </div>

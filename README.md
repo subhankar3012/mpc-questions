@@ -1,66 +1,58 @@
-# MPC Questions - Digital Examination Archive
+# MPC Questions — Digital Examination Archive
 
-Official digital repository for previous-year question papers, curriculum outlines, and academic examination sets for Maharaja Purna Chandra (Autonomous) College, Baripada, Odisha.
+Official digital question paper and syllabus repository for **Maharaja Purna Chandra (Autonomous) College, Baripada**, Odisha (`https://mpcquestions.com`).
 
-## Architecture
+## Stack overview
 
-- **Frontend**: React 19, TypeScript, Vite, Tailwind CSS v4, Framer Motion
-- **Database & Auth**: Supabase PostgreSQL, Row Level Security (RLS), Supabase Auth
-- **Storage Layer**: Cloudflare R2 (`mpc-questions-papers`)
-- **Upload Worker**: Cloudflare Worker (`mpc-r2-upload.subhankardas1534.workers.dev`)
-- **Image Pipeline**: Client-side lossless canvas conversion to WebP prior to R2 object archival
-- **Downloads**: Structured multi-page WebP ZIP archives via JSZip
+- **Frontend:** React 19, TypeScript, Vite, Tailwind CSS v4 (`src/`)
+- **Database & Auth:** Supabase PostgreSQL, Row Level Security (RLS), Supabase Auth (`supabase/migrations/`)
+- **Object Storage & Edge Worker:** Cloudflare R2 (`mpc-questions-papers`), Cloudflare Worker (`cloudflare-worker/worker.js`)
+- **Image Pipeline:** Client-side EXIF-stripped WebP conversion (`convertToWebp` in `src/services/storageService.ts`)
+- **Downloads:** Direct individual WebP/image downloads + client-side serial-wise cohort PDF bundles (`jsPDF`)
 
-## Getting Started
+## Local development
 
 ### Prerequisites
-
 - Node.js 18+
-- npm or yarn
+- npm
+- Cloudflare Wrangler CLI (for local Worker & R2 testing)
 
-### Installation
+### Setup
+1. Install dependencies:
+   ```bash
+   npm install
+   ```
+2. Copy `.env.example` to `.env.local` and configure local/public environment variables:
+   ```env
+   VITE_SUPABASE_URL=https://wkrdiyrtylwyhuhumcik.supabase.co
+   VITE_SUPABASE_ANON_KEY=your_supabase_anon_key
+   VITE_R2_WORKER_URL=http://127.0.0.1:8787
+   VITE_R2_PUBLIC_BASE=http://127.0.0.1:8787
+   VITE_TURNSTILE_SITE_KEY=1x00000000000000000000AA
+   VITE_ADMIN_PATH=secure-mpc-mgmt-9x7k2
+   VITE_SITE_URL=http://localhost:5173
+   ```
+3. **Secrets policy:** Never place `GEMINI_API_KEY`, `OPENROUTER_API_KEY`, `TURNSTILE_SECRET_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, or R2 credentials in `.env.local` or any `VITE_*` variable. Keep all server secrets strictly in `cloudflare-worker/.dev.vars` (gitignored) locally and Cloudflare Worker Secrets in production.
 
+### Commands
 ```bash
-npm install
-```
-
-### Environment Configuration
-
-Copy the example environment configuration:
-
-```bash
-cp .env.example .env
-```
-
-Configure your Supabase anon key and endpoints in `.env` (never commit private keys):
-
-```env
-VITE_SUPABASE_URL=https://wkrdiyrtylwyhuhumcik.supabase.co
-VITE_SUPABASE_ANON_KEY=your_supabase_anon_key
-VITE_R2_WORKER_URL=https://mpc-r2-upload.subhankardas1534.workers.dev
-```
-
-### Development
-
-```bash
+# Start frontend dev server (http://localhost:5173)
 npm run dev
-```
 
-### Production Build
+# Start local Cloudflare Worker & R2 simulator (http://127.0.0.1:8787)
+cd cloudflare-worker && npx wrangler dev --local --port 8787
 
-```bash
+# Type-check & production build
+npx tsc --noEmit
 npm run build
 ```
 
-Build artifacts will be compiled to `dist/index.html`.
+## Documentation index
 
-## Deployment
-
-Configured for continuous deployment via Cloudflare Pages:
-- **Build command**: `npm run build`
-- **Build output directory**: `dist`
-- **SPA Fallback**: Configured via `public/_redirects`
-
-## License
-
-Internal Academic Project - Maharaja Purna Chandra (Autonomous) College, Baripada.
+- [Architecture and database schema](docs/ARCHITECTURE_AND_DATABASE.md)
+- [UI design system](docs/UI_DESIGN_SYSTEM.md)
+- [Upload & R2 storage pipeline](docs/UPLOAD_PIPELINE.md)
+- [Hybrid two-layer search engine](docs/HYBRID_SEARCH_ENGINE.md)
+- [Routing and admin guide](docs/ROUTING_AND_ADMIN_GUIDE.md)
+- [SEO, Bing, LLM discovery & consent](docs/SEO_AND_LLM_DISCOVERY.md)
+- [Release changelog](CHANGELOG.md)

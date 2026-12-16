@@ -55,11 +55,8 @@ export default function AdminPaperQuestionsEditor() {
   const [zoomLevel, setZoomLevel] = useState(1);
   const [rotation, setRotation] = useState(0);
 
-  // AI OCR Modal state
+  // AI OCR Modal state (server-side Gemini OCR via Worker /api/ocr)
   const [showOcrModal, setShowOcrModal] = useState(false);
-  const [geminiKey, setGeminiKey] = useState(() => {
-    return localStorage.getItem("mpc_gemini_api_key") || "";
-  });
   const [ocrBusy, setOcrBusy] = useState(false);
   const [ocrProgress, setOcrProgress] = useState("");
 
@@ -171,20 +168,13 @@ export default function AdminPaperQuestionsEditor() {
     }
   };
 
-  // Run AI OCR from Cloudflare scans
+  // Run AI OCR from Cloudflare scans via server-side Worker `/api/ocr`
   const handleRunOcr = async () => {
-    if (!geminiKey.trim()) {
-      toast("Please enter your Gemini API Key to run Vision OCR.", "error");
-      return;
-    }
-
-    localStorage.setItem("mpc_gemini_api_key", geminiKey.trim());
     setOcrBusy(true);
-    setOcrProgress("Initializing Cloudflare scanner...");
+    setOcrProgress("Initializing server-side OCR scanner...");
 
     try {
       const res = await runPaperVisionOcr(paper!.id, {
-        apiKey: geminiKey.trim(),
         onProgress: (msg) => setOcrProgress(msg),
       });
 
@@ -382,6 +372,8 @@ export default function AdminPaperQuestionsEditor() {
                 <img
                   src={currentImageUrl}
                   alt={`Scanned page ${currentScanIndex + 1}`}
+                  width={900}
+                  height={1200}
                   className="rounded-lg shadow-2xl max-w-full max-h-[70vh] object-contain border border-white/10"
                 />
               </div>
@@ -404,7 +396,7 @@ export default function AdminPaperQuestionsEditor() {
                     currentScanIndex === idx ? "border-[#2563EB]" : "border-transparent opacity-60 hover:opacity-100"
                   }`}
                 >
-                  <img src={pUrl} alt={`Thumb ${idx + 1}`} className="h-full w-full object-cover" />
+                  <img src={pUrl} alt={`Thumb ${idx + 1}`} width={36} height={48} className="h-full w-full object-cover" />
                   <span className="absolute bottom-0 inset-x-0 bg-black/70 text-[9px] font-mono text-white text-center">
                     {idx + 1}
                   </span>
@@ -659,24 +651,8 @@ export default function AdminPaperQuestionsEditor() {
             </div>
 
             <p className="text-xs text-[#64748B] leading-relaxed">
-              Downloads all high-resolution scans from Cloudflare storage and executes Gemini 2.5 Flash Vision OCR with strict verbatim transcription, multi-language Unicode, math, and diagram preservation.
+              Executes server-side Gemini 2.5 Flash Vision OCR across all page scans in Cloudflare R2 using your Admin session and server-configured API credentials.
             </p>
-
-            <div className="space-y-2">
-              <label className="block text-xs font-mono font-bold text-[#081C2C] uppercase">
-                Gemini API Key *
-              </label>
-              <input
-                type="password"
-                value={geminiKey}
-                onChange={(e) => setGeminiKey(e.target.value)}
-                placeholder="AIzaSy..."
-                className="w-full rounded-xl border border-[#D9DEE5] bg-[#F8FAFC] px-3.5 py-2.5 font-mono text-xs text-[#081C2C] focus:border-[#2563EB] focus:outline-none focus:ring-2 focus:ring-[#2563EB]/15"
-              />
-              <p className="text-[10px] text-[#64748B] font-mono">
-                Key is stored securely in your browser's localStorage for future use.
-              </p>
-            </div>
 
             {ocrProgress && (
               <div className="rounded-xl border border-blue-200 bg-blue-50 p-3 text-xs text-[#1E40AF] font-mono flex items-center gap-2">
@@ -696,7 +672,7 @@ export default function AdminPaperQuestionsEditor() {
               </button>
               <button
                 type="button"
-                disabled={ocrBusy || !geminiKey.trim()}
+                disabled={ocrBusy}
                 onClick={handleRunOcr}
                 className="inline-flex items-center gap-1.5 rounded-xl bg-[#081C2C] px-4 py-2 font-mono text-xs font-bold text-white shadow-paper hover:bg-[#2563EB] disabled:opacity-50 cursor-pointer"
               >

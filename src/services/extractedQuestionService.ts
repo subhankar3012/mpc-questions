@@ -1,6 +1,7 @@
 import { supabase } from "@/lib/supabase";
-import type { PaperQuestion, PaperImageOcr } from "@/types";
-import { R2_PUBLIC_BASE } from "./questionPaperService";
+import { R2_PUBLIC_BASE } from "@/services/storageService";
+import { searchQuestionPosts } from "@/services/questionPaperService";
+import type { PaperImageOcr, PaperQuestion } from "@/types";
 
 /**
  * Fetch all structured questions belonging to a specific question paper.
@@ -40,56 +41,42 @@ export async function getPaperQuestions(paperId: string): Promise<PaperQuestion[
 }
 
 /**
- * Fetch repeat or historically similar questions across examination years for a given paper/topic.
- * Returns factual data (e.g. "Asked in 2025 Regular, 2026 Regular").
+ * Fetch repeat or historically similar questions across examination years for a given subject
+ * using `rpc_search_question_posts()` instead of scanning the full `paper_questions` table in client JS.
  */
 export async function getQuestionHistory(
   paperSlugOrName: string,
   _currentPaperId?: string
 ): Promise<{ topic: string; questions: PaperQuestion[]; appearancesCount: number; years: number[] }[]> {
+  const subjectTerm = (paperSlugOrName || "").trim();
+  if (!subjectTerm) return [];
+
   try {
+    // 1. Resolve matching approved posts via server-side search RPC
+    let searchRes = await searchQuestionPosts({ subject: subjectTerm, pageSize: 25 });
+    if (searchRes.papers.length === 0) {
+      searchRes = await searchQuestionPosts({ searchQuery: subjectTerm, pageSize: 25 });
+    }
+    if (searchRes.papers.length === 0) return [];
+
+    const paperById = new Map(searchRes.papers.map((p) => [p.id, p]));
+    const matchingPaperIds = Array.from(paperById.keys());
+
+    // 2. Fetch extracted questions strictly for those matched paper IDs
     const { data, error } = await supabase
       .from("paper_questions")
-      .select(`
-        id,
-        paper_id,
-        question_number,
-        sub_question,
-        question_text,
-        marks,
-        page_number,
-        topic,
-        tags,
-        question_papers!inner (
-          id,
-          title,
-          year,
-          exam_type,
-          papers!inner ( name, slug )
-        )
-      `)
-      .order("created_at", { ascending: false });
+      .select("id, paper_id, question_number, sub_question, question_text, marks, page_number, topic, tags, ocr_verified")
+      .in("paper_id", matchingPaperIds)
+      .order("page_number", { ascending: true });
 
-    if (error || !data) return [];
+    if (error || !data || data.length === 0) return [];
 
-    // Group questions by normalized topic or keywords
     const grouped = new Map<string, PaperQuestion[]>();
+    for (const row of data as any[]) {
+      const parent = paperById.get(row.paper_id);
+      if (!parent) continue;
 
-    data.forEach((row: any) => {
       const topicName = row.topic || "Core Questions";
-      const qp = row.question_papers;
-      const paperName = qp?.papers?.name || "";
-      const paperSlug = qp?.papers?.slug || "";
-
-      // Only match related subjects
-      if (
-        paperSlugOrName &&
-        !paperSlug.includes(paperSlugOrName.toLowerCase()) &&
-        !paperName.toLowerCase().includes(paperSlugOrName.toLowerCase())
-      ) {
-        return;
-      }
-
       const item: PaperQuestion = {
         id: row.id,
         paperId: row.paper_id,
@@ -100,24 +87,23 @@ export async function getQuestionHistory(
         pageNumber: row.page_number,
         topic: row.topic,
         tags: row.tags || [],
-        paperTitle: qp?.title,
-        year: qp?.year,
-        examType: qp?.exam_type,
-        paperName,
-        paperSlug,
+        ocrVerified: row.ocr_verified,
+        paperTitle: parent.title,
+        year: parent.year,
+        examType: parent.examType,
+        paperName: parent.paperName,
+        paperSlug: parent.slug,
       };
 
-      const existing = grouped.get(topicName) || [];
-      existing.push(item);
-      grouped.set(topicName, existing);
-    });
+      const bucket = grouped.get(topicName) || [];
+      bucket.push(item);
+      grouped.set(topicName, bucket);
+    }
 
     const result: { topic: string; questions: PaperQuestion[]; appearancesCount: number; years: number[] }[] = [];
-
     grouped.forEach((questions, topic) => {
       const uniqueYears = Array.from(new Set(questions.map((q) => q.year).filter(Boolean))) as number[];
       uniqueYears.sort((a, b) => b - a);
-
       result.push({
         topic,
         questions,
@@ -153,7 +139,7 @@ export async function getPaperOcrImages(paperId: string): Promise<PaperImageOcr[
       publicUrl: `${R2_PUBLIC_BASE}/${img.storage_key}`,
       ocrText: img.ocr_text,
       ocrStatus: img.ocr_status || "completed",
-      ocrEngine: img.ocr_engine || "tesseract",
+      ocrEngine: img.ocr_engine || "gemini",
       ocrConfidence: img.ocr_confidence || 95.0,
     }));
   } catch (err) {
@@ -162,9 +148,6 @@ export async function getPaperOcrImages(paperId: string): Promise<PaperImageOcr[
   }
 }
 
-/**
- * Admin action: Update OCR extracted question text
- */
 export async function updatePaperQuestion(
   questionId: string,
   patch: Partial<PaperQuestion>
@@ -182,19 +165,12 @@ export async function updatePaperQuestion(
   if (patch.tags !== undefined) updateObj.tags = patch.tags;
   if (patch.ocrVerified !== undefined) updateObj.ocr_verified = patch.ocrVerified;
 
-  const { error } = await supabase
-    .from("paper_questions")
-    .update(updateObj)
-    .eq("id", questionId);
-
+  const { error } = await supabase.from("paper_questions").update(updateObj).eq("id", questionId);
   if (error) {
     throw new Error(error.message || "Failed to update question text.");
   }
 }
 
-/**
- * Admin action: Add a new extracted question to a paper
- */
 export async function createPaperQuestion(
   payload: Omit<PaperQuestion, "id" | "createdAt" | "updatedAt">
 ): Promise<PaperQuestion> {
@@ -210,12 +186,7 @@ export async function createPaperQuestion(
     ocr_verified: payload.ocrVerified ?? true,
   };
 
-  const { data, error } = await supabase
-    .from("paper_questions")
-    .insert(insertObj)
-    .select()
-    .single();
-
+  const { data, error } = await supabase.from("paper_questions").insert(insertObj).select().single();
   if (error || !data) {
     throw new Error(error?.message || "Failed to create question.");
   }
@@ -236,33 +207,17 @@ export async function createPaperQuestion(
   };
 }
 
-/**
- * Admin action: Delete a question by ID
- */
 export async function deletePaperQuestion(questionId: string): Promise<void> {
-  const { error } = await supabase
-    .from("paper_questions")
-    .delete()
-    .eq("id", questionId);
-
+  const { error } = await supabase.from("paper_questions").delete().eq("id", questionId);
   if (error) {
     throw new Error(error.message || "Failed to delete question.");
   }
 }
 
-/**
- * Admin action: Update image raw OCR text
- */
-export async function updateImageOcrText(
-  imageId: string,
-  ocrText: string
-): Promise<void> {
+export async function updateImageOcrText(imageId: string, ocrText: string): Promise<void> {
   const { error } = await supabase
     .from("paper_images")
-    .update({
-      ocr_text: ocrText,
-      ocr_status: "verified",
-    })
+    .update({ ocr_text: ocrText, ocr_status: "verified" })
     .eq("id", imageId);
 
   if (error) {

@@ -1,155 +1,416 @@
-import JSZip from "jszip";
 import { supabase } from "@/lib/supabase";
 import { isUuid } from "@/lib/uuid";
 import { formatQuestionPaperTitle } from "@/lib/format";
+import { R2_PUBLIC_BASE, WORKER_URL } from "@/services/storageService";
 import type { ExamType, PaperFilters, QuestionPaper } from "@/types";
 import { createPaperTag } from "./paperTagService";
 import { store } from "./store";
 
+export { R2_PUBLIC_BASE };
+
 export class ApiError extends Error {
-  constructor(public kind: "network" | "not_found" | "invalid" | "server", message = "Something went wrong.") {
+  constructor(
+    public kind: "network" | "not_found" | "invalid" | "server",
+    message = "Something went wrong."
+  ) {
     super(message);
   }
 }
 
-export const R2_PUBLIC_BASE = "https://pub-ca460f094fec4b0d9566c50cc2847595.r2.dev";
-
 export const byNewest = (a: QuestionPaper, b: QuestionPaper) =>
   b.year - a.year || b.uploadedAt.localeCompare(a.uploadedAt);
 
-/**
- * Fetch approved question papers (joined with courses, papers/tags, and paper_images)
- */
-export async function getQuestions(f: PaperFilters = {}): Promise<QuestionPaper[]> {
-  try {
-    let query = supabase
-      .from("question_papers")
-      .select(`
-        id,
-        college_id,
-        course_id,
-        paper_id,
-        paper_code,
-        semester,
-        semester_id,
-        year,
-        exam_type,
-        title,
-        note,
-        status,
-        created_at,
-        uploaded_by_name,
-        colleges ( id, name, short_name, slug ),
-        courses ( id, name, short_name, slug, course_type_id, subject_type_id, course_types ( id, name, slug ), subject_types ( id, name, slug ) ),
-        papers ( id, name, code, slug, short_tag, normalized_name ),
-        paper_images ( id, storage_key, page_number, file_size )
-      `)
-      .eq("status", "approved")
-      .order("year", { ascending: false })
-      .order("created_at", { ascending: false });
+export interface RawFacetRow {
+  facet_type: "department" | "course" | "semester" | "subject" | "year" | "exam_type";
+  facet_key: string;
+  label: string;
+  slug: string;
+  program_level: "UG" | "PG" | null;
+  department_id: string | null;
+  semester: number | null;
+  exam_year: number | null;
+  approved_papers_count: number;
+}
 
-    const effectiveCollegeId = f.collegeId || (f.college && isUuid(f.college) ? f.college : undefined);
-    if (effectiveCollegeId) query = query.eq("college_id", effectiveCollegeId);
-    if (f.year) query = query.eq("year", f.year);
-    if (f.semester) query = query.eq("semester", f.semester);
-    if (f.examType) query = query.ilike("exam_type", f.examType);
+export interface AvailableFacetsBundle {
+  departments: Array<{ id: string; name: string; slug: string; programLevel: "UG" | "PG"; count: number }>;
+  courses: Array<{ id: string; label: string; slug: string; departmentId: string | null; programLevel: "UG" | "PG"; count: number }>;
+  semesters: Array<{ courseId: string; semester: number; label: string; departmentId: string | null; count: number }>;
+  subjects: Array<{
+    courseId: string;
+    semester: number;
+    key: string;
+    label: string;
+    slug: string;
+    departmentId: string | null;
+    count: number;
+  }>;
+  years: Array<{ year: number; count: number }>;
+  examTypes: Array<{ name: string; slug: string; count: number }>;
+}
 
-    const { data, error } = await query;
-    if (!error && data && data.length > 0) {
-      const mapped: (QuestionPaper & {
-        courseTypeId?: string;
-        subjectTypeId?: string;
-        courseIdRaw?: string;
-        courseTypeSlug?: string;
-        subjectTypeSlug?: string;
-      })[] = data.map((row: any) => {
-        const sortedImages = (row.paper_images || []).sort(
-          (a: any, b: any) => a.page_number - b.page_number
-        );
-        const pages = sortedImages.map(
-          (img: any) => `${R2_PUBLIC_BASE}/${img.storage_key}`
-        );
+export interface QuestionPostSearchParams {
+  searchQuery?: string;
+  department?: string; // department UUID or slug
+  course?: string; // course UUID, slug, or short name
+  semester?: number;
+  subject?: string;
+  year?: number;
+  examType?: string;
+  page?: number;
+  pageSize?: number;
+  signal?: AbortSignal;
+}
 
-        const courseSlug = row.courses?.slug || "general";
-        const courseShort = row.courses?.short_name || row.courses?.name || "Course";
-        const paperName = row.papers?.name || "Paper";
-        const paperCode = row.paper_code || row.papers?.code || undefined;
-        const shortTag = row.papers?.short_tag || undefined;
-        const autoTitle = row.title || formatQuestionPaperTitle(courseShort, row.semester || 1, paperName);
+export interface SearchSuggestion {
+  kind: "paper" | "department";
+  label: string;
+  sublabel: string;
+  slug: string;
+  departmentSlug: string;
+  paperCode?: string;
+  semester?: number;
+  examYear?: number;
+  examType?: string;
+}
 
-        const ctObj = Array.isArray(row.courses?.course_types) ? row.courses?.course_types[0] : row.courses?.course_types;
-        const stObj = Array.isArray(row.courses?.subject_types) ? row.courses?.subject_types[0] : row.courses?.subject_types;
+const ACADEMIC_SHORTCUTS: Record<string, string> = {
+  dbms: "database management systems",
+  os: "operating systems",
+  cn: "computer networks",
+  dsa: "data structures algorithms",
+  oop: "object oriented programming",
+  ai: "artificial intelligence",
+  se: "software engineering",
+  coa: "computer organization architecture",
+  dwdm: "data warehousing data mining",
+  evs: "environmental studies",
+  comp: "computer",
+  chem: "chemistry",
+  phy: "physics",
+  bot: "botany",
+  zool: "zoology",
+  geol: "geology",
+};
 
-        return {
-          id: row.id,
-          courseId: courseSlug,
-          courseIdRaw: row.course_id,
-          course: courseShort,
-          courseName: row.courses?.name,
-          courseTypeId: row.courses?.course_type_id,
-          subjectTypeId: row.courses?.subject_type_id,
-          courseTypeSlug: ctObj?.slug?.toLowerCase(),
-          subjectTypeSlug: stObj?.slug?.toLowerCase(),
-          paperId: row.papers?.id || row.paper_id,
-          paperName: paperName,
-          paperCode: paperCode,
-          shortTag: shortTag,
-          title: autoTitle,
-          semester: row.semester || 1,
-          semesterId: row.semester_id,
-          year: row.year,
-          examType: row.exam_type || "Regular",
-          note: row.note,
-          status: row.status,
-          uploadedByName: row.uploaded_by_name || "Student Contributor",
-          pages: pages.length > 0 ? pages : [`${R2_PUBLIC_BASE}/question-papers/${row.id}/page-01.webp`],
-          pageCount: pages.length,
-          uploadedAt: row.created_at,
-          // Backward compatibility fields
-          subject: paperName,
-          subjectShort: shortTag || paperName,
-          subjectId: row.papers?.id || row.paper_id,
-          collegeId: row.college_id,
-          college: row.colleges?.short_name || row.colleges?.name || "MPC",
-        };
-      });
-
-      return mapped.filter((p) => {
-        if (f.college && p.collegeId !== f.college && p.college.toLowerCase() !== f.college.toLowerCase()) return false;
-        if (f.courseType) {
-          const matchId = p.courseTypeId === f.courseType;
-          const matchSlug = p.courseTypeSlug && p.courseTypeSlug === f.courseType.toLowerCase();
-          if (!matchId && !matchSlug) return false;
-        }
-        if (f.subjectType) {
-          const matchId = p.subjectTypeId === f.subjectType;
-          const matchSlug = p.subjectTypeSlug && p.subjectTypeSlug === f.subjectType.toLowerCase();
-          if (!matchId && !matchSlug) return false;
-        }
-        if (f.course) {
-          const matchSlug = p.courseId.toLowerCase() === f.course.toLowerCase();
-          const matchRaw = p.courseIdRaw === f.course;
-          const matchCode = p.course.toLowerCase() === f.course.toLowerCase();
-          if (!matchSlug && !matchRaw && !matchCode) return false;
-        }
-        if (f.semester && p.semester !== f.semester) return false;
-        if (f.tag && p.shortTag?.toLowerCase() !== f.tag.toLowerCase() && p.paperName.toLowerCase() !== f.tag.toLowerCase()) return false;
-        if (f.subject && p.subjectId !== f.subject && !p.subject.toLowerCase().includes(f.subject.toLowerCase())) return false;
-        if (f.paperName && !p.paperName.toLowerCase().includes(f.paperName.toLowerCase())) return false;
-        if (f.examType && p.examType.toLowerCase() !== f.examType.toLowerCase()) return false;
-        if (f.year && p.year !== f.year) return false;
-        return true;
-      }).sort(byNewest);
+export function expandAcademicShortcut(rawQuery: string): {
+  expanded: string;
+  didExpand: boolean;
+} {
+  const clean = rawQuery.trim().replace(/^#/, "").replace(/\s+/g, " ");
+  if (!clean) return { expanded: "", didExpand: false };
+  const tokens = clean.split(" ");
+  let changed = false;
+  const out = tokens.map((tok) => {
+    const match = ACADEMIC_SHORTCUTS[tok.toLowerCase()];
+    if (match) {
+      changed = true;
+      return match;
     }
-  } catch (err) {
-    console.warn("[QuestionPaperService] Supabase question_papers query fallback to local store:", err);
+    return tok;
+  });
+  return { expanded: out.join(" "), didExpand: changed };
+}
+
+export interface QuestionPostSearchResult {
+  papers: QuestionPaper[];
+  totalCount: number;
+  page: number;
+  pageSize: number;
+}
+
+let cachedFacets: { data: AvailableFacetsBundle; fetchedAt: number } | null = null;
+const FACETS_TTL_MS = 60_000;
+
+export function invalidateAvailableFacetsCache(): void {
+  cachedFacets = null;
+}
+
+/**
+ * Fetches dynamic, populated filter facets via `rpc_get_available_facets()`.
+ * Eliminates dead/empty departments, courses, semesters, subjects, and years.
+ */
+export async function getAvailableFacets(forceRefresh = false): Promise<AvailableFacetsBundle> {
+  if (!forceRefresh && cachedFacets && Date.now() - cachedFacets.fetchedAt < FACETS_TTL_MS) {
+    return cachedFacets.data;
   }
 
-  // Graceful fallback to local store
+  const empty: AvailableFacetsBundle = {
+    departments: [],
+    courses: [],
+    semesters: [],
+    subjects: [],
+    years: [],
+    examTypes: [],
+  };
+
+  try {
+    const { data, error } = await supabase.rpc("rpc_get_available_facets");
+    if (error || !Array.isArray(data)) {
+      console.warn("[QuestionPaperService] rpc_get_available_facets warning:", error?.message);
+      return empty;
+    }
+
+    const bundle: AvailableFacetsBundle = {
+      departments: [],
+      courses: [],
+      semesters: [],
+      subjects: [],
+      years: [],
+      examTypes: [],
+    };
+
+    for (const row of data as RawFacetRow[]) {
+      const count = Number(row.approved_papers_count) || 0;
+
+      if (row.facet_type === "department") {
+        const deptId = row.department_id || row.facet_key;
+        const level: "UG" | "PG" = row.program_level === "PG" ? "PG" : "UG";
+        bundle.departments.push({
+          id: deptId,
+          name: row.label,
+          slug: row.slug,
+          programLevel: level,
+          count,
+        });
+        bundle.courses.push({
+          id: deptId,
+          label: row.label,
+          slug: row.slug,
+          departmentId: deptId,
+          programLevel: level,
+          count,
+        });
+      } else if (row.facet_type === "semester" && row.department_id && row.semester != null) {
+        bundle.semesters.push({
+          courseId: row.department_id,
+          semester: Number(row.semester),
+          label: row.label,
+          departmentId: row.department_id,
+          count,
+        });
+      } else if (row.facet_type === "year" && row.exam_year != null) {
+        bundle.years.push({ year: Number(row.exam_year), count });
+      } else if (row.facet_type === "exam_type") {
+        bundle.examTypes.push({ name: row.label, slug: row.slug, count });
+      }
+    }
+
+    bundle.years.sort((a, b) => b.year - a.year);
+    bundle.semesters.sort((a, b) => a.semester - b.semester);
+    cachedFacets = { data: bundle, fetchedAt: Date.now() };
+    return bundle;
+  } catch (err) {
+    console.warn("[QuestionPaperService] Error loading available facets:", err);
+    return empty;
+  }
+}
+
+async function resolveDepartmentUuid(val?: string): Promise<string | null> {
+  const clean = (val || "").trim();
+  if (!clean) return null;
+  if (isUuid(clean as unknown)) return clean;
+
+  const facets = await getAvailableFacets();
+  const lc = clean.toLowerCase();
+  const facetHit = facets.departments.find(
+    (d) => d.slug.toLowerCase() === lc || d.name.toLowerCase() === lc
+  );
+  if (facetHit) return facetHit.id;
+
+  const { data } = await supabase
+    .from("departments")
+    .select("id")
+    .or(`slug.ilike.${clean},short_name.ilike.${clean},name.ilike.${clean}`)
+    .maybeSingle();
+  return data?.id || null;
+}
+
+async function resolveCourseUuid(val?: string): Promise<string | null> {
+  return resolveDepartmentUuid(val);
+}
+
+async function fetchImagesMap(paperIds: string[]): Promise<Map<string, string[]>> {
+  const map = new Map<string, string[]>();
+  if (paperIds.length === 0) return map;
+
+  const { data: images } = await supabase
+    .from("paper_images")
+    .select("question_paper_id, storage_key, page_number")
+    .in("question_paper_id", paperIds)
+    .order("page_number", { ascending: true });
+
+  if (Array.isArray(images)) {
+    for (const img of images) {
+      const url = `${R2_PUBLIC_BASE}/${img.storage_key}`;
+      const list = map.get(img.question_paper_id) || [];
+      list.push(url);
+      map.set(img.question_paper_id, list);
+    }
+  }
+  return map;
+}
+
+/**
+ * Server-side paginated question post search backed by `rpc_search_question_posts()`.
+ * Zero full-table scans or client-side filter arrays.
+ */
+const LRU_TTL_MS = 120_000;
+const LRU_MAX_ENTRIES = 60;
+const SEARCH_LRU_CACHE = new Map<string, { data: QuestionPostSearchResult; ts: number }>();
+const SUGGEST_LRU_CACHE = new Map<string, { data: SearchSuggestion[]; ts: number }>();
+
+function lruGet<T>(cache: Map<string, { data: T; ts: number }>, key: string): T | null {
+  const entry = cache.get(key);
+  if (!entry) return null;
+  if (Date.now() - entry.ts > LRU_TTL_MS) {
+    cache.delete(key);
+    return null;
+  }
+  cache.delete(key);
+  cache.set(key, entry);
+  return entry.data;
+}
+
+function lruSet<T>(cache: Map<string, { data: T; ts: number }>, key: string, data: T): void {
+  if (cache.size >= LRU_MAX_ENTRIES) {
+    const oldestKey = cache.keys().next().value;
+    if (oldestKey !== undefined) cache.delete(oldestKey);
+  }
+  cache.set(key, { data, ts: Date.now() });
+}
+
+export async function searchQuestionPosts(
+  params: QuestionPostSearchParams = {}
+): Promise<QuestionPostSearchResult> {
+  const page = Math.max(1, params.page || 1);
+  const pageSize = Math.min(Math.max(1, params.pageSize || 20), 100);
+
+  const cacheKey = JSON.stringify({
+    q: params.searchQuery?.trim() || params.subject?.trim() || "",
+    d: params.department || "",
+    c: params.course || "",
+    s: params.semester ?? null,
+    y: params.year ?? null,
+    e: params.examType?.trim() || "",
+    p: page,
+    ps: pageSize,
+  });
+
+  const cached = lruGet(SEARCH_LRU_CACHE, cacheKey);
+  if (cached) return cached;
+
+  try {
+    const [deptUuid, courseUuid] = await Promise.all([
+      resolveDepartmentUuid(params.department),
+      resolveCourseUuid(params.course),
+    ]);
+
+    // When caller passed a course/dept identifier that doesn't match any record, return empty cleanly
+    if (params.department && !deptUuid) {
+      return { papers: [], totalCount: 0, page, pageSize };
+    }
+    if (params.course && !courseUuid) {
+      return { papers: [], totalCount: 0, page, pageSize };
+    }
+
+    const effectiveDeptUuid = deptUuid || courseUuid;
+
+    let rpcCall = supabase.rpc("rpc_search_question_posts", {
+      search_query: params.searchQuery?.trim() || params.subject?.trim() || null,
+      dept_id: effectiveDeptUuid,
+      semester: params.semester ?? null,
+      exam_year: params.year ?? null,
+      exam_type: params.examType?.trim() || null,
+      page,
+      page_size: pageSize,
+    });
+    if (params.signal) {
+      rpcCall = rpcCall.abortSignal(params.signal);
+    }
+
+    const { data: rows, error } = await rpcCall;
+
+    if (error) {
+      console.warn("[QuestionPaperService] rpc_search_question_posts error:", error.message);
+      return { papers: [], totalCount: 0, page, pageSize };
+    }
+
+    if (!Array.isArray(rows) || rows.length === 0) {
+      return { papers: [], totalCount: 0, page, pageSize };
+    }
+
+    const paperIds = rows.map((r: any) => r.id).filter(Boolean);
+    const imagesMap = await fetchImagesMap(paperIds);
+    const totalCount = Number(rows[0]?.total_count) || rows.length;
+
+    const papers: QuestionPaper[] = rows.map((row: any) => {
+      const imgs = imagesMap.get(row.id) || [];
+      const deptShort = row.department_short_name || row.department_name || "MPC";
+      const subjectName = row.subject_name || "Paper";
+
+      return {
+        id: row.id,
+        slug: row.slug,
+        courseId: row.department_slug || row.department_id || "general",
+        course: deptShort,
+        courseName: row.department_name,
+        departmentId: row.department_id,
+        departmentName: row.department_name,
+        paperId: row.id,
+        paperName: subjectName,
+        paperCode: row.paper_code || undefined,
+        title: row.title || formatQuestionPaperTitle(deptShort, row.semester || 1, subjectName),
+        semester: Number(row.semester) || 1,
+        year: Number(row.exam_year),
+        examType: (row.exam_type as ExamType) || "Semester",
+        status: "approved",
+        uploadedByName: row.uploaded_by_name || "Student Contributor",
+        ocrStatus: row.ocr_status || "pending",
+        pages: imgs.length > 0 ? imgs : [`${R2_PUBLIC_BASE}/question-papers/${row.id}/page-01.webp`],
+        pageCount: imgs.length,
+        uploadedAt: row.approved_at || row.created_at,
+        subject: subjectName,
+        subjectShort: row.paper_code || subjectName,
+        subjectId: row.id,
+        matchedSnippet: row.matched_snippet || undefined,
+        collegeId: "mpc",
+        college: "MPC",
+      };
+    });
+
+    const result: QuestionPostSearchResult = { papers, totalCount, page, pageSize };
+    lruSet(SEARCH_LRU_CACHE, cacheKey, result);
+    return result;
+  } catch (err) {
+    console.warn("[QuestionPaperService] searchQuestionPosts failed:", err);
+    return { papers: [], totalCount: 0, page, pageSize };
+  }
+}
+
+/**
+ * Fetch approved question papers via `rpc_search_question_posts()`.
+ */
+export async function getQuestions(f: PaperFilters = {}): Promise<QuestionPaper[]> {
+  const result = await searchQuestionPosts({
+    searchQuery: f.tag || f.paperName || undefined,
+    department: f.subjectType || undefined,
+    course: f.course || undefined,
+    semester: f.semester,
+    subject: f.subject || undefined,
+    year: f.year,
+    examType: f.examType || undefined,
+    page: 1,
+    pageSize: 100,
+  });
+
+  if (result.papers.length > 0) {
+    return result.papers;
+  }
+
   return store
     .get()
     .papers.filter((p) => {
-      if (f.college && p.collegeId !== f.college && p.college.toLowerCase() !== f.college.toLowerCase()) return false;
       if (f.course && p.courseId !== f.course && p.course.toLowerCase() !== f.course.toLowerCase()) return false;
       if (f.semester && p.semester !== f.semester) return false;
       if (f.subject && p.subjectId !== f.subject && !p.subject.toLowerCase().includes(f.subject.toLowerCase())) return false;
@@ -161,39 +422,33 @@ export async function getQuestions(f: PaperFilters = {}): Promise<QuestionPaper[
 }
 
 /**
- * Fetch recent papers for homepage & activity feeds ordered by upload/creation timestamp
+ * Fetch recent approved papers ordered chronologically with bounded LIMIT.
  */
-export async function getRecentQuestions(limit = 6, collegeId?: string): Promise<QuestionPaper[]> {
+export async function getRecentQuestions(limit = 6): Promise<QuestionPaper[]> {
   try {
-    let query = supabase
+    const { data, error } = await supabase
       .from("question_papers")
       .select(`
         id,
-        college_id,
-        course_id,
-        paper_id,
+        slug,
+        department_id,
+        subject_name,
         paper_code,
         semester,
         semester_id,
-        year,
+        exam_year,
         exam_type,
         title,
         note,
         status,
-        created_at,
         uploaded_by_name,
-        colleges ( id, name, short_name, slug ),
-        courses ( id, name, short_name, slug, course_type_id, subject_type_id ),
-        papers ( id, name, code, slug, short_tag, normalized_name ),
+        ocr_status,
+        approved_at,
+        created_at,
+        departments ( id, name, short_name, slug, program_level ),
         paper_images ( id, storage_key, page_number, file_size )
       `)
-      .eq("status", "approved");
-
-    if (collegeId) {
-      query = query.eq("college_id", collegeId);
-    }
-
-    const { data, error } = await query
+      .eq("status", "approved")
       .order("created_at", { ascending: false })
       .limit(limit);
 
@@ -202,42 +457,42 @@ export async function getRecentQuestions(limit = 6, collegeId?: string): Promise
         const sortedImages = (row.paper_images || []).sort(
           (a: any, b: any) => a.page_number - b.page_number
         );
-        const pages = sortedImages.map(
-          (img: any) => `${R2_PUBLIC_BASE}/${img.storage_key}`
-        );
-
-        const courseSlug = row.courses?.slug || "general";
-        const courseShort = row.courses?.short_name || row.courses?.name || "Course";
-        const paperName = row.papers?.name || "Paper";
-        const paperCode = row.paper_code || row.papers?.code || undefined;
-        const shortTag = row.papers?.short_tag || undefined;
-        const autoTitle = row.title || formatQuestionPaperTitle(courseShort, row.semester || 1, paperName);
+        const pages = sortedImages.map((img: any) => `${R2_PUBLIC_BASE}/${img.storage_key}`);
+        const deptObj = Array.isArray(row.departments) ? row.departments[0] : row.departments;
+        const deptSlug = deptObj?.slug || "general";
+        const deptShort = deptObj?.short_name || deptObj?.name || "MPC";
+        const subjectName = row.subject_name || "Paper";
+        const paperCode = row.paper_code || undefined;
 
         return {
           id: row.id,
-          courseId: courseSlug,
-          course: courseShort,
-          courseName: row.courses?.name,
-          paperId: row.papers?.id || row.paper_id,
-          paperName: paperName,
-          paperCode: paperCode,
-          shortTag: shortTag,
-          title: autoTitle,
-          semester: row.semester || 1,
+          slug: row.slug,
+          courseId: deptSlug,
+          course: deptShort,
+          courseName: deptObj?.name,
+          departmentId: row.department_id,
+          departmentName: deptObj?.name,
+          paperId: row.id,
+          paperName: subjectName,
+          paperCode,
+          shortTag: paperCode,
+          title: row.title || formatQuestionPaperTitle(deptShort, row.semester || 1, subjectName),
+          semester: Number(row.semester) || 1,
           semesterId: row.semester_id,
-          year: row.year,
-          examType: row.exam_type || "Regular",
+          year: Number(row.exam_year),
+          examType: row.exam_type || "Semester",
           note: row.note,
           status: row.status,
           uploadedByName: row.uploaded_by_name || "Student Contributor",
+          ocrStatus: row.ocr_status || "pending",
           pages: pages.length > 0 ? pages : [`${R2_PUBLIC_BASE}/question-papers/${row.id}/page-01.webp`],
           pageCount: pages.length,
-          uploadedAt: row.created_at,
-          subject: paperName,
-          subjectShort: shortTag || paperName,
-          subjectId: row.papers?.id || row.paper_id,
-          collegeId: row.college_id,
-          college: row.colleges?.short_name || row.colleges?.name || "MPC Autonomous College",
+          uploadedAt: row.approved_at || row.created_at,
+          subject: subjectName,
+          subjectShort: paperCode || subjectName,
+          subjectId: row.id,
+          collegeId: "mpc",
+          college: "MPC Autonomous College",
         };
       });
     }
@@ -245,159 +500,138 @@ export async function getRecentQuestions(limit = 6, collegeId?: string): Promise
     console.warn("[QuestionPaperService] Error fetching recent questions:", err);
   }
 
-  const all = await getQuestions(collegeId ? { collegeId } : {});
-  return [...all].sort((a, b) => b.uploadedAt.localeCompare(a.uploadedAt)).slice(0, limit);
+  const res = await searchQuestionPosts({ page: 1, pageSize: limit });
+  return res.papers;
 }
 
 /**
- * Fetch a single question paper by ID
+ * Fetch a single approved question paper by canonical slug OR UUID.
  */
-export async function getQuestion(id: string): Promise<QuestionPaper> {
-  if (isUuid(id)) {
-    try {
-      const { data, error } = await supabase
-        .from("question_papers")
-        .select(`
-          id,
-          college_id,
-          course_id,
-          paper_id,
-          paper_code,
-          semester,
-          semester_id,
-          year,
-          exam_type,
-          title,
-          note,
-          status,
-          created_at,
-          uploaded_by_name,
-          extracted_questions_html,
-          extracted_questions_json,
-          ocr_status,
-          last_verified_at,
-          colleges ( id, name, short_name, slug ),
-          courses ( id, name, short_name, slug, course_type_id, subject_type_id ),
-          papers ( id, name, code, slug, short_tag, normalized_name ),
-          paper_images ( id, storage_key, page_number, file_size )
-        `)
-        .eq("id", id)
-        .single();
+export async function getQuestion(idOrSlug: string): Promise<QuestionPaper> {
+  try {
+    let query = supabase
+      .from("question_papers")
+      .select(`
+        id,
+        slug,
+        department_id,
+        subject_name,
+        paper_code,
+        semester,
+        semester_id,
+        exam_year,
+        exam_type,
+        title,
+        note,
+        status,
+        uploaded_by_name,
+        extracted_questions_html,
+        extracted_questions_json,
+        ocr_status,
+        approved_at,
+        last_verified_at,
+        created_at,
+        departments ( id, name, short_name, slug, program_level ),
+        paper_images ( id, storage_key, page_number, file_size )
+      `);
+
+    query = isUuid(idOrSlug) ? query.eq("id", idOrSlug) : query.eq("slug", idOrSlug);
+    const { data, error } = await query.maybeSingle();
 
     if (!error && data) {
       const row: any = data;
       const sortedImages = (row.paper_images || []).sort(
         (a: any, b: any) => a.page_number - b.page_number
       );
-      const pages = sortedImages.map(
-        (img: any) => `${R2_PUBLIC_BASE}/${img.storage_key}`
-      );
-
-      const courseSlug = row.courses?.slug || "general";
-      const courseShort = row.courses?.short_name || row.courses?.name || "Course";
-      const paperName = row.papers?.name || "Paper";
-      const paperCode = row.paper_code || row.papers?.code || undefined;
-      const shortTag = row.papers?.short_tag || undefined;
-      const autoTitle = row.title || formatQuestionPaperTitle(courseShort, row.semester || 1, paperName);
+      const pages = sortedImages.map((img: any) => `${R2_PUBLIC_BASE}/${img.storage_key}`);
+      const deptObj = Array.isArray(row.departments) ? row.departments[0] : row.departments;
+      const deptSlug = deptObj?.slug || "general";
+      const deptShort = deptObj?.short_name || deptObj?.name || "MPC";
+      const subjectName = row.subject_name || "Paper";
+      const paperCode = row.paper_code || undefined;
 
       return {
         id: row.id,
-        courseId: courseSlug,
-        course: courseShort,
-        courseName: row.courses?.name,
-        paperId: row.papers?.id || row.paper_id,
-        paperName: paperName,
-        paperCode: paperCode,
-        shortTag: shortTag,
-        title: autoTitle,
-        semester: row.semester || 1,
+        slug: row.slug,
+        courseId: deptSlug,
+        course: deptShort,
+        courseName: deptObj?.name,
+        departmentId: row.department_id,
+        departmentName: deptObj?.name,
+        paperId: row.id,
+        paperName: subjectName,
+        paperCode,
+        shortTag: paperCode,
+        title: row.title || formatQuestionPaperTitle(deptShort, row.semester || 1, subjectName),
+        semester: Number(row.semester) || 1,
         semesterId: row.semester_id,
-        year: row.year,
-        examType: row.exam_type || "Regular",
+        year: Number(row.exam_year),
+        examType: row.exam_type || "Semester",
         note: row.note,
         status: row.status,
         uploadedByName: row.uploaded_by_name || "Student Contributor",
         pages: pages.length > 0 ? pages : [`${R2_PUBLIC_BASE}/question-papers/${row.id}/page-01.webp`],
         pageCount: pages.length,
-        uploadedAt: row.created_at,
+        uploadedAt: row.approved_at || row.created_at,
         extractedQuestionsHtml: row.extracted_questions_html || null,
         extractedQuestionsJson: row.extracted_questions_json || null,
         ocrStatus: row.ocr_status || "pending",
         lastVerifiedAt: row.last_verified_at || null,
-        subject: paperName,
-        subjectShort: shortTag || paperName,
-        subjectId: row.papers?.id || row.paper_id,
-        collegeId: row.college_id,
-        college: row.colleges?.short_name || row.colleges?.name || "MPC",
+        subject: subjectName,
+        subjectShort: paperCode || subjectName,
+        subjectId: row.id,
+        collegeId: "mpc",
+        college: "MPC Autonomous College",
       };
     }
-  } catch (err) {
-    /* fallback to store */
-  }
+  } catch {
+    /* fallback below */
   }
 
-  const p = store.get().papers.find((x) => x.id === id);
+  const p = store.get().papers.find((x) => x.id === idOrSlug || x.slug === idOrSlug);
   if (!p) throw new ApiError("not_found", "Paper unavailable.");
   return p;
 }
 
-/**
- * Fetch question papers for a specific paper tag / subject, optionally scoped to college
- */
 export async function getQuestionPapersByPaper(params: {
   paperId: string;
-  collegeId?: string;
 }): Promise<QuestionPaper[]> {
-  const filters: PaperFilters = {};
-  if (params.collegeId) filters.collegeId = params.collegeId;
-  const all = await getQuestions(filters);
-  return all.filter((p) => p.paperId === params.paperId || p.subjectId === params.paperId);
+  const res = await searchQuestionPosts({ subject: params.paperId, pageSize: 50 });
+  return res.papers;
 }
 
-/**
- * Fetch question papers for a specific course, optionally scoped to college
- */
 export async function getQuestionPapersByCourse(params: {
   courseId: string;
-  collegeId?: string;
 }): Promise<QuestionPaper[]> {
-  const filters: PaperFilters = { course: params.courseId };
-  if (params.collegeId) filters.collegeId = params.collegeId;
-  return getQuestions(filters);
+  const res = await searchQuestionPosts({ course: params.courseId, pageSize: 100 });
+  return res.papers;
 }
 
 /**
- * Get distinct available examination years
+ * Distinct populated examination years from `rpc_get_available_facets()`.
  */
 export async function getYears(): Promise<number[]> {
-  try {
-    const { data } = await supabase
-      .from("question_papers")
-      .select("year")
-      .eq("status", "approved");
-    if (data && data.length > 0) {
-      const distinct = Array.from(new Set(data.map((d: any) => d.year))).sort((a: any, b: any) => b - a);
-      return distinct as number[];
-    }
-  } catch {
-    /* fallback */
+  const facets = await getAvailableFacets();
+  if (facets.years.length > 0) {
+    return facets.years.map((y) => y.year);
   }
-  const papers = await getQuestions();
-  const years = Array.from(new Set(papers.map((p) => p.year))).sort((a, b) => b - a);
-  return years.length > 0 ? years : [2026, 2025, 2024, 2023, 2022, 2021];
+  return [];
 }
 
 /**
- * Get supported examination types
+ * Supported examination types (from populated facets or exam_types lookup table).
  */
 export async function getExamTypes(): Promise<ExamType[]> {
+  const facets = await getAvailableFacets();
+  if (facets.examTypes.length > 0) {
+    return facets.examTypes.map((e) => e.name as ExamType);
+  }
   try {
     const { data, error } = await supabase
       .from("exam_types")
       .select("name, sort_order")
       .eq("is_active", true)
       .order("sort_order");
-
     if (!error && data && data.length > 0) {
       return data.map((d) => d.name as ExamType);
     }
@@ -408,50 +642,61 @@ export async function getExamTypes(): Promise<ExamType[]> {
 }
 
 /**
- * Global multi-attribute search across archived question papers
+ * Weighted trigram + full-text search via `rpc_search_question_posts()`.
  */
 export async function searchQuestions(q: string): Promise<QuestionPaper[]> {
-  const tokens = q.toLowerCase().trim().split(/\s+/).filter(Boolean);
-  if (!tokens.length) return [];
-
-  const allPapers = await getQuestions();
-
-  const results = allPapers
-    .map((p) => {
-      const hay = {
-        subject: `${p.paperName} ${p.shortTag || ""}`.toLowerCase(),
-        course: `${p.course} ${p.courseName || ""}`.toLowerCase(),
-        title: p.title.toLowerCase(),
-        year: String(p.year),
-        exam: p.examType.toLowerCase(),
-      };
-      let score = 0;
-      for (const t of tokens) {
-        let hit = 0;
-        if (p.shortTag && p.shortTag.toLowerCase() === t.replace(/^#/, "")) hit = 6;
-        else if (hay.subject.includes(t)) hit = 4;
-        else if (hay.title.includes(t)) hit = 3;
-        else if (hay.course.includes(t)) hit = 3;
-        else if (hay.year === t) hit = 3;
-        else if (hay.exam.includes(t)) hit = 2;
-        if (!hit) return null;
-        score += hit;
-      }
-      return { p, score };
-    })
-    .filter((x): x is { p: QuestionPaper; score: number } => !!x)
-    .sort((a, b) => b.score - a.score || byNewest(a.p, b.p))
-    .map((x) => x.p);
-
-  return results;
+  const trimmed = q.trim();
+  if (!trimmed) return [];
+  const res = await searchQuestionPosts({ searchQuery: trimmed, page: 1, pageSize: 40 });
+  return res.papers;
 }
 
 /**
- * One-click ZIP download of actual question paper images from Cloudflare R2
- * Strictly preserves original WebP bytes and page ordering.
+ * Layer 1 + Layer 2 instant autocomplete suggestions via `rpc_get_search_suggestions()`.
+ */
+export async function getSearchSuggestions(
+  query: string,
+  signal?: AbortSignal
+): Promise<SearchSuggestion[]> {
+  const trimmed = query.trim();
+  if (trimmed.length < 2) return [];
+
+  const cacheKey = trimmed.toLowerCase();
+  const cached = lruGet(SUGGEST_LRU_CACHE, cacheKey);
+  if (cached) return cached;
+
+  try {
+    let rpcCall = supabase.rpc("rpc_get_search_suggestions", {
+      search_query: trimmed,
+      max_results: 5,
+    });
+    if (signal) {
+      rpcCall = rpcCall.abortSignal(signal);
+    }
+    const { data, error } = await rpcCall;
+    if (error || !Array.isArray(data)) return [];
+    const mapped: SearchSuggestion[] = data.map((row: any) => ({
+      kind: row.kind === "department" ? "department" : "paper",
+      label: row.label || "",
+      sublabel: row.sublabel || "",
+      slug: row.slug || "",
+      departmentSlug: row.department_slug || "",
+      paperCode: row.paper_code || undefined,
+      semester: row.semester != null ? Number(row.semester) : undefined,
+      examYear: row.exam_year != null ? Number(row.exam_year) : undefined,
+      examType: row.exam_type || undefined,
+    }));
+    lruSet(SUGGEST_LRU_CACHE, cacheKey, mapped);
+    return mapped;
+  } catch {
+    return [];
+  }
+}
+
+/**
+ * One-click ZIP download of actual question paper images from Cloudflare R2.
  */
 export async function downloadPaper(p: QuestionPaper): Promise<void> {
-  // 1. Fetch paper_images ordered strictly by page_number from Supabase
   let images: { storage_key: string; page_number: number }[] = [];
 
   if (isUuid(p.id)) {
@@ -466,11 +711,10 @@ export async function downloadPaper(p: QuestionPaper): Promise<void> {
         images = data;
       }
     } catch (err) {
-      console.warn("[Download] Failed to query paper_images from database:", err);
+      console.warn("[Download] Failed to query paper_images:", err);
     }
   }
 
-  // Fallback: If DB query returned no rows, parse storage_keys from p.pages
   if (images.length === 0 && p.pages && p.pages.length > 0) {
     images = p.pages.map((url, idx) => {
       const key = url.includes("question-papers/")
@@ -484,66 +728,44 @@ export async function downloadPaper(p: QuestionPaper): Promise<void> {
     throw new ApiError("not_found", "No question paper images found for download.");
   }
 
+  const JSZip = (await import("jszip")).default;
   const zip = new JSZip();
   const cleanCourse = (p.course || "MPC").replace(/[^a-zA-Z0-9]+/g, "_");
   const cleanSubject = (p.shortTag || p.paperName || "Paper").replace(/[^a-zA-Z0-9]+/g, "_");
   const zipFilename = `${cleanCourse}_${cleanSubject}_${p.year}_${p.examType}.zip`;
 
-  // 2. Fetch actual WebP bytes for each page in order
   for (let i = 0; i < images.length; i++) {
-    const pageNum = images[i].page_number || (i + 1);
+    const pageNum = images[i].page_number || i + 1;
     const storageKey = images[i].storage_key;
     const padded = String(pageNum).padStart(2, "0");
     const filename = `page-${padded}.webp`;
 
-    console.log(`[Download] Fetching page ${pageNum}`);
-    console.log(`[Download] R2 key: ${storageKey}`);
-
     let blob: Blob | null = null;
-    let contentType = "";
 
-    // Primary: Fetch from Public CDN (with cache-busting to bypass any non-CORS browser cached entry)
     try {
-      const cdnUrl = `${R2_PUBLIC_BASE.replace(/\/+$/, "")}/${storageKey}?dl=${Date.now()}`;
+      const cdnUrl = `${R2_PUBLIC_BASE}/${storageKey}?dl=${Date.now()}`;
       const resp = await fetch(cdnUrl);
-      if (resp.ok) {
-        contentType = resp.headers.get("content-type") || "image/webp";
-        console.log(`[Download] Response: ${resp.status}`);
-        console.log(`[Download] Content-Type: ${contentType}`);
-        blob = await resp.blob();
-      }
-    } catch (cdnErr) {
-      console.warn(`[Download] Direct CDN fetch failed for page ${pageNum}:`, cdnErr);
+      if (resp.ok) blob = await resp.blob();
+    } catch {
+      /* fall through to worker proxy */
     }
 
-    // Secondary Fallback: Fetch via Cloudflare Worker proxy with guaranteed CORS
     if (!blob || blob.size === 0) {
       try {
-        const workerUrl = `https://mpc-r2-upload.subhankardas1534.workers.dev/image?key=${encodeURIComponent(storageKey)}`;
-        const resp = await fetch(workerUrl);
-        if (resp.ok) {
-          contentType = resp.headers.get("content-type") || "image/webp";
-          console.log(`[Download] Response (via worker): ${resp.status}`);
-          console.log(`[Download] Content-Type: ${contentType}`);
-          blob = await resp.blob();
-        }
-      } catch (workerErr) {
-        console.warn(`[Download] Worker proxy fetch failed for page ${pageNum}:`, workerErr);
+        const resp = await fetch(`${WORKER_URL}/image?key=${encodeURIComponent(storageKey)}`);
+        if (resp.ok) blob = await resp.blob();
+      } catch {
+        /* handled below */
       }
     }
 
-    // Stop and show real error if image could not be fetched (NO SVG PLACEHOLDERS)
     if (!blob || blob.size === 0) {
-      console.error(`[Download] Failed to fetch page ${pageNum} from R2`);
       throw new ApiError("network", `Unable to download page ${pageNum}. Please try again.`);
     }
 
-    // Add the actual WebP bytes to JSZip
     zip.file(filename, blob);
-    console.log(`[Download] Added ${filename} to ZIP`);
   }
 
-  // 3. Generate and trigger ZIP download
   const zipContent = await zip.generateAsync({ type: "blob" });
   const downloadUrl = URL.createObjectURL(zipContent);
   const a = document.createElement("a");
@@ -556,7 +778,7 @@ export async function downloadPaper(p: QuestionPaper): Promise<void> {
 }
 
 /**
- * Admin updates for paper metadata
+ * Admin metadata update using v2 `question_papers` schema columns (`exam_year`, `subject_name`).
  */
 export async function updatePaper(
   id: string,
@@ -575,85 +797,58 @@ export async function updatePaper(
   }
 ): Promise<void> {
   if (isUuid(id)) {
-    try {
-      const updateObj: Record<string, any> = { updated_at: new Date().toISOString() };
-      if (patch.title !== undefined) updateObj.title = patch.title;
-      if (patch.paperCode !== undefined) updateObj.paper_code = patch.paperCode;
-      if (patch.courseId !== undefined) {
-        if (isUuid(patch.courseId)) {
-          updateObj.course_id = patch.courseId;
-        } else {
-          const { data: cRow } = await supabase
-            .from("courses")
-            .select("id")
-            .or(`slug.eq.${patch.courseId},short_name.ilike.${patch.courseId}`)
-            .maybeSingle();
-          if (cRow?.id) updateObj.course_id = cRow.id;
-        }
+    const updateObj: Record<string, any> = { updated_at: new Date().toISOString() };
+    if (patch.title !== undefined) updateObj.title = patch.title;
+    if (patch.paperCode !== undefined) updateObj.paper_code = patch.paperCode;
+    if (patch.courseId !== undefined) {
+      if (isUuid(patch.courseId)) {
+        updateObj.department_id = patch.courseId;
+      } else {
+        const resolved = await resolveCourseUuid(patch.courseId);
+        if (resolved) updateObj.department_id = resolved;
       }
-
-      if (patch.semester !== undefined) {
-        updateObj.semester = patch.semester;
-        if (patch.semesterId !== undefined) {
-          updateObj.semester_id = isUuid(patch.semesterId) ? patch.semesterId : null;
-        } else {
-          // Auto-sync semester_id from semesters table for this course & semester
-          try {
-            let targetCourseId = updateObj.course_id;
-            if (!targetCourseId) {
-              const { data: curr } = await supabase
-                .from("question_papers")
-                .select("course_id")
-                .eq("id", id)
-                .maybeSingle();
-              targetCourseId = curr?.course_id;
-            }
-            if (targetCourseId) {
-              const { data: semRow } = await supabase
-                .from("semesters")
-                .select("id")
-                .eq("course_id", targetCourseId)
-                .eq("semester_number", patch.semester)
-                .maybeSingle();
-              if (semRow?.id) {
-                updateObj.semester_id = semRow.id;
-              }
-            }
-          } catch (e) {
-            console.warn("[QuestionPaperService] Error resolving semester_id:", e);
-          }
-        }
-      }
-
-      if (patch.year !== undefined) updateObj.year = patch.year;
-      if (patch.examType !== undefined) updateObj.exam_type = patch.examType;
-      if (patch.note !== undefined) updateObj.note = patch.note;
-      if (patch.uploadedByName !== undefined) updateObj.uploaded_by_name = patch.uploadedByName;
-
-      if (patch.paperName && patch.paperName.trim()) {
-        try {
-          const pt = await createPaperTag({
-            name: patch.paperName.trim(),
-            code: patch.paperCode || undefined,
-            courseId: updateObj.course_id,
-          });
-          if (pt?.id && isUuid(pt.id)) {
-            updateObj.paper_id = pt.id;
-          }
-        } catch (e) {
-          console.warn("[QuestionPaperService] Error resolving paper tag for update:", e);
-        }
-      } else if (patch.paperId !== undefined && isUuid(patch.paperId)) {
-        updateObj.paper_id = patch.paperId;
-      }
-
-      await supabase
-        .from("question_papers")
-        .update(updateObj)
-        .eq("id", id);
-    } catch (err) {
-      console.warn("[QuestionPaperService] Error updating paper:", err);
     }
+
+    if (patch.semester !== undefined) {
+      updateObj.semester = patch.semester;
+      if (patch.semesterId !== undefined) {
+        updateObj.semester_id = isUuid(patch.semesterId) ? patch.semesterId : null;
+      } else {
+        let targetDeptId = updateObj.department_id;
+        if (!targetDeptId) {
+          const { data: curr } = await supabase
+            .from("question_papers")
+            .select("department_id")
+            .eq("id", id)
+            .maybeSingle();
+          targetDeptId = curr?.department_id;
+        }
+        if (targetDeptId) {
+          const { data: semRow } = await supabase
+            .from("semesters")
+            .select("id")
+            .eq("department_id", targetDeptId)
+            .eq("semester_number", patch.semester)
+            .maybeSingle();
+          if (semRow?.id) updateObj.semester_id = semRow.id;
+        }
+      }
+    }
+
+    if (patch.year !== undefined) updateObj.exam_year = patch.year;
+    if (patch.examType !== undefined) updateObj.exam_type = patch.examType;
+    if (patch.note !== undefined) updateObj.note = patch.note;
+    if (patch.uploadedByName !== undefined) updateObj.uploaded_by_name = patch.uploadedByName;
+
+    if (patch.paperName && patch.paperName.trim()) {
+      updateObj.subject_name = patch.paperName.trim();
+    }
+
+    const { error } = await supabase.from("question_papers").update(updateObj).eq("id", id);
+    if (error) {
+      throw new ApiError("server", error.message || "Failed to update question paper.");
+    }
+    invalidateAvailableFacetsCache();
   }
 
   store.update((db) => {
@@ -675,10 +870,6 @@ export async function updatePaper(
   });
 }
 
-/**
- * Replace all page scans for an existing question paper.
- * Removes old paper_images rows and inserts new verified WebP storage keys.
- */
 export async function replacePaperPages(
   paperId: string,
   pages: Array<{
@@ -693,17 +884,8 @@ export async function replacePaperPages(
     throw new ApiError("invalid", "Invalid paper ID or empty pages list.");
   }
 
-  // 1. Delete previous page records in paper_images
-  const { error: delErr } = await supabase
-    .from("paper_images")
-    .delete()
-    .eq("question_paper_id", paperId);
+  await supabase.from("paper_images").delete().eq("question_paper_id", paperId);
 
-  if (delErr) {
-    console.warn("[QuestionPaperService] Warning deleting old pages:", delErr);
-  }
-
-  // 2. Insert new page records
   const imageRows = pages.map((page, idx) => ({
     question_paper_id: paperId,
     storage_key: page.storageKey,
@@ -717,35 +899,34 @@ export async function replacePaperPages(
 
   const { error: insErr } = await supabase.from("paper_images").insert(imageRows);
   if (insErr) {
-    console.error("[QuestionPaperService] paper_images insert error:", insErr);
     throw new ApiError("server", "Failed to save question paper images.");
   }
 
-  // 3. Update store.ts
   const newPageUrls = pages.map((p) => `${R2_PUBLIC_BASE}/${p.storageKey}`);
   store.update((db) => {
-    db.papers = db.papers.map((p) => {
-      if (p.id !== paperId) return p;
-      return {
-        ...p,
-        pages: newPageUrls,
-        pageCount: newPageUrls.length,
-      };
-    });
+    db.papers = db.papers.map((p) =>
+      p.id === paperId ? { ...p, pages: newPageUrls, pageCount: newPageUrls.length } : p
+    );
   });
 }
 
-/**
- * Admin deletion of a paper
- */
 export async function deletePaper(id: string): Promise<void> {
   if (isUuid(id)) {
-    try {
-      await supabase.from("paper_images").delete().eq("question_paper_id", id);
-      await supabase.from("question_papers").delete().eq("id", id);
-    } catch (err) {
-      console.warn("[QuestionPaperService] Error deleting paper from database:", err);
+    const { data: sessionData } = await supabase.auth.getSession();
+    const token = sessionData?.session?.access_token;
+    if (!token) {
+      throw new ApiError("invalid", "Administrator session required to delete papers.");
     }
+
+    const res = await fetch(`${WORKER_URL}/api/admin/paper/${encodeURIComponent(id)}`, {
+      method: "DELETE",
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    const body = await res.json().catch(() => ({}));
+    if (!res.ok || !body?.success) {
+      throw new ApiError("server", body?.error || body?.message || "Failed to delete paper.");
+    }
+    invalidateAvailableFacetsCache();
   }
 
   store.update((db) => {
@@ -753,48 +934,49 @@ export async function deletePaper(id: string): Promise<void> {
   });
 }
 
-/**
- * Updates the extracted question text article and structured JSON for a question paper (Module 2).
- */
 export async function saveExtractedQuestionsArticle(
   paperId: string,
   data: {
     html: string;
     json?: any[];
+    ocrText?: string;
     ocrStatus?: "pending" | "auto_extracted" | "admin_verified";
   }
 ): Promise<{ success: boolean; message?: string }> {
   try {
     const ocrStatus = data.ocrStatus || "admin_verified";
     const lastVerifiedAt = new Date().toISOString();
+    const updatePayload: Record<string, any> = {
+      extracted_questions_html: data.html,
+      extracted_questions_json: data.json || [],
+      ocr_status: ocrStatus,
+      last_verified_at: lastVerifiedAt,
+    };
+    if (data.ocrText !== undefined) {
+      updatePayload.ocr_text = data.ocrText;
+    }
 
     const { error } = await supabase
       .from("question_papers")
-      .update({
-        extracted_questions_html: data.html,
-        extracted_questions_json: data.json || [],
-        ocr_status: ocrStatus,
-        last_verified_at: lastVerifiedAt,
-      })
+      .update(updatePayload)
       .eq("id", paperId);
 
     if (error) {
-      console.error("[QuestionPaperService] Error saving extracted questions:", error);
       return { success: false, message: error.message };
     }
 
-    // Update store cache
     store.update((db) => {
-      db.papers = db.papers.map((p) => {
-        if (p.id !== paperId) return p;
-        return {
-          ...p,
-          extractedQuestionsHtml: data.html,
-          extractedQuestionsJson: data.json || [],
-          ocrStatus,
-          lastVerifiedAt,
-        };
-      });
+      db.papers = db.papers.map((p) =>
+        p.id === paperId
+          ? {
+              ...p,
+              extractedQuestionsHtml: data.html,
+              extractedQuestionsJson: data.json || [],
+              ocrStatus,
+              lastVerifiedAt,
+            }
+          : p
+      );
     });
 
     return { success: true };
@@ -803,3 +985,98 @@ export async function saveExtractedQuestionsArticle(
   }
 }
 
+/**
+ * Fetch all approved individual papers matching a cohort `(department_id, semester, exam_type, exam_year)`,
+ * sorted serial-wise by `paper_code` (natural numeric/alphanumeric order).
+ */
+export async function getCohortBundlePapers(params: {
+  departmentId?: string;
+  semester: number;
+  examType: string;
+  year: number;
+}): Promise<QuestionPaper[]> {
+  if (!params.departmentId || !isUuid(params.departmentId)) return [];
+  try {
+    const { data, error } = await supabase
+      .from("question_papers")
+      .select(`
+        id,
+        slug,
+        department_id,
+        subject_name,
+        paper_code,
+        semester,
+        semester_id,
+        exam_year,
+        exam_type,
+        title,
+        note,
+        status,
+        uploaded_by_name,
+        ocr_status,
+        approved_at,
+        created_at,
+        departments ( id, name, short_name, slug, program_level ),
+        paper_images ( id, storage_key, page_number, file_size )
+      `)
+      .eq("department_id", params.departmentId)
+      .eq("semester", params.semester)
+      .eq("exam_type", params.examType)
+      .eq("exam_year", params.year)
+      .eq("status", "approved");
+
+    if (error || !data) return [];
+
+    const mapped: QuestionPaper[] = data.map((row: any) => {
+      const sortedImages = (row.paper_images || []).sort(
+        (a: any, b: any) => a.page_number - b.page_number
+      );
+      const pages = sortedImages.map((img: any) => `${R2_PUBLIC_BASE}/${img.storage_key}`);
+      const deptObj = Array.isArray(row.departments) ? row.departments[0] : row.departments;
+      const deptSlug = deptObj?.slug || "general";
+      const deptShort = deptObj?.short_name || deptObj?.name || "MPC";
+      const subjectName = row.subject_name || "Paper";
+      const paperCode = row.paper_code || undefined;
+
+      return {
+        id: row.id,
+        slug: row.slug,
+        courseId: deptSlug,
+        course: deptShort,
+        courseName: deptObj?.name,
+        departmentId: row.department_id,
+        departmentName: deptObj?.name,
+        paperId: row.id,
+        paperName: subjectName,
+        paperCode,
+        shortTag: paperCode,
+        title: row.title || formatQuestionPaperTitle(deptShort, row.semester || 1, subjectName),
+        semester: Number(row.semester) || 1,
+        semesterId: row.semester_id,
+        year: Number(row.exam_year),
+        examType: row.exam_type || "Semester",
+        note: row.note,
+        status: row.status,
+        uploadedByName: row.uploaded_by_name || "Student Contributor",
+        ocrStatus: row.ocr_status || "pending",
+        pages: pages.length > 0 ? pages : [`${R2_PUBLIC_BASE}/question-papers/${row.id}/page-01.webp`],
+        pageCount: pages.length,
+        uploadedAt: row.approved_at || row.created_at,
+        subject: subjectName,
+        subjectShort: paperCode || subjectName,
+        subjectId: row.id,
+        collegeId: "mpc",
+        college: "MPC Autonomous College",
+      };
+    });
+
+    return mapped.sort((a, b) => {
+      const codeA = (a.paperCode || a.paperName || "").trim();
+      const codeB = (b.paperCode || b.paperName || "").trim();
+      return codeA.localeCompare(codeB, undefined, { numeric: true, sensitivity: "base" });
+    });
+  } catch (err) {
+    console.warn("[QuestionPaperService] Error fetching cohort bundle:", err);
+    return [];
+  }
+}

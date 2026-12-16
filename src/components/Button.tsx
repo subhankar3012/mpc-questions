@@ -7,20 +7,20 @@ type Variant = "primary" | "secondary" | "ghost" | "danger" | "success" | "dark"
 type Size = "sm" | "md" | "lg";
 
 const base =
-  "inline-flex select-none items-center justify-center gap-2 rounded-md font-medium transition-colors duration-150 disabled:pointer-events-none disabled:opacity-40 whitespace-nowrap text-sm";
+  "inline-flex select-none items-center justify-center gap-2 rounded-[8px] font-medium transition-colors duration-150 disabled:pointer-events-none disabled:opacity-40 whitespace-nowrap text-sm cursor-pointer";
 
 const variants: Record<Variant, string> = {
-  primary: "bg-brand text-white hover:bg-brand-dark shadow-xs",
-  secondary: "bg-white text-ink border border-line-strong hover:border-ink/40 hover:bg-[#f6f5f1]",
-  ghost: "text-ink-soft hover:bg-black/5 hover:text-ink",
-  danger: "bg-danger-soft text-danger hover:bg-danger/10 border border-danger/20",
-  success: "bg-success text-white hover:bg-success/90",
-  dark: "bg-ink text-white hover:bg-black",
+  primary: "bg-[#081C2C] text-white hover:bg-[#2563EB]",
+  secondary: "bg-white text-[#081C2C] border border-[#D9DEE5] hover:border-[#081C2C]/40 hover:bg-[#F7F7F4]",
+  ghost: "text-[#475569] hover:bg-[#F7F7F4] hover:text-[#081C2C]",
+  danger: "bg-red-50 text-red-700 hover:bg-red-100 border border-red-200",
+  success: "bg-emerald-600 text-white hover:bg-emerald-700",
+  dark: "bg-[#081C2C] text-white hover:bg-[#05131E]",
 };
 
 const sizes: Record<Size, string> = {
-  sm: "h-8 px-2.5 text-xs",
-  md: "h-10 px-3.5 text-sm",
+  sm: "h-9 px-3 text-xs",
+  md: "h-10 px-4 text-sm",
   lg: "h-11 px-5 text-sm font-semibold",
 };
 

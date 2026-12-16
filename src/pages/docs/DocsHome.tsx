@@ -1,29 +1,38 @@
 import { ArrowRight, BookOpen, Download, FileUp, HelpCircle, Layers, Search, ShieldCheck } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { Container, Page } from "@/components/Layout";
+import { AsyncBoundary } from "@/components/AsyncBoundary";
+import { Page } from "@/components/Layout";
 import { DocSearchModal } from "@/components/docs/DocSearchModal";
+import { usePageMeta } from "@/hooks/usePageMeta";
 import { getPublicDocSectionsWithDocs, type DocSection } from "@/services/docService";
 
 export default function DocsHome() {
+  usePageMeta(
+    "Documentation & Guides | MPC Questions",
+    "Step-by-step documentation for searching, downloading PDFs, and contributing question papers to MPC Questions."
+  );
   const [sections, setSections] = useState<DocSection[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<unknown>(null);
   const [searchOpen, setSearchOpen] = useState(false);
 
-  useEffect(() => {
-    document.title = "Documentation | MPC Questions";
-    async function load() {
-      try {
-        const data = await getPublicDocSectionsWithDocs();
-        setSections(data);
-      } catch (err) {
-        console.warn("[DocsHome] failed to load sections:", err);
-      } finally {
-        setLoading(false);
-      }
+  const load = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const data = await getPublicDocSectionsWithDocs();
+      setSections(data);
+    } catch (err) {
+      setError(err);
+    } finally {
+      setLoading(false);
     }
-    load();
   }, []);
+
+  useEffect(() => {
+    load();
+  }, [load]);
 
   return (
     <Page className="py-5 sm:py-12">
@@ -52,7 +61,7 @@ export default function DocsHome() {
             >
               <div className="flex items-center gap-2.5 sm:gap-3 text-xs sm:text-sm text-[#9CA3AF] group-hover:text-[#6B7280]">
                 <Search className="h-4 w-4 sm:h-4.5 sm:w-4.5 text-[#6B7280]" />
-                <span className="truncate">Search documentation (e.g. upload, zip, syllabi, back exam)...</span>
+                <span className="truncate">Search documentation (e.g. upload, pdf, syllabi, mid semester)...</span>
               </div>
               <kbd className="hidden sm:inline-block rounded border border-[#E5E7EB] bg-[#F9FAFB] px-2 py-0.5 font-mono text-[11px] text-[#6B7280]">
                 Search
@@ -82,7 +91,7 @@ export default function DocsHome() {
               className="inline-flex items-center gap-1 sm:gap-1.5 rounded-lg border border-[#E5E7EB] bg-white px-2 py-0.5 sm:px-2.5 sm:py-1 hover:border-[#2563EB] hover:text-[#2563EB] transition-colors min-h-[30px] sm:min-h-0"
             >
               <Download className="h-3 w-3 text-[#2563EB]" />
-              <span>ZIP Downloads</span>
+              <span>Combined PDFs</span>
             </Link>
             <Link
               to="/docs/help-and-community/faq"
@@ -96,18 +105,18 @@ export default function DocsHome() {
 
         {/* Content Section Directory */}
         <div className="mt-8 sm:mt-16 border-t border-[#D9DEE5] pt-6 sm:pt-14">
-          {loading ? (
-            <div className="py-20 text-center">
-              <div className="h-8 w-8 animate-spin rounded-full border-2 border-[#2563EB] border-t-transparent mx-auto" />
-              <p className="mt-3 font-mono text-xs text-[#6B7280]">Loading documentation...</p>
-            </div>
-          ) : sections.length === 0 ? (
-            <div className="py-16 text-center text-[#6B7280]">
-              <BookOpen className="h-10 w-10 text-[#D1D5DB] mx-auto mb-3" />
-              <p className="text-base font-bold text-[#081C2C]">No documentation available yet.</p>
-              <p className="text-xs text-[#6B7280] mt-1">Please check back shortly.</p>
-            </div>
-          ) : (
+          <AsyncBoundary
+            loading={loading}
+            error={error}
+            isEmpty={sections.length === 0}
+            onRetry={load}
+            errorContext="general"
+            skeletonPreset="docs"
+            emptyTitle="No documentation available yet."
+            emptyMessage="Please check back shortly."
+            emptyActionTo="/"
+            emptyActionLabel="Back to Home"
+          >
             <div className="space-y-12 sm:space-y-16">
               {sections.map((section) => {
                 const docsInSec = section.docs || [];
@@ -162,7 +171,7 @@ export default function DocsHome() {
                 );
               })}
             </div>
-          )}
+          </AsyncBoundary>
         </div>
 
         {/* Community Footer Banner */}

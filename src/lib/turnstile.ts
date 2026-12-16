@@ -3,9 +3,7 @@
  * Validates Turnstile tokens with backend Worker for abuse protection
  */
 
-const WORKER_URL =
-  (import.meta as any).env?.VITE_R2_WORKER_URL ||
-  "https://mpc-r2-upload.subhankardas1534.workers.dev";
+import { WORKER_URL } from "@/services/storageService";
 
 export interface TurnstileVerifyResult {
   success: boolean;

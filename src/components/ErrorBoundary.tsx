@@ -59,19 +59,19 @@ export class ErrorBoundary extends Component<Props, State> {
 
       return (
         <div className="flex min-h-[65vh] items-center justify-center p-6 bg-[#F7F7F4]">
-          <div className="w-full max-w-md rounded-2xl border border-[#D9DEE5] bg-white p-7 sm:p-8 shadow-paper text-center">
-            <div className="mx-auto mb-4 grid h-12 w-12 place-items-center rounded-xl bg-rose-50 text-rose-600">
-              <AlertCircle className="h-6 w-6" aria-hidden="true" />
+          <div className="w-full max-w-md rounded-[12px] border border-[#D9DEE5] bg-white p-7 sm:p-8 text-center">
+            <div className="mx-auto mb-4 grid h-11 w-11 place-items-center rounded-[10px] border border-rose-200 bg-rose-50 text-rose-600">
+              <AlertCircle className="h-5 w-5" strokeWidth={1.5} aria-hidden="true" />
             </div>
 
-            <h2 className="text-lg font-bold tracking-tight text-[#081C2C]">{title}</h2>
-            <p className="mt-2 text-xs text-[#667085] leading-relaxed">
+            <h2 className="text-lg font-semibold tracking-tight text-[#081C2C]">{title}</h2>
+            <p className="mt-2 text-xs text-[#64748B] leading-relaxed">
               {message}
             </p>
 
-            <div className="mt-4 rounded-lg bg-[#F8FAFC] py-2 px-3 border border-[#E2E8F0]">
+            <div className="mt-4 rounded-[8px] bg-[#F7F7F4] py-2 px-3 border border-[#D9DEE5]">
               <span className="font-mono text-[11px] text-[#64748B]">
-                Reference: <span className="font-semibold text-[#1E293B]">{referenceId}</span>
+                Reference: <span className="font-semibold text-[#081C2C]">{referenceId}</span>
               </span>
             </div>
 
@@ -79,18 +79,18 @@ export class ErrorBoundary extends Component<Props, State> {
               <button
                 type="button"
                 onClick={this.handleReset}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[#081C2C] px-4 py-2 font-mono text-xs font-bold text-white hover:bg-[#2563EB] transition-colors shadow-2xs cursor-pointer"
+                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[8px] bg-[#081C2C] px-4 py-2 text-xs font-medium text-white hover:bg-[#2563EB] transition-colors cursor-pointer"
               >
-                <RotateCcw className="h-3.5 w-3.5" />
-                <span>Try Again</span>
+                <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.5} />
+                <span>Reload page</span>
               </button>
 
               <a
                 href="/"
-                className="inline-flex items-center gap-1.5 rounded-xl border border-[#D9DEE5] bg-white px-4 py-2 font-mono text-xs font-bold text-[#081C2C] hover:bg-[#F1F3F5] transition-colors cursor-pointer"
+                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[8px] border border-[#D9DEE5] bg-white px-4 py-2 text-xs font-medium text-[#081C2C] hover:bg-[#F7F7F4] transition-colors cursor-pointer"
               >
-                <Home className="h-3.5 w-3.5 text-[#667085]" />
-                <span>Go Home</span>
+                <Home className="h-3.5 w-3.5 text-[#64748B]" strokeWidth={1.5} />
+                <span>Go to Home</span>
               </a>
             </div>
           </div>

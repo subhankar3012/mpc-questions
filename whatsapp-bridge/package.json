@@ -1,0 +1,17 @@
+{
+  "name": "mpc-whatsapp-bridge",
+  "version": "1.0.0",
+  "description": "Local WhatsApp bridge for MPC Questions using Baileys",
+  "type": "module",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.49.1",
+    "@whiskeysockets/baileys": "^7.2.1",
+    "dotenv": "^16.4.7",
+    "pino": "^9.6.0",
+    "qrcode-terminal": "^0.12.0"
+  }
+}
