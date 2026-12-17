@@ -7,6 +7,9 @@ Allow: /questions
 Allow: /questions/*
 Allow: /syllabus
 Allow: /syllabus/*
+Allow: /articles
+Allow: /articles/*
+Allow: /cgpa-calculator
 Allow: /docs
 Allow: /docs/*
 Allow: /about

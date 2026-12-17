@@ -562,9 +562,6 @@ export default function AdminPaperQuestionsEditor() {
                 onChange={(e) => handleHtmlChange(e.target.value)}
                 placeholder="Paste or write transcribed questions in semantic HTML/LaTeX..."
                 className="flex-1 w-full rounded-xl border border-[#D9DEE5] bg-[#081C2C] p-4 font-mono text-xs sm:text-sm text-slate-100 leading-relaxed focus:border-[#2563EB] focus:outline-none focus:ring-2 focus:ring-[#2563EB]/20 resize-none selection:bg-[#2563EB]/40"
-                style={{
-                  fontFamily: '"Space Mono", "Noto Sans Oriya", "Noto Sans Devanagari", monospace',
-                }}
               />
             </div>
           )}

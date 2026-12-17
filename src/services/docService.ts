@@ -43,6 +43,12 @@ export type DocBlock =
   | { type: "image"; url: string; caption?: string; alt?: string; storageKey?: string }
   | { type: "divider" }
   | {
+      type: "table";
+      headers: string[];
+      rows: string[][];
+      caption?: string;
+    }
+  | {
       type: "related";
       items: { title: string; description: string; path: string }[];
     };

@@ -5,13 +5,17 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build && node scripts/generate-static-site.js",
+    "build": "node scripts/prebuild-home-papers.mjs && vite build && node scripts/generate-static-site.js",
     "build:vite": "vite build",
     "preview": "vite preview"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1143.0",
     "@aws-sdk/s3-request-presigner": "^3.1143.0",
+    "@fontsource/jetbrains-mono": "^5.3.1",
+    "@fontsource/newsreader": "^5.3.1",
+    "@fontsource/noto-sans-oriya": "^5.3.1",
+    "@fontsource/plus-jakarta-sans": "^5.3.1",
     "@supabase/supabase-js": "^2.117.2",
     "@types/katex": "^0.16.8",
     "clsx": "2.1.1",

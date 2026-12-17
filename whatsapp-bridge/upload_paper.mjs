@@ -86,16 +86,21 @@ function normalizeKey(str) {
 }
 
 export async function uploadWebpToR2(paperId, pageNumber, webpPath) {
-  const jwt = await getValidAdminJwt();
+  const bridgeSecret = (process.env.BRIDGE_UPLOAD_SECRET || "").trim();
+  const headers = {
+    "Content-Type": "image/webp",
+    "X-Paper-Id": paperId,
+    "X-Page-Number": String(pageNumber),
+  };
+  if (bridgeSecret) {
+    headers["X-Upload-Secret"] = bridgeSecret;
+  } else {
+    headers.Authorization = `Bearer ${await getValidAdminJwt()}`;
+  }
   const bytes = fs.readFileSync(webpPath);
   const res = await fetch(`${WORKER_URL}/upload/admin`, {
     method: "POST",
-    headers: {
-      "Content-Type": "image/webp",
-      "X-Paper-Id": paperId,
-      "X-Page-Number": String(pageNumber),
-      Authorization: `Bearer ${jwt}`,
-    },
+    headers,
     body: bytes,
   });
   if (!res.ok) {

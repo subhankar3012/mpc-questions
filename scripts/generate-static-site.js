@@ -15,7 +15,8 @@
 import dns from "node:dns";
 import fs from "node:fs";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { buildSync } from "esbuild";
 import katex from "katex";
 
 if (dns && typeof dns.setDefaultResultOrder === "function") {
@@ -303,12 +304,21 @@ async function main() {
     .map((s) => `<li><a href="/syllabus/${escapeHtml(s.slug)}">${escapeHtml(s.title)}</a></li>`)
     .join("\n");
 
+  const homeLatestPapersHtml = papers
+    .slice(0, 6)
+    .map((p) => {
+      const dept = deptMap.get(p.department_id);
+      const deptShort = dept?.short_name || "MPC";
+      return `<article><h3><a href="/questions/${escapeHtml(p.slug)}">${escapeHtml(p.title || p.subject_name)}</a></h3><p>${escapeHtml(deptShort)} · Semester ${escapeHtml(p.semester || 1)} · ${escapeHtml(p.exam_year)} · ${escapeHtml(p.exam_type || "Semester")}</p></article>`;
+    })
+    .join("\n");
+
   const corePages = [
     {
       path: "/",
       title: "MPC Questions | M.P.C. Autonomous College Papers & Syllabus",
       description: "Find verified previous-year question papers and official CBCS/NEP syllabi for M.P.C. Autonomous College, Baripada across 67+ UG and PG programmes.",
-      bodyHtml: `<h1>MPC Questions — M.P.C. Autonomous College Archive</h1><p>${papers.length} verified question papers and ${syllabi.length} official syllabi indexed across ${departments.length} departments.</p><section><h2>Latest Question Papers</h2><ul>${papers.slice(0, 30).map((p) => `<li><a href="/questions/${escapeHtml(p.slug)}">${escapeHtml(p.title)}</a></li>`).join("\n")}</ul></section><section><h2>Official Syllabi</h2><ul>${syllabiLinks}</ul></section>`,
+      bodyHtml: `<h1>MPC Questions — M.P.C. Autonomous College Archive</h1><p>${papers.length} verified question papers and ${syllabi.length} official syllabi indexed across ${departments.length} departments.</p><section><h2>Latest Question Papers</h2>${homeLatestPapersHtml}<ul>${papers.slice(6, 30).map((p) => `<li><a href="/questions/${escapeHtml(p.slug)}">${escapeHtml(p.title)}</a></li>`).join("\n")}</ul></section><section><h2>Official Syllabi</h2><ul>${syllabiLinks}</ul></section>`,
       jsonLd: {
         "@context": "https://schema.org",
         "@graph": [
@@ -346,12 +356,147 @@ async function main() {
       description: "Browse and download official CBCS and NEP syllabi for courses offered at MPC Autonomous College, Baripada.",
       bodyHtml: `<h1>Course Syllabi</h1><ul>${syllabiLinks}</ul>`,
     },
-    { path: "/about", title: "About MPC Questions | MPC Autonomous College Archive", description: "A student-focused digital question-paper archive for MPC Autonomous College, Baripada.", bodyHtml: `<h1>About MPC Questions</h1>` },
-    { path: "/docs", title: "Documentation & Guides | MPC Questions", description: "Step-by-step documentation for searching, downloading PDFs, and contributing question papers to MPC Questions.", bodyHtml: `<h1>Documentation</h1>` },
+    { path: "/about", title: "About MPC Questions | MPC Autonomous College Archive", description: "A student-focused digital question-paper archive for MPC Autonomous College, Baripada.", bodyHtml: `<h1>About MPC Questions</h1><p>Independent student archive for M.P.C. (Autonomous) College, Takhatpur, Baripada, Mayurbhanj, Odisha - 757003 (Est. 10 July 1948, UGC Autonomous since Sept. 1999).</p>` },
     { path: "/contact", title: "Contact & Support | MPC Questions", description: "Get in touch with the student maintainers of MPC Questions for support, paper requests, or takedown inquiries.", bodyHtml: `<h1>Contact & Support</h1>` },
     { path: "/privacy", title: "Privacy Policy | MPC Questions", description: "Privacy Policy and cookie disclosures for MPC Questions, the student question paper archive.", bodyHtml: `<h1>Privacy Policy</h1>` },
     { path: "/terms", title: "Terms of Service | MPC Questions", description: "Terms of Service, educational reference disclaimer, and copyright takedown guidelines for MPC Questions.", bodyHtml: `<h1>Terms of Service</h1>` },
   ];
+
+  // Load Articles & Official Handbook Docs from TS sources via esbuild for 100% single-source SSG
+  const ssgBundlePath = path.join(DIST_DIR, ".ssg-catalog.mjs");
+  buildSync({
+    stdin: {
+      contents: `export { STUDENT_ARTICLES } from "./src/data/articlesData.ts";\nexport { HANDBOOK_DOC_SECTION, HANDBOOK_DOC_CONTENT } from "./src/services/docHandbookData.ts";\nexport { MPC_NEP_GRADING_BANDS } from "./src/data/mpcHandbookData.ts";`,
+      resolveDir: ROOT_DIR,
+      loader: "ts",
+    },
+    bundle: true,
+    write: true,
+    outfile: ssgBundlePath,
+    format: "esm",
+    platform: "node",
+    alias: { "@": path.join(ROOT_DIR, "src") },
+  });
+  const { STUDENT_ARTICLES, HANDBOOK_DOC_SECTION, HANDBOOK_DOC_CONTENT, MPC_NEP_GRADING_BANDS } =
+    await import(`${pathToFileURL(ssgBundlePath).href}?t=${Date.now()}`);
+  fs.rmSync(ssgBundlePath, { force: true });
+
+  corePages.push({
+    path: "/articles",
+    title: "Student Guides & Articles | MPC Questions",
+    description: "Practical guides on MPC Autonomous College NEP-2020 exams, SGPA/CGPA calculation, fee structure, 68 courses, 2026 holidays, hostels, and campus rooms.",
+    bodyHtml: `<h1>MPC Student Guides & Articles</h1><ul>${STUDENT_ARTICLES.map((a) => `<li><a href="/articles/${escapeHtml(a.slug)}">${escapeHtml(a.title)}</a> - ${escapeHtml(a.quickAnswer)}</li>`).join("")}</ul>`,
+  });
+
+  for (const a of STUDENT_ARTICLES) {
+    const sectionsHtml = a.sections
+      .map(
+        (s) =>
+          `<h2>${escapeHtml(s.heading)}</h2>${s.paragraphs.map((p) => `<p>${escapeHtml(p)}</p>`).join("")}${
+            s.bullets ? `<ul>${s.bullets.map((b) => `<li>${escapeHtml(b)}</li>`).join("")}</ul>` : ""
+          }${
+            s.table
+              ? `<table><thead><tr>${s.table.headers.map((h) => `<th>${escapeHtml(h)}</th>`).join("")}</tr></thead><tbody>${s.table.rows
+                  .map((r) => `<tr>${r.map((c) => `<td>${escapeHtml(c)}</td>`).join("")}</tr>`)
+                  .join("")}</tbody></table>`
+              : ""
+          }`
+      )
+      .join("");
+    const faqHtml = a.faqs.length
+      ? `<h2>Frequently Asked Questions</h2>${a.faqs.map((f) => `<h3>${escapeHtml(f.q)}</h3><p>${escapeHtml(f.a)}</p>`).join("")}`
+      : "";
+    corePages.push({
+      path: `/articles/${a.slug}`,
+      title: a.seoTitle,
+      description: a.description,
+      jsonLd: {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "Article",
+            headline: a.title,
+            description: a.description,
+            datePublished: a.updatedAt,
+            dateModified: a.updatedAt,
+            author: { "@type": "Organization", name: "MPC Questions" },
+            mainEntityOfPage: `${SITE_URL}/articles/${a.slug}`,
+          },
+          ...(a.faqs.length
+            ? [
+                {
+                  "@type": "FAQPage",
+                  mainEntity: a.faqs.map((f) => ({
+                    "@type": "Question",
+                    name: f.q,
+                    acceptedAnswer: { "@type": "Answer", text: f.a },
+                  })),
+                },
+              ]
+            : []),
+        ],
+      },
+      bodyHtml: `<h1>${escapeHtml(a.title)}</h1><p><strong>Quick Answer:</strong> ${escapeHtml(a.quickAnswer)}</p>${sectionsHtml}${faqHtml}<p><a href="${escapeHtml(a.relatedDocPath)}">${escapeHtml(a.relatedDocLabel)}</a></p>`,
+    });
+  }
+
+  corePages.push({
+    path: "/cgpa-calculator",
+    title: "CGPA & SGPA Calculator | MPC Questions",
+    description: "Instant CGPA to Percentage, SGPA, and Cumulative CGPA calculator using the official M.P.C. (Autonomous) College NEP-2020 grading formula.",
+    jsonLd: {
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      name: "MPC Autonomous College CGPA & SGPA Calculator",
+      url: `${SITE_URL}/cgpa-calculator`,
+      applicationCategory: "EducationalApplication",
+      operatingSystem: "All",
+    },
+    bodyHtml: `<h1>MPC CGPA & SGPA Calculator</h1><p>Official formula: Percentage = (CGPA - 0.50) x 10 (for 4.5 &lt; CGPA &lt; 10).</p><table><thead><tr><th>Qualification</th><th>Grade</th><th>Marks</th><th>Grade Point</th><th>CGPA</th></tr></thead><tbody>${MPC_NEP_GRADING_BANDS.map((b) => `<tr><td>${escapeHtml(b.qualification)}</td><td>${escapeHtml(b.grade)}</td><td>${escapeHtml(b.markRangeLabel)}</td><td>${b.gradePoint}</td><td>${escapeHtml(b.cgpaRangeLabel)}</td></tr>`).join("")}</tbody></table>`,
+  });
+
+  const handbookLinksHtml = (HANDBOOK_DOC_SECTION.docs || [])
+    .map((d) => `<li><a href="/docs/official-handbook/${escapeHtml(d.slug)}">${escapeHtml(d.title)}</a> - ${escapeHtml(d.description || "")}</li>`)
+    .join("");
+  corePages.push({
+    path: "/docs",
+    title: "Documentation & Guides | MPC Questions",
+    description: "Official 2027-28 MPC Autonomous College Handbook, 68 programmes, fees, NEP-2020 regulations, campus rooms, holidays, and archive guides.",
+    bodyHtml: `<h1>Documentation & Official 2027-28 Handbook</h1><ul>${handbookLinksHtml}</ul>`,
+  });
+
+  for (const d of HANDBOOK_DOC_SECTION.docs || []) {
+    const blocks = HANDBOOK_DOC_CONTENT[d.slug] || [];
+    const blocksHtml = blocks
+      .map((b) => {
+        if (b.type === "heading") return `<h${b.level}>${escapeHtml(b.text)}</h${b.level}>`;
+        if (b.type === "paragraph") return `<p>${b.text}</p>`;
+        if (b.type === "callout") return `<div><strong>${escapeHtml(b.title || "")}</strong><p>${b.text}</p></div>`;
+        if (b.type === "list") return `<ul>${b.items.map((i) => `<li>${i}</li>`).join("")}</ul>`;
+        if (b.type === "table") {
+          return `<table><thead><tr>${b.headers.map((h) => `<th>${escapeHtml(h)}</th>`).join("")}</tr></thead><tbody>${b.rows
+            .map((r) => `<tr>${r.map((c) => `<td>${escapeHtml(c)}</td>`).join("")}</tr>`)
+            .join("")}</tbody></table>`;
+        }
+        return "";
+      })
+      .join("");
+    corePages.push({
+      path: `/docs/official-handbook/${d.slug}`,
+      title: truncateSeoTitle(`${d.title} | MPC Questions`),
+      description: d.description || "Official MPC Autonomous College 2026-27 handbook reference.",
+      jsonLd: {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Home", item: `${SITE_URL}/` },
+          { "@type": "ListItem", position: 2, name: "Docs", item: `${SITE_URL}/docs` },
+          { "@type": "ListItem", position: 3, name: d.title, item: `${SITE_URL}/docs/official-handbook/${d.slug}` },
+        ],
+      },
+      bodyHtml: `<h1>${escapeHtml(d.title)}</h1>${blocksHtml}`,
+    });
+  }
 
   for (const page of corePages) {
     writeCleanRouteHtml(

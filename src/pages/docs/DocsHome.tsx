@@ -1,6 +1,7 @@
 import { ArrowRight, BookOpen, Download, FileUp, HelpCircle, Layers, Search, ShieldCheck } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { AdSlot } from "@/components/AdSlot";
 import { AsyncBoundary } from "@/components/AsyncBoundary";
 import { Page } from "@/components/Layout";
 import { DocSearchModal } from "@/components/docs/DocSearchModal";
@@ -44,7 +45,7 @@ export default function DocsHome() {
             <span>Archive Knowledge Base</span>
           </div>
 
-          <h1 className="text-2xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-[#081C2C] leading-tight">
+          <h1 className="font-serif text-2xl sm:text-4xl lg:text-5xl font-semibold tracking-tight text-[#081C2C] leading-tight">
             Documentation
           </h1>
           <p className="mt-1.5 sm:mt-3 text-xs sm:text-lg text-[#4B5563] leading-relaxed">
@@ -172,6 +173,7 @@ export default function DocsHome() {
               })}
             </div>
           </AsyncBoundary>
+          <AdSlot enabled={sections.length > 0} format="horizontal" />
         </div>
 
         {/* Community Footer Banner */}

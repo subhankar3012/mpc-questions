@@ -17,10 +17,6 @@
     <changefreq>monthly</changefreq>
   </url>
   <url>
-    <loc>https://mpcquestions.com/docs</loc>
-    <changefreq>monthly</changefreq>
-  </url>
-  <url>
     <loc>https://mpcquestions.com/contact</loc>
     <changefreq>monthly</changefreq>
   </url>
@@ -30,6 +26,82 @@
   </url>
   <url>
     <loc>https://mpcquestions.com/terms</loc>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://mpcquestions.com/articles</loc>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://mpcquestions.com/articles/nep-2020-ug-exam-pattern-marks-passing-rules</loc>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://mpcquestions.com/articles/how-to-calculate-sgpa-cgpa-percentage-mpc-college</loc>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://mpcquestions.com/articles/back-paper-improvement-readdition-xerox-rules</loc>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://mpcquestions.com/articles/mpc-college-fee-structure-2026-27-regular-self-financing</loc>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://mpcquestions.com/articles/mpc-college-courses-sanctioned-seat-matrix-2026-27</loc>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://mpcquestions.com/articles/mpc-college-holiday-list-2026-summer-puja-vacation</loc>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://mpcquestions.com/articles/mpc-college-hostel-admission-seat-capacity-gate-timings-mess-rules</loc>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://mpcquestions.com/articles/campus-navigation-library-guide-takhatpur</loc>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://mpcquestions.com/cgpa-calculator</loc>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://mpcquestions.com/docs</loc>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://mpcquestions.com/docs/official-handbook/programmes-and-seats</loc>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://mpcquestions.com/docs/official-handbook/fee-structure-2026-27</loc>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://mpcquestions.com/docs/official-handbook/ug-nep-2020-regulations</loc>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://mpcquestions.com/docs/official-handbook/pg-rules-and-regulations</loc>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://mpcquestions.com/docs/official-handbook/campus-room-directory</loc>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://mpcquestions.com/docs/official-handbook/holiday-list-2026</loc>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://mpcquestions.com/docs/official-handbook/library-hostel-and-campus-rules</loc>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://mpcquestions.com/docs/official-handbook/history-awards-and-governance</loc>
     <changefreq>monthly</changefreq>
   </url>
   <url>

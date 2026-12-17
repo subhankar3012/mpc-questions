@@ -184,6 +184,33 @@ async function fetchSupabaseJson(env, pathWithQuery, bearerToken) {
  * and checks authoritative administrator privileges via `/auth/v1/user` + `/rest/v1/rpc/is_admin`.
  */
 async function verifyAdminJwt(request, env) {
+  const uploadSecret = String(request.headers.get("X-Upload-Secret") || "").trim();
+  const expectedSecret = String(env.BRIDGE_UPLOAD_SECRET || "").trim();
+  if (uploadSecret && expectedSecret) {
+    const enc = new TextEncoder();
+    const key = await crypto.subtle.importKey(
+      "raw",
+      enc.encode(expectedSecret),
+      { name: "HMAC", hash: "SHA-256" },
+      false,
+      ["sign", "verify"]
+    );
+    const sig = await crypto.subtle.sign("HMAC", key, enc.encode("mpc-bridge-upload"));
+    const candidateSig = await crypto.subtle.sign(
+      "HMAC",
+      await crypto.subtle.importKey("raw", enc.encode(uploadSecret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]),
+      enc.encode("mpc-bridge-upload")
+    );
+    const a = new Uint8Array(sig);
+    const b = new Uint8Array(candidateSig);
+    let diff = a.length ^ b.length;
+    for (let i = 0; i < a.length && i < b.length; i++) diff |= a[i] ^ b[i];
+    if (diff === 0) {
+      return { ok: true, userId: "bridge", email: null, token: null };
+    }
+    return { ok: false, status: 401, code: "UNAUTHORIZED", message: "Invalid X-Upload-Secret." };
+  }
+
   const authHeader = request.headers.get("Authorization") || "";
   if (!authHeader.startsWith("Bearer ")) {
     return { ok: false, status: 401, code: "UNAUTHORIZED", message: "Bearer JWT authorization required." };
@@ -1247,7 +1274,25 @@ async function handleSitemapStaticXml(env) {
       { loc: `${siteBase}/questions`, priority: "0.9", changefreq: "daily" },
       { loc: `${siteBase}/syllabus`, priority: "0.8", changefreq: "weekly" },
       { loc: `${siteBase}/about`, priority: "0.5", changefreq: "monthly" },
-      { loc: `${siteBase}/docs`, priority: "0.6", changefreq: "weekly" },
+      { loc: `${siteBase}/articles`, priority: "0.8", changefreq: "weekly" },
+      { loc: `${siteBase}/articles/nep-2020-ug-exam-pattern-marks-passing-rules`, priority: "0.7", changefreq: "monthly" },
+      { loc: `${siteBase}/articles/how-to-calculate-sgpa-cgpa-percentage-mpc-college`, priority: "0.7", changefreq: "monthly" },
+      { loc: `${siteBase}/articles/back-paper-improvement-readdition-xerox-rules`, priority: "0.7", changefreq: "monthly" },
+      { loc: `${siteBase}/articles/mpc-college-fee-structure-2026-27-regular-self-financing`, priority: "0.7", changefreq: "monthly" },
+      { loc: `${siteBase}/articles/mpc-college-courses-sanctioned-seat-matrix-2026-27`, priority: "0.7", changefreq: "monthly" },
+      { loc: `${siteBase}/articles/mpc-college-holiday-list-2026-summer-puja-vacation`, priority: "0.7", changefreq: "monthly" },
+      { loc: `${siteBase}/articles/mpc-college-hostel-admission-seat-capacity-gate-timings-mess-rules`, priority: "0.7", changefreq: "monthly" },
+      { loc: `${siteBase}/articles/campus-navigation-library-guide-takhatpur`, priority: "0.7", changefreq: "monthly" },
+      { loc: `${siteBase}/cgpa-calculator`, priority: "0.8", changefreq: "monthly" },
+      { loc: `${siteBase}/docs`, priority: "0.7", changefreq: "weekly" },
+      { loc: `${siteBase}/docs/official-handbook/programmes-and-seats`, priority: "0.7", changefreq: "monthly" },
+      { loc: `${siteBase}/docs/official-handbook/fee-structure-2026-27`, priority: "0.7", changefreq: "monthly" },
+      { loc: `${siteBase}/docs/official-handbook/ug-nep-2020-regulations`, priority: "0.7", changefreq: "monthly" },
+      { loc: `${siteBase}/docs/official-handbook/pg-rules-and-regulations`, priority: "0.7", changefreq: "monthly" },
+      { loc: `${siteBase}/docs/official-handbook/campus-room-directory`, priority: "0.7", changefreq: "monthly" },
+      { loc: `${siteBase}/docs/official-handbook/holiday-list-2026`, priority: "0.7", changefreq: "monthly" },
+      { loc: `${siteBase}/docs/official-handbook/library-hostel-and-campus-rules`, priority: "0.7", changefreq: "monthly" },
+      { loc: `${siteBase}/docs/official-handbook/history-awards-and-governance`, priority: "0.7", changefreq: "monthly" },
       { loc: `${siteBase}/contact`, priority: "0.4", changefreq: "monthly" },
       { loc: `${siteBase}/privacy`, priority: "0.3", changefreq: "monthly" },
       { loc: `${siteBase}/terms`, priority: "0.3", changefreq: "monthly" },
@@ -1351,6 +1396,9 @@ async function handleLlmsTxt(env) {
       `- [Home](${siteBase}/): Programme directory and archive stats (${papers.length} papers, ${departments.length} departments)`,
       `- [Question Bank](${siteBase}/questions): Filterable archive (Department, Semester, Exam Year, Exam Type)`,
       `- [Course Syllabi](${siteBase}/syllabus): ${syllabi.length} official CBCS/NEP syllabi`,
+      `- [Student Articles & Guides](${siteBase}/articles): NEP-2020 exam pattern, SGPA/CGPA formula, 2027-28 fees, 68 courses, holidays, hostels & campus rooms`,
+      `- [CGPA & SGPA Calculator](${siteBase}/cgpa-calculator): Official (CGPA - 0.50) x 10 calculator and 10-point grading table`,
+      `- [Official College Docs](${siteBase}/docs): Structured 2027-28 MPC Autonomous College Handbook`,
       `- [Full Latest Papers Catalog](${siteBase}/llms-full.txt): Markdown feed of latest 100 papers & syllabi with OCR topic previews`,
       `- [RSS 2.0 Feed](${siteBase}/rss.xml): Latest 50 approved papers and syllabi`,
       `- [Sitemap Index](${siteBase}/sitemap-index.xml): Split canonical XML sitemaps`,

@@ -1,0 +1,7 @@
+# MPC Questions Permanent Cursor / AI Rules
+
+1. Read relevant `docs/*.md` files before editing any architecture, UI, backend, search, upload, SEO, or database code.
+2. Update `README.md`, `CHANGELOG.md`, and affected `docs/*.md` files on every feature change or pre-push commit so docs never drift.
+3. Typography: Use ONLY self-hosted `--font-sans` (Plus Jakarta Sans), `--font-serif` (Newsreader), `--font-mono` (JetBrains Mono), and `--font-odia` (Noto Sans Oriya) from `@fontsource/*`. Never add external font CDNs (`fonts.googleapis.com` / `fonts.gstatic.com`), `local()`, or raw `Arial`/`system-ui`/`Manrope`/`Space Mono` overrides.
+4. Layout & Protected UI: Keep exact `Home.tsx` container margins on all pages; NEVER touch the Navbar `Support` button; use `#F7F7F4` canvas, `#FFFFFF` surfaces, `1px` hairline borders, sentence-case headings (`500-600`), zero em dashes in UI copy, zero decorative emojis, zero purple-blue gradients, and zero `window.alert`/`confirm`/`prompt`.
+5. Security & Build: Never expose server/API secrets in `src/` or `dist/`. Always verify `npx tsc --noEmit && npm run build` exits `0` before pushing.

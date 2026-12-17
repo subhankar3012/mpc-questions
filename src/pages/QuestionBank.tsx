@@ -1,6 +1,7 @@
 import { Bookmark, Clock, Home as HomeIcon, Layers, Plus, Trash2 } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
+import { AdSlot } from "@/components/AdSlot";
 import { AsyncBoundary } from "@/components/AsyncBoundary";
 import { Container, Page } from "@/components/Layout";
 import {
@@ -417,6 +418,7 @@ export default function QuestionBank() {
               itemLabel="papers"
               onLoadMore={() => void loadPage(page + 1, false)}
             />
+            <AdSlot enabled={!(viewTab === "all" && initialLoading) && displayedPosts.length > 0} format="horizontal" />
           </AsyncBoundary>
         </Container>
       </section>

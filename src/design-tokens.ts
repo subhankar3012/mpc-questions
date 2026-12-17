@@ -20,8 +20,10 @@ export const COLORS = {
 } as const;
 
 export const FONTS = {
-  sans: "Manrope, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
-  mono: "'Space Mono', monospace, Consolas, Monaco",
+  sans: "'Plus Jakarta Sans', 'Noto Sans Oriya', sans-serif",
+  serif: "'Newsreader', 'Noto Sans Oriya', serif",
+  mono: "'JetBrains Mono', monospace",
+  odia: "'Noto Sans Oriya', sans-serif",
 } as const;
 
 export const SHADOWS = {

@@ -199,6 +199,44 @@ function RenderSingleBlock({ block }: { block: DocBlock; index: number }) {
       return <hr className="my-8 border-t border-[#E5E7EB]" />;
     }
 
+    case "table": {
+      if (!block.headers || !block.rows) return null;
+      return (
+        <div className="my-5 overflow-x-auto rounded-xl border border-[#D9DEE5] bg-white">
+          <table className="w-full border-collapse text-left text-xs sm:text-sm">
+            {block.caption && (
+              <caption className="border-b border-[#D9DEE5] bg-[#F7F7F4] px-3.5 py-2 text-left font-mono text-[11px] font-semibold text-[#4B5563]">
+                {block.caption}
+              </caption>
+            )}
+            <thead>
+              <tr className="border-b border-[#D9DEE5] bg-[#F7F7F4]">
+                {block.headers.map((h, i) => (
+                  <th
+                    key={i}
+                    className="px-3.5 py-2.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-[#081C2C]"
+                  >
+                    {h}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[#E5E7EB]">
+              {block.rows.map((row, rIdx) => (
+                <tr key={rIdx} className="hover:bg-[#F7F7F4]/60 transition-colors">
+                  {row.map((cell, cIdx) => (
+                    <td key={cIdx} className="px-3.5 py-2.5 text-[#1F2937] align-top">
+                      {cell}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      );
+    }
+
     case "related": {
       if (!block.items || block.items.length === 0) return null;
       return (

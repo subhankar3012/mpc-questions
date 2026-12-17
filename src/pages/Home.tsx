@@ -6,8 +6,9 @@ import {
   Sparkles,
   Zap,
 } from "lucide-react";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { AdSlot } from "@/components/AdSlot";
 import { AsyncBoundary } from "@/components/AsyncBoundary";
 import { BrandLogo } from "@/components/BrandLogo";
 import { Container, Page } from "@/components/Layout";
@@ -15,6 +16,7 @@ import { PaperStackVisual } from "@/components/PaperStackVisual";
 import { StepFinder } from "@/components/StepFinder";
 import { UploadWorkflowVisual } from "@/components/UploadWorkflowVisual";
 import { getCanonicalUrl } from "@/config/routes";
+import { initialHomePapers, type InitialHomePaper } from "@/data/initialHomePapers";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { useQuery } from "@/hooks/useQuery";
 import { getArchiveStats, getProgrammeGroups } from "@/services/archiveStatsService";
@@ -94,9 +96,33 @@ export default function Home() {
     };
   }, []);
 
+  const [latestPapers, setLatestPapers] = useState<Array<InitialHomePaper | any>>(initialHomePapers);
+  const [isLoadingPapers, setIsLoadingPapers] = useState(initialHomePapers.length === 0);
+  const [hasLoadedLive, setHasLoadedLive] = useState(false);
+  const [papersFetchError, setPapersFetchError] = useState<unknown>(null);
+
+  useEffect(() => {
+    if (recentQuery.loading) return;
+    if (recentQuery.error) {
+      setPapersFetchError(recentQuery.error);
+      setIsLoadingPapers(false);
+      return;
+    }
+    if (recentQuery.data) {
+      setHasLoadedLive(true);
+      setIsLoadingPapers(false);
+      setPapersFetchError(null);
+      if (recentQuery.data.papers.length > 0) {
+        setLatestPapers(recentQuery.data.papers);
+      } else {
+        setLatestPapers([]);
+      }
+    }
+  }, [recentQuery.loading, recentQuery.error, recentQuery.data]);
+
   const stats = statsQuery.data ?? STATIC_FALLBACK_STATS;
   const categories = groupsQuery.data ?? [];
-  const recentPapers = recentQuery.data?.papers ?? [];
+  const recentPapers = latestPapers;
   const archiveYears = stats.years;
 
   return (
@@ -331,9 +357,9 @@ export default function Home() {
           </div>
 
           <AsyncBoundary
-            loading={recentQuery.loading}
-            error={recentQuery.error}
-            isEmpty={!recentQuery.loading && recentPapers.length === 0}
+            loading={isLoadingPapers && recentPapers.length === 0}
+            error={recentPapers.length === 0 ? papersFetchError : null}
+            isEmpty={!isLoadingPapers && hasLoadedLive && !papersFetchError && recentPapers.length === 0}
             onRetry={recentQuery.retry}
             errorContext="question_paper_load"
             skeletonPreset="list"
@@ -573,6 +599,10 @@ export default function Home() {
           </div>
         </Container>
       </section>
+
+      <Container>
+        <AdSlot format="horizontal" />
+      </Container>
     </Page>
   );
 }

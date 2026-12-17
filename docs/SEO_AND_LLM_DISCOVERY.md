@@ -7,7 +7,7 @@ This document defines the production search engine indexing, AI/LLM discovery, b
 ## 1. Zero-Downtime Split Sitemap Architecture
 Implemented in `cloudflare-worker/worker.js` and mirrored by `scripts/generate-static-site.js` with KV caching (`s-maxage=86400`, browser `max-age=3600`):
 - **`/sitemap-index.xml`** (and **`/sitemap.xml`**): `<sitemapindex>` pointing to static, syllabus, and paginated question sitemaps.
-- **`/sitemap-static.xml`**: Strictly core indexable pages (`/`, `/questions`, `/syllabus`, `/about`, `/docs`, `/contact`, `/privacy`, `/terms`). Utility forms (`/upload`, `/syllabus/upload`, `/donate`, `/admin/*`) and `?q=` URLs are excluded.
+- **`/sitemap-static.xml`**: Core indexable pages (`/`, `/questions`, `/syllabus`, `/about`, `/articles`, `/articles/:slug`, `/cgpa-calculator`, `/docs`, `/docs/official-handbook/:slug`, `/contact`, `/privacy`, `/terms`). Utility forms (`/upload`, `/syllabus/upload`, `/donate`, `/admin/*`) and `?q=` URLs are excluded.
 - **`/sitemap-syllabus.xml`**: Approved `/syllabus/:slug` canonical URLs with `<lastmod>`.
 - **`/sitemap-questions-{page}.xml`**: Paginated approved `/questions/:slug` URLs (`500` records per chunk).
 
@@ -39,5 +39,7 @@ Explicitly allows `Googlebot`, `Bingbot`, `Mediapartners-Google`, `Google-adstxt
 
 ## 5. Cookie Consent, Legal Sync & Google AdSense
 - **Google Consent Mode v2 (`index.html` & `src/lib/consentManager.ts`):** Defaults `analytics_storage`, `ad_storage`, `ad_user_data`, and `ad_personalization` to `'denied'`; Google Analytics and Google AdSense (`public/ads.txt`: `pub-6478099902530820`) scripts inject only after explicit user consent.
+- **Policy-Safe Ad Placement (`src/components/AdSlot.tsx`):** Zero-CLS (`min-h-[108px]`, `my-8`) container with `"Advertisement"` label, mounted strictly on content-rich routes (`/`, `/questions`, `/questions/:slug`, `/syllabus`, `/articles`, `/articles/:slug`, `/docs`, `/cgpa-calculator`) when content is loaded, and automatically suppressed on `/upload`, `/syllabus/upload`, `/donate`, `/contact`, `/privacy`, `/terms`, `/admin/*`, `404`, Maintenance Mode, loading skeletons, and `noindex`/zero-result screens.
+- **CSP & Robots Compliance:** `public/_headers` permits `pagead2.googlesyndication.com`, `googleads.g.doubleclick.net`, `ep1/ep2.adtrafficquality.google`, `fundingchoicesmessages.google.com`, and `tpc.googlesyndication.com`; `public/robots.txt` explicitly allows `Mediapartners-Google` and `Google-adstxt` for public routes and `/ads.txt`.
 - **Consent UI (`src/components/CookieConsent.tsx`):** Zero-CLS fixed hairline card + Preferences Modal covering **Strictly Necessary**, **Analytics & Performance**, and **Google Advertising & Partners**, persisted under `mpc_cookie_consent` in `localStorage` and reopenable anytime from **Cookie Settings** in `src/components/Footer.tsx`.
 - **Legal Sync:** `src/pages/Privacy.tsx` documents all three cookie categories, Google opt-out links, and DPDP Act 2023 rights; `src/pages/Terms.tsx` documents educational fair-use and takedown procedures.

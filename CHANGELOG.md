@@ -1,5 +1,28 @@
 # Changelog (v2 Redesign)
 
+## 2026-12-17 — AdSense Publisher Policy & Technical SEO Hardening
+- Hardened `AdSlot.tsx` (`my-8` clearance, `"Advertisement"` label, `min-h-[108px]` zero-CLS) to strictly suppress ads on `/upload`, `/syllabus/upload`, `/donate`, `/contact`, `/privacy`, `/terms`, `/admin/*`, `404`, Maintenance Mode (`isNoindex: true`), and empty/loading states, and mounted it cleanly on content-rich routes (`/`, `/questions`, `/questions/:slug`, `/syllabus`, `/articles`, `/articles/:slug`, `/docs`, `/cgpa-calculator`).
+- Updated `public/_headers` CSP for AdSense, DoubleClick, Funding Choices, and `adtrafficquality.google`, and added `/articles`, `/articles/*`, `/cgpa-calculator` to `public/robots.txt`.
+- Enhanced JSON-LD (`BreadcrumbList` on `/articles/:slug` & `/cgpa-calculator`, `TechArticle` + `BreadcrumbList` on `/docs/:slug`, `["Article", "LearningResource"]` + `BreadcrumbList` on `/questions/:slug`) and synced `docs/SEO_AND_LLM_DISCOVERY.md`.
+
+## 2026-12-17 — 2027-28 Session Update, Simple Calculator Guide & Official Portal Links
+- Updated sanctioned seats, exam pattern, fee structure, and marks rules in `/articles` and `/docs` to **2027-28** session reference.
+- Embedded official college portal links (`https://mpcautocollege.org.in/`) across `/articles`, `/docs`, and `/cgpa-calculator` for checking official results, notices, exam schedules, and admission circulars.
+- Simplified `/cgpa-calculator` with a 3-step How-to-Use guide, clearer credit labels (`4 Cr (Core)`, `3 Cr (MDC/SEC)`), and per-row Grade Point (`GP`) preview badges.
+
+## 2026-12-17 — 2026-27 College Calendar Integration (`/docs`, `/articles`, `/cgpa-calculator`)
+- Added verified, privacy-scrubbed 2026-27 M.P.C. (Autonomous) College institutional dataset (`src/data/mpcHandbookData.ts`) with zero personal/staff phone numbers.
+- Upgraded `/docs` (`src/services/docHandbookData.ts` + `table` block support in `DocBlockRenderer.tsx` + `BreadcrumbList` JSON-LD) with 8 official reference documents covering all 68 programmes, 2026-27 fees, UG NEP-2020 & PG regulations, campus room directory, 2026 holidays, library/hostel rules, and awards.
+- Built `/articles` and `/articles/:slug` (`src/data/articlesData.ts`, `ArticlesPage.tsx`, `ArticleDetailPage.tsx`) with 8 student guides, category filter tabs, Quick Answer boxes, and `Article` + `FAQPage` JSON-LD.
+- Built `/cgpa-calculator` (`CgpaCalculatorPage.tsx`) implementing `(CGPA - 0.50) x 10`, SGPA paper rows, cumulative CGPA, official grading table, and `WebApplication` JSON-LD.
+- Wired Footer (`Archive`, `Guides & Tools`, `Information & Legal`), `App.tsx` routes/aliases, `scripts/generate-static-site.js` SSG, `cloudflare-worker/worker.js` sitemaps, and `llms.txt`.
+
+## 2026-12-17 — Cross-Device Locked Typography & AI Governance
+- Replaced external Google Fonts with self-hosted `@fontsource/plus-jakarta-sans`, `@fontsource/newsreader`, `@fontsource/jetbrains-mono`, and `@fontsource/noto-sans-oriya` `.woff2` subsets imported in `src/main.tsx`.
+- Locked `--font-sans`, `--font-serif`, `--font-mono`, and `--font-odia` in `src/index.css` and `src/design-tokens.ts` with `font-synthesis: none`, `tabular-nums`, and `font-family: inherit` on all form controls/placeholders to prevent mobile OEM font overrides.
+- Applied `font-serif` (`Newsreader`) to editorial titles on `/about`, `/docs`, `/docs/:slug`, `/syllabus/:slug`, and `SyllabusPostCard` document covers, and cleaned `index.html` and `public/_headers` CSP (`font-src 'self' data:`).
+- Added permanent AI governance rules in `AGENTS.md` and `.cursorrules` enforcing pre-work/post-work `docs/*.md` sync, typography locks, layout margins, and security gates.
+
 ## 2026-12-15 — MPC Questions v2 (`redesign-v2-local`)
 
 ### SEO, Bing Webmaster, LLM Discovery & Consent

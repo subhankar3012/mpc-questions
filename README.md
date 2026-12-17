@@ -4,7 +4,8 @@ Official digital question paper and syllabus repository for **Maharaja Purna Cha
 
 ## Stack overview
 
-- **Frontend:** React 19, TypeScript, Vite, Tailwind CSS v4 (`src/`)
+- **Frontend:** React 19, TypeScript, Vite, Tailwind CSS v4, self-hosted `@fontsource` typography (`Plus Jakarta Sans`, `Newsreader`, `JetBrains Mono`, `Noto Sans Oriya`) (`src/`)
+- **Student Guides & Tools:** Official 2026-27 College Handbook (`/docs`), 8 Student Guides (`/articles`), and NEP-2020 CGPA/SGPA Calculator (`/cgpa-calculator`)
 - **Database & Auth:** Supabase PostgreSQL, Row Level Security (RLS), Supabase Auth (`supabase/migrations/`)
 - **Object Storage & Edge Worker:** Cloudflare R2 (`mpc-questions-papers`), Cloudflare Worker (`cloudflare-worker/worker.js`)
 - **Image Pipeline:** Client-side EXIF-stripped WebP conversion (`convertToWebp` in `src/services/storageService.ts`)

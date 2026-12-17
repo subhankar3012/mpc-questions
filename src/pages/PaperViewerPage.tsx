@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
+import { AdSlot } from "@/components/AdSlot";
 import { AsyncBoundary } from "@/components/AsyncBoundary";
 import { ExtractedQuestionsSection } from "@/components/ExtractedQuestionsSection";
 import { HOME_CONTAINER_CLASS, Page } from "@/components/Layout";
@@ -220,7 +221,7 @@ export default function PaperViewerPage() {
       "@context": "https://schema.org",
       "@graph": [
         {
-          "@type": "Article",
+          "@type": ["Article", "LearningResource"],
           headline: displayTitle,
           datePublished: paper.uploadedAt,
           author: { "@type": "Person", name: paper.uploadedByName || "MPC Student Contributor" },
@@ -734,6 +735,7 @@ export default function PaperViewerPage() {
                   </div>
                 </section>
               )}
+              <AdSlot enabled={Boolean(paper)} format="horizontal" />
             </article>
           )}
         </AsyncBoundary>

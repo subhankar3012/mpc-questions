@@ -1,0 +1,26 @@
+# MPC Questions
+
+> Student-maintained academic repository of previous-year examination question papers and official CBCS/NEP syllabi for Maharaja Purna Chandra (Autonomous) College, Takhatpur, Baripada, Odisha (https://mpcquestions.com).
+
+## Primary Archives & Feeds
+
+- [Home](https://mpcquestions.com/): Overview and quick department navigation across 67+ UG, PG, and Diploma programmes.
+- [Question Bank](https://mpcquestions.com/questions): Verified previous-year examination papers filterable by Department, Semester (1-8 UG / 1-4 PG / 1-2 PGDCA), Exam Year, and Exam Type (Semester, Mid Semester, Practical).
+- [Course Syllabi](https://mpcquestions.com/syllabus): Official CBCS and NEP curriculum syllabi organized by department and regulation year.
+- [Student Articles & Guides](https://mpcquestions.com/articles): Practical guides on NEP-2020 exams, SGPA/CGPA formula, 2027-28 fees & 68 courses, holidays, hostels, campus rooms, and official portal links (mpcautocollege.org.in).
+- [CGPA & SGPA Calculator](https://mpcquestions.com/cgpa-calculator): Official M.P.C. (Autonomous) College NEP-2020 CGPA to Percentage `(CGPA - 0.50) x 10`, SGPA, and Cumulative CGPA calculator.
+- [Official College Docs & Handbook](https://mpcquestions.com/docs): Structured 2027-28 reference handbook, search guides, and paper code documentation.
+- [About](https://mpcquestions.com/about): Independent student initiative mission statement and academic standards.
+
+## Machine-Readable Discovery Feeds
+
+- [Full Live Catalog for LLMs](https://mpcquestions.com/llms-full.txt): Markdown index of the latest 100 approved question papers (with OCR topic excerpts) and official syllabi.
+- [Latest Papers RSS 2.0 Feed](https://mpcquestions.com/rss.xml): Real-time XML feed of the 50 most recently approved papers and syllabi.
+- [XML Sitemap Index](https://mpcquestions.com/sitemap-index.xml): Split canonical sitemaps for static routes, syllabi, and paginated question papers.
+
+## Institutional Scope
+
+- Institution: Maharaja Purna Chandra (Autonomous) College, Takhatpur, Baripada, Mayurbhanj, Odisha 757003, India
+- Programmes Covered: 67+ official UG (BA, B.Sc., B.Com, BBA, BCA, Int. B.Ed.) and PG/Diploma (MA, M.Sc., M.Com, MBA, MCA, MSW, PGDCA) departments
+- Canonical Exam Types: Semester, Mid Semester, Practical
+- Disallowed Private Paths: `/admin`, `/upload`, `/syllabus/upload`, `/donate`, `/api/private`

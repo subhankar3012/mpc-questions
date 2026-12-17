@@ -1,4 +1,9 @@
 import type { DocBlock, DocSection } from "./docService";
+import {
+  HANDBOOK_DOC_CONTENT,
+  HANDBOOK_DOC_SECTION,
+  HANDBOOK_SLUG_REDIRECTS,
+} from "./docHandbookData";
 
 export const DOC_SLUG_REDIRECTS: Record<string, { sectionSlug: string; docSlug: string }> = {
   "getting-started": {
@@ -122,9 +127,11 @@ export const DOC_SLUG_REDIRECTS: Record<string, { sectionSlug: string; docSlug: 
     sectionSlug: "academic-structure",
     docSlug: "exam-types",
   },
+  ...HANDBOOK_SLUG_REDIRECTS,
 };
 
 export const STATIC_DOC_SECTIONS: DocSection[] = [
+  HANDBOOK_DOC_SECTION,
   {
     id: "10000000-0000-0000-0000-000000000001",
     title: "Getting Started",
@@ -1109,4 +1116,6 @@ export const DOC_CONTENT_ENHANCEMENTS: Record<string, DocBlock[]> = {
       ],
     },
   ],
+
+  ...HANDBOOK_DOC_CONTENT,
 };

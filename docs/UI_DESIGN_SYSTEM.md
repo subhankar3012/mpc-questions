@@ -11,8 +11,12 @@
 - **Radii & Spacing:**
   - Outer cards: `rounded-[12px]` (feeds) / `rounded-xl`–`rounded-2xl` (wizard/admin)
   - Inputs & compact buttons: `rounded-[8px]` (`40px` desktop height, `44px` minimum mobile touch targets)
-- **Typography:**
-  - Sans headings & body (`Manrope`), technical monospace (`Space Mono`) for paper codes, metadata rows, and breadcrumbs.
+- **Typography (Self-Hosted Cross-Device Locked):**
+  - Bundled locally via `@fontsource/*` in `src/main.tsx` (`.woff2` emitted in `dist/assets/`, zero external Google Fonts CDNs, zero `local()` fallbacks, `font-synthesis: none`, and `font-family: inherit` forced on all form controls and placeholders).
+  - `--font-sans`: `'Plus Jakarta Sans', 'Noto Sans Oriya', sans-serif` (Primary UI, navigation, buttons, inputs, body copy `15px-16px`, `line-height: 1.6`, OCR paragraphs).
+  - `--font-serif`: `'Newsreader', 'Noto Sans Oriya', serif` (Editorial page titles, Syllabus Document Sheet covers, `/about` and `/docs` article titles).
+  - `--font-mono`: `'JetBrains Mono', monospace` with `font-variant-numeric: tabular-nums` (Paper codes, exam years, semester badges, file sizes, marks, stats).
+  - `--font-odia`: `'Noto Sans Oriya', sans-serif` (Odia script support).
   - KaTeX `.katex-mathml` accessibility preserved as `sr-only`.
 
 ## Page layouts

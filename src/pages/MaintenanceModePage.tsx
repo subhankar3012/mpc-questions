@@ -45,7 +45,9 @@ function calculateTimeRemaining(targetIso?: string | null): TimeRemaining | null
 export default function MaintenanceModePage({ settings }: MaintenanceModePageProps) {
   usePageMeta(
     "Scheduled Maintenance",
-    "MPC Questions is temporarily offline for scheduled system optimization and database maintenance."
+    "MPC Questions is temporarily offline for scheduled system optimization and database maintenance.",
+    undefined,
+    { isNoindex: true }
   );
 
   const institutionName =

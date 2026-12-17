@@ -55,7 +55,9 @@ repair_output/
 *.cert
 
 # Local scratch data, archives & extraction scripts
-data/
+/data/
+!src/data/
+calendar-build/
 public/audio/
 public/capture/
 public/ref/
@@ -74,6 +76,8 @@ __pycache__/
 !public/robots.txt
 !public/ads.txt
 !public/4eae9fc0d023896d04f4dd5215f12a60.txt
+!public/llms.txt
+!public/llms-full.txt
 *.py
 remotion-studio/
 downloaded_questions/

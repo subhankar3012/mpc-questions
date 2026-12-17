@@ -48,12 +48,18 @@ export default function About() {
               <span className="text-[#667085]">ABOUT THE REPOSITORY</span>
             </div>
 
-            <h1 className="text-2xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-[#081C2C] leading-tight">
+            <h1 className="font-serif text-2xl sm:text-4xl lg:text-5xl font-semibold tracking-tight text-[#081C2C] leading-tight">
               About MPC Questions
             </h1>
             <p className="mt-1.5 sm:mt-3 text-xs sm:text-lg leading-relaxed text-[#4B5563]">
-              A digital academic repository built specifically for students of MPC Autonomous College, Baripada.
+              A digital academic archive built for students of M.P.C. (Autonomous) College, Takhatpur, Baripada, Mayurbhanj, Odisha - 757003.
             </p>
+            <div className="mt-4 flex flex-wrap items-center gap-2 font-mono text-[11px] text-[#4B5563]">
+              <span className="rounded-md border border-[#D9DEE5] bg-white px-2.5 py-1">Est. 10 July 1948</span>
+              <span className="rounded-md border border-[#D9DEE5] bg-white px-2.5 py-1">UGC Autonomous (Sept. 1999)</span>
+              <span className="rounded-md border border-[#D9DEE5] bg-white px-2.5 py-1">68 Sanctioned Programmes</span>
+              <span className="rounded-md border border-[#D9DEE5] bg-white px-2.5 py-1">1,15,000+ Library Books</span>
+            </div>
           </div>
         </Container>
       </section>

@@ -9,9 +9,11 @@
 - `/syllabus/:slug` — Official syllabus viewer (`CourseSyllabusPage.tsx` + `SyllabusCurriculumArticle.tsx`)
 - `/upload` — 3-step WebP question paper upload wizard (`Upload.tsx`)
 - `/syllabus/upload` — Official syllabus PDF submission (`UploadSyllabus.tsx`)
-- `/about`, `/docs`, `/docs/:slug`, `/donate`, `/contact`, `/privacy`, `/terms`
+- `/about`, `/articles`, `/articles/:slug`, `/cgpa-calculator`, `/docs`, `/docs/:slug`, `/docs/:sectionSlug/:docSlug`, `/donate`, `/contact`, `/privacy`, `/terms`
 
 ### Legacy redirects
+- `/article` -> `/articles`
+- `/sgpa-calculator` -> `/cgpa-calculator`
 - `/paper/:id` -> `/questions/:id`
 - `/papers`, `/courses`, `/courses/:courseSlug`, `/departments/*`, `/subjects/*`, `/years/*`, `/question-papers/*` -> `/questions`
 - `/courses/:courseSlug/syllabus` -> `/syllabus/:courseSlug`

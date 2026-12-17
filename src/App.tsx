@@ -23,6 +23,9 @@ const UploadSyllabus = lazyWithRetry(() => import("@/pages/UploadSyllabus"));
 const DocsHome = lazyWithRetry(() => import("@/pages/docs/DocsHome"));
 const DocDetailPage = lazyWithRetry(() => import("@/pages/docs/DocDetailPage"));
 const About = lazyWithRetry(() => import("@/pages/About"));
+const ArticlesPage = lazyWithRetry(() => import("@/pages/ArticlesPage"));
+const ArticleDetailPage = lazyWithRetry(() => import("@/pages/ArticleDetailPage"));
+const CgpaCalculatorPage = lazyWithRetry(() => import("@/pages/CgpaCalculatorPage"));
 const Donate = lazyWithRetry(() => import("@/pages/Donate"));
 const Contact = lazyWithRetry(() => import("@/pages/Contact"));
 const Privacy = lazyWithRetry(() => import("@/pages/Privacy"));
@@ -185,6 +188,11 @@ export default function App() {
                 <Route path="syllabus/:slug" element={<CourseSyllabusPage />} />
                 <Route path="upload" element={<Upload />} />
                 <Route path="about" element={<About />} />
+                <Route path="articles" element={<ArticlesPage />} />
+                <Route path="articles/:slug" element={<ArticleDetailPage />} />
+                <Route path="article" element={<Navigate to="/articles" replace />} />
+                <Route path="cgpa-calculator" element={<CgpaCalculatorPage />} />
+                <Route path="sgpa-calculator" element={<Navigate to="/cgpa-calculator" replace />} />
                 <Route path="docs" element={<DocsHome />} />
                 <Route path="docs/:slug" element={<DocDetailPage />} />
                 <Route path="docs/:sectionSlug/:docSlug" element={<DocDetailPage />} />

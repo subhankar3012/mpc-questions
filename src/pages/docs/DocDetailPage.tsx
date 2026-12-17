@@ -94,6 +94,46 @@ export default function DocDetailPage() {
   );
 
   useEffect(() => {
+    if (!doc || !section) return;
+    const scriptId = "doc-breadcrumb-jsonld";
+    let script = document.getElementById(scriptId) as HTMLScriptElement | null;
+    if (!script) {
+      script = document.createElement("script");
+      script.id = scriptId;
+      script.type = "application/ld+json";
+      document.head.appendChild(script);
+    }
+    script.textContent = JSON.stringify({
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "TechArticle",
+          headline: doc.title,
+          description: doc.description || "MPC Questions archive documentation and student guide.",
+          author: { "@type": "Organization", name: "MPC Questions" },
+          mainEntityOfPage: `https://mpcquestions.com/docs/${section.slug}/${doc.slug}`,
+        },
+        {
+          "@type": "BreadcrumbList",
+          itemListElement: [
+            { "@type": "ListItem", position: 1, name: "Home", item: "https://mpcquestions.com/" },
+            { "@type": "ListItem", position: 2, name: "Docs", item: "https://mpcquestions.com/docs" },
+            {
+              "@type": "ListItem",
+              position: 3,
+              name: doc.title,
+              item: `https://mpcquestions.com/docs/${section.slug}/${doc.slug}`,
+            },
+          ],
+        },
+      ],
+    });
+    return () => {
+      document.getElementById(scriptId)?.remove();
+    };
+  }, [doc, section]);
+
+  useEffect(() => {
     void loadDoc();
   }, [loadDoc]);
 
@@ -286,7 +326,7 @@ export default function DocDetailPage() {
                 {section.title}
               </span>
 
-              <h1 className="mt-2 sm:mt-3 text-xl sm:text-3xl font-extrabold tracking-tight text-[#081C2C] leading-snug">
+              <h1 className="mt-2 sm:mt-3 font-serif text-xl sm:text-3xl font-semibold tracking-tight text-[#081C2C] leading-snug">
                 {doc.title}
               </h1>
 

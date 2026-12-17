@@ -122,7 +122,7 @@ export function SyllabusPostCard({ syllabus }: SyllabusPostCardProps) {
 
             {/* Center Syllabus Title Block */}
             <div className="my-auto py-3">
-              <h3 className="line-clamp-2 text-[15px] sm:text-base font-medium leading-snug tracking-tight text-[#0F172A] transition-colors duration-[180ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:text-[#1D4ED8]">
+              <h3 className="line-clamp-2 font-serif text-[16px] sm:text-[17px] font-medium leading-snug tracking-tight text-[#0F172A] transition-colors duration-[180ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:text-[#1D4ED8]">
                 {syllabus.title}
               </h3>
 

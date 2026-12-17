@@ -170,7 +170,7 @@ export default function CourseSyllabusPage() {
                   )}
                 </div>
 
-                <h1 className="text-2xl sm:text-3xl font-medium tracking-tight text-[#0F172A]">
+                <h1 className="font-serif text-2xl sm:text-3xl font-medium tracking-tight text-[#0F172A]">
                   {syllabus.title}
                 </h1>
                 {syllabus.description && (
