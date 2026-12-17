@@ -1,13 +1,19 @@
 # MPC Questions — Full Academic Discovery Catalog
 
-> Updated: 2026-12-17T12:35:48.578Z | 324 papers · 32 syllabi · 69 departments
+> Updated: 2026-12-17T13:02:05.355Z | 326 papers · 32 syllabi · 69 departments
 
 ## Latest 100 Approved Question Papers
 
+- **Basic Economics I (Major 1.1)**
+  - URL: https://mpcquestions.com/questions/basic-economics-i-major-1-1-839e38
+  - Metadata: BA ECO | Sem 1 | Mid Semester | 2026 · UM-I-ECO-C-1.1(MAJ)
+- **Financial Accounting (Major 1.1)**
+  - URL: https://mpcquestions.com/questions/financial-accounting-major-1-1-c97c30
+  - Metadata: B.Com | Sem 1 | Mid Semester | 2026 · UM-I-COM-C-1.1(MAJ)(F.A)
 - **B.Sc. Geol Sem 4 Sedimentary Petrology (MAJOR-1.10) Semester Question Paper 2026 – MPC Autonomous College**
   - URL: https://mpcquestions.com/questions/b-sc-geol-sem-4-sedimentary-petrology-major-1-10-semester-2026
   - Metadata: B.Sc. Geol | Sem 4 | Semester | 2026 · MAJOR-1.10
-- **BBD23D4E-53C6-4C85-8AD0-D37AD13C9563 Sem 4 Igneous Petrology (MAJOR -1.9) Semester Question Paper 2026 – MPC Autonomous College**
+- **B.Sc. Geol Sem 4 Igneous Petrology (MAJOR -1.9) Semester Question Paper 2026 – MPC Autonomous College**
   - URL: https://mpcquestions.com/questions/bbd23d4e-53c6-4c85-8ad0-d37ad13c9563-sem-4-igneous-petrology-major-1-9-semester-2026
   - Metadata: B.Sc. Geol | Sem 4 | Semester | 2026 · MAJOR -1.9
 - **B.Sc. Geol Sem 4 Stratigraphy (MAJOR-1.8) Semester Question Paper 2026 – MPC Autonomous College**
@@ -118,38 +124,38 @@
 - **B.Com Sem 1 C-1 (UM-1-COM-C-1(F.A.)) Mid Semester Question Paper 2024 – MPC Autonomous College**
   - URL: https://mpcquestions.com/questions/b-com-sem-1-c-1-um-1-com-c-1-f-a-mid-semester-2024
   - Metadata: B.Com | Sem 1 | Mid Semester | 2024 · UM-1-COM-C-1(F.A.)
-- **B.Sc. Zool Sem 1 Botany MDC (US-I-MDC-BOT-1) Semester Question Paper 2024 – MPC Autonomous College**
-  - URL: https://mpcquestions.com/questions/b-sc-zool-sem-1-botany-mdc-us-i-mdc-bot-1-semester-2024
-  - Metadata: B.Sc. Zool | Sem 1 | Semester | 2024 · US-I-MDC-BOT-1
-  - Preview: 2024 Full Marks - 100 Time - 3 Hours. Group - A 1. Answer all the following questions : [1 x 10 = 10] (a) Small excised part of plant used in tissue culture is ...
 - **B.Sc. Zool Sem 1 Botany Major (US-I-BOT-C-1.2-(MAJOR)) Semester Question Paper 2024 – MPC Autonomous College**
   - URL: https://mpcquestions.com/questions/b-sc-zool-sem-1-botany-major-us-i-bot-c-1-2-major-semester-2024
   - Metadata: B.Sc. Zool | Sem 1 | Semester | 2024 · US-I-BOT-C-1.2-(MAJOR)
   - Preview: (f) What are the different pigments found in algae? (g) Write on the morphology of Chlamydomonas. (h) Write on the evolutionary significance of Charophyta. (i) ...
-- **B.Sc. Chem Sem 1 Computer Fundamental (MDC-1) Mid Semester Question Paper 2024 – MPC Autonomous College**
-  - URL: https://mpcquestions.com/questions/b-sc-chem-sem-1-computer-fundamental-mdc-1-mid-semester-2024
-  - Metadata: B.Sc. Chem | Sem 1 | Mid Semester | 2024 · MDC-1
-  - Preview: UG FIRST MID-SEMESTER EXAMINATION -2024 SUB:-MDC (COMPUTER FUNDAMENTAL) PAPER:-MDC-1 FULL MARKS-20, TIME-1HOUR Q1. Answer all questions Describe the simple mode...
+- **B.Sc. Zool Sem 1 Botany MDC (US-I-MDC-BOT-1) Semester Question Paper 2024 – MPC Autonomous College**
+  - URL: https://mpcquestions.com/questions/b-sc-zool-sem-1-botany-mdc-us-i-mdc-bot-1-semester-2024
+  - Metadata: B.Sc. Zool | Sem 1 | Semester | 2024 · US-I-MDC-BOT-1
+  - Preview: 2024 Full Marks - 100 Time - 3 Hours. Group - A 1. Answer all the following questions : [1 x 10 = 10] (a) Small excised part of plant used in tissue culture is ...
 - **BA ODIA Sem 1 Odia AEC (UM-I-ODIA-AEC(ARTS/SC./COM)) Mid Semester Question Paper 2024 – MPC Autonomous College**
   - URL: https://mpcquestions.com/questions/ba-odia-sem-1-odia-aec-um-i-odia-aec-arts-sc-com-mid-semester-2024
   - Metadata: BA ODIA | Sem 1 | Mid Semester | 2024 · UM-I-ODIA-AEC(ARTS/SC./COM)
   - Preview: UM-I-Odia-AEC(Arts/sc./Com) 1ST-Mid-Sem-Examination-2024 Time : 1 hr. F.M. - 20 ୧ । ବିଭିନ୍ନ ଶବ୍ଦଗତ ଅଶୁଦ୍ଧି ସଂପର୍କରେ ସଦୃଷ୍ଟାନ୍ତ ବୁଝାଇ ଲେଖ । [୧୦] ଅଥବା ରୂଢ଼ିର ସ୍ୱର...
+- **B.Sc. Chem Sem 1 Computer Fundamental (MDC-1) Mid Semester Question Paper 2024 – MPC Autonomous College**
+  - URL: https://mpcquestions.com/questions/b-sc-chem-sem-1-computer-fundamental-mdc-1-mid-semester-2024
+  - Metadata: B.Sc. Chem | Sem 1 | Mid Semester | 2024 · MDC-1
+  - Preview: UG FIRST MID-SEMESTER EXAMINATION -2024 SUB:-MDC (COMPUTER FUNDAMENTAL) PAPER:-MDC-1 FULL MARKS-20, TIME-1HOUR Q1. Answer all questions Describe the simple mode...
 - **B.Sc. Chem Sem 1 Environmental Studies & Disaster Management (UM-I-ENV.STUDY&DM-GE(VAC)) Mid Semester Question Paper 2024 – MPC Autonomous College**
   - URL: https://mpcquestions.com/questions/b-sc-chem-sem-1-environmental-studies-disaster-management-um-i-env-study-dm-ge-vac-mid-semester-2024
   - Metadata: B.Sc. Chem | Sem 1 | Mid Semester | 2024 · UM-I-ENV.STUDY&DM-GE(VAC)
   - Preview: 1st-Mid-Sem-Examination-2024 Time: 1 hr. F.M. - 20 1. Answer any one: [10x1] a) Defina disaster and describe different types of disaster. OR b) What is Natural ...
-- **B.Sc. Chem Sem 1 Chemistry (UM-I-CHEM-C-2) (UM-I-CHEM-C-2) Mid Semester Question Paper 2024 – MPC Autonomous College**
-  - URL: https://mpcquestions.com/questions/b-sc-chem-sem-1-chemistry-um-i-chem-c-2-um-i-chem-c-2-mid-semester-2024
-  - Metadata: B.Sc. Chem | Sem 1 | Mid Semester | 2024 · UM-I-CHEM-C-2
-  - Preview: UM-I-Chem-C-2 1ST-Mid-Sem-Examination-2024 Time : 1 hr. F.M. - 10 1. Explain Inductive effect. Discuss it's application in comparing the strength of acids and b...
-- **B.Sc. Physics Sem 1 Physics GE-I (UM-I-PHY-GE-I) Mid Semester Question Paper 2024 – MPC Autonomous College**
-  - URL: https://mpcquestions.com/questions/b-sc-physics-sem-1-physics-ge-i-um-i-phy-ge-i-mid-semester-2024
-  - Metadata: B.Sc. Physics | Sem 1 | Mid Semester | 2024 · UM-I-PHY-GE-I
-  - Preview: 1st-Mid-Sem-Examination-2024 Time: 1 hr. F.M. - 10 1. a) Deduce the expression for the cartesian components of a vector with reference axis rotated about an ang...
 - **BA EDN Sem 5 Life Skills Education and Communication (UG-V-SEC-2) Mid Semester Question Paper 2026 – MPC Autonomous College**
   - URL: https://mpcquestions.com/questions/ba-edn-sem-5-life-skills-education-and-communication-ug-v-sec-2-mid-semester-2026
   - Metadata: BA EDN | Sem 5 | Mid Semester | 2026 · UG-V-SEC-2
   - Preview: Vth-Mid-Sem-Examination-2026 Time: 1 hr. F.M. - 20 1. Answer any ONE of the following questions within 500 words each: [10x1] a) Explain the concept, need and o...
+- **B.Sc. Physics Sem 1 Physics GE-I (UM-I-PHY-GE-I) Mid Semester Question Paper 2024 – MPC Autonomous College**
+  - URL: https://mpcquestions.com/questions/b-sc-physics-sem-1-physics-ge-i-um-i-phy-ge-i-mid-semester-2024
+  - Metadata: B.Sc. Physics | Sem 1 | Mid Semester | 2024 · UM-I-PHY-GE-I
+  - Preview: 1st-Mid-Sem-Examination-2024 Time: 1 hr. F.M. - 10 1. a) Deduce the expression for the cartesian components of a vector with reference axis rotated about an ang...
+- **B.Sc. Chem Sem 1 Chemistry (UM-I-CHEM-C-2) (UM-I-CHEM-C-2) Mid Semester Question Paper 2024 – MPC Autonomous College**
+  - URL: https://mpcquestions.com/questions/b-sc-chem-sem-1-chemistry-um-i-chem-c-2-um-i-chem-c-2-mid-semester-2024
+  - Metadata: B.Sc. Chem | Sem 1 | Mid Semester | 2024 · UM-I-CHEM-C-2
+  - Preview: UM-I-Chem-C-2 1ST-Mid-Sem-Examination-2024 Time : 1 hr. F.M. - 10 1. Explain Inductive effect. Discuss it's application in comparing the strength of acids and b...
 - **BCA Sem 2 BCA Core Course (US-II-BCA-CC-103) Semester Question Paper 2026 – MPC Autonomous College**
   - URL: https://mpcquestions.com/questions/bca-sem-2-bca-core-course-us-ii-bca-cc-103-semester-2026
   - Metadata: BCA | Sem 2 | Semester | 2026 · US-II-BCA-CC-103
@@ -357,11 +363,3 @@
   - URL: https://mpcquestions.com/questions/b-sc-geol-sem-2-crystallography-major-1-3-mid-semester-2025
   - Metadata: B.Sc. Geol | Sem 2 | Mid Semester | 2025 · MAJOR - 1.3
   - Preview: 2ND-Mid-Sem-Examination-2025 Time: 1 hr. F.M. - 10 1. Write axial relationship, symmetry elements and forms present in normal class of Isometric system. [6x1] O...
-- **B.Sc. Geol Sem 1 Historical Geology (MAJOR-1.2) Semester Question Paper 2024 – MPC Autonomous College**
-  - URL: https://mpcquestions.com/questions/b-sc-geol-sem-1-historical-geology-major-1-2-semester-2024
-  - Metadata: B.Sc. Geol | Sem 1 | Semester | 2024 · MAJOR-1.2
-  - Preview: 2024 Full Marks - 100 Time - 3 Hours. Answer ALL questions. Part - I 1. Answer all questions : [1x10=10] (a) Oceanic crust is than continental crust. (younger &...
-- **B.Sc. Geol Sem 1 General Geology (MAJOR-1.1) Semester Question Paper 2024 – MPC Autonomous College**
-  - URL: https://mpcquestions.com/questions/b-sc-geol-sem-1-general-geology-major-1-1-semester-2024
-  - Metadata: B.Sc. Geol | Sem 1 | Semester | 2024 · MAJOR-1.1
-  - Preview: US - I - Geol - C - 1.1 - (Major) 2024 Full Marks - 100 Time - 3 Hours. Part - I 1. Answer all questions : [1x10=10] (a) The discountinuity between outer core a...

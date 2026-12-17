@@ -1,6 +1,18 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
+    <loc>https://mpcquestions.com/questions/basic-economics-i-major-1-1-839e38</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://mpcquestions.com/questions/financial-accounting-major-1-1-c97c30</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://mpcquestions.com/questions/b-sc-geol-sem-4-sedimentary-petrology-major-1-10-semester-2026</loc>
     <lastmod>2026-12-17</lastmod>
     <changefreq>monthly</changefreq>
@@ -229,19 +241,13 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://mpcquestions.com/questions/b-sc-zool-sem-1-botany-mdc-us-i-mdc-bot-1-semester-2024</loc>
-    <lastmod>2026-12-15</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
     <loc>https://mpcquestions.com/questions/b-sc-zool-sem-1-botany-major-us-i-bot-c-1-2-major-semester-2024</loc>
     <lastmod>2026-12-15</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://mpcquestions.com/questions/b-sc-chem-sem-1-computer-fundamental-mdc-1-mid-semester-2024</loc>
+    <loc>https://mpcquestions.com/questions/b-sc-zool-sem-1-botany-mdc-us-i-mdc-bot-1-semester-2024</loc>
     <lastmod>2026-12-15</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
@@ -253,13 +259,19 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://mpcquestions.com/questions/b-sc-chem-sem-1-computer-fundamental-mdc-1-mid-semester-2024</loc>
+    <lastmod>2026-12-15</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://mpcquestions.com/questions/b-sc-chem-sem-1-environmental-studies-disaster-management-um-i-env-study-dm-ge-vac-mid-semester-2024</loc>
     <lastmod>2026-12-15</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://mpcquestions.com/questions/b-sc-chem-sem-1-chemistry-um-i-chem-c-2-um-i-chem-c-2-mid-semester-2024</loc>
+    <loc>https://mpcquestions.com/questions/ba-edn-sem-5-life-skills-education-and-communication-ug-v-sec-2-mid-semester-2026</loc>
     <lastmod>2026-12-15</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
@@ -271,7 +283,7 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://mpcquestions.com/questions/ba-edn-sem-5-life-skills-education-and-communication-ug-v-sec-2-mid-semester-2026</loc>
+    <loc>https://mpcquestions.com/questions/b-sc-chem-sem-1-chemistry-um-i-chem-c-2-um-i-chem-c-2-mid-semester-2024</loc>
     <lastmod>2026-12-15</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>

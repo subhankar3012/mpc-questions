@@ -513,13 +513,17 @@ export default function PaperViewerPage() {
                           type="button"
                           onClick={() => scrollToSlide(idx)}
                           aria-label={`Go to page ${idx + 1}`}
-                          className={cn(
-                            "h-1.5 rounded-full transition-all duration-200 cursor-pointer",
-                            idx === currentIdx
-                              ? "w-4 bg-[#1D4ED8]"
-                              : "w-1.5 bg-[rgba(8,28,44,0.2)]"
-                          )}
-                        />
+                          className="!min-h-0 flex items-center justify-center p-1 cursor-pointer"
+                        >
+                          <span
+                            className={cn(
+                              "block h-1.5 rounded-full transition-all duration-200",
+                              idx === currentIdx
+                                ? "w-4 bg-[#1D4ED8]"
+                                : "w-1.5 bg-[rgba(8,28,44,0.2)]"
+                            )}
+                          />
+                        </button>
                       ))}
                     </div>
                   )}
