@@ -189,6 +189,8 @@ export default function App() {
                 <Route path="upload" element={<Upload />} />
                 <Route path="about" element={<About />} />
                 <Route path="articles" element={<ArticlesPage />} />
+                <Route path="articles/mpc-college-fee-structure-2026-27-regular-self-financing" element={<Navigate to="/articles/mpc-college-fee-structure-2027-28-regular-self-financing" replace />} />
+                <Route path="articles/mpc-college-courses-sanctioned-seat-matrix-2026-27" element={<Navigate to="/articles/mpc-college-courses-sanctioned-seat-matrix-2027-28" replace />} />
                 <Route path="articles/:slug" element={<ArticleDetailPage />} />
                 <Route path="article" element={<Navigate to="/articles" replace />} />
                 <Route path="cgpa-calculator" element={<CgpaCalculatorPage />} />

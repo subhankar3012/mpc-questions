@@ -87,14 +87,15 @@ export async function submitUpload(
   }
 
   // 1. Resolve Course (UUID, shortName, name)
-  let courseUuid = isUuid(payload.courseId as unknown) ? payload.courseId : "";
-  let courseShort = payload.courseId.toUpperCase();
-  let courseName = payload.courseId;
-  let courseSlug = payload.courseId;
+  const inputIsUuid = isUuid(payload.courseId as unknown);
+  let courseUuid = inputIsUuid ? payload.courseId : "";
+  let courseShort = inputIsUuid ? "MPC" : payload.courseId.toUpperCase();
+  let courseName = inputIsUuid ? "MPC Autonomous College" : payload.courseId;
+  let courseSlug = inputIsUuid ? "" : payload.courseId;
 
   try {
     let query = supabase.from("departments").select("id, name, short_name, slug");
-    if (isUuid(payload.courseId as unknown)) {
+    if (inputIsUuid) {
       query = query.eq("id", payload.courseId);
     } else {
       const cleanId = sanitizeSlugOrCode(payload.courseId);
@@ -115,14 +116,15 @@ export async function submitUpload(
     console.warn("[UploadService] Course lookup failed:", err);
   }
 
-  // Fallback to fetch all courses if not resolved yet
-  if (!isUuid(courseUuid as unknown)) {
+  // Fallback to fetch all courses if not resolved yet (or if UUID lookup failed to populate metadata)
+  if (!isUuid(courseUuid as unknown) || !courseSlug) {
     try {
       const { data: allCourses } = await supabase
         .from("departments")
         .select("id, name, short_name, slug");
       const match = (allCourses || []).find(
         (c) =>
+          c.id === payload.courseId ||
           c.slug?.toLowerCase() === payload.courseId.toLowerCase() ||
           c.short_name?.toLowerCase() === payload.courseId.toLowerCase()
       );

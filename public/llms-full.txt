@@ -1,9 +1,15 @@
 # MPC Questions — Full Academic Discovery Catalog
 
-> Updated: 2026-12-17T13:02:05.355Z | 326 papers · 32 syllabi · 69 departments
+> Updated: 2026-12-17T13:48:50.099Z | 328 papers · 32 syllabi · 69 departments
 
 ## Latest 100 Approved Question Papers
 
+- **B.Sc. Geol Sem 1 Bsc 1year geology Mid Semester Question Paper 2026 – MPC Autonomous College**
+  - URL: https://mpcquestions.com/questions/b-sc-geol-sem-1-bsc-1year-geology-mid-semester-2026
+  - Metadata: B.Sc. Geol | Sem 1 | Mid Semester | 2026
+- **Introduction to Literary Studies (Major 1.1)**
+  - URL: https://mpcquestions.com/questions/introduction-to-literary-studies-major-1-1-de6d3c
+  - Metadata: BA ENG | Sem 1 | Mid Semester | 2026 · UM-I-ENG-C-1.1(MAJ)
 - **Basic Economics I (Major 1.1)**
   - URL: https://mpcquestions.com/questions/basic-economics-i-major-1-1-839e38
   - Metadata: BA ECO | Sem 1 | Mid Semester | 2026 · UM-I-ECO-C-1.1(MAJ)
@@ -124,14 +130,14 @@
 - **B.Com Sem 1 C-1 (UM-1-COM-C-1(F.A.)) Mid Semester Question Paper 2024 – MPC Autonomous College**
   - URL: https://mpcquestions.com/questions/b-com-sem-1-c-1-um-1-com-c-1-f-a-mid-semester-2024
   - Metadata: B.Com | Sem 1 | Mid Semester | 2024 · UM-1-COM-C-1(F.A.)
-- **B.Sc. Zool Sem 1 Botany Major (US-I-BOT-C-1.2-(MAJOR)) Semester Question Paper 2024 – MPC Autonomous College**
-  - URL: https://mpcquestions.com/questions/b-sc-zool-sem-1-botany-major-us-i-bot-c-1-2-major-semester-2024
-  - Metadata: B.Sc. Zool | Sem 1 | Semester | 2024 · US-I-BOT-C-1.2-(MAJOR)
-  - Preview: (f) What are the different pigments found in algae? (g) Write on the morphology of Chlamydomonas. (h) Write on the evolutionary significance of Charophyta. (i) ...
 - **B.Sc. Zool Sem 1 Botany MDC (US-I-MDC-BOT-1) Semester Question Paper 2024 – MPC Autonomous College**
   - URL: https://mpcquestions.com/questions/b-sc-zool-sem-1-botany-mdc-us-i-mdc-bot-1-semester-2024
   - Metadata: B.Sc. Zool | Sem 1 | Semester | 2024 · US-I-MDC-BOT-1
   - Preview: 2024 Full Marks - 100 Time - 3 Hours. Group - A 1. Answer all the following questions : [1 x 10 = 10] (a) Small excised part of plant used in tissue culture is ...
+- **B.Sc. Zool Sem 1 Botany Major (US-I-BOT-C-1.2-(MAJOR)) Semester Question Paper 2024 – MPC Autonomous College**
+  - URL: https://mpcquestions.com/questions/b-sc-zool-sem-1-botany-major-us-i-bot-c-1-2-major-semester-2024
+  - Metadata: B.Sc. Zool | Sem 1 | Semester | 2024 · US-I-BOT-C-1.2-(MAJOR)
+  - Preview: (f) What are the different pigments found in algae? (g) Write on the morphology of Chlamydomonas. (h) Write on the evolutionary significance of Charophyta. (i) ...
 - **BA ODIA Sem 1 Odia AEC (UM-I-ODIA-AEC(ARTS/SC./COM)) Mid Semester Question Paper 2024 – MPC Autonomous College**
   - URL: https://mpcquestions.com/questions/ba-odia-sem-1-odia-aec-um-i-odia-aec-arts-sc-com-mid-semester-2024
   - Metadata: BA ODIA | Sem 1 | Mid Semester | 2024 · UM-I-ODIA-AEC(ARTS/SC./COM)
@@ -144,10 +150,6 @@
   - URL: https://mpcquestions.com/questions/b-sc-chem-sem-1-environmental-studies-disaster-management-um-i-env-study-dm-ge-vac-mid-semester-2024
   - Metadata: B.Sc. Chem | Sem 1 | Mid Semester | 2024 · UM-I-ENV.STUDY&DM-GE(VAC)
   - Preview: 1st-Mid-Sem-Examination-2024 Time: 1 hr. F.M. - 20 1. Answer any one: [10x1] a) Defina disaster and describe different types of disaster. OR b) What is Natural ...
-- **BA EDN Sem 5 Life Skills Education and Communication (UG-V-SEC-2) Mid Semester Question Paper 2026 – MPC Autonomous College**
-  - URL: https://mpcquestions.com/questions/ba-edn-sem-5-life-skills-education-and-communication-ug-v-sec-2-mid-semester-2026
-  - Metadata: BA EDN | Sem 5 | Mid Semester | 2026 · UG-V-SEC-2
-  - Preview: Vth-Mid-Sem-Examination-2026 Time: 1 hr. F.M. - 20 1. Answer any ONE of the following questions within 500 words each: [10x1] a) Explain the concept, need and o...
 - **B.Sc. Physics Sem 1 Physics GE-I (UM-I-PHY-GE-I) Mid Semester Question Paper 2024 – MPC Autonomous College**
   - URL: https://mpcquestions.com/questions/b-sc-physics-sem-1-physics-ge-i-um-i-phy-ge-i-mid-semester-2024
   - Metadata: B.Sc. Physics | Sem 1 | Mid Semester | 2024 · UM-I-PHY-GE-I
@@ -156,6 +158,10 @@
   - URL: https://mpcquestions.com/questions/b-sc-chem-sem-1-chemistry-um-i-chem-c-2-um-i-chem-c-2-mid-semester-2024
   - Metadata: B.Sc. Chem | Sem 1 | Mid Semester | 2024 · UM-I-CHEM-C-2
   - Preview: UM-I-Chem-C-2 1ST-Mid-Sem-Examination-2024 Time : 1 hr. F.M. - 10 1. Explain Inductive effect. Discuss it's application in comparing the strength of acids and b...
+- **BA EDN Sem 5 Life Skills Education and Communication (UG-V-SEC-2) Mid Semester Question Paper 2026 – MPC Autonomous College**
+  - URL: https://mpcquestions.com/questions/ba-edn-sem-5-life-skills-education-and-communication-ug-v-sec-2-mid-semester-2026
+  - Metadata: BA EDN | Sem 5 | Mid Semester | 2026 · UG-V-SEC-2
+  - Preview: Vth-Mid-Sem-Examination-2026 Time: 1 hr. F.M. - 20 1. Answer any ONE of the following questions within 500 words each: [10x1] a) Explain the concept, need and o...
 - **BCA Sem 2 BCA Core Course (US-II-BCA-CC-103) Semester Question Paper 2026 – MPC Autonomous College**
   - URL: https://mpcquestions.com/questions/bca-sem-2-bca-core-course-us-ii-bca-cc-103-semester-2026
   - Metadata: BCA | Sem 2 | Semester | 2026 · US-II-BCA-CC-103
@@ -355,11 +361,3 @@
   - URL: https://mpcquestions.com/questions/b-sc-geol-sem-2-crystallography-major-1-3-semester-2025
   - Metadata: B.Sc. Geol | Sem 2 | Semester | 2025 · MAJOR-1.3
   - Preview: PART-I 1. Answer all questions. [1x10] a) Gypsum shows _____ twinning. b) Deltohedron has _____ number of faces. c) The law which states that crystal faces are ...
-- **B.Sc. Geol Sem 2 Mineralogy and Mineral Optics (MAJOR -1.4) Mid Semester Question Paper 2025 – MPC Autonomous College**
-  - URL: https://mpcquestions.com/questions/b-sc-geol-sem-2-mineralogy-and-mineral-optics-major-1-4-mid-semester-2025
-  - Metadata: B.Sc. Geol | Sem 2 | Mid Semester | 2025 · MAJOR -1.4
-  - Preview: UM-II-Geol-Maj-1.4 2ND-Mid-Sem-Examination-2025 Time : 1 hr. F.M. - 10 The figures in the right hand margin indicate marks. Answer ALL questions. 1. Write notes...
-- **B.Sc. Geol Sem 2 Crystallography (MAJOR - 1.3) Mid Semester Question Paper 2025 – MPC Autonomous College**
-  - URL: https://mpcquestions.com/questions/b-sc-geol-sem-2-crystallography-major-1-3-mid-semester-2025
-  - Metadata: B.Sc. Geol | Sem 2 | Mid Semester | 2025 · MAJOR - 1.3
-  - Preview: 2ND-Mid-Sem-Examination-2025 Time: 1 hr. F.M. - 10 1. Write axial relationship, symmetry elements and forms present in normal class of Isometric system. [6x1] O...

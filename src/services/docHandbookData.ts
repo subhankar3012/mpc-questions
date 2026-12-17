@@ -34,7 +34,7 @@ export const HANDBOOK_DOC_SECTION: DocSection = {
       id: "20000000-0000-0000-0000-000000000102",
       section_id: SECTION_ID,
       title: "Fee Structure 2027-28 (Regular, Annual Dues & Self-Financing)",
-      slug: "fee-structure-2026-27",
+      slug: "fee-structure-2027-28",
       description:
         "Admission fees, monthly tuition, all 46 annual dues, Self-Financing PG & UG annual fees, and hostel admission/seat rent.",
       status: "published",
@@ -112,7 +112,8 @@ export const HANDBOOK_DOC_SECTION: DocSection = {
 
 export const HANDBOOK_SLUG_REDIRECTS: Record<string, { sectionSlug: string; docSlug: string }> = {
   "programmes-and-seats": { sectionSlug: "official-handbook", docSlug: "programmes-and-seats" },
-  "fee-structure-2026-27": { sectionSlug: "official-handbook", docSlug: "fee-structure-2026-27" },
+  "fee-structure-2027-28": { sectionSlug: "official-handbook", docSlug: "fee-structure-2027-28" },
+  "fee-structure-2026-27": { sectionSlug: "official-handbook", docSlug: "fee-structure-2027-28" },
   "ug-nep-2020-regulations": { sectionSlug: "official-handbook", docSlug: "ug-nep-2020-regulations" },
   "pg-rules-and-regulations": { sectionSlug: "official-handbook", docSlug: "pg-rules-and-regulations" },
   "campus-room-directory": { sectionSlug: "official-handbook", docSlug: "campus-room-directory" },
@@ -165,7 +166,7 @@ export const HANDBOOK_DOC_CONTENT: Record<string, DocBlock[]> = {
     },
   ],
 
-  "fee-structure-2026-27": [
+  "fee-structure-2027-28": [
     {
       type: "callout",
       calloutType: "warning",

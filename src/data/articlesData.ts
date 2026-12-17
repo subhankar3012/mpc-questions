@@ -265,7 +265,7 @@ export const STUDENT_ARTICLES: StudentArticle[] = [
     ],
   },
   {
-    slug: "mpc-college-fee-structure-2026-27-regular-self-financing",
+    slug: "mpc-college-fee-structure-2027-28-regular-self-financing",
     title: "MPC Autonomous College Fee Structure 2027-28: Regular & Self-Financing Courses",
     seoTitle: "MPC College Fee Structure 2027-28 (UG, PG & SFC) | MPC Questions",
     description:
@@ -302,7 +302,7 @@ export const STUDENT_ARTICLES: StudentArticle[] = [
         },
         ctaLink: {
           label: "See All 46 Annual Dues Items",
-          to: "/docs/official-handbook/fee-structure-2026-27",
+          to: "/docs/official-handbook/fee-structure-2027-28",
         },
       },
     ],
@@ -312,7 +312,7 @@ export const STUDENT_ARTICLES: StudentArticle[] = [
         a: "At the college counter during hostel admission, Hostel Admission Fee is Rs. 2.00 and Hostel Seat Rent is Rs. 5.00 per month. Other hostel/mess dues are collected at the hostel.",
       },
     ],
-    relatedDocPath: "/docs/official-handbook/fee-structure-2026-27",
+    relatedDocPath: "/docs/official-handbook/fee-structure-2027-28",
     relatedDocLabel: "Full 2027-28 Fee Structure Table",
     officialLinks: [
       {
@@ -323,7 +323,7 @@ export const STUDENT_ARTICLES: StudentArticle[] = [
     ],
   },
   {
-    slug: "mpc-college-courses-sanctioned-seat-matrix-2026-27",
+    slug: "mpc-college-courses-sanctioned-seat-matrix-2027-28",
     title: "MPC Autonomous College Courses & Sanctioned Seat Matrix 2027-28 (All 68 Programmes)",
     seoTitle: "MPC College 68 Courses & Seat Matrix 2027-28 | MPC Questions",
     description:
