@@ -87,6 +87,7 @@ export default function Home() {
             postalCode: "757003",
             addressCountry: "IN",
           },
+          sameAs: ["https://www.instagram.com/mpcquestions/"],
         },
       ],
     });

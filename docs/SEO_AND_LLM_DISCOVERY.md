@@ -24,7 +24,7 @@ Explicitly allows `Googlebot`, `Bingbot`, `Mediapartners-Google`, `Google-adstxt
 ---
 
 ## 3. Brand Name & Logo Identity
-- **Site & Organization Schema:** `index.html`, `src/pages/Home.tsx`, and the Edge Bot Renderer emit `WebSite` (`name: "MPC Questions"`, `SearchAction` -> `/questions?q={search_term_string}`) and `EducationalOrganization` (`name: "MPC Questions"`, square `logo`: `https://mpcquestions.com/logo-512.png`, `512x512`).
+- **Site & Organization Schema:** `index.html`, `src/pages/Home.tsx`, `scripts/generate-static-site.js`, and the Edge Bot Renderer emit `WebSite` (`name: "MPC Questions"`, `SearchAction` -> `/questions?q={search_term_string}`) and `EducationalOrganization` (`name: "MPC Questions"`, square `logo`: `https://mpcquestions.com/logo-512.png`, `512x512`, `sameAs`: `["https://www.instagram.com/mpcquestions/"]`).
 - **Favicons & Manifest:** Linked in `index.html` and `public/site.webmanifest`: `mpc-icon.svg`, `favicon.ico`, `favicon-16x16.png`, `favicon-32x32.png`, `favicon-48x48.png`, `favicon-96x96.png`, `pwa-192x192.png`, `pwa-512x512.png`, and `apple-touch-icon.png`.
 
 ---

@@ -1,9 +1,105 @@
 # MPC Questions — Full Academic Discovery Catalog
 
-> Updated: 2026-12-17T13:48:50.099Z | 328 papers · 32 syllabi · 69 departments
+> Updated: 2026-12-18T12:27:38.381Z | 360 papers · 32 syllabi · 69 departments
 
 ## Latest 100 Approved Question Papers
 
+- **Database Management System (CC-202)**
+  - URL: https://mpcquestions.com/questions/database-management-system-cc-202-322b2a
+  - Metadata: BCA | Sem 3 | Mid Semester | 2026 · UG-III-BCA-CC-202
+- **Python Programming (SEC-201)**
+  - URL: https://mpcquestions.com/questions/python-programming-sec-201-cbd4ff
+  - Metadata: BCA | Sem 3 | Mid Semester | 2026 · UG-III-BCA-SEC-201
+- **Statistics and Probability (CC-201)**
+  - URL: https://mpcquestions.com/questions/statistics-and-probability-cc-201-79f572
+  - Metadata: BCA | Sem 3 | Mid Semester | 2026 · UG-III-BCA-CC-201
+- **Feature Engineering (DSE-201)**
+  - URL: https://mpcquestions.com/questions/feature-engineering-dse-201-697703
+  - Metadata: BCA | Sem 3 | Mid Semester | 2026 · UG-III-BCA-DSE-201
+- **Software Engineering (CC-203)**
+  - URL: https://mpcquestions.com/questions/software-engineering-cc-203-4fa9a4
+  - Metadata: BCA | Sem 3 | Mid Semester | 2026 · UG-III-BCA-CC-203(SE)
+- **BCA Sem 3 Software engineering (CC-203) Mid Semester Question Paper 2026 – MPC Autonomous College**
+  - URL: https://mpcquestions.com/questions/bca-sem-3-software-engineering-cc-203-mid-semester-2026
+  - Metadata: BCA | Sem 3 | Mid Semester | 2026 · CC-203
+- **English Communication (AEC-II)**
+  - URL: https://mpcquestions.com/questions/english-communication-aec-ii-66f328
+  - Metadata: BA ENG | Sem 2 | Mid Semester | 2026 · UM-II-ENG-AEC-II
+- **Political Processes in India (MDC-2)**
+  - URL: https://mpcquestions.com/questions/political-processes-in-india-mdc-2-9b5b8d
+  - Metadata: BA POL.SC | Sem 2 | Mid Semester | 2026 · UM-II-P.SC-MDC-2
+- **Odia (Minor 2.1)**
+  - URL: https://mpcquestions.com/questions/odia-minor-2-1-f6898f
+  - Metadata: BA ODIA | Sem 2 | Mid Semester | 2026 · UM-II-ODIA-C-2.1(MINOR)
+- **Political Processes in India (MDC-II)**
+  - URL: https://mpcquestions.com/questions/political-processes-in-india-mdc-ii-d17899
+  - Metadata: BA POL.SC | Sem 2 | Semester | 2026 · US-II-MDC-II (PPI)
+- **Quantitative and Logical Thinking (SEC)**
+  - URL: https://mpcquestions.com/questions/quantitative-and-logical-thinking-sec-fa5c8c
+  - Metadata: BA POL.SC | Sem 2 | Semester | 2026 · US-II-SEC-Q&LT
+- **Political Theory (Major 1.3)**
+  - URL: https://mpcquestions.com/questions/political-theory-major-1-3-99d436
+  - Metadata: BA POL.SC | Sem 2 | Semester | 2026 · US-II-P.SC.-MAJ-1.3
+- **Odia (Minor 2.1)**
+  - URL: https://mpcquestions.com/questions/odia-minor-2-1-854389
+  - Metadata: BA ODIA | Sem 2 | Semester | 2026 · US-II-ODIA-MINOR-2.1/ITEP-MN-3.2T
+- **Cost Accounting (Major 1.2)**
+  - URL: https://mpcquestions.com/questions/cost-accounting-major-1-2-247700
+  - Metadata: B.Com | Sem 1 | Mid Semester | 2026 · UM-I-COM-C-1.2(MAJ)
+- **Comparative Government and Politics (Major 1.4)**
+  - URL: https://mpcquestions.com/questions/comparative-government-and-politics-major-1-4-4ae48f
+  - Metadata: BA POL.SC | Sem 2 | Semester | 2026 · US-II-P.SC.-MAJ-1.4
+- **English Communication (AEC-II)**
+  - URL: https://mpcquestions.com/questions/english-communication-aec-ii-61aa5f
+  - Metadata: BA ENG | Sem 2 | Semester | 2026 · US-II-AEC-II-ENG
+- **Western Political Thought (Major 1.7)**
+  - URL: https://mpcquestions.com/questions/western-political-thought-major-1-7-2cbd04
+  - Metadata: BA POL.SC | Sem 3 | Mid Semester | 2026 · UG-III-P.SC.-C-1.7(MAJ)
+- **Human Rights (MDC-I)**
+  - URL: https://mpcquestions.com/questions/human-rights-mdc-i-42352c
+  - Metadata: BA POL.SC | Sem 1 | Mid Semester | 2025 · UM-I-P.SC.-MDC-I
+- **Comparative Government and Politics (Major 1.4)**
+  - URL: https://mpcquestions.com/questions/comparative-government-and-politics-major-1-4-457c56
+  - Metadata: BA POL.SC | Sem 2 | Mid Semester | 2026 · UM-II-P.SC-C-1.4(MAJ)
+- **Political Theory (Major 1.3)**
+  - URL: https://mpcquestions.com/questions/political-theory-major-1-3-8897c8
+  - Metadata: BA POL.SC | Sem 2 | Mid Semester | 2026 · UM-II-P.SC-C-1.3(MAJ)
+- **International Relations (Major 1.6)**
+  - URL: https://mpcquestions.com/questions/international-relations-major-1-6-70a149
+  - Metadata: BA POL.SC | Sem 3 | Mid Semester | 2026 · UG-III-P.SC.-C-1.6(MAJ)
+- **Colonialism and Nationalism (Major 1.5)**
+  - URL: https://mpcquestions.com/questions/colonialism-and-nationalism-major-1-5-27844a
+  - Metadata: BA POL.SC | Sem 3 | Mid Semester | 2026 · UG-III-P.SC.-C-1.5(MAJ)
+- **Human Geography (Minor 2.2)**
+  - URL: https://mpcquestions.com/questions/human-geography-minor-2-2-3e0b83
+  - Metadata: BA GEO | Sem 3 | Mid Semester | 2026 · UG-III-GEOG-C-2.2(MINOR)
+- **Mechanics (Major 1.2)**
+  - URL: https://mpcquestions.com/questions/mechanics-major-1-2-0d8c9c
+  - Metadata: B.Sc. Physics | Sem 1 | Mid Semester | 2026 · UM-I-PHY-C-1.2(MAJ)
+- **Algebra and Number Theory (Major 1.2)**
+  - URL: https://mpcquestions.com/questions/algebra-and-number-theory-major-1-2-4fd246
+  - Metadata: B.Sc. Math | Sem 1 | Mid Semester | 2026 · UM-I-MATH-C-1.2(MAJ)(NEP/AEDP)
+- **Introduction to Language and Linguistics (Major 1.2)**
+  - URL: https://mpcquestions.com/questions/introduction-to-language-and-linguistics-major-1-2-c1ec8f
+  - Metadata: BA ENG | Sem 1 | Mid Semester | 2026 · UM-I-ENG-C-1.2(MAJ)
+- **Indian Economy I (Major 1.2)**
+  - URL: https://mpcquestions.com/questions/indian-economy-i-major-1-2-5d676a
+  - Metadata: BA ECO | Sem 1 | Mid Semester | 2026 · UM-I-ECO-C-1.2(MAJ)
+- **Psychology (CC-101)**
+  - URL: https://mpcquestions.com/questions/psychology-cc-101-3c22e8
+  - Metadata: MA PSY | Sem 1 | Mid Semester | 2026 · PM-I-PSY-CC-101
+- **M.Sc. Bot Sem 1 Microbiology (PM-I-Bot-CC-101) Mid Semester Question Paper 2026 – MPC Autonomous College**
+  - URL: https://mpcquestions.com/questions/b-sc-bot-sem-1-cc-101-pm-1-bot-cc-101-mid-semester-2026
+  - Metadata: M.Sc. Bot | Sem 1 | Mid Semester | 2026 · PM-I-BOT-CC-101
+- **B.Sc. CS Sem 1 computer science / paper -1 Mid Semester Question Paper 2026 – MPC Autonomous College**
+  - URL: https://mpcquestions.com/questions/b-sc-cs-sem-1-computer-science-paper-1-mid-semester-2026
+  - Metadata: B.Sc. CS | Sem 1 | Mid Semester | 2026
+- **Discrete Mathematics (CC-101)**
+  - URL: https://mpcquestions.com/questions/discrete-mathematics-cc-101-bbc6f9
+  - Metadata: BCA | Sem 1 | Mid Semester | 2026 · UM-I-BCA-CC-101
+- **Chemistry (Major 1.1)**
+  - URL: https://mpcquestions.com/questions/chemistry-major-1-1-47c7f3
+  - Metadata: B.Sc. Chem | Sem 1 | Mid Semester | 2026 · UM-I-CHEM-C-1.1(MAJ)
 - **B.Sc. Geol Sem 1 Bsc 1year geology Mid Semester Question Paper 2026 – MPC Autonomous College**
   - URL: https://mpcquestions.com/questions/b-sc-geol-sem-1-bsc-1year-geology-mid-semester-2026
   - Metadata: B.Sc. Geol | Sem 1 | Mid Semester | 2026
@@ -130,18 +226,14 @@
 - **B.Com Sem 1 C-1 (UM-1-COM-C-1(F.A.)) Mid Semester Question Paper 2024 – MPC Autonomous College**
   - URL: https://mpcquestions.com/questions/b-com-sem-1-c-1-um-1-com-c-1-f-a-mid-semester-2024
   - Metadata: B.Com | Sem 1 | Mid Semester | 2024 · UM-1-COM-C-1(F.A.)
-- **B.Sc. Zool Sem 1 Botany MDC (US-I-MDC-BOT-1) Semester Question Paper 2024 – MPC Autonomous College**
-  - URL: https://mpcquestions.com/questions/b-sc-zool-sem-1-botany-mdc-us-i-mdc-bot-1-semester-2024
-  - Metadata: B.Sc. Zool | Sem 1 | Semester | 2024 · US-I-MDC-BOT-1
-  - Preview: 2024 Full Marks - 100 Time - 3 Hours. Group - A 1. Answer all the following questions : [1 x 10 = 10] (a) Small excised part of plant used in tissue culture is ...
 - **B.Sc. Zool Sem 1 Botany Major (US-I-BOT-C-1.2-(MAJOR)) Semester Question Paper 2024 – MPC Autonomous College**
   - URL: https://mpcquestions.com/questions/b-sc-zool-sem-1-botany-major-us-i-bot-c-1-2-major-semester-2024
   - Metadata: B.Sc. Zool | Sem 1 | Semester | 2024 · US-I-BOT-C-1.2-(MAJOR)
   - Preview: (f) What are the different pigments found in algae? (g) Write on the morphology of Chlamydomonas. (h) Write on the evolutionary significance of Charophyta. (i) ...
-- **BA ODIA Sem 1 Odia AEC (UM-I-ODIA-AEC(ARTS/SC./COM)) Mid Semester Question Paper 2024 – MPC Autonomous College**
-  - URL: https://mpcquestions.com/questions/ba-odia-sem-1-odia-aec-um-i-odia-aec-arts-sc-com-mid-semester-2024
-  - Metadata: BA ODIA | Sem 1 | Mid Semester | 2024 · UM-I-ODIA-AEC(ARTS/SC./COM)
-  - Preview: UM-I-Odia-AEC(Arts/sc./Com) 1ST-Mid-Sem-Examination-2024 Time : 1 hr. F.M. - 20 ୧ । ବିଭିନ୍ନ ଶବ୍ଦଗତ ଅଶୁଦ୍ଧି ସଂପର୍କରେ ସଦୃଷ୍ଟାନ୍ତ ବୁଝାଇ ଲେଖ । [୧୦] ଅଥବା ରୂଢ଼ିର ସ୍ୱର...
+- **B.Sc. Zool Sem 1 Botany MDC (US-I-MDC-BOT-1) Semester Question Paper 2024 – MPC Autonomous College**
+  - URL: https://mpcquestions.com/questions/b-sc-zool-sem-1-botany-mdc-us-i-mdc-bot-1-semester-2024
+  - Metadata: B.Sc. Zool | Sem 1 | Semester | 2024 · US-I-MDC-BOT-1
+  - Preview: 2024 Full Marks - 100 Time - 3 Hours. Group - A 1. Answer all the following questions : [1 x 10 = 10] (a) Small excised part of plant used in tissue culture is ...
 - **B.Sc. Chem Sem 1 Computer Fundamental (MDC-1) Mid Semester Question Paper 2024 – MPC Autonomous College**
   - URL: https://mpcquestions.com/questions/b-sc-chem-sem-1-computer-fundamental-mdc-1-mid-semester-2024
   - Metadata: B.Sc. Chem | Sem 1 | Mid Semester | 2024 · MDC-1
@@ -150,6 +242,10 @@
   - URL: https://mpcquestions.com/questions/b-sc-chem-sem-1-environmental-studies-disaster-management-um-i-env-study-dm-ge-vac-mid-semester-2024
   - Metadata: B.Sc. Chem | Sem 1 | Mid Semester | 2024 · UM-I-ENV.STUDY&DM-GE(VAC)
   - Preview: 1st-Mid-Sem-Examination-2024 Time: 1 hr. F.M. - 20 1. Answer any one: [10x1] a) Defina disaster and describe different types of disaster. OR b) What is Natural ...
+- **BA ODIA Sem 1 Odia AEC (UM-I-ODIA-AEC(ARTS/SC./COM)) Mid Semester Question Paper 2024 – MPC Autonomous College**
+  - URL: https://mpcquestions.com/questions/ba-odia-sem-1-odia-aec-um-i-odia-aec-arts-sc-com-mid-semester-2024
+  - Metadata: BA ODIA | Sem 1 | Mid Semester | 2024 · UM-I-ODIA-AEC(ARTS/SC./COM)
+  - Preview: UM-I-Odia-AEC(Arts/sc./Com) 1ST-Mid-Sem-Examination-2024 Time : 1 hr. F.M. - 20 ୧ । ବିଭିନ୍ନ ଶବ୍ଦଗତ ଅଶୁଦ୍ଧି ସଂପର୍କରେ ସଦୃଷ୍ଟାନ୍ତ ବୁଝାଇ ଲେଖ । [୧୦] ଅଥବା ରୂଢ଼ିର ସ୍ୱର...
 - **B.Sc. Physics Sem 1 Physics GE-I (UM-I-PHY-GE-I) Mid Semester Question Paper 2024 – MPC Autonomous College**
   - URL: https://mpcquestions.com/questions/b-sc-physics-sem-1-physics-ge-i-um-i-phy-ge-i-mid-semester-2024
   - Metadata: B.Sc. Physics | Sem 1 | Mid Semester | 2024 · UM-I-PHY-GE-I
@@ -233,131 +329,3 @@
   - URL: https://mpcquestions.com/questions/b-sc-zool-sem-1-evs-disaster-management-aec-i-us-i-aec-i-evs-dm-i-semester-2024
   - Metadata: B.Sc. Zool | Sem 1 | Semester | 2024 · US-I-AEC-I-EVS & DM-I
   - Preview: US - I - AEC - I - EVS & DM - I 2024 Full Marks - 100 Time - 3 Hours. Part - I 1. Choose the correct word from the four alternatives: [1x10=10] (a) Van Mahotsav...
-- **B.Sc. Zool Sem 1 Zoology Major Core 1.2 (US-I-ZOOL-C-1.2-(MAJOR)) Semester Question Paper 2024 – MPC Autonomous College**
-  - URL: https://mpcquestions.com/questions/b-sc-zool-sem-1-zoology-major-core-1-2-us-i-zool-c-1-2-major-semester-2024
-  - Metadata: B.Sc. Zool | Sem 1 | Semester | 2024 · US-I-ZOOL-C-1.2-(MAJOR)
-  - Preview: US - I - Zool - C - 1.2 - (Major) 2024 Full Marks - 100 Time - 3 Hours. Part - I 1. Answer all questions : [1x10=10] (a) The free swimming larva of balanoglosus...
-- **B.Sc. Zool Sem 1 Zoology Major Core 1.1 (I-(CORE-I)MJ-ZOO-I) Semester Question Paper 2024 – MPC Autonomous College**
-  - URL: https://mpcquestions.com/questions/b-sc-zool-sem-1-zoology-major-core-1-1-i-core-i-mj-zoo-i-semester-2024
-  - Metadata: B.Sc. Zool | Sem 1 | Semester | 2024 · I-(CORE-I)MJ-ZOO-I
-  - Preview: UG 1st Semester Examination-2024(Reg) ZOOLOGY Paper-Core-I/Major-I-ZOO-I Full Marks : 100 Time : 3 hours Answer all questions PART - I 1. All questions are comp...
-- **B.Sc. Zool Sem 1 Chemistry Minor P-1 (US-I-CHEM-MINOR-P-1) Semester Question Paper 2024 – MPC Autonomous College**
-  - URL: https://mpcquestions.com/questions/b-sc-zool-sem-1-chemistry-minor-p-1-us-i-chem-minor-p-1-semester-2024
-  - Metadata: B.Sc. Zool | Sem 1 | Semester | 2024 · US-I-CHEM-MINOR-P-1
-  - Preview: 2024 Full Marks - 100 Time - 3 Hours. Part - I 1. Choose the correct word from the four alternatives. [1 x 10 = 10] (a) The presence of three unpaired electrons...
-- **B.Sc. Zool Sem 1 Odia Compulsory (AECC-I) (US-I-AECC-I-(ODIA)) Semester Question Paper 2024 – MPC Autonomous College**
-  - URL: https://mpcquestions.com/questions/b-sc-zool-sem-1-odia-compulsory-aecc-i-us-i-aecc-i-odia-semester-2024
-  - Metadata: B.Sc. Zool | Sem 1 | Semester | 2024 · US-I-AECC-I-(ODIA)
-  - Preview: US-I-AECC-I-(Odia) 2024 Full Marks - 100 Time - 3 Hours. 'କ' - ବିଭାଗ ୧. ନିମ୍ନୋକ୍ତ ପ୍ରଶ୍ନଗୁଡ଼ିକର ଉତ୍ତର ଗୋଟିଏ ଶବ୍ଦ ବା ଗୋଟିଏ ବାକ୍ୟରେ ପ୍ରଦାନ କର । (୧X୧୦) (କ) ତଦ୍ଭବ ଶ...
-- **B.Sc. Zool Sem 3 MDC-3 Population and Society (UG-III-MDC-3 (POPULATION & SOCIETY)) Mid Semester Question Paper 2026 – MPC Autonomous College**
-  - URL: https://mpcquestions.com/questions/b-sc-zool-sem-3-mdc-3-population-and-society-ug-iii-mdc-3-population-society-mid-semester-2026
-  - Metadata: B.Sc. Zool | Sem 3 | Mid Semester | 2026 · UG-III-MDC-3 (POPULATION & SOCIETY)
-  - Preview: UG-III-MDC-3 (Population & Society) IIIRD-Mid-Sem-Examination-2026 Time : 1 hr. F.M. - 20 1. Answer any ONE of the following within 500 words. [10x1] a) Examine...
-- **B.Sc. Zool Sem 3 Chemistry Minor 2.2 (UG-III-CHEM-C-2.2(MINOR)) Mid Semester Question Paper 2026 – MPC Autonomous College**
-  - URL: https://mpcquestions.com/questions/b-sc-zool-sem-3-chemistry-minor-2-2-ug-iii-chem-c-2-2-minor-mid-semester-2026
-  - Metadata: B.Sc. Zool | Sem 3 | Mid Semester | 2026 · UG-III-CHEM-C-2.2(MINOR)
-  - Preview: UG-III-Chem-C-2.2(Minor) IIIRD-Mid-Sem-Examination-2026 Time : 1 hr. F.M. - 10 1. Long answer type question (any ONE) [6x1] a) State and explain Inductive effec...
-- **B.Sc. Zool Sem 3 Zoology Major Core 1.7 (UG-III-ZOOL-C-1.7(MAJ)) Mid Semester Question Paper 2026 – MPC Autonomous College**
-  - URL: https://mpcquestions.com/questions/b-sc-zool-sem-3-zoology-major-core-1-7-ug-iii-zool-c-1-7-maj-mid-semester-2026
-  - Metadata: B.Sc. Zool | Sem 3 | Mid Semester | 2026 · UG-III-ZOOL-C-1.7(MAJ)
-  - Preview: UG-III-Zool-C-1.7(Maj) IIIRD-Mid-Sem-Examination-2026 Time : 1 hr. F.M. - 10 1. Answer any ONE : [6x1] a) Describe carbohydrates. Explain its type by giving exa...
-- **B.Sc. Zool Sem 3 Zoology Major Core 1.6 (UG-III-ZOOL-C-1.6(MAJ)) Mid Semester Question Paper 2026 – MPC Autonomous College**
-  - URL: https://mpcquestions.com/questions/b-sc-zool-sem-3-zoology-major-core-1-6-ug-iii-zool-c-1-6-maj-mid-semester-2026
-  - Metadata: B.Sc. Zool | Sem 3 | Mid Semester | 2026 · UG-III-ZOOL-C-1.6(MAJ)
-  - Preview: IIIRD-Mid-Sem-Examination-2026 Time : 1 hr. F.M. - 10 1. Answer any one : [6x1] Classify epithelial tissues based on cell layers and shapes, describing their st...
-- **B.Sc. Zool Sem 3 Zoology Major Core 1.5 (UG-III-ZOOL-C-1.5(MAJ)) Mid Semester Question Paper 2026 – MPC Autonomous College**
-  - URL: https://mpcquestions.com/questions/b-sc-zool-sem-3-zoology-major-core-1-5-ug-iii-zool-c-1-5-maj-mid-semester-2026
-  - Metadata: B.Sc. Zool | Sem 3 | Mid Semester | 2026 · UG-III-ZOOL-C-1.5(MAJ)
-  - Preview: UG-III-Zool-C-1.5(Maj) IIIRD-Mid-Sem-Examination-2026 Time : 1 hr. F.M. - 10 1. Answer any one : [6x1] Describe the structural component of ecosystem with one e...
-- **B.Sc. Zool Sem 3 MDC-3 Population and Society (UG-III-MDC-3) Mid Semester Question Paper 2025 – MPC Autonomous College**
-  - URL: https://mpcquestions.com/questions/b-sc-zool-sem-3-mdc-3-population-and-society-ug-iii-mdc-3-mid-semester-2025
-  - Metadata: B.Sc. Zool | Sem 3 | Mid Semester | 2025 · UG-III-MDC-3
-  - Preview: UG-III-MDC-3 Population and Society 3rd Mid-Semester Examination-2025 Time : 1 hr. Full Mark : 20 Answer ALL questions. 1. What is the meaning of population? De...
-- **B.Sc. Zool Sem 3 Chemistry Minor 1.2 (UG-III-CHEM-C-1.2 (MINOR)) Mid Semester Question Paper 2025 – MPC Autonomous College**
-  - URL: https://mpcquestions.com/questions/b-sc-zool-sem-3-chemistry-minor-1-2-ug-iii-chem-c-1-2-minor-mid-semester-2025
-  - Metadata: B.Sc. Zool | Sem 3 | Mid Semester | 2025 · UG-III-CHEM-C-1.2 (MINOR)
-  - Preview: UG-III-CHEM-C-1.2 (Minor) 3rd Mid-Semester Examination-2025 Time : 1 hr. Full Mark : 10 1. Answer any TWO within 2 to 3 sentence. [2x2=4] a) Keto-enol tautomeri...
-- **B.Sc. Zool Sem 3 Zoology Major Core 1.7 (UM-III-ZOOL-C-1.7 (MAJ)) Mid Semester Question Paper 2025 – MPC Autonomous College**
-  - URL: https://mpcquestions.com/questions/b-sc-zool-sem-3-zoology-major-core-1-7-um-iii-zool-c-1-7-maj-mid-semester-2025
-  - Metadata: B.Sc. Zool | Sem 3 | Mid Semester | 2025 · UM-III-ZOOL-C-1.7 (MAJ)
-  - Preview: 3rd Mid-Semester Examination-2025 Time : 1 hr. Full Mark : 10 UM-III-ZOOL-C-1.7 (Maj) 1. Answer any ONE. [1x6] a) Describe Enzyme inhibition. Explain different ...
-- **B.Sc. Zool Sem 3 Zoology Major Core 1.6 (UM-III-ZOOL-C-1.6 (MAJ)) Mid Semester Question Paper 2025 – MPC Autonomous College**
-  - URL: https://mpcquestions.com/questions/b-sc-zool-sem-3-zoology-major-core-1-6-um-iii-zool-c-1-6-maj-mid-semester-2025
-  - Metadata: B.Sc. Zool | Sem 3 | Mid Semester | 2025 · UM-III-ZOOL-C-1.6 (MAJ)
-  - Preview: UM-III-ZOOL-C-1.6 (Maj) 3rd Mid-Semester Examination-2025 Time : 1 hr. Full Mark : 10 1. Answer any ONE. [1x6] a) Describe structure, location and function of s...
-- **B.Sc. Zool Sem 3 Zoology Major Core 1.5 (UM-III-ZOOL-C-1.5 (MAJ)) Mid Semester Question Paper 2025 – MPC Autonomous College**
-  - URL: https://mpcquestions.com/questions/b-sc-zool-sem-3-zoology-major-core-1-5-um-iii-zool-c-1-5-maj-mid-semester-2025
-  - Metadata: B.Sc. Zool | Sem 3 | Mid Semester | 2025 · UM-III-ZOOL-C-1.5 (MAJ)
-  - Preview: UM-III-ZOOL-C-1.5 (Maj) 3rd Mid-Semester Examination-2025 Time : 1 hr. Full Mark : 10 Answer ALL questions. 1. Answer any ONE. [1x6] a) Describe about different...
-- **B.Sc. Zool Sem 2 Quantitative Aptitude & Logical Thinking (SEC-GLT) (UM-II-SEC-(GLT)) Mid Semester Question Paper 2026 – MPC Autonomous College**
-  - URL: https://mpcquestions.com/questions/b-sc-zool-sem-2-quantitative-aptitude-logical-thinking-sec-glt-um-ii-sec-glt-mid-semester-2026
-  - Metadata: B.Sc. Zool | Sem 2 | Mid Semester | 2026 · UM-II-SEC-(GLT)
-  - Preview: 2nd Mid-Sem-Examination-2026 Time-1 hr. Full marks-20 Answer all questions 1. Answer any one : [10] a) The sum of two numbers is 25 and their difference is 13. ...
-- **B.Sc. Zool Sem 2 Entrepreneurship (MDC-2) (UM-II-COM-MDC-2) Mid Semester Question Paper 2026 – MPC Autonomous College**
-  - URL: https://mpcquestions.com/questions/b-sc-zool-sem-2-entrepreneurship-mdc-2-um-ii-com-mdc-2-mid-semester-2026
-  - Metadata: B.Sc. Zool | Sem 2 | Mid Semester | 2026 · UM-II-COM-MDC-2
-  - Preview: 2nd Mid-Sem-Examination-2026 Time-1 hr. Full marks-20 Answer all questions 1. Define Entrepreneurship. Briefly Explain the managerial functions on Entrepreneurs...
-- **B.Sc. Zool Sem 2 Botany Minor 2.1 (UM-II-BOT-C-2.1(MAJ)) Mid Semester Question Paper 2026 – MPC Autonomous College**
-  - URL: https://mpcquestions.com/questions/b-sc-zool-sem-2-botany-minor-2-1-um-ii-bot-c-2-1-maj-mid-semester-2026
-  - Metadata: B.Sc. Zool | Sem 2 | Mid Semester | 2026 · UM-II-BOT-C-2.1(MAJ)
-  - Preview: 2nd Mid-Sem-Examination-2026 Time-1 hr. Full marks-10 The figures in the right-hand margin indicate marks Answer all questions 1. Long questions (Answer any one...
-- **B.Sc. Zool Sem 2 English Communication (AEC-II) (UM-II-ENG-AEC-II) Mid Semester Question Paper 2026 – MPC Autonomous College**
-  - URL: https://mpcquestions.com/questions/b-sc-zool-sem-2-english-communication-aec-ii-um-ii-eng-aec-ii-mid-semester-2026
-  - Metadata: B.Sc. Zool | Sem 2 | Mid Semester | 2026 · UM-II-ENG-AEC-II
-  - Preview: 2nd Mid-Sem-Examination-2026 Time-1 hr. Full marks-20 1. Answer any One of the following : [1x10] Explain models of communication and their relevance in real-li...
-- **B.Sc. Zool Sem 2 Zoology Major Core 1.4 (UM-II-ZOOL-C-1.4(MAJ)) Mid Semester Question Paper 2026 – MPC Autonomous College**
-  - URL: https://mpcquestions.com/questions/b-sc-zool-sem-2-zoology-major-core-1-4-um-ii-zool-c-1-4-maj-mid-semester-2026
-  - Metadata: B.Sc. Zool | Sem 2 | Mid Semester | 2026 · UM-II-ZOOL-C-1.4(MAJ)
-  - Preview: 2nd Mid-Sem-Examination-2026 Time-1 hr. Full marks-10 1. Long Answer type. Answer should be within 500 words : [6] Describe about the Fluid Mosaic model of Plas...
-- **B.Sc. Zool Sem 2 Zoology Major Core 1.3 (UM-II-ZOOL-C-1.3(MAJ)) Mid Semester Question Paper 2026 – MPC Autonomous College**
-  - URL: https://mpcquestions.com/questions/b-sc-zool-sem-2-zoology-major-core-1-3-um-ii-zool-c-1-3-maj-mid-semester-2026
-  - Metadata: B.Sc. Zool | Sem 2 | Mid Semester | 2026 · UM-II-ZOOL-C-1.3(MAJ)
-  - Preview: 2nd Mid-Sem-Examination-2026 Time- 1 hr. Full marks-10 1. Long Answer type. Define biogenesis. Briefly describe the scientist who supports biogenesis. OR Explai...
-- **B.Sc. Zool Sem 1 Computer Fundamental (MDC-I) (UM-I-COMP.SC.-MDC-I) Mid Semester Question Paper 2025 – MPC Autonomous College**
-  - URL: https://mpcquestions.com/questions/b-sc-zool-sem-1-computer-fundamental-mdc-i-um-i-comp-sc-mdc-i-mid-semester-2025
-  - Metadata: B.Sc. Zool | Sem 1 | Mid Semester | 2025 · UM-I-COMP.SC.-MDC-I
-  - Preview: UM-I-Comp.Sc.-MDC-I (Computer Fundamental) 1st Mid-Semester Examination-2025 Time : 1 hr. Full Mark : 20 1. Long answer type : [10] What is Computer Software ? ...
-- **B.Sc. Zool Sem 1 Odia Compulsory (AEC-I) (AEC-I) Mid Semester Question Paper 2025 – MPC Autonomous College**
-  - URL: https://mpcquestions.com/questions/b-sc-zool-sem-1-odia-compulsory-aec-i-aec-i-mid-semester-2025
-  - Metadata: B.Sc. Zool | Sem 1 | Mid Semester | 2025 · AEC-I
-  - Preview: 1st Mid-Semester Examination-2025 Time : 1 hr. Full Mark : 20 1. ସେକୌଣସି ଗୋଟିଏ ପ୍ରଶ୍ନର ଉତ୍ତର ଦିଅ । [୧×୧୦=୧୦ ଆମ ଓଡ଼ିଆ ଭାଷାକୁ ବୈଦେଶିକ ଶବ୍ଦର ଅବଦାନ ବିଷୟରେ ଚର୍ଚ୍ଚା କ...
-- **B.Sc. Zool Sem 1 Chemistry Minor 2.1 (UG-I-CHEM-C-2.1 (MINOR)) Mid Semester Question Paper 2025 – MPC Autonomous College**
-  - URL: https://mpcquestions.com/questions/b-sc-zool-sem-1-chemistry-minor-2-1-ug-i-chem-c-2-1-minor-mid-semester-2025
-  - Metadata: B.Sc. Zool | Sem 1 | Mid Semester | 2025 · UG-I-CHEM-C-2.1 (MINOR)
-  - Preview: UG-I-CHEM-C-2.1 (Minor) 1st Mid-Semester Examination-2025 Time : 1 hr. Full Mark : 10 1. Answer any ONE. [6x1=6] a) What is Born Haber Cycle and discuss its app...
-- **B.Sc. Zool Sem 1 Zoology Major Core 1.2 (UG-I-ZOOL-C-1.2 (MAJ)) Mid Semester Question Paper 2025 – MPC Autonomous College**
-  - URL: https://mpcquestions.com/questions/b-sc-zool-sem-1-zoology-major-core-1-2-ug-i-zool-c-1-2-maj-mid-semester-2025
-  - Metadata: B.Sc. Zool | Sem 1 | Mid Semester | 2025 · UG-I-ZOOL-C-1.2 (MAJ)
-  - Preview: 1st Mid-Semester Examination-2025 Time : 1 hr. Full Mark : 10 1. Long type questions. (Answer any ONE) [1x1=6] Discuss the general characteristics and outline c...
-- **B.Sc. Zool Sem 1 Zoology Major Core 1.1 (UG-I-ZOOL-C-1.1 (MAJ)) Mid Semester Question Paper 2025 – MPC Autonomous College**
-  - URL: https://mpcquestions.com/questions/b-sc-zool-sem-1-zoology-major-core-1-1-ug-i-zool-c-1-1-maj-mid-semester-2025
-  - Metadata: B.Sc. Zool | Sem 1 | Mid Semester | 2025 · UG-I-ZOOL-C-1.1 (MAJ)
-  - Preview: 1st Mid-Semester Examination-2025 Time : 1 hr. Full Mark : 10 1. Long type questions. (Answer any ONE) [1x6=6] a) Describe the complete life cycle of Plasmodium...
-- **B.Sc. Chem Sem 3 MDC-3 Population & Society (UG-III-MDC-3 (POPULATION & SOCIETY)) Mid Semester Question Paper 2026 – MPC Autonomous College**
-  - URL: https://mpcquestions.com/questions/b-sc-chem-sem-3-mdc-3-population-society-ug-iii-mdc-3-population-society-mid-semester-2026
-  - Metadata: B.Sc. Chem | Sem 3 | Mid Semester | 2026 · UG-III-MDC-3 (POPULATION & SOCIETY)
-  - Preview: IIIRD-Mid-Sem-Examination-2026 Time : 1 hr. F.M. - 20 1. Answer any ONE of the following within 500 words. [10x1] a) Examine the relationship between population...
-- **B.Sc. Chem Sem 3 Chemistry Major Core 1.7 (UG-III-CHEM-C-1.7(MAJ)) Mid Semester Question Paper 2026 – MPC Autonomous College**
-  - URL: https://mpcquestions.com/questions/b-sc-chem-sem-3-chemistry-major-core-1-7-ug-iii-chem-c-1-7-maj-mid-semester-2026
-  - Metadata: B.Sc. Chem | Sem 3 | Mid Semester | 2026 · UG-III-CHEM-C-1.7(MAJ)
-  - Preview: IIIRN-Mid-Sem-Examination-2026 Time: 1 hr. F.M. - 10 1. Answer any one Long question. [5+1] What is the rate law expression for zero order reaction? What is the...
-- **B.Sc. Geol Sem 3 Paleontology (MAJOR-1.7) Semester Question Paper 2025 – MPC Autonomous College**
-  - URL: https://mpcquestions.com/questions/b-sc-geol-sem-3-paleontology-major-1-7-semester-2025
-  - Metadata: B.Sc. Geol | Sem 3 | Semester | 2025 · MAJOR-1.7
-  - Preview: US-III-Geology-C-1.7(Maj) 2025 Full Marks - 100 Time : 3 hrs. Answer ALL questions. PART-I 1. Answer ALL questions : [1x10] a) Replacement of original skeletal ...
-- **B.Sc. Geol Sem 3 Paleontology (MAJOR-1.7) Mid Semester Question Paper 2025 – MPC Autonomous College**
-  - URL: https://mpcquestions.com/questions/b-sc-geol-sem-3-paleontology-major-1-7-mid-semester-2025
-  - Metadata: B.Sc. Geol | Sem 3 | Mid Semester | 2025 · MAJOR-1.7
-  - Preview: 3rd Mid-Semester Examination-2025 Time : 1 hr. Full Mark : 10 1. Briefly describe the possilization process. [6x1=6] OR Describe Geological time scale. 2. Write...
-- **B.Sc. Geol Sem 3 Elementary Economic Geology (MAJOR-1.6) Mid Semester Question Paper 2025 – MPC Autonomous College**
-  - URL: https://mpcquestions.com/questions/b-sc-geol-sem-3-elementary-economic-geology-major-1-6-mid-semester-2025
-  - Metadata: B.Sc. Geol | Sem 3 | Mid Semester | 2025 · MAJOR-1.6
-  - Preview: UM-III-Geol-C-1.6(Maj) 3rd Mid-Semester Examination -2025 Time : 1 hr. Full Mark : 10 1. Describe the Origin, Processes, and classification of magmatic type of ...
-- **B.Sc. Geol Sem 2 Mineralogy and Mineral Optics (MAJOR-1.4) Semester Question Paper 2025 – MPC Autonomous College**
-  - URL: https://mpcquestions.com/questions/b-sc-geol-sem-2-mineralogy-and-mineral-optics-major-1-4-semester-2025
-  - Metadata: B.Sc. Geol | Sem 2 | Semester | 2025 · MAJOR-1.4
-  - Preview: PART-I 1. Answer all the questions in one word. [1x10] a) The hardest silicate mineral in Mohs scale of hardness is ____. b) As a uniaxial negative mineral, the...
-- **B.Sc. Geol Sem 2 Crystallography (MAJOR-1.3) Semester Question Paper 2025 – MPC Autonomous College**
-  - URL: https://mpcquestions.com/questions/b-sc-geol-sem-2-crystallography-major-1-3-semester-2025
-  - Metadata: B.Sc. Geol | Sem 2 | Semester | 2025 · MAJOR-1.3
-  - Preview: PART-I 1. Answer all questions. [1x10] a) Gypsum shows _____ twinning. b) Deltohedron has _____ number of faces. c) The law which states that crystal faces are ...

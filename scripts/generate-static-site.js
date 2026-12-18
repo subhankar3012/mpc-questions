@@ -340,6 +340,7 @@ async function main() {
             name: "MPC Questions",
             url: `${SITE_URL}/`,
             logo: { "@type": "ImageObject", url: `${SITE_URL}/logo-512.png`, width: 512, height: 512 },
+            sameAs: ["https://www.instagram.com/mpcquestions/"],
           },
         ],
       },

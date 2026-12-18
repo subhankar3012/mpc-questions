@@ -961,6 +961,7 @@ async function handleBotOrSpaRoute(request, env, url) {
                   width: 512,
                   height: 512,
                 },
+                sameAs: ["https://www.instagram.com/mpcquestions/"],
               },
             ],
           }

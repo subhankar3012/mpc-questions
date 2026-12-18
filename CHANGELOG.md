@@ -1,5 +1,8 @@
 # Changelog (v2 Redesign)
 
+## 2026-12-18 — Entity SEO (`sameAs`) & Mobile Viewer Polish
+- Added `"sameAs": ["https://www.instagram.com/mpcquestions/"]` to `EducationalOrganization` JSON-LD across `index.html`, `src/pages/Home.tsx`, `scripts/generate-static-site.js`, and `cloudflare-worker/worker.js` (and synced `docs/SEO_AND_LLM_DISCOVERY.md`).
+
 ## 2026-12-17 — AdSense Publisher Policy & Technical SEO Hardening
 - Hardened `AdSlot.tsx` (`my-8` clearance, `"Advertisement"` label, `min-h-[108px]` zero-CLS) to strictly suppress ads on `/upload`, `/syllabus/upload`, `/donate`, `/contact`, `/privacy`, `/terms`, `/admin/*`, `404`, Maintenance Mode (`isNoindex: true`), and empty/loading states, and mounted it cleanly on content-rich routes (`/`, `/questions`, `/questions/:slug`, `/syllabus`, `/articles`, `/articles/:slug`, `/docs`, `/cgpa-calculator`).
 - Updated `public/_headers` CSP for AdSense, DoubleClick, Funding Choices, and `adtrafficquality.google`, and added `/articles`, `/articles/*`, `/cgpa-calculator` to `public/robots.txt`.
