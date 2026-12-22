@@ -153,7 +153,11 @@ export function usePageMeta(
     if (options?.isNotFound || options?.isNoindex) {
       setMeta("name", "robots", "noindex, follow");
     } else {
-      setMeta("name", "robots", "index, follow");
+      setMeta(
+        "name",
+        "robots",
+        "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
+      );
     }
 
     const canonical = getCanonicalUrl(currentPath);

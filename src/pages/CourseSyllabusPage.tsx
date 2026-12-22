@@ -54,7 +54,10 @@ export default function CourseSyllabusPage() {
 
   usePageMeta(seoTitle, description, seoTitle, {
     isLoading: syllabusQuery.loading,
-    isNotFound: !syllabusQuery.loading && !syllabus,
+    isNotFound:
+      !syllabusQuery.loading &&
+      ((syllabusQuery.error as any)?.kind === "not_found" ||
+        (!syllabusQuery.error && !syllabus)),
   });
 
   useEffect(() => {

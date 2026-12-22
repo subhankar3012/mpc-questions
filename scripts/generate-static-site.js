@@ -134,7 +134,16 @@ function extractBuiltAssets() {
   };
 }
 
-function renderHtmlPage({ title, description, canonicalUrl, jsonLd, bodyHtml, cssTag, scriptTag, robots = "index, follow" }) {
+function renderHtmlPage({
+  title,
+  description,
+  canonicalUrl,
+  jsonLd,
+  bodyHtml,
+  cssTag,
+  scriptTag,
+  robots = "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+}) {
   const safeTitle = truncateSeoTitle(title, 65);
   const ldScript = jsonLd
     ? `<script type="application/ld+json">${JSON.stringify(jsonLd)}</script>`

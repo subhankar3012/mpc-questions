@@ -1,5 +1,10 @@
 # Changelog (v2 Redesign)
 
+## 2026-12-20 — Remove Accidental `noindex` Race Conditions Blocking Indexing
+- Added explicit `<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />` to `index.html`, `src/hooks/usePageMeta.ts`, and `scripts/generate-static-site.js` default output.
+- Fixed dynamic `noindex` race conditions in `src/pages/QuestionBank.tsx`, `src/pages/SyllabusDirectoryPage.tsx`, `src/pages/PaperViewerPage.tsx`, and `src/pages/CourseSyllabusPage.tsx` so base `/questions`, `/syllabus`, and pages undergoing loading or transient network errors never inject `noindex`.
+- Confirmed `public/_headers` has zero `X-Robots-Tag: noindex` headers and synced `docs/SEO_AND_LLM_DISCOVERY.md`.
+
 ## 2026-12-18 — Entity SEO (`sameAs`) & Mobile Viewer Polish
 - Added `"sameAs": ["https://www.instagram.com/mpcquestions/"]` to `EducationalOrganization` JSON-LD across `index.html`, `src/pages/Home.tsx`, `scripts/generate-static-site.js`, and `cloudflare-worker/worker.js` (and synced `docs/SEO_AND_LLM_DISCOVERY.md`).
 

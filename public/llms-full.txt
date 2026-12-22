@@ -1,9 +1,39 @@
 # MPC Questions — Full Academic Discovery Catalog
 
-> Updated: 2026-12-18T12:27:38.381Z | 360 papers · 32 syllabi · 69 departments
+> Updated: 2026-12-20T09:06:06.969Z | 370 papers · 32 syllabi · 69 departments
 
 ## Latest 100 Approved Question Papers
 
+- **Computer Organization and Architecture (CA-1.3)**
+  - URL: https://mpcquestions.com/questions/computer-organization-and-architecture-ca-1-3-ce12c9
+  - Metadata: MCA | Sem 1 | Mid Semester | 2026 · PM-I-MCA-CA-1.3
+- **Programming in C (CA-1.2)**
+  - URL: https://mpcquestions.com/questions/programming-in-c-ca-1-2-529107
+  - Metadata: MCA | Sem 1 | Mid Semester | 2026 · PM-I-MCA-CA-1.2
+- **Discrete Mathematics (CA-1.1)**
+  - URL: https://mpcquestions.com/questions/discrete-mathematics-ca-1-1-f63f6a
+  - Metadata: MCA | Sem 1 | Mid Semester | 2026 · PM-I-MCA-CA-1.1
+- **Sanskrit (AEC-I)**
+  - URL: https://mpcquestions.com/questions/sanskrit-aec-i-4754f6
+  - Metadata: BA SKT | Sem 1 | Semester | 2025 · US-I-SANS-AEC-I(ARTS/SC/COM/B.ED)
+- **Sanskrit (AEC-I)**
+  - URL: https://mpcquestions.com/questions/sanskrit-aec-i-7934a4
+  - Metadata: BA SKT | Sem 1 | Mid Semester | 2025 · UG-I-SANS-AEC-I
+- **English (AEC-101)**
+  - URL: https://mpcquestions.com/questions/english-aec-101-5c6fb2
+  - Metadata: BCA | Sem 1 | Mid Semester | 2026 · UM-I-BCA-AEC-101
+- **Odia (AEC-1)**
+  - URL: https://mpcquestions.com/questions/odia-aec-1-90dcab
+  - Metadata: BA ODIA | Sem 1 | Mid Semester | 2026 · UM-I-ODIA-AEC-1
+- **Hindi (AEC-1)**
+  - URL: https://mpcquestions.com/questions/hindi-aec-1-bd6187
+  - Metadata: BA HIN | Sem 1 | Mid Semester | 2026 · UM-I-HINDI-AEC-1
+- **Food and Nutrition (Major 1.2)**
+  - URL: https://mpcquestions.com/questions/food-and-nutrition-major-1-2-3e69f3
+  - Metadata: BA H.SC | Sem 1 | Mid Semester | 2026 · UM-I-H.SC.-C-1.2(MAJ)
+- **Computer Architecture (C-102)**
+  - URL: https://mpcquestions.com/questions/computer-architecture-c-102-ea4557
+  - Metadata: BCA | Sem 1 | Mid Semester | 2026 · UM-I-BCA-C-102
 - **Database Management System (CC-202)**
   - URL: https://mpcquestions.com/questions/database-management-system-cc-202-322b2a
   - Metadata: BCA | Sem 3 | Mid Semester | 2026 · UG-III-BCA-CC-202
@@ -234,10 +264,6 @@
   - URL: https://mpcquestions.com/questions/b-sc-zool-sem-1-botany-mdc-us-i-mdc-bot-1-semester-2024
   - Metadata: B.Sc. Zool | Sem 1 | Semester | 2024 · US-I-MDC-BOT-1
   - Preview: 2024 Full Marks - 100 Time - 3 Hours. Group - A 1. Answer all the following questions : [1 x 10 = 10] (a) Small excised part of plant used in tissue culture is ...
-- **B.Sc. Chem Sem 1 Computer Fundamental (MDC-1) Mid Semester Question Paper 2024 – MPC Autonomous College**
-  - URL: https://mpcquestions.com/questions/b-sc-chem-sem-1-computer-fundamental-mdc-1-mid-semester-2024
-  - Metadata: B.Sc. Chem | Sem 1 | Mid Semester | 2024 · MDC-1
-  - Preview: UG FIRST MID-SEMESTER EXAMINATION -2024 SUB:-MDC (COMPUTER FUNDAMENTAL) PAPER:-MDC-1 FULL MARKS-20, TIME-1HOUR Q1. Answer all questions Describe the simple mode...
 - **B.Sc. Chem Sem 1 Environmental Studies & Disaster Management (UM-I-ENV.STUDY&DM-GE(VAC)) Mid Semester Question Paper 2024 – MPC Autonomous College**
   - URL: https://mpcquestions.com/questions/b-sc-chem-sem-1-environmental-studies-disaster-management-um-i-env-study-dm-ge-vac-mid-semester-2024
   - Metadata: B.Sc. Chem | Sem 1 | Mid Semester | 2024 · UM-I-ENV.STUDY&DM-GE(VAC)
@@ -246,18 +272,22 @@
   - URL: https://mpcquestions.com/questions/ba-odia-sem-1-odia-aec-um-i-odia-aec-arts-sc-com-mid-semester-2024
   - Metadata: BA ODIA | Sem 1 | Mid Semester | 2024 · UM-I-ODIA-AEC(ARTS/SC./COM)
   - Preview: UM-I-Odia-AEC(Arts/sc./Com) 1ST-Mid-Sem-Examination-2024 Time : 1 hr. F.M. - 20 ୧ । ବିଭିନ୍ନ ଶବ୍ଦଗତ ଅଶୁଦ୍ଧି ସଂପର୍କରେ ସଦୃଷ୍ଟାନ୍ତ ବୁଝାଇ ଲେଖ । [୧୦] ଅଥବା ରୂଢ଼ିର ସ୍ୱର...
-- **B.Sc. Physics Sem 1 Physics GE-I (UM-I-PHY-GE-I) Mid Semester Question Paper 2024 – MPC Autonomous College**
-  - URL: https://mpcquestions.com/questions/b-sc-physics-sem-1-physics-ge-i-um-i-phy-ge-i-mid-semester-2024
-  - Metadata: B.Sc. Physics | Sem 1 | Mid Semester | 2024 · UM-I-PHY-GE-I
-  - Preview: 1st-Mid-Sem-Examination-2024 Time: 1 hr. F.M. - 10 1. a) Deduce the expression for the cartesian components of a vector with reference axis rotated about an ang...
-- **B.Sc. Chem Sem 1 Chemistry (UM-I-CHEM-C-2) (UM-I-CHEM-C-2) Mid Semester Question Paper 2024 – MPC Autonomous College**
-  - URL: https://mpcquestions.com/questions/b-sc-chem-sem-1-chemistry-um-i-chem-c-2-um-i-chem-c-2-mid-semester-2024
-  - Metadata: B.Sc. Chem | Sem 1 | Mid Semester | 2024 · UM-I-CHEM-C-2
-  - Preview: UM-I-Chem-C-2 1ST-Mid-Sem-Examination-2024 Time : 1 hr. F.M. - 10 1. Explain Inductive effect. Discuss it's application in comparing the strength of acids and b...
+- **B.Sc. Chem Sem 1 Computer Fundamental (MDC-1) Mid Semester Question Paper 2024 – MPC Autonomous College**
+  - URL: https://mpcquestions.com/questions/b-sc-chem-sem-1-computer-fundamental-mdc-1-mid-semester-2024
+  - Metadata: B.Sc. Chem | Sem 1 | Mid Semester | 2024 · MDC-1
+  - Preview: UG FIRST MID-SEMESTER EXAMINATION -2024 SUB:-MDC (COMPUTER FUNDAMENTAL) PAPER:-MDC-1 FULL MARKS-20, TIME-1HOUR Q1. Answer all questions Describe the simple mode...
 - **BA EDN Sem 5 Life Skills Education and Communication (UG-V-SEC-2) Mid Semester Question Paper 2026 – MPC Autonomous College**
   - URL: https://mpcquestions.com/questions/ba-edn-sem-5-life-skills-education-and-communication-ug-v-sec-2-mid-semester-2026
   - Metadata: BA EDN | Sem 5 | Mid Semester | 2026 · UG-V-SEC-2
   - Preview: Vth-Mid-Sem-Examination-2026 Time: 1 hr. F.M. - 20 1. Answer any ONE of the following questions within 500 words each: [10x1] a) Explain the concept, need and o...
+- **B.Sc. Chem Sem 1 Chemistry (UM-I-CHEM-C-2) (UM-I-CHEM-C-2) Mid Semester Question Paper 2024 – MPC Autonomous College**
+  - URL: https://mpcquestions.com/questions/b-sc-chem-sem-1-chemistry-um-i-chem-c-2-um-i-chem-c-2-mid-semester-2024
+  - Metadata: B.Sc. Chem | Sem 1 | Mid Semester | 2024 · UM-I-CHEM-C-2
+  - Preview: UM-I-Chem-C-2 1ST-Mid-Sem-Examination-2024 Time : 1 hr. F.M. - 10 1. Explain Inductive effect. Discuss it's application in comparing the strength of acids and b...
+- **B.Sc. Physics Sem 1 Physics GE-I (UM-I-PHY-GE-I) Mid Semester Question Paper 2024 – MPC Autonomous College**
+  - URL: https://mpcquestions.com/questions/b-sc-physics-sem-1-physics-ge-i-um-i-phy-ge-i-mid-semester-2024
+  - Metadata: B.Sc. Physics | Sem 1 | Mid Semester | 2024 · UM-I-PHY-GE-I
+  - Preview: 1st-Mid-Sem-Examination-2024 Time: 1 hr. F.M. - 10 1. a) Deduce the expression for the cartesian components of a vector with reference axis rotated about an ang...
 - **BCA Sem 2 BCA Core Course (US-II-BCA-CC-103) Semester Question Paper 2026 – MPC Autonomous College**
   - URL: https://mpcquestions.com/questions/bca-sem-2-bca-core-course-us-ii-bca-cc-103-semester-2026
   - Metadata: BCA | Sem 2 | Semester | 2026 · US-II-BCA-CC-103
@@ -290,42 +320,3 @@
   - URL: https://mpcquestions.com/questions/b-sc-geol-sem-1-general-geology-major-1-1-mid-semester-2025
   - Metadata: B.Sc. Geol | Sem 1 | Mid Semester | 2025 · MAJOR-1.1
   - Preview: UG-I-GEOL-C-1.1 (Maj) 1st Mid-Semester Examination-2025 Time : 1 hr. Full Mark : 10 1. Describe with diagram different discontinuities layers of Earth. [6] OR W...
-- **B.Sc. Zool Sem 2 Entrepreneurship & E-Commerce (MDC-II) (US-II-MDC-II-FE&E-COM) Semester Question Paper 2025 – MPC Autonomous College**
-  - URL: https://mpcquestions.com/questions/b-sc-zool-sem-2-entrepreneurship-e-commerce-mdc-ii-us-ii-mdc-ii-fe-e-com-semester-2025
-  - Metadata: B.Sc. Zool | Sem 2 | Semester | 2025 · US-II-MDC-II-FE&E-COM
-- **B.Sc. Zool Sem 2 English Communication (AEC-II) (US-II-AEC-II-ENG) Semester Question Paper 2025 – MPC Autonomous College**
-  - URL: https://mpcquestions.com/questions/b-sc-zool-sem-2-english-communication-aec-ii-us-ii-aec-ii-eng-semester-2025
-  - Metadata: B.Sc. Zool | Sem 2 | Semester | 2025 · US-II-AEC-II-ENG
-  - Preview: Part-I 1. Answer all the following questions within one word. [1x10] a) Phone call is _____ type of communication. b) Full form of IPA _______ c) Gossip chain i...
-- **B.Sc. Zool Sem 2 Botany Minor 3.1 (US-II-BOT-(MIN)-3.1) Semester Question Paper 2025 – MPC Autonomous College**
-  - URL: https://mpcquestions.com/questions/b-sc-zool-sem-2-botany-minor-3-1-us-ii-bot-min-3-1-semester-2025
-  - Metadata: B.Sc. Zool | Sem 2 | Semester | 2025 · US-II-BOT-(MIN)-3.1
-  - Preview: PART-I 1. Answer ALL questions [1x10] a) Viroids are______. A) Small infectious proteins B) Naked RNA molecules that infect plants C) DNA viruses with envelopes...
-- **B.Sc. Zool Sem 2 Zoology Major Core 1.4 (US-II-ZOOL-(MAJ)-1.4) Semester Question Paper 2025 – MPC Autonomous College**
-  - URL: https://mpcquestions.com/questions/b-sc-zool-sem-2-zoology-major-core-1-4-us-ii-zool-maj-1-4-semester-2025
-  - Metadata: B.Sc. Zool | Sem 2 | Semester | 2025 · US-II-ZOOL-(MAJ)-1.4
-  - Preview: US-II-Zool-(Maj)-1.4 2025 Full Marks - 100 Time : 3 Hrs. Group-A 1. Fill in the blanks : [1x10] i) The nuclear region in prokaryotic cells is called the _____ i...
-- **B.Sc. Zool Sem 2 Zoology Major Core 1.3 (US-II-ZOOL-(MAJ)-1.3) Semester Question Paper 2025 – MPC Autonomous College**
-  - URL: https://mpcquestions.com/questions/b-sc-zool-sem-2-zoology-major-core-1-3-us-ii-zool-maj-1-3-semester-2025
-  - Metadata: B.Sc. Zool | Sem 2 | Semester | 2025 · US-II-ZOOL-(MAJ)-1.3
-  - Preview: US-II-Zool-(Maj)-1.3 2025 Full Marks - 100 Time : 3 Hrs. Group-A 1. Fill in the blanks : [1x10] i) The first vaccine against smallpox was developed by_____. ii)...
-- **B.Sc. Zool Sem 1 Computer Fundamental (MDC) (US-I-MDC-COMP.FUNDAMENTAL) Semester Question Paper 2024 – MPC Autonomous College**
-  - URL: https://mpcquestions.com/questions/b-sc-zool-sem-1-computer-fundamental-mdc-us-i-mdc-comp-fundamental-semester-2024
-  - Metadata: B.Sc. Zool | Sem 1 | Semester | 2024 · US-I-MDC-COMP.FUNDAMENTAL
-  - Preview: US - I - MDC - Comp.Fundamental - Arts/Sc/Com/B.Ed/ITM/DS 2024 Full Marks - 100 Time - 3 Hours. Group - A 1. Fill in the blanks: [1x10] (a) Who is the father of...
-- **B.Sc. Zool Sem 1 Botany Minor/Core 1.2 (US-I-BOT-C-1.2-(MAJOR)) Semester Question Paper 2024 – MPC Autonomous College**
-  - URL: https://mpcquestions.com/questions/b-sc-zool-sem-1-botany-minor-core-1-2-us-i-bot-c-1-2-major-semester-2024
-  - Metadata: B.Sc. Zool | Sem 1 | Semester | 2024 · US-I-BOT-C-1.2-(MAJOR)
-  - Preview: (f) What are the different pigments found in algae? (g) Write on the morphology of Chlamydomonas. (h) Write on the evolutionary significance of Charophyta. (i) ...
-- **B.Sc. Zool Sem 1 Botany Minor/Core 1.1 (US-I-BOT-C-1.1-(MAJOR)) Semester Question Paper 2024 – MPC Autonomous College**
-  - URL: https://mpcquestions.com/questions/b-sc-zool-sem-1-botany-minor-core-1-1-us-i-bot-c-1-1-major-semester-2024
-  - Metadata: B.Sc. Zool | Sem 1 | Semester | 2024 · US-I-BOT-C-1.1-(MAJOR)
-  - Preview: US - I - Bot - C - 1.1 - (Major) 2024 Full Marks - 100 Time - 3 Hours. Part - I 1. Choose the correct word from the four alternatives. [1x10=10] (a) Enzymes are...
-- **B.Sc. Zool Sem 1 Botany MDC-I (Plant Tissue Culture) (US-I-MDC-BOT-I) Semester Question Paper 2024 – MPC Autonomous College**
-  - URL: https://mpcquestions.com/questions/b-sc-zool-sem-1-botany-mdc-i-plant-tissue-culture-us-i-mdc-bot-i-semester-2024
-  - Metadata: B.Sc. Zool | Sem 1 | Semester | 2024 · US-I-MDC-BOT-I
-  - Preview: 2024 Full Marks - 100 Time - 3 Hours. Answer all groups as per instuctions. Group - A 1. Answer all the following questions: (1 x 10 = 10) (a) Small excised par...
-- **B.Sc. Zool Sem 1 EVS & Disaster Management (AEC-I) (US-I-AEC-I-EVS & DM-I) Semester Question Paper 2024 – MPC Autonomous College**
-  - URL: https://mpcquestions.com/questions/b-sc-zool-sem-1-evs-disaster-management-aec-i-us-i-aec-i-evs-dm-i-semester-2024
-  - Metadata: B.Sc. Zool | Sem 1 | Semester | 2024 · US-I-AEC-I-EVS & DM-I
-  - Preview: US - I - AEC - I - EVS & DM - I 2024 Full Marks - 100 Time - 3 Hours. Part - I 1. Choose the correct word from the four alternatives: [1x10=10] (a) Van Mahotsav...

@@ -75,12 +75,17 @@ export default function SyllabusDirectoryPage() {
 
   const activeFilterCount = [selectedLevel, selectedCourse, selectedYear].filter(Boolean).length;
   const hasAnyActive = Boolean(searchTerm.trim() || activeFilterCount > 0);
+  const isEmptyFilteredSyllabus =
+    hasAnyActive &&
+    !syllabiQuery.loading &&
+    !syllabiQuery.error &&
+    filteredSyllabi.length === 0;
 
   usePageMeta(
     "Course Syllabi | MPC Autonomous College | MPC Questions",
     "Browse and download official CBCS and NEP syllabi for courses offered at MPC Autonomous College, Baripada.",
     undefined,
-    { isNoindex: (!syllabiQuery.loading && filteredSyllabi.length === 0) || Boolean(searchTerm.trim()) }
+    { isNoindex: isEmptyFilteredSyllabus }
   );
 
   // Progressive viewport batching (9 cards per batch, matching QuestionBank)

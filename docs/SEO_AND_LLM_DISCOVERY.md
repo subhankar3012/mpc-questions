@@ -18,7 +18,7 @@ Explicitly allows `Googlebot`, `Bingbot`, `Mediapartners-Google`, `Google-adstxt
 
 ## 2. Bing Webmaster Guidelines & IndexNow
 - **Title Cutoff (`<= 65` Chars):** `formatPageTitle()` and `truncateSeoTitle()` in `src/hooks/usePageMeta.ts` (and `truncateSeoTitle()` in `cloudflare-worker/worker.js`) guarantee every `<title>` tag remains `<= 65` characters while keeping full descriptive titles inside each page's single `<h1>`.
-- **Canonical & Indexability:** Every public route sets a self-referencing `<link rel="canonical">` and flips `<meta name="robots">` back from `noindex, follow` to `index, follow` during client navigation.
+- **Canonical & Indexability:** Every public route sets a self-referencing `<link rel="canonical">` and explicitly sets `<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">` by default across `index.html`, `src/hooks/usePageMeta.ts`, and `scripts/generate-static-site.js`. `noindex, follow` is strictly limited to utility routes (`/upload`, `/syllabus/upload`, `/donate`, `/admin/*`), `404` / confirmed not-found detail records, active Maintenance Mode, and confirmed empty filtered searches (`hasLoaded && !loading && !error && results.length === 0`). Base `/questions` and `/syllabus` routes are never marked `noindex` while loading or on transient fetch errors.
 - **IndexNow Verification & Ping:** `public/4eae9fc0d023896d04f4dd5215f12a60.txt` and Worker route `GET /{INDEXNOW_KEY}.txt` serve the verification key (`HTTP 200`). `POST /api/webhooks/paper-approved` purges all KV sitemap/LLM/RSS caches and submits newly approved URLs to `https://api.indexnow.org/indexnow` (logged in `ENVIRONMENT=local`).
 
 ---

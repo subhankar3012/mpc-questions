@@ -90,7 +90,7 @@ export default function DocDetailPage() {
     doc ? `${doc.title} | MPC Questions` : "Documentation | MPC Questions",
     doc?.description || "MPC Questions archive documentation and student guide.",
     undefined,
-    { isLoading: loading, isNotFound: !loading && (!doc || !section) }
+    { isLoading: loading, isNotFound: !loading && !error && (!doc || !section) }
   );
 
   useEffect(() => {

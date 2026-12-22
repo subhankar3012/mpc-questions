@@ -197,13 +197,13 @@ export default function PaperViewerPage() {
     ? `Scanned pages for ${paper.paperName || paper.subject} (${paper.course} Sem ${paper.semester}, ${paper.year} ${paper.examType}) — MPC Autonomous College, Baripada.`
     : undefined;
 
-  const isUnavailablePaper =
+  const isConfirmedNotFound =
     !paperQuery.loading &&
-    (!paper || (paperQuery.error as any)?.kind === "not_found");
+    ((paperQuery.error as any)?.kind === "not_found" || (!paperQuery.error && !paper));
 
   usePageMeta(seoTitle, description, seoTitle, {
     isLoading: paperQuery.loading,
-    isNotFound: isUnavailablePaper || (!paperQuery.loading && Boolean(paperQuery.error)),
+    isNotFound: isConfirmedNotFound,
     image: paper?.pages?.[0],
   });
 
@@ -375,8 +375,8 @@ export default function PaperViewerPage() {
       <div className={cn(HOME_CONTAINER_CLASS, "pt-3 sm:pt-6")}>
         <AsyncBoundary
           loading={paperQuery.loading}
-          error={isUnavailablePaper ? null : paperQuery.error}
-          isEmpty={isUnavailablePaper}
+          error={isConfirmedNotFound ? null : paperQuery.error}
+          isEmpty={isConfirmedNotFound}
           onRetry={paperQuery.retry}
           errorContext="question_paper_load"
           skeleton={<PaperViewerSkeleton />}

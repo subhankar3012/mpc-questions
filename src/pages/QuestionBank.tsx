@@ -175,7 +175,12 @@ export default function QuestionBank() {
     onLoadMore: () => void loadPage(page + 1, false),
   });
 
-  const isEmptySearch = viewTab === "all" && !initialLoading && posts.length === 0;
+  const isEmptySearch =
+    viewTab === "all" &&
+    hasLoadedOnceRef.current &&
+    !initialLoading &&
+    !fetchError &&
+    posts.length === 0;
   const activeFiltersSummary = [
     values.q.trim() ? `Query: "${values.q.trim()}"` : null,
     values.department || values.course ? `Dept: ${values.department || values.course}` : null,
@@ -194,7 +199,7 @@ export default function QuestionBank() {
     "Question Bank | MPC Autonomous College | MPC Questions",
     "Browse verified previous-year question papers by department, semester, exam year, and exam type for MPC Autonomous College, Baripada.",
     undefined,
-    { isNoindex: isEmptySearch || Boolean(values.q.trim()) }
+    { isNoindex: hasFilterSelection && isEmptySearch }
   );
 
   const syncParams = (next: UnifiedFilterValues, nextTab = viewTab) => {
