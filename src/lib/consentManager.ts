@@ -1,7 +1,9 @@
 /**
- * Consent-Gated Third-Party Tag & AdSense Manager
- * Ensures Google Analytics (`G-RMJ6MGDPR3`) and Google AdSense (`ca-pub-6478099902530820`)
- * scripts are only loaded and granted consent after explicit user opt-in.
+ * Consent Mode v2 Manager for GA4 & Google AdSense
+ * - Google Analytics (`G-RMJ6MGDPR3`) loads strictly after explicit analytics opt-in.
+ * - Google AdSense (`ca-pub-6478099902530820`) loads in `<head>` with Consent Mode v2
+ *   default `'denied'` (non-personalized / limited ads and crawler verification) and
+ *   upgrades to personalized ads once advertising consent is granted.
  */
 
 export interface CookiePreferences {

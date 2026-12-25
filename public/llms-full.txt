@@ -1,9 +1,150 @@
 # MPC Questions — Full Academic Discovery Catalog
 
-> Updated: 2026-12-20T09:06:06.969Z | 370 papers · 32 syllabi · 69 departments
+> Updated: 2026-12-25T14:21:57.348Z | 417 papers · 32 syllabi · 69 departments
 
 ## Latest 100 Approved Question Papers
 
+- **BCA Sem 2 Data Structure (UM-II-BCA-CC-104(D.S)) Mid Semester Question Paper 2026 - MPC Autonomous College**
+  - URL: https://mpcquestions.com/questions/bca-sem-2-data-structure-um-ii-bca-cc-104-d-s-mid-semester-question-paper-2026-mpc-autonomous-college-1fd697
+  - Metadata: BCA | Sem 2 | Mid Semester | 2026 · UM-II-BCA-CC-104(D.S)
+- **BCA Sem 2 Object Oriented Programming Using Java (UM-II-BCA-SEC-102) Mid Semester Question Paper 2026 - MPC Autonomous College**
+  - URL: https://mpcquestions.com/questions/bca-sem-2-object-oriented-programming-using-java-um-ii-bca-sec-102-mid-semester-question-paper-2026-mpc-autonomous-college-8ffb1c
+  - Metadata: BCA | Sem 2 | Mid Semester | 2026 · UM-II-BCA-SEC-102
+- **BCA Sem 2 Mathematical Foundation to Computer Science II (UM-II-BCA-CC-103) Mid Semester Question Paper 2026 - MPC Autonomous College**
+  - URL: https://mpcquestions.com/questions/bca-sem-2-mathematical-foundation-to-computer-science-ii-um-ii-bca-cc-103-mid-semester-question-paper-2026-mpc-autonomous-college-c5de32
+  - Metadata: BCA | Sem 2 | Mid Semester | 2026 · UM-II-BCA-CC-103
+- **BCA Sem 2 Operating System (UM-II-BCA-CC-105(OS)) Mid Semester Question Paper 2026 - MPC Autonomous College**
+  - URL: https://mpcquestions.com/questions/bca-sem-2-operating-system-um-ii-bca-cc-105-os-mid-semester-question-paper-2026-mpc-autonomous-college-25ef3a
+  - Metadata: BCA | Sem 2 | Mid Semester | 2026 · UM-II-BCA-CC-105(OS)
+- **BCA Sem 2 Web Technology (UM-II-BCA-SEC-103(WT)) Mid Semester Question Paper 2026 - MPC Autonomous College**
+  - URL: https://mpcquestions.com/questions/bca-sem-2-web-technology-um-ii-bca-sec-103-wt-mid-semester-question-paper-2026-mpc-autonomous-college-0bfbf7
+  - Metadata: BCA | Sem 2 | Mid Semester | 2026 · UM-II-BCA-SEC-103(WT)
+- **BCA Sem 2 Indian Constitution (UM-II-AEDP-VAC-1) Mid Semester Question Paper 2026 - MPC Autonomous College**
+  - URL: https://mpcquestions.com/questions/bca-sem-2-indian-constitution-um-ii-aedp-vac-1-mid-semester-question-paper-2026-mpc-autonomous-college-a7c860
+  - Metadata: BCA | Sem 2 | Mid Semester | 2026 · UM-II-AEDP-VAC-1
+- **BCA Sem 1 Indian Knowledge System (UM-I-BCA-MDE-101) Mid Semester Question Paper 2026 - MPC Autonomous College**
+  - URL: https://mpcquestions.com/questions/bca-sem-1-indian-knowledge-system-um-i-bca-mde-101-mid-semester-question-paper-2026-mpc-autonomous-college-1aff37
+  - Metadata: BCA | Sem 1 | Mid Semester | 2026 · UM-I-BCA-MDE-101
+- **B.Com Sem 1 Business Economics (UM-I-Com-Maj-1.3(AEDP)) Mid Semester Question Paper 2026 - MPC Autonomous College**
+  - URL: https://mpcquestions.com/questions/b-com-sem-1-business-economics-um-i-com-maj-1-3-aedp-mid-semester-question-paper-2026-mpc-autonomous-college-ea2ad8
+  - Metadata: B.Com | Sem 1 | Mid Semester | 2026 · UM-I-COM-MAJ-1.3(AEDP)
+- **B.Com Sem 1 Business Law (UM-I-Com-C-1.1(Maj)(AEDP)) Mid Semester Question Paper 2026 - MPC Autonomous College**
+  - URL: https://mpcquestions.com/questions/b-com-sem-1-business-law-um-i-com-c-1-1-maj-aedp-mid-semester-question-paper-2026-mpc-autonomous-college-35f26a
+  - Metadata: B.Com | Sem 1 | Mid Semester | 2026 · UM-I-COM-C-1.1(MAJ)(AEDP)
+- **B.Com Sem 1 Business Mathematics & Statistics (UM-I-Com-C-1.2(Maj)(AEDP)) Mid Semester Question Paper 2026 - MPC Autonomous College**
+  - URL: https://mpcquestions.com/questions/b-com-sem-1-business-mathematics-statistics-um-i-com-c-1-2-maj-aedp-mid-semester-question-paper-2026-mpc-autonomous-college-62246c
+  - Metadata: B.Com | Sem 1 | Mid Semester | 2026 · UM-I-COM-C-1.2(MAJ)(AEDP)
+- **B.Com Sem 1 Entrepreneurship Development (UM-1-MDC-1(E.D)) Mid Semester Question Paper 2026 - MPC Autonomous College**
+  - URL: https://mpcquestions.com/questions/b-com-sem-1-entrepreneurship-development-um-1-mdc-1-e-d-mid-semester-question-paper-2026-mpc-autonomous-college-2d70c4
+  - Metadata: B.Com | Sem 1 | Mid Semester | 2026 · UM-1-MDC-1(E.D)
+- **B.Com Sem 1 Financial Accounting (UM-I-Com-Minor-2.1(AEDP)) Mid Semester Question Paper 2026 - MPC Autonomous College**
+  - URL: https://mpcquestions.com/questions/b-com-sem-1-financial-accounting-um-i-com-minor-2-1-aedp-mid-semester-question-paper-2026-mpc-autonomous-college-614a66
+  - Metadata: B.Com | Sem 1 | Mid Semester | 2026 · UM-I-COM-MINOR-2.1(AEDP)
+- **MA Education Sem 1 Philosophical Foundations of Education (PM-I-Edn-CC-101) Mid Semester Question Paper 2026 - MPC Autonomous College**
+  - URL: https://mpcquestions.com/questions/ma-education-sem-1-philosophical-foundations-of-education-pm-i-edn-cc-101-mid-semester-question-paper-2026-mpc-autonomous-college-fa5fd0
+  - Metadata: MA EDN | Sem 1 | Mid Semester | 2026 · PM-I-EDN-CC-101
+- **MA Education Sem 1 Educational Sociology (PM-I-Edn-CC-102) Mid Semester Question Paper 2026 - MPC Autonomous College**
+  - URL: https://mpcquestions.com/questions/ma-education-sem-1-educational-sociology-pm-i-edn-cc-102-mid-semester-question-paper-2026-mpc-autonomous-college-36d950
+  - Metadata: MA EDN | Sem 1 | Mid Semester | 2026 · PM-I-EDN-CC-102
+- **MA Education Sem 1 Educational Psychology (PM-I-Edn-CC-103) Mid Semester Question Paper 2026 - MPC Autonomous College**
+  - URL: https://mpcquestions.com/questions/ma-education-sem-1-educational-psychology-pm-i-edn-cc-103-mid-semester-question-paper-2026-mpc-autonomous-college-5a4e80
+  - Metadata: MA EDN | Sem 1 | Mid Semester | 2026 · PM-I-EDN-CC-103
+- **BA Economics Sem 4 Statistics (US-IV-Eco-Maj-I-P-10) Semester Question Paper 2026 - MPC Autonomous College**
+  - URL: https://mpcquestions.com/questions/ba-economics-sem-4-statistics-us-iv-eco-maj-i-p-10-semester-question-paper-2026-mpc-autonomous-college-dd9951
+  - Metadata: BA ECO | Sem 4 | Semester | 2026 · US-IV-ECO-MAJ-I-P-10
+- **BA Economics Sem 4 Statistics (UM-IV-Eco-C-1.10(Maj)) Mid Semester Question Paper 2026 - MPC Autonomous College**
+  - URL: https://mpcquestions.com/questions/ba-economics-sem-4-statistics-um-iv-eco-c-1-10-maj-mid-semester-question-paper-2026-mpc-autonomous-college-d40dd5
+  - Metadata: BA ECO | Sem 4 | Mid Semester | 2026 · UM-IV-ECO-C-1.10(MAJ)
+- **BA Economics Sem 4 Macroeconomics II (US-IV-Eco-Maj-I-P-9) Semester Question Paper 2026 - MPC Autonomous College**
+  - URL: https://mpcquestions.com/questions/ba-economics-sem-4-macroeconomics-ii-us-iv-eco-maj-i-p-9-semester-question-paper-2026-mpc-autonomous-college-6acc12
+  - Metadata: BA ECO | Sem 4 | Semester | 2026 · US-IV-ECO-MAJ-I-P-9
+- **BA Economics Sem 4 Macroeconomics II (UM-IV-Eco-C-1.9(Maj)) Mid Semester Question Paper 2026 - MPC Autonomous College**
+  - URL: https://mpcquestions.com/questions/ba-economics-sem-4-macroeconomics-ii-um-iv-eco-c-1-9-maj-mid-semester-question-paper-2026-mpc-autonomous-college-7f98a7
+  - Metadata: BA ECO | Sem 4 | Mid Semester | 2026 · UM-IV-ECO-C-1.9(MAJ)
+- **B.Com Sem 2 Fundamentals of Entrepreneurship & E-Commerce (UM-II-FE&E-MDC) Mid Semester Question Paper 2025 - MPC Autonomous College**
+  - URL: https://mpcquestions.com/questions/b-com-sem-2-fundamentals-of-entrepreneurship-e-commerce-um-ii-fe-e-mdc-mid-semester-question-paper-2025-mpc-autonomous-college-042274
+  - Metadata: B.Com | Sem 2 | Mid Semester | 2025 · UM-II-FE&E-MDC
+- **BA Economics Sem 4 Microeconomics II (US-IV-Eco-Maj-I-P-8) Semester Question Paper 2026 - MPC Autonomous College**
+  - URL: https://mpcquestions.com/questions/ba-economics-sem-4-microeconomics-ii-us-iv-eco-maj-i-p-8-semester-question-paper-2026-mpc-autonomous-college-c99791
+  - Metadata: BA ECO | Sem 4 | Semester | 2026 · US-IV-ECO-MAJ-I-P-8
+- **BA Economics Sem 4 Microeconomics II (UM-IV-Eco-C-1.8(Maj)) Mid Semester Question Paper 2026 - MPC Autonomous College**
+  - URL: https://mpcquestions.com/questions/ba-economics-sem-4-microeconomics-ii-um-iv-eco-c-1-8-maj-mid-semester-question-paper-2026-mpc-autonomous-college-2c16cc
+  - Metadata: BA ECO | Sem 4 | Mid Semester | 2026 · UM-IV-ECO-C-1.8(MAJ)
+- **BA Sociology Sem 4 Sociology Minor 3.2 (US-IV-Soc-Minor-3.2) Semester Question Paper 2026 - MPC Autonomous College**
+  - URL: https://mpcquestions.com/questions/ba-sociology-sem-4-sociology-minor-3-2-us-iv-soc-minor-3-2-semester-question-paper-2026-mpc-autonomous-college-88d22b
+  - Metadata: BA SOC | Sem 4 | Semester | 2026 · US-IV-SOC-MINOR-3.2
+- **BA Sociology Sem 4 Sociology Minor-II (UG-IV-SOCIOLOGY-MN-II(P-2)) Mid Semester Question Paper 2026 - MPC Autonomous College**
+  - URL: https://mpcquestions.com/questions/ba-sociology-sem-4-sociology-minor-ii-ug-iv-sociology-mn-ii-p-2-mid-semester-question-paper-2026-mpc-autonomous-college-bef74d
+  - Metadata: BA SOC | Sem 4 | Mid Semester | 2026 · UG-IV-SOCIOLOGY-MN-II(P-2)
+- **BA Sociology Sem 2 Sociology Minor 3.1 (US-II-Soc-(Min)-3.1) Semester Question Paper 2025 - MPC Autonomous College**
+  - URL: https://mpcquestions.com/questions/ba-sociology-sem-2-sociology-minor-3-1-us-ii-soc-min-3-1-semester-question-paper-2025-mpc-autonomous-college-a99626
+  - Metadata: BA SOC | Sem 2 | Semester | 2025 · US-II-SOC-(MIN)-3.1
+- **BA Education Sem 3 Educational Psychology (US-III-Edn-C-1.2(Minor)) Semester Question Paper 2025 - MPC Autonomous College**
+  - URL: https://mpcquestions.com/questions/ba-education-sem-3-educational-psychology-us-iii-edn-c-1-2-minor-semester-question-paper-2025-mpc-autonomous-college-1e8958
+  - Metadata: BA EDN | Sem 3 | Semester | 2025 · US-III-EDN-C-1.2(MINOR)
+- **BA Pol. Sc. Sem 1 MDC-I Human Rights (US-I-MDC-I-(Human Right)) Semester Question Paper 2024 - MPC Autonomous College**
+  - URL: https://mpcquestions.com/questions/ba-pol-sc-sem-1-mdc-i-human-rights-us-i-mdc-i-human-right-semester-question-paper-2024-mpc-autonomous-college-6445ba
+  - Metadata: BA POL.SC | Sem 1 | Semester | 2024 · US-I-MDC-I-(HUMAN RIGHT)
+- **BA Pol. Sc. Sem 1 MDC Human Rights (UM-I-MDC-Human Rights) Mid Semester Question Paper 2024 - MPC Autonomous College**
+  - URL: https://mpcquestions.com/questions/ba-pol-sc-sem-1-mdc-human-rights-um-i-mdc-human-rights-mid-semester-question-paper-2024-mpc-autonomous-college-a3cd67
+  - Metadata: BA POL.SC | Sem 1 | Mid Semester | 2024 · UM-I-MDC-HUMAN RIGHTS
+- **BA Hindi Sem 1 AEC-I (US-I-(Hindi)-AEC-I) Semester Question Paper 2024 - MPC Autonomous College**
+  - URL: https://mpcquestions.com/questions/ba-hindi-sem-1-aec-i-us-i-hindi-aec-i-semester-question-paper-2024-mpc-autonomous-college-b0c9fe
+  - Metadata: BA HIN | Sem 1 | Semester | 2024 · US-I-(HINDI)-AEC-I
+- **BA Pol. Sc. Sem 1 Political Theory & State (UM-I-P.Sc.-C-2.1(Minor)) Mid Semester Question Paper 2026 - MPC Autonomous College**
+  - URL: https://mpcquestions.com/questions/ba-pol-sc-sem-1-political-theory-state-um-i-p-sc-c-2-1-minor-mid-semester-question-paper-2026-mpc-autonomous-college-28045d
+  - Metadata: BA POL.SC | Sem 1 | Mid Semester | 2026 · UM-I-P.SC.-C-2.1(MINOR)
+- **BA ECO Sem 1 Hindi (AEC I) Mid Semester Question Paper 2026 – MPC Autonomous College**
+  - URL: https://mpcquestions.com/questions/ba-eco-sem-1-hindi-aec-i-mid-semester-2026
+  - Metadata: BA ECO | Sem 1 | Mid Semester | 2026 · AEC I
+- **B.Com Sem 1 Business Organisation & Management (UM-I-Com-C-2.1(Minor)) Mid Semester Question Paper 2026 - MPC Autonomous College**
+  - URL: https://mpcquestions.com/questions/b-com-sem-1-business-organisation-management-um-i-com-c-2-1-minor-mid-semester-question-paper-2026-mpc-autonomous-college-88d0f6
+  - Metadata: B.Com | Sem 1 | Mid Semester | 2026 · UM-I-COM-C-2.1(MINOR)
+- **BCA Sem 1 Problem Solving Techniques (UM-I-BCA-SEC-101) Mid Semester Question Paper 2026 - MPC Autonomous College**
+  - URL: https://mpcquestions.com/questions/bca-sem-1-problem-solving-techniques-um-i-bca-sec-101-mid-semester-question-paper-2026-mpc-autonomous-college-bf5b9e
+  - Metadata: BCA | Sem 1 | Mid Semester | 2026 · UM-I-BCA-SEC-101
+- **Int. B.Ed. Sci Sem 7 Educational Management (BED 16T) Semester Question Paper 2024 – MPC Autonomous College**
+  - URL: https://mpcquestions.com/questions/int-b-ed-sci-sem-7-educational-management-bed-16t-semester-2024
+  - Metadata: Int. B.Ed. Sci | Sem 7 | Semester | 2024 · BED 16T
+- **BA History Sem 1 History of Education in Modern India (UM-I-HIST-MDC-I) Mid Semester Question Paper 2025 - MPC Autonomous College**
+  - URL: https://mpcquestions.com/questions/ba-history-sem-1-history-of-education-in-modern-india-um-i-hist-mdc-i-mid-semester-question-paper-2025-mpc-autonomous-college-7db8c5
+  - Metadata: BA HIST | Sem 1 | Mid Semester | 2025 · UM-I-HIST-MDC-I
+- **BA Hindi Sem 2 Hindi Major 1.3 Adhunik Kal & Hindi Gadya (UM-II-Hindi-Maj-1.3) Mid Semester Question Paper 2025 - MPC Autonomous College**
+  - URL: https://mpcquestions.com/questions/ba-hindi-sem-2-hindi-major-1-3-adhunik-kal-hindi-gadya-um-ii-hindi-maj-1-3-mid-semester-question-paper-2025-mpc-autonomous-college-88a645
+  - Metadata: BA HIN | Sem 2 | Mid Semester | 2025 · UM-II-HINDI-MAJ-1.3
+- **BA Hindi Sem 2 Hindi Major 1.4 Krishna Bhakti Kavya Dhara (UM-II-Hindi-Maj-1.4) Mid Semester Question Paper 2025 - MPC Autonomous College**
+  - URL: https://mpcquestions.com/questions/ba-hindi-sem-2-hindi-major-1-4-krishna-bhakti-kavya-dhara-um-ii-hindi-maj-1-4-mid-semester-question-paper-2025-mpc-autonomous-college-7156e1
+  - Metadata: BA HIN | Sem 2 | Mid Semester | 2025 · UM-II-HINDI-MAJ-1.4
+- **BA English Sem 2 AEC English Communication (UM-II-Eng-AEC) Mid Semester Question Paper 2025 - MPC Autonomous College**
+  - URL: https://mpcquestions.com/questions/ba-english-sem-2-aec-english-communication-um-ii-eng-aec-mid-semester-question-paper-2025-mpc-autonomous-college-2eb0e7
+  - Metadata: BA ENG | Sem 2 | Mid Semester | 2025 · UM-II-ENG-AEC
+- **BA Sociology Sem 2 Sociology Minor 3.1 (UM-II-Soc-Minor-3.1) Mid Semester Question Paper 2025 - MPC Autonomous College**
+  - URL: https://mpcquestions.com/questions/ba-sociology-sem-2-sociology-minor-3-1-um-ii-soc-minor-3-1-mid-semester-question-paper-2025-mpc-autonomous-college-3ca247
+  - Metadata: BA SOC | Sem 2 | Mid Semester | 2025 · UM-II-SOC-MINOR-3.1
+- **BA Hindi Sem 2 Quantitative & Logical Thinking (UM-II-QLT-SEC) Mid Semester Question Paper 2025 - MPC Autonomous College**
+  - URL: https://mpcquestions.com/questions/ba-hindi-sem-2-quantitative-logical-thinking-um-ii-qlt-sec-mid-semester-question-paper-2025-mpc-autonomous-college-e474bb
+  - Metadata: BA HIN | Sem 2 | Mid Semester | 2025 · UM-II-QLT-SEC
+- **BA Education Sem 2 Environmental Education (UM-II-E.Edn-Minor-3.1) Mid Semester Question Paper 2025 - MPC Autonomous College**
+  - URL: https://mpcquestions.com/questions/ba-education-sem-2-environmental-education-um-ii-e-edn-minor-3-1-mid-semester-question-paper-2025-mpc-autonomous-college-40cbc7
+  - Metadata: BA EDN | Sem 2 | Mid Semester | 2025 · UM-II-E.EDN-MINOR-3.1
+- **BA Pol. Sc. Sem 1 Political Science GE (UM-I-Pol.Sc.-GE) Mid Semester Question Paper 2024 - MPC Autonomous College**
+  - URL: https://mpcquestions.com/questions/ba-pol-sc-sem-1-political-science-ge-um-i-pol-sc-ge-mid-semester-question-paper-2024-mpc-autonomous-college-66440b
+  - Metadata: BA POL.SC | Sem 1 | Mid Semester | 2024 · UM-I-POL.SC.-GE
+- **BA Pol. Sc. Sem 3 Indian Constitution & Parliament (UM-III-P.Sc.-1.2 (Minor)) Mid Semester Question Paper 2025 - MPC Autonomous College**
+  - URL: https://mpcquestions.com/questions/ba-pol-sc-sem-3-indian-constitution-parliament-um-iii-p-sc-1-2-minor-mid-semester-question-paper-2025-mpc-autonomous-college-2294b7
+  - Metadata: BA POL.SC | Sem 3 | Mid Semester | 2025 · UM-III-P.SC.-1.2 (MINOR)
+- **BA Hindi Sem 1 Environmental Studies & Disaster Management (US-I-VAC-ES-DM-(B)) Semester Question Paper 2026 - MPC Autonomous College**
+  - URL: https://mpcquestions.com/questions/ba-hindi-sem-1-environmental-studies-disaster-management-us-i-vac-es-dm-b-semester-question-paper-2026-mpc-autonomous-college-fd72f7
+  - Metadata: BA HIN | Sem 1 | Semester | 2026 · US-I-VAC-ES-DM-(B)
+- **BA Hindi Sem 1 Hindi Core C-1 Hindi Sahitya ka Itihas (UM-I-Hin-C-1) Mid Semester Question Paper 2024 - MPC Autonomous College**
+  - URL: https://mpcquestions.com/questions/ba-hindi-sem-1-hindi-core-c-1-hindi-sahitya-ka-itihas-um-i-hin-c-1-mid-semester-question-paper-2024-mpc-autonomous-college-19661b
+  - Metadata: BA HIN | Sem 1 | Mid Semester | 2024 · UM-I-HIN-C-1
+- **BA Hindi Sem 1 Hindi Core C-2 Nirgun Bhakti Kavya (UM-I-Hin-C-2) Mid Semester Question Paper 2024 - MPC Autonomous College**
+  - URL: https://mpcquestions.com/questions/ba-hindi-sem-1-hindi-core-c-2-nirgun-bhakti-kavya-um-i-hin-c-2-mid-semester-question-paper-2024-mpc-autonomous-college-1406f2
+  - Metadata: BA HIN | Sem 1 | Mid Semester | 2024 · UM-I-HIN-C-2
+- **BA Hindi Sem 1 AEC Hindi (UM-I-Hindi-AEC) Mid Semester Question Paper 2024 - MPC Autonomous College**
+  - URL: https://mpcquestions.com/questions/ba-hindi-sem-1-aec-hindi-um-i-hindi-aec-mid-semester-question-paper-2024-mpc-autonomous-college-ea9ffb
+  - Metadata: BA HIN | Sem 1 | Mid Semester | 2024 · UM-I-HINDI-AEC
 - **Computer Organization and Architecture (CA-1.3)**
   - URL: https://mpcquestions.com/questions/computer-organization-and-architecture-ca-1-3-ce12c9
   - Metadata: MCA | Sem 1 | Mid Semester | 2026 · PM-I-MCA-CA-1.3
@@ -163,160 +304,3 @@
 - **BA HIN 3rd Semester Hindi Core 6 (III-CC-Hindi-VI · 2025 · Back)**
   - URL: https://mpcquestions.com/questions/ba-hin-3rd-semester-hindi-core-6-iii-cc-hindi-vi-2025-back-a05b9b
   - Metadata: BA HIN | Sem 3 | Semester | 2025 · III-CC-HINDI-VI (BACK)
-- **BA HIN 3rd Semester Hindi Core 5 (III-CC-Hindi-V · 2025 · Back)**
-  - URL: https://mpcquestions.com/questions/ba-hin-3rd-semester-hindi-core-5-iii-cc-hindi-v-2025-back-c6213c
-  - Metadata: BA HIN | Sem 3 | Semester | 2025 · III-CC-HINDI-V (BACK)
-- **BA HIN 3rd Semester Hindi Core 7 (III-CC-Hindi-VII · 2025 · Back)**
-  - URL: https://mpcquestions.com/questions/ba-hin-3rd-semester-hindi-core-7-iii-cc-hindi-vii-2025-back-94e7ee
-  - Metadata: BA HIN | Sem 3 | Semester | 2025 · III-CC-HINDI-VII (BACK)
-- **BA HIN 3rd Semester Hindi Major Core 1.5 (UM-III-HINDI-C-1.5 (Maj) · 2025 · Mid-Sem)**
-  - URL: https://mpcquestions.com/questions/ba-hin-3rd-semester-hindi-major-core-1-5-um-iii-hindi-c-1-5-maj-2025-mid-sem-d3f19c
-  - Metadata: BA HIN | Sem 3 | Mid Semester | 2025 · UM-III-HINDI-C-1.5 (MAJ)
-- **BA HIN 3rd Semester Hindi Core 7 (US-III-Hindi-C-7 · 2020 · Regular)**
-  - URL: https://mpcquestions.com/questions/ba-hin-3rd-semester-hindi-core-7-us-iii-hindi-c-7-2020-regular-86a01a
-  - Metadata: BA HIN | Sem 3 | Semester | 2020 · US-III-HINDI-C-7
-- **BA HIN 3rd Semester Hindi Core 7 (US-III-Sem-Hindi-C-7-(R/B) · 2023 · Regular)**
-  - URL: https://mpcquestions.com/questions/ba-hin-3rd-semester-hindi-core-7-us-iii-sem-hindi-c-7-r-b-2023-regular-b21a87
-  - Metadata: BA HIN | Sem 3 | Semester | 2023 · US-III-SEM-HINDI-C-7-(R/B)
-- **BA HIN 3rd Semester Hindi Core 7 (UM-III-Sem-Hindi-C-7 · 2023 · Mid-Sem)**
-  - URL: https://mpcquestions.com/questions/ba-hin-3rd-semester-hindi-core-7-um-iii-sem-hindi-c-7-2023-mid-sem-6ab1ae
-  - Metadata: BA HIN | Sem 3 | Mid Semester | 2023 · UM-III-SEM-HINDI-C-7
-- **BA HIN 3rd Semester Hindi Core 7 (UM-III-Hindi-(H)-C-VII · 2024 · Mid-Sem)**
-  - URL: https://mpcquestions.com/questions/ba-hin-3rd-semester-hindi-core-7-um-iii-hindi-h-c-vii-2024-mid-sem-e52ccb
-  - Metadata: BA HIN | Sem 3 | Mid Semester | 2024 · UM-III-HINDI-(H)-C-VII
-- **BA HIN 3rd Semester Hindi Core 7 (III-CC-Hindi-VII · 2024 · Regular)**
-  - URL: https://mpcquestions.com/questions/ba-hin-3rd-semester-hindi-core-7-iii-cc-hindi-vii-2024-regular-e46ad6
-  - Metadata: BA HIN | Sem 3 | Semester | 2024 · III-CC-HINDI-VII
-- **BA HIN 3rd Semester Hindi Core 7 (US-III-Sem-Hindi-(H)-CC-7-(R/B) · 2024 · Regular)**
-  - URL: https://mpcquestions.com/questions/ba-hin-3rd-semester-hindi-core-7-us-iii-sem-hindi-h-cc-7-r-b-2024-regular-cd8b31
-  - Metadata: BA HIN | Sem 3 | Semester | 2024 · US-III-SEM-HINDI-(H)-CC-7-(R/B)
-- **B.SC MATH 1st Semester Introduction to Algebra & Number Theory (US-I-Math-C-1.2-(Major) · 2024 · Regular)**
-  - URL: https://mpcquestions.com/questions/b-sc-math-1st-semester-introduction-to-algebra-number-theory-us-i-math-c-1-2-major-2024-regular-e41fab
-  - Metadata: B.Sc. Math | Sem 1 | Semester | 2024 · US-I-MATH-C-1.2-(MAJOR)
-- **B.SC MATH 1st Semester Calculus & Analytic Geometry (US-I-Math-C-1.1-(Major) · 2024 · Regular)**
-  - URL: https://mpcquestions.com/questions/b-sc-math-1st-semester-calculus-analytic-geometry-us-i-math-c-1-1-major-2024-regular-58927b
-  - Metadata: B.Sc. Math | Sem 1 | Semester | 2024 · US-I-MATH-C-1.1-(MAJOR)
-- **B.SC MATH 1st Semester Calculus & Analytic Geometry (UM-I-Math-C-1 · 2024 · Mid-Sem)**
-  - URL: https://mpcquestions.com/questions/b-sc-math-1st-semester-calculus-analytic-geometry-um-i-math-c-1-2024-mid-sem-607ae7
-  - Metadata: B.Sc. Math | Sem 1 | Mid Semester | 2024 · UM-I-MATH-C-1
-- **B.SC ZOOL 2nd Semester Quantitative & Logical Thinking (US-II-SEC-Q&LT · 2026 · Regular)**
-  - URL: https://mpcquestions.com/questions/b-sc-zool-2nd-semester-quantitative-logical-thinking-us-ii-sec-q-lt-2026-regular-344052
-  - Metadata: B.Sc. Zool | Sem 2 | Semester | 2026 · US-II-SEC-Q&LT
-- **B.SC ZOOL 2nd Semester Botany Minor 2.1 (US-II-Bot-Minor-2.1/ITEP-MN-3.2T · 2026 · Regular)**
-  - URL: https://mpcquestions.com/questions/b-sc-zool-2nd-semester-botany-minor-2-1-us-ii-bot-minor-2-1-itep-mn-3-2t-2026-regular-f59d0f
-  - Metadata: B.Sc. Zool | Sem 2 | Semester | 2026 · US-II-BOT-MINOR-2.1/ITEP-MN-3.2T
-- **B.SC ZOOL 2nd Semester Entrepreneurship & E-Commerce (US-II-MDC-II-FE&E.-Com · 2026 · Regular)**
-  - URL: https://mpcquestions.com/questions/b-sc-zool-2nd-semester-entrepreneurship-e-commerce-us-ii-mdc-ii-fe-e-com-2026-regular-e7c7ab
-  - Metadata: B.Sc. Zool | Sem 2 | Semester | 2026 · US-II-MDC-II-FE&E.-COM
-- **B.SC ZOOL 2nd Semester English Communication (US-II-AEC-II-Eng · 2026 · Regular)**
-  - URL: https://mpcquestions.com/questions/b-sc-zool-2nd-semester-english-communication-us-ii-aec-ii-eng-2026-regular-912532
-  - Metadata: B.Sc. Zool | Sem 2 | Semester | 2026 · US-II-AEC-II-ENG
-- **B.SC ZOOL 2nd Semester Zoology Major Core 1.4 (US-II-Zool-Maj-1.4 · 2026 · Regular)**
-  - URL: https://mpcquestions.com/questions/b-sc-zool-2nd-semester-zoology-major-core-1-4-us-ii-zool-maj-1-4-2026-regular-ef5cf3
-  - Metadata: B.Sc. Zool | Sem 2 | Semester | 2026 · US-II-ZOOL-MAJ-1.4
-- **B.SC ZOOL 2nd Semester Zoology Major Core 1.3 (US-II-Zoology-Maj-1.3 · 2026 · Regular)**
-  - URL: https://mpcquestions.com/questions/b-sc-zool-2nd-semester-zoology-major-core-1-3-us-ii-zoology-maj-1-3-2026-regular-af19ae
-  - Metadata: B.Sc. Zool | Sem 2 | Semester | 2026 · US-II-ZOOLOGY-MAJ-1.3
-- **B.SC ZOOL 2nd Semester Quantitative & Logical Thinking (US-II-SEC-Q&LT · 2025 · Regular)**
-  - URL: https://mpcquestions.com/questions/b-sc-zool-2nd-semester-quantitative-logical-thinking-us-ii-sec-q-lt-2025-regular-4896a0
-  - Metadata: B.Sc. Zool | Sem 2 | Semester | 2025 · US-II-SEC-Q&LT
-- **B.COM 1st Semester Business Organisation & Management (UM-I-Com-GE (BO&M) · 2024 · Mid-Sem)**
-  - URL: https://mpcquestions.com/questions/b-com-1st-semester-business-organisation-management-um-i-com-ge-bo-m-2024-mid-sem-de511c
-  - Metadata: B.Com | Sem 1 | Mid Semester | 2024 · UM-I-COM-GE (BO&M)
-- **B.COM 1st Semester Cost Accounting (UM-I-Com-C-2 · 2024 · Mid-Sem)**
-  - URL: https://mpcquestions.com/questions/b-com-1st-semester-cost-accounting-um-i-com-c-2-2024-mid-sem-499a4c
-  - Metadata: B.Com | Sem 1 | Mid Semester | 2024 · UM-I-COM-C-2
-- **B.COM 1st Semester Environmental Studies & Disaster Management (UM-I-Env.Study&DM-GE(VAC) · 2024 · Mid-Sem)**
-  - URL: https://mpcquestions.com/questions/b-com-1st-semester-environmental-studies-disaster-management-um-i-env-study-dm-ge-vac-2024-mid-sem-83b22f
-  - Metadata: B.Com | Sem 1 | Mid Semester | 2024 · UM-I-ENV.STUDY&DM-GE(VAC)
-- **B.COM 1st Semester Odia Compulsory (UM-I-Odia-AEC · 2024 · Mid-Sem)**
-  - URL: https://mpcquestions.com/questions/b-com-1st-semester-odia-compulsory-um-i-odia-aec-2024-mid-sem-d1ebe4
-  - Metadata: B.Com | Sem 1 | Mid Semester | 2024 · UM-I-ODIA-AEC(ARTS/SC./COM)
-- **B.COM 1st Semester Financial Accounting (UM-I-Com-C-1(F.A.) · 2024 · Mid-Sem)**
-  - URL: https://mpcquestions.com/questions/b-com-1st-semester-financial-accounting-um-i-com-c-1-f-a-2024-mid-sem-a80898
-  - Metadata: B.Com | Sem 1 | Mid Semester | 2024 · UM-I-COM-C-1(F.A.)
-- **B.SC GEOL 2nd Semester Mathematics Minor 2.1 (UM-II-Math-C-2.1(Minor) · 2026 · Mid-Sem)**
-  - URL: https://mpcquestions.com/questions/b-sc-geol-2nd-semester-mathematics-minor-2-1-um-ii-math-c-2-1-minor-2026-mid-sem-090be0
-  - Metadata: B.Sc. Geol | Sem 2 | Mid Semester | 2026 · UM-II-MATH-C-2.1(MINOR)
-- **B.SC GEOL 1st Semester Mathematical Physics (US-I-Phy-C-1.1(Minor) · 2025 · Regular)**
-  - URL: https://mpcquestions.com/questions/b-sc-geol-1st-semester-mathematical-physics-us-i-phy-c-1-1-minor-2025-regular-d98ffa
-  - Metadata: B.Sc. Geol | Sem 1 | Semester | 2025 · US-I-PHY-C-1.1(MINOR)
-- **B.SC GEOL 1st Semester Mathematical Physics (UG-I-PHY-C-2.1 (Minor) · 2025 · Mid-Sem)**
-  - URL: https://mpcquestions.com/questions/b-sc-geol-1st-semester-mathematical-physics-ug-i-phy-c-2-1-minor-2025-mid-sem-150198
-  - Metadata: B.Sc. Geol | Sem 1 | Mid Semester | 2025 · UG-I-PHY-C-2.1 (MINOR)
-- **B.SC GEOL 3rd Semester Mechanics (Physics Minor 2.2 · 2026 · Mid-Sem)**
-  - URL: https://mpcquestions.com/questions/b-sc-geol-3rd-semester-mechanics-physics-minor-2-2-2026-mid-sem-9f7bec
-  - Metadata: B.Sc. Geol | Sem 3 | Mid Semester | 2026 · PHYSICS MINOR 2.2
-- **B.SC GEOL 3rd Semester Paleontology (Major 1.7 · 2026 · Mid-Sem)**
-  - URL: https://mpcquestions.com/questions/b-sc-geol-3rd-semester-paleontology-major-1-7-2026-mid-sem-c03467
-  - Metadata: B.Sc. Geol | Sem 3 | Mid Semester | 2026 · MAJOR 1.7
-- **B.SC GEOL 3rd Semester Elementary Economic Geology (Major 1.6 · 2026 · Mid-Sem)**
-  - URL: https://mpcquestions.com/questions/b-sc-geol-3rd-semester-elementary-economic-geology-major-1-6-2026-mid-sem-a31459
-  - Metadata: B.Sc. Geol | Sem 3 | Mid Semester | 2026 · MAJOR 1.6
-- **B.Com Sem 1 C-1 (UM-1-COM-C-1(F.A.)) Mid Semester Question Paper 2024 – MPC Autonomous College**
-  - URL: https://mpcquestions.com/questions/b-com-sem-1-c-1-um-1-com-c-1-f-a-mid-semester-2024
-  - Metadata: B.Com | Sem 1 | Mid Semester | 2024 · UM-1-COM-C-1(F.A.)
-- **B.Sc. Zool Sem 1 Botany Major (US-I-BOT-C-1.2-(MAJOR)) Semester Question Paper 2024 – MPC Autonomous College**
-  - URL: https://mpcquestions.com/questions/b-sc-zool-sem-1-botany-major-us-i-bot-c-1-2-major-semester-2024
-  - Metadata: B.Sc. Zool | Sem 1 | Semester | 2024 · US-I-BOT-C-1.2-(MAJOR)
-  - Preview: (f) What are the different pigments found in algae? (g) Write on the morphology of Chlamydomonas. (h) Write on the evolutionary significance of Charophyta. (i) ...
-- **B.Sc. Zool Sem 1 Botany MDC (US-I-MDC-BOT-1) Semester Question Paper 2024 – MPC Autonomous College**
-  - URL: https://mpcquestions.com/questions/b-sc-zool-sem-1-botany-mdc-us-i-mdc-bot-1-semester-2024
-  - Metadata: B.Sc. Zool | Sem 1 | Semester | 2024 · US-I-MDC-BOT-1
-  - Preview: 2024 Full Marks - 100 Time - 3 Hours. Group - A 1. Answer all the following questions : [1 x 10 = 10] (a) Small excised part of plant used in tissue culture is ...
-- **B.Sc. Chem Sem 1 Environmental Studies & Disaster Management (UM-I-ENV.STUDY&DM-GE(VAC)) Mid Semester Question Paper 2024 – MPC Autonomous College**
-  - URL: https://mpcquestions.com/questions/b-sc-chem-sem-1-environmental-studies-disaster-management-um-i-env-study-dm-ge-vac-mid-semester-2024
-  - Metadata: B.Sc. Chem | Sem 1 | Mid Semester | 2024 · UM-I-ENV.STUDY&DM-GE(VAC)
-  - Preview: 1st-Mid-Sem-Examination-2024 Time: 1 hr. F.M. - 20 1. Answer any one: [10x1] a) Defina disaster and describe different types of disaster. OR b) What is Natural ...
-- **BA ODIA Sem 1 Odia AEC (UM-I-ODIA-AEC(ARTS/SC./COM)) Mid Semester Question Paper 2024 – MPC Autonomous College**
-  - URL: https://mpcquestions.com/questions/ba-odia-sem-1-odia-aec-um-i-odia-aec-arts-sc-com-mid-semester-2024
-  - Metadata: BA ODIA | Sem 1 | Mid Semester | 2024 · UM-I-ODIA-AEC(ARTS/SC./COM)
-  - Preview: UM-I-Odia-AEC(Arts/sc./Com) 1ST-Mid-Sem-Examination-2024 Time : 1 hr. F.M. - 20 ୧ । ବିଭିନ୍ନ ଶବ୍ଦଗତ ଅଶୁଦ୍ଧି ସଂପର୍କରେ ସଦୃଷ୍ଟାନ୍ତ ବୁଝାଇ ଲେଖ । [୧୦] ଅଥବା ରୂଢ଼ିର ସ୍ୱର...
-- **B.Sc. Chem Sem 1 Computer Fundamental (MDC-1) Mid Semester Question Paper 2024 – MPC Autonomous College**
-  - URL: https://mpcquestions.com/questions/b-sc-chem-sem-1-computer-fundamental-mdc-1-mid-semester-2024
-  - Metadata: B.Sc. Chem | Sem 1 | Mid Semester | 2024 · MDC-1
-  - Preview: UG FIRST MID-SEMESTER EXAMINATION -2024 SUB:-MDC (COMPUTER FUNDAMENTAL) PAPER:-MDC-1 FULL MARKS-20, TIME-1HOUR Q1. Answer all questions Describe the simple mode...
-- **BA EDN Sem 5 Life Skills Education and Communication (UG-V-SEC-2) Mid Semester Question Paper 2026 – MPC Autonomous College**
-  - URL: https://mpcquestions.com/questions/ba-edn-sem-5-life-skills-education-and-communication-ug-v-sec-2-mid-semester-2026
-  - Metadata: BA EDN | Sem 5 | Mid Semester | 2026 · UG-V-SEC-2
-  - Preview: Vth-Mid-Sem-Examination-2026 Time: 1 hr. F.M. - 20 1. Answer any ONE of the following questions within 500 words each: [10x1] a) Explain the concept, need and o...
-- **B.Sc. Chem Sem 1 Chemistry (UM-I-CHEM-C-2) (UM-I-CHEM-C-2) Mid Semester Question Paper 2024 – MPC Autonomous College**
-  - URL: https://mpcquestions.com/questions/b-sc-chem-sem-1-chemistry-um-i-chem-c-2-um-i-chem-c-2-mid-semester-2024
-  - Metadata: B.Sc. Chem | Sem 1 | Mid Semester | 2024 · UM-I-CHEM-C-2
-  - Preview: UM-I-Chem-C-2 1ST-Mid-Sem-Examination-2024 Time : 1 hr. F.M. - 10 1. Explain Inductive effect. Discuss it's application in comparing the strength of acids and b...
-- **B.Sc. Physics Sem 1 Physics GE-I (UM-I-PHY-GE-I) Mid Semester Question Paper 2024 – MPC Autonomous College**
-  - URL: https://mpcquestions.com/questions/b-sc-physics-sem-1-physics-ge-i-um-i-phy-ge-i-mid-semester-2024
-  - Metadata: B.Sc. Physics | Sem 1 | Mid Semester | 2024 · UM-I-PHY-GE-I
-  - Preview: 1st-Mid-Sem-Examination-2024 Time: 1 hr. F.M. - 10 1. a) Deduce the expression for the cartesian components of a vector with reference axis rotated about an ang...
-- **BCA Sem 2 BCA Core Course (US-II-BCA-CC-103) Semester Question Paper 2026 – MPC Autonomous College**
-  - URL: https://mpcquestions.com/questions/bca-sem-2-bca-core-course-us-ii-bca-cc-103-semester-2026
-  - Metadata: BCA | Sem 2 | Semester | 2026 · US-II-BCA-CC-103
-  - Preview: 2026 Full marks-100 Time-3 hrs Part-I 1. Answer all questions : [1x10=10] a) A proposition is : i) A variable ii) A statement with a truth value iii) A function...
-- **BCA Sem 1 Problem Solving and Techniques (US-I-BCA-SEC-101(PST)) Semester Question Paper 2025 – MPC Autonomous College**
-  - URL: https://mpcquestions.com/questions/bca-sem-1-problem-solving-and-techniques-us-i-bca-sec-101-pst-semester-2025
-  - Metadata: BCA | Sem 1 | Semester | 2025 · US-I-BCA-SEC-101(PST)
-  - Preview: PART-I 1. Answer all questions. [1x10] a) The step-by-step procedure to solve a problem is known as___. b) C language is developed by___. c) A loop that execute...
-- **B.Sc. Geol Sem 1 General Geology (MAJOR-1.1) Semester Question Paper 2025 – MPC Autonomous College**
-  - URL: https://mpcquestions.com/questions/b-sc-geol-sem-1-general-geology-major-1-1-semester-2025
-  - Metadata: B.Sc. Geol | Sem 1 | Semester | 2025 · MAJOR-1.1
-  - Preview: US-I-Geol-C-1.1(Maj) 2025 Full Marks - 100 Time : 3 hrs. PART-I 1. Answer all questions. [1x10] a) The absence of earthquake records at an epicentral angle rang...
-- **B.Sc. Geol Sem 3 Geochemistry And Elementary Petrology (C-1. 5(MAJ)) Mid Semester Question Paper 2026 – MPC Autonomous College**
-  - URL: https://mpcquestions.com/questions/b-sc-geol-sem-3-geochemistry-and-elementary-petrology-c-1-5-maj-mid-semester-2026
-  - Metadata: B.Sc. Geol | Sem 3 | Mid Semester | 2026 · C-1. 5(MAJ)
-  - Preview: UG-III-Geol-C-1.5(Maj) III^RD-Mid-Sem-Examination-2026 Time : 1 hr. F.M. - 10 Answer ALL questions. 1. Write any ONE of the following questions. [6x1 i) Write d...
-- **B.Sc. Geol Sem 2 Mineralogy and Mineral Optics (MAJOR -1.4) Mid Semester Question Paper 2026 – MPC Autonomous College**
-  - URL: https://mpcquestions.com/questions/b-sc-geol-sem-2-mineralogy-and-mineral-optics-major-1-4-mid-semester-2026
-  - Metadata: B.Sc. Geol | Sem 2 | Mid Semester | 2026 · MAJOR -1.4
-  - Preview: UM-II-Geol-C-1.4(Maj) 2nd Mid-Sem-Examination-2026 Time-1 hr. Full marks-10 The figures in the right-hand margin indicate marks Answer all questions 1. Answer a...
-- **B.Sc. Geol Sem 2 Crystallography (MAJOR - 1.3) Mid Semester Question Paper 2026 – MPC Autonomous College**
-  - URL: https://mpcquestions.com/questions/b-sc-geol-sem-2-crystallography-major-1-3-mid-semester-2026
-  - Metadata: B.Sc. Geol | Sem 2 | Mid Semester | 2026 · MAJOR - 1.3
-  - Preview: 2nd Mid-Sem-Examination-2026 Time-1 hr. Full marks-10 1. Briefly describe about the axial relationship, symmetry elements and forms present in normal class of i...
-- **B.Sc. Geol Sem 1 Historical Geology (MAJOR-1.2) Mid Semester Question Paper 2025 – MPC Autonomous College**
-  - URL: https://mpcquestions.com/questions/b-sc-geol-sem-1-historical-geology-major-1-2-mid-semester-2025
-  - Metadata: B.Sc. Geol | Sem 1 | Mid Semester | 2025 · MAJOR-1.2
-  - Preview: UG-I-GEOL-C-1.2 (Maj) 1st Mid-Semester Examination-2025 Time : 1 hr. Full Mark : 10 1. Breifly describe the concept of Plate Tectonics. [6] OR Describe types of...
-- **B.Sc. Geol Sem 1 General Geology (MAJOR-1.1) Mid Semester Question Paper 2025 – MPC Autonomous College**
-  - URL: https://mpcquestions.com/questions/b-sc-geol-sem-1-general-geology-major-1-1-mid-semester-2025
-  - Metadata: B.Sc. Geol | Sem 1 | Mid Semester | 2025 · MAJOR-1.1
-  - Preview: UG-I-GEOL-C-1.1 (Maj) 1st Mid-Semester Examination-2025 Time : 1 hr. Full Mark : 10 1. Describe with diagram different discontinuities layers of Earth. [6] OR W...

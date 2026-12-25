@@ -148,6 +148,10 @@ function renderHtmlPage({
   const ldScript = jsonLd
     ? `<script type="application/ld+json">${JSON.stringify(jsonLd)}</script>`
     : "";
+  const isIndexable = !String(robots || "").toLowerCase().includes("noindex");
+  const adsenseHeadTag = isIndexable
+    ? `<script id="mpc-adsense-script" async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6478099902530820" crossorigin="anonymous"></script>`
+    : "";
   return `<!doctype html>
 <html lang="en">
   <head>
@@ -157,6 +161,7 @@ function renderHtmlPage({
     <meta name="description" content="${escapeHtml(description)}" />
     <meta name="application-name" content="MPC Questions" />
     <meta name="robots" content="${escapeHtml(robots)}" />
+    <meta name="google-adsense-account" content="ca-pub-6478099902530820" />
     <meta name="theme-color" content="#081C2C" />
     <link rel="canonical" href="${escapeHtml(canonicalUrl)}" />
     <link rel="manifest" href="/site.webmanifest" />
@@ -170,6 +175,19 @@ function renderHtmlPage({
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="${escapeHtml(safeTitle)}" />
     <meta name="twitter:description" content="${escapeHtml(description)}" />
+    <script>
+      window['ga-disable-G-RMJ6MGDPR3'] = true;
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('consent', 'default', {
+        analytics_storage: 'denied',
+        ad_storage: 'denied',
+        ad_user_data: 'denied',
+        ad_personalization: 'denied',
+        wait_for_update: 500
+      });
+    </script>
+    ${adsenseHeadTag}
     <link rel="icon" type="image/svg+xml" href="/logo/mpc-icon.svg?v=2" />
     <link rel="icon" type="image/x-icon" href="/favicon.ico?v=2" />
     <link rel="icon" type="image/png" sizes="512x512" href="/pwa-512x512.png?v=2" />

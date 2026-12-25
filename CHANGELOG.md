@@ -1,5 +1,10 @@
 # Changelog (v2 Redesign)
 
+## 2026-12-25 — AdSense Verification & Non-Personalized Ads Under Consent Mode v2
+- Added async `adsbygoogle.js?client=ca-pub-6478099902530820` (`id="mpc-adsense-script"`), `google-adsense-account` meta, and Google Consent Mode v2 default `'denied'` to both `index.html` and `scripts/generate-static-site.js` (so pre-rendered SSG HTML pages no longer strip AdSense/Consent tags; omitted on `noindex`/`404.html`).
+- Detached inherited `Cache-Control` on `/ads.txt` in `public/_headers` (`! Cache-Control`) to prevent duplicate `Cache-Control` headers.
+- Updated `src/lib/consentManager.ts` and `docs/SEO_AND_LLM_DISCOVERY.md`.
+
 ## 2026-12-20 — Remove Accidental `noindex` Race Conditions Blocking Indexing
 - Added explicit `<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />` to `index.html`, `src/hooks/usePageMeta.ts`, and `scripts/generate-static-site.js` default output.
 - Fixed dynamic `noindex` race conditions in `src/pages/QuestionBank.tsx`, `src/pages/SyllabusDirectoryPage.tsx`, `src/pages/PaperViewerPage.tsx`, and `src/pages/CourseSyllabusPage.tsx` so base `/questions`, `/syllabus`, and pages undergoing loading or transient network errors never inject `noindex`.
