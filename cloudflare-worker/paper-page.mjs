@@ -71,7 +71,10 @@ export function renderHtmlPage({
     ? `<script type="application/ld+json">${JSON.stringify(jsonLd).replaceAll('<','\\u003c')}</script>`
     : "";
 
-  const adsenseHeadTag = "";
+  const isIndexable = !String(robots || "").toLowerCase().includes("noindex");
+  const adsenseHeadTag = isIndexable
+    ? `<script id="mpc-adsense-script" async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6478099902530820" crossorigin="anonymous"></script>`
+    : "";
   return `<!doctype html>
 <html lang="en">
   <head>
