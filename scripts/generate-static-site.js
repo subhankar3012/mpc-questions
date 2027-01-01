@@ -245,7 +245,7 @@ async function main() {
   fs.writeFileSync(path.join(DIST_DIR,"paper-entry.js"),modules.map(x=>'import "'+x+'";').join('\n'))
 
   const [analyses, departments, papers, syllabi, docs] = await Promise.all([
-    fetchFromSupabase("paper_analysis?select=paper_id,status,overview,exam_pattern,topics,unit_mapping,preparation_notes&status=eq.published"),
+    fetchFromSupabase("paper_analysis?select=paper_id,status,overview,exam_pattern,topics,unit_mapping,preparation_notes&status=eq.published").catch(() => []),
     fetchFromSupabase("departments?select=id,name,short_name,slug,program_level&is_active=eq.true&order=display_order.asc,name.asc"),
     fetchFromSupabase("question_papers?select=id,slug,title,subject_name,subject_normalized,ocr_status,paper_code,semester,exam_year,exam_type,department_id,uploaded_by_name,extracted_questions_html,ocr_text,approved_at,created_at,paper_images(page_number,storage_key)&status=eq.approved&order=approved_at.desc.nullslast,created_at.desc"),
     fetchFromSupabase("public_syllabi?select=id,slug,title,department_id,semester,regulation_year,file_url,description,extracted_html,updated_at&order=regulation_year.desc"),
@@ -551,15 +551,6 @@ async function main() {
     });
   }
 
-  for(const [key,[title,description]] of Object.entries(policies))corePages.push({path:'/'+key,title,description,bodyHtml:'<h1>'+title+'</h1><p>'+description+'</p><a href="/contact">Contact</a>'})
-  const hubs=new Map()
-  for(const p of papers){const url=hub(p);if(!hubs.has(url))hubs.set(url,[]);hubs.get(url).push(p)}
-  for(const [url,rows] of hubs){
-    const p=rows[0],title=(deptMap.get(p.department_id)?.name||'MPC')+' · Semester '+p.semester
-    const links=rows.map(r=>'<li><a href="/questions/'+escapeHtml(r.slug)+'">'+escapeHtml(r.subject_name)+' · '+r.exam_year+' · '+escapeHtml(r.exam_type)+'</a></li>').join('')
-    const courses=syllabi.filter(r=>r.department_id===p.department_id&&(r.semester==null||r.semester===p.semester)).map(r=>'<a href="/syllabus/'+escapeHtml(r.slug)+'">'+escapeHtml(r.title)+'</a>').join(' ')
-    corePages.push({path:url,title,description:title+' papers by subject and year',bodyHtml:'<h1>'+escapeHtml(title)+'</h1>'+courses+'<ul>'+links+'</ul>'})
-  }
   for (const page of corePages) {
     writeCleanRouteHtml(
       page.path,
