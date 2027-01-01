@@ -194,15 +194,22 @@ function isBulletLine(line: string): boolean {
 }
 
 /**
- * Light heuristic to flag legacy non-Unicode Odia/Indic font encoding pages
- * (e.g. heavy repetitive consonant artifacts like "ବବବ" or "ବପ୍ର").
+ * Heuristic to detect broken non-Unicode legacy Odia PDF font encoding
+ * (e.g. Akruti/Shree-Lipi CMaps where spaces decode as "ବ", matras break, or "≡" appears).
  */
 function detectLegacyFontNoise(text: string): boolean {
-  if (!text || text.length < 80) return false;
+  if (!text || text.length < 40) return false;
+  if ((text.match(/\u2261/g) || []).length >= 2) return true;
+  if ((text.match(/\u25CC/g) || []).length >= 3) return true;
+
   const odiaChars = (text.match(/[\u0B00-\u0B7F]/g) || []).length;
-  if (odiaChars < 30) return false;
-  const bRepeats = (text.match(/ବ[ା-୍]?[କ-ହ]ବ/g) || []).length;
-  return bRepeats >= 4 && bRepeats / (odiaChars / 15) > 0.4;
+  if (odiaChars < 25) return false;
+
+  // Classic Odisha Govt legacy Odia PDF signature: "ବ" replacing spaces between words
+  const bSpaceArtifacts = (text.match(/[\u0B00-\u0B7F]ବ[\u0B00-\u0B7F]/g) || []).length;
+  const weirdDigitsMix = (text.match(/[\u0B00-\u0B7F]\d[\u0B00-\u0B7F]|\dବ/g) || []).length;
+  const ratio = (bSpaceArtifacts * 2 + weirdDigitsMix * 2) / odiaChars;
+  return bSpaceArtifacts >= 3 && ratio >= 0.12;
 }
 
 /**
@@ -226,12 +233,14 @@ function parseStructuredSyllabusPages(rawHtml: string): ParsedSyllabusPage[] {
 
     const blocks = reflowLinesIntoBlocks(cleanLines);
     const plainText = blocks.map((b) => b.text).join("\n");
+    const isLegacyFontNoise = detectLegacyFontNoise(plainText);
     const firstMeaningful =
       blocks.find((b) => b.kind === "heading")?.text ||
       blocks[0]?.text ||
       `Page ${pageNumber}`;
-    const label =
-      firstMeaningful.length > 78
+    const label = isLegacyFontNoise
+      ? "Odia content (legacy PDF font - open PDF to view)"
+      : firstMeaningful.length > 78
         ? `${firstMeaningful.slice(0, 75).trim()}...`
         : firstMeaningful;
 
@@ -241,7 +250,7 @@ function parseStructuredSyllabusPages(rawHtml: string): ParsedSyllabusPage[] {
       blocks,
       plainText,
       searchText: `page ${pageNumber} ${plainText}`.toLowerCase(),
-      isLegacyFontNoise: detectLegacyFontNoise(plainText),
+      isLegacyFontNoise,
     });
   }
 
@@ -645,37 +654,53 @@ export function SyllabusCurriculumArticle({
                     </summary>
 
                     <div className="border-t border-[#EEF0F3] px-4 py-4 sm:px-6 space-y-2.5 text-[#374151]">
-                      {page.isLegacyFontNoise && (
-                        <div className="mb-3 rounded-lg border border-amber-200 bg-amber-50/70 px-3 py-2 text-xs text-amber-900">
-                          This page in the original PDF uses an older non-Unicode font encoding, so some Odia characters may not display accurately as text. Please check the PDF viewer above for exact wording.
-                        </div>
-                      )}
-
-                      {page.blocks.map((block, idx) => {
-                        if (block.kind === "heading") {
-                          return (
-                            <h3
-                              key={idx}
-                              className="pt-2 pb-1 text-[13px] sm:text-[15px] font-semibold text-[#081C2C] border-b border-[#EEF0F3] tracking-[-0.01em]"
+                      {page.isLegacyFontNoise ? (
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-lg border border-[#D9DEE5] bg-[#F7F7F4] px-4 py-3">
+                          <div className="text-xs text-[#475467] leading-relaxed">
+                            <span className="font-medium text-[#081C2C]">
+                              Legacy Odia PDF font detected on Page {page.pageNumber}.
+                            </span>{" "}
+                            This page in the official PDF uses an older non-Unicode font encoding, so extracted text cannot be rendered accurately. Please view this exact page in the original PDF.
+                          </div>
+                          {syllabus.fileUrl && (
+                            <a
+                              href={`${syllabus.fileUrl}#page=${page.pageNumber}`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg border border-[#D9DEE5] bg-white px-3 py-1.5 font-mono text-[11px] font-medium text-[#081C2C] hover:bg-[#081C2C] hover:text-white transition-colors"
                             >
-                              {block.text}
-                            </h3>
-                          );
-                        }
-                        if (block.kind === "bullet") {
+                              <span>Open Page {page.pageNumber} PDF</span>
+                              <ExternalLink className="h-3 w-3" />
+                            </a>
+                          )}
+                        </div>
+                      ) : (
+                        page.blocks.map((block, idx) => {
+                          if (block.kind === "heading") {
+                            return (
+                              <h3
+                                key={idx}
+                                className="pt-2 pb-1 text-[13px] sm:text-[15px] font-semibold text-[#081C2C] border-b border-[#EEF0F3] tracking-[-0.01em]"
+                              >
+                                {block.text}
+                              </h3>
+                            );
+                          }
+                          if (block.kind === "bullet") {
+                            return (
+                              <div key={idx} className="flex items-start gap-2 pl-2">
+                                <span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-[#667085]" />
+                                <p className="leading-relaxed">{block.text}</p>
+                              </div>
+                            );
+                          }
                           return (
-                            <div key={idx} className="flex items-start gap-2 pl-2">
-                              <span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-[#667085]" />
-                              <p className="leading-relaxed">{block.text}</p>
-                            </div>
+                            <p key={idx} className="leading-relaxed whitespace-pre-line">
+                              {block.text}
+                            </p>
                           );
-                        }
-                        return (
-                          <p key={idx} className="leading-relaxed whitespace-pre-line">
-                            {block.text}
-                          </p>
-                        );
-                      })}
+                        })
+                      )}
                     </div>
                   </details>
                 );
