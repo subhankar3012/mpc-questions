@@ -23,11 +23,12 @@ export function paperPage(p,dept,images,papers,syllabi,analysis,base){
  const scans=[...images].sort((a,b)=>a.page_number-b.page_number)
  const credit=p.uploaded_by_name?.trim()
  const status=p.ocr_status==='admin_verified'&&text?'Admin-verified transcription':text?'Transcription not verified against the scan':'Scan only'
+ const scanFigures=scans.map((i,idx)=>{const url=esc(base+'/'+i.storage_key);const label='Page '+i.page_number;const alt=esc(p.title+' - '+label);const loading=idx===0?'eager':'lazy';return '<figure><img src="'+url+'" alt="'+alt+'" width="800" height="1060" loading="'+loading+'" /><figcaption><a href="'+url+'">'+label+'</a></figcaption></figure>'}).join('')
  return '<article data-thin="'+thin+'"><h1>'+esc(p.title)+'</h1><p>'+[dept?.name,p.subject_name,p.paper_code,'Semester '+p.semester,p.exam_type,p.exam_year,scans.length+' scanned pages',status].filter(Boolean).map(esc).join(' · ')+'</p>'+
  (credit?'<p>Contributed by '+esc(credit)+'</p>':'')+
+ (scans.length?'<section><h2>Scanned question paper pages</h2>'+scanFigures+'</section>':'')+
  (text?'<section><h2>Questions</h2><pre data-paper-text style="white-space:pre-wrap">'+esc((p.ocr_text?.trim()||text).replaceAll("&amp;","&").replaceAll("&times;","×"))+'</pre></section>':'')+
  (a?section('Study notes',[a.overview,a.exam_pattern,a.topics,a.unit_mapping,a.preparation_notes].filter(Boolean).map(esc)):'')+
- section('Scans',scans.map(i=>link(base+'/'+i.storage_key,'Page '+i.page_number)))+
  section('Syllabus',links.map(s=>link('/syllabus/'+s.slug,s.title)))+
  section('Previous-year comparison',same.map(r=>link('/questions/'+r.slug,r.exam_year+' · '+r.subject_name+' · '+r.exam_type)))+
  section('Other years',related.filter(r=>!same.includes(r)).map(r=>link('/questions/'+r.slug,r.title)))+
