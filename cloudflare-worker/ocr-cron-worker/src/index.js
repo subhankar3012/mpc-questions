@@ -184,6 +184,10 @@ function isQuotaOrRateLimitBody(text) {
   );
 }
 
+function isTransientLocationError(text) {
+  return /User location is not supported|FAILED_PRECONDITION/i.test(String(text || ""));
+}
+
 function parseRetryAfterMs(headers) {
   const raw = headers?.get?.("retry-after");
   if (!raw) return DEFAULT_RATE_LIMIT_PAUSE_MS;
@@ -549,6 +553,13 @@ async function callGeminiProvider(cfg, model, base64Data, mimeType) {
         `Gemini ${model} quota exhausted (HTTP ${res.status}): ${truncate(errText, 160)}`,
         res.status,
         parseRetryAfterMs(res.headers)
+      );
+    }
+    if (isTransientLocationError(errText)) {
+      throw new RateLimitError(
+        `Gemini ${model} edge location unsupported (HTTP ${res.status}): ${truncate(errText, 160)}`,
+        res.status,
+        DEFAULT_RETRY_DELAY_MS
       );
     }
     throw new Error(`Gemini ${model} HTTP ${res.status}: ${truncate(errText, 180)}`);

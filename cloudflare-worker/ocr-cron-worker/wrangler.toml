@@ -23,6 +23,10 @@ enabled = true
 enabled = true
 head_sampling_rate = 1
 
+# Smart Placement: route execution closer to backend APIs (reduces Gemini region-400 POPs)
+[placement]
+mode = "smart"
+
 # Non-secret runtime configuration
 [vars]
 SUPABASE_URL = "https://wkrdiyrtylwyhuhumcik.supabase.co"
