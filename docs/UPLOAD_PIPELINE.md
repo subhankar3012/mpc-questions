@@ -28,3 +28,21 @@ The `/upload` flow is a clean, deterministic **3-step mobile-first wizard** with
 
 - Public student uploads do **not** run AI auto-fill or staging endpoints.
 - Server-side Vision OCR (`POST /api/ocr`) is strictly gated behind Admin JWT (`verifyAdminJwt`) and uses `GEMINI_API_KEY` with `OPENROUTER_API_KEY` fallback in Worker Secrets for Admin Bulk OCR in `/admin/papers`.
+
+## Guarded OCR and analysis runner
+
+Use a trusted Node 22 runner with the private root environment. Required environment names are VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY, VITE_R2_WORKER_URL, SUPABASE_SERVICE_ROLE_KEY for complete local backups only, ADMIN_EMAIL and ADMIN_PASSWORD for Supabase Auth. Confirm the production project and HTTPS Worker first. Never put private values in browser builds.
+
+- node --env-file=.env scripts/audit-content.mjs --export creates versioned JSON backups under ignored backups/. Add --report for audit.csv and the latest report. Without flags the audit is read-only. HEAD outcomes other than 404/410 need individual review.
+- node --env-file=.env scripts/process-content.mjs is a read-only preflight. With --apply it snapshots, authenticates, verifies the admin role, inserts up to ten missing drafts and then tries two approved missing-text papers. Use --drafts-only to skip OCR. Add --watch to poll hourly while running. Newly transcribed papers enter draft processing on the following pass. Stop on failure and inspect backups/ocr.local/failures.jsonl. Use only one runner.
+- The low-level scripts/run-vision-ocr.mjs accepts a short-lived MPC_ADMIN_JWT and --snapshot=backups/...local. Default dry run. --apply requires matching source timestamps, missing text and no admin verification. Retries transient HTTP server failures, stores completed pages by storage key, and stops on rate limits. Only use immutable scan keys. OCR_BATCH defaults to 2 (maximum 5). OCR_DAILY_PAGES defaults to 10 attempted page requests per UTC day. Tune down for provider quotas. Worker model fallback may consume multiple provider calls. No free quota is guaranteed.
+- Worker /api/webhooks/paper-approved accepts an authenticated rebuild request after saves. Configure PAGES_DEPLOY_HOOK as a Worker secret. Check actual Pages build completion and purge stale caches if needed. Retry via Content > Paper analysis after a failed request. OCR is automated text, never an admin verification.
+
+## Background OCR Cron Worker (`cloudflare-worker/ocr-cron-worker/`)
+
+- Dedicated standalone Cloudflare Worker scheduled every 15 minutes (`*/15 * * * *`) to backfill OCR for approved `public.question_papers` rows missing `ocr_html` (`ocr_job_status = 'pending'`).
+- Migration `supabase/migrations/20261231000000_ocr_cron_queue.sql` safely adds `ocr_html`, `ocr_job_status` (`pending`/`done`/`failed`), `ocr_attempts`, and `ocr_updated_at` without touching the existing `ocr_status` CHECK constraint (`pending`/`auto_extracted`/`admin_verified`), metadata, or R2 file URLs.
+- Processes small batches (`BATCH_SIZE = 2`, clamped `1..3`), reads scans from the `MPC_PAPERS` R2 binding (with `R2_PUBLIC_BASE` fallback), calls `gemini-3.5-flash-lite` via `env.OCR_API_KEY`, and sanitizes output into UTF-8 semantic HTML supporting English, Odia, Hindi, and math/science symbols.
+- On HTTP `429` or quota exhaustion, the batch aborts immediately without crashing, without incrementing `ocr_attempts`, and without marking rows `failed`.
+- Optional `POST /run-now` manual trigger is protected behind `env.CRON_SECRET` (`X-Cron-Secret` or `Authorization: Bearer`) using constant-time HMAC comparison.
+

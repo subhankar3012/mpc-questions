@@ -339,7 +339,93 @@ kbd {
 .question-paper-article {
   font-family: var(--font-sans);
   color: var(--color-ink);
-  line-height: 1.7;
+  line-height: 1.75;
+  overflow-wrap: break-word;
+  word-break: normal;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.question-paper-article .ocr-page {
+  padding-bottom: 1.25rem;
+  margin-bottom: 1.25rem;
+  border-bottom: 1px solid rgba(8, 28, 44, 0.08);
+}
+
+.question-paper-article .ocr-page:last-child {
+  padding-bottom: 0;
+  margin-bottom: 0;
+  border-bottom: none;
+}
+
+.question-paper-article h2,
+.question-paper-article h3,
+.question-paper-article h4 {
+  color: #0F172A;
+  font-weight: 600;
+  line-height: 1.35;
+  margin: 1rem 0 0.5rem;
+}
+
+.question-paper-article h2 {
+  font-size: 1.0625rem;
+}
+
+.question-paper-article h3 {
+  font-size: 0.9375rem;
+}
+
+.question-paper-article h4 {
+  font-size: 0.875rem;
+}
+
+.question-paper-article p {
+  margin: 0.5rem 0;
+}
+
+.question-paper-article ul,
+.question-paper-article ol {
+  margin: 0.5rem 0 0.75rem;
+  padding-left: 1.5rem;
+}
+
+.question-paper-article ul {
+  list-style-type: disc;
+}
+
+.question-paper-article ol {
+  list-style-type: decimal;
+}
+
+.question-paper-article li {
+  margin: 0.25rem 0;
+  padding-left: 0.125rem;
+}
+
+.question-paper-article sub,
+.question-paper-article sup {
+  font-size: 0.75em;
+  line-height: 0;
+  position: relative;
+  vertical-align: baseline;
+}
+
+.question-paper-article sup {
+  top: -0.45em;
+}
+
+.question-paper-article sub {
+  bottom: -0.25em;
+}
+
+.question-paper-article hr {
+  border: 0;
+  border-top: 1px solid rgba(8, 28, 44, 0.1);
+  margin: 1rem 0;
+}
+
+.question-paper-article .chem-formula {
+  white-space: nowrap;
+  font-variant-numeric: lining-nums;
 }
 
 .question-paper-article .paper-section {

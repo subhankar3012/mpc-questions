@@ -1,0 +1,42 @@
+# MPC Questions - Production Background OCR Cron Worker
+# Target Database: Supabase PostgreSQL (public.question_papers + public.paper_images)
+# Target Storage:  Cloudflare R2 (mpc-questions-papers)
+# Spec Reference:  OCR_PRODUCTION_SPEC.md
+#
+# NEVER put secrets (OCR_API_KEY, OPENROUTER_API_KEY, SUPABASE_SERVICE_ROLE_KEY, CRON_SECRET) here.
+# Set them using `npx wrangler secret put <SECRET_NAME>` or `.dev.vars` locally.
+
+name = "mpc-ocr-cron-worker"
+main = "src/index.js"
+compatibility_date = "2026-12-31"
+
+# Background Cron Trigger: every 5 minutes, strictly 1 complete paper row per run
+# (5.0s pacing between pages = 12 RPM, safely below Gemini's 15 RPM free-tier cap)
+[triggers]
+crons = ["*/5 * * * *"]
+
+# Observability: structured JSON logs & traces enabled
+[observability]
+enabled = true
+
+[observability.traces]
+enabled = true
+head_sampling_rate = 1
+
+# Non-secret runtime configuration
+[vars]
+SUPABASE_URL = "https://wkrdiyrtylwyhuhumcik.supabase.co"
+R2_PUBLIC_BASE = "https://pub-ca460f094fec4b0d9566c50cc2847595.r2.dev"
+OCR_MODEL = "gemini-3.5-flash-lite"
+OCR_SECONDARY_MODEL = "gemini-flash-lite-latest"
+OPENROUTER_MODEL = "google/gemma-4-26b-a4b-it:free"
+OPENROUTER_FALLBACK_MODEL = "openrouter/free"
+BATCH_SIZE = "1"
+MAX_ATTEMPTS = "2"
+MAX_PAGES_PER_PAPER = "12"
+PACE_DELAY_MS = "5000"
+
+# R2 Bucket Binding (read-only usage to fetch scan images with zero egress)
+[[r2_buckets]]
+binding = "MPC_PAPERS"
+bucket_name = "mpc-questions-papers"

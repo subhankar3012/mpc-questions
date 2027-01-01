@@ -22,6 +22,7 @@ const Upload = lazyWithRetry(() => import("@/pages/Upload"));
 const UploadSyllabus = lazyWithRetry(() => import("@/pages/UploadSyllabus"));
 const DocsHome = lazyWithRetry(() => import("@/pages/docs/DocsHome"));
 const DocDetailPage = lazyWithRetry(() => import("@/pages/docs/DocDetailPage"));
+const ArchivePage=lazyWithRetry(()=>import("@/pages/ArchivePage"));
 const About = lazyWithRetry(() => import("@/pages/About"));
 const ArticlesPage = lazyWithRetry(() => import("@/pages/ArticlesPage"));
 const ArticleDetailPage = lazyWithRetry(() => import("@/pages/ArticleDetailPage"));
@@ -36,6 +37,7 @@ const AdminLayout = lazyWithRetry(() => import("@/pages/admin/AdminLayout"));
 const Dashboard = lazyWithRetry(() => import("@/pages/admin/Dashboard"));
 const PendingUploads = lazyWithRetry(() => import("@/pages/admin/PendingUploads"));
 const ManagePapers = lazyWithRetry(() => import("@/pages/admin/ManagePapers"));
+const OcrMonitorPage = lazyWithRetry(() => import("@/pages/admin/OcrMonitorPage"));
 const AdminPaperQuestionsEditor = lazyWithRetry(() => import("@/pages/admin/AdminPaperQuestionsEditor"));
 const ManageDepartments = lazyWithRetry(() => import("@/pages/admin/ManageDepartments"));
 const AdminContentHub = lazyWithRetry(() => import("@/pages/admin/AdminContentHub"));
@@ -133,6 +135,7 @@ function AdminRouteTree() {
       <Route path="notices" element={<Navigate to={`${ADMIN_BASE_PATH}/content?tab=notices`} replace />} />
       <Route path="docs" element={<Navigate to={`${ADMIN_BASE_PATH}/content?tab=docs`} replace />} />
       <Route path="papers" element={<ManagePapers />} />
+      <Route path="ocr-logs" element={<OcrMonitorPage />} />
       <Route path="departments" element={<ManageDepartments />} />
       <Route path="colleges/*" element={<Navigate to={`${ADMIN_BASE_PATH}/departments`} replace />} />
       <Route path="categories" element={<Navigate to={`${ADMIN_BASE_PATH}/departments`} replace />} />
@@ -187,6 +190,9 @@ export default function App() {
                 <Route path="syllabus/upload" element={<UploadSyllabus />} />
                 <Route path="syllabus/:slug" element={<CourseSyllabusPage />} />
                 <Route path="upload" element={<Upload />} />
+                <Route path="copyright" element={<ArchivePage />} />
+                <Route path="editorial-policy" element={<ArchivePage />} />
+                <Route path="courses/:dept/:semester" element={<ArchivePage />} />
                 <Route path="about" element={<About />} />
                 <Route path="articles" element={<ArticlesPage />} />
                 <Route path="articles/mpc-college-fee-structure-2026-27-regular-self-financing" element={<Navigate to="/articles/mpc-college-fee-structure-2027-28-regular-self-financing" replace />} />

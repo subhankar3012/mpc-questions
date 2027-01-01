@@ -1,5 +1,12 @@
 # Changelog (v2 Redesign)
 
+## 2026-12-31 — Automated Background OCR Cron Worker & Safe Queue Migration
+- Added non-destructive Supabase migration `supabase/migrations/20261231000000_ocr_cron_queue.sql` introducing `ocr_html`, `ocr_job_status` (`pending`/`done`/`failed`), `ocr_attempts`, `ocr_updated_at`, and a partial queue index on `public.question_papers` without altering the existing `ocr_status` column or metadata.
+- Added standalone Cloudflare Cron Worker (`cloudflare-worker/ocr-cron-worker/`) with `wrangler.toml` (`*/15 * * * *`), `.dev.vars.example`, direct `MPC_PAPERS` R2 binding, `gemini-3.5-flash-lite` Vision OCR, strict HTTP `429`/quota abort handling, XSS-safe UTF-8 semantic HTML sanitizer (English/Odia/Hindi + math/science symbols), and `CRON_SECRET`-protected `POST /run-now`.
+- Synced `docs/UPLOAD_PIPELINE.md`.
+- Added live **Admin OCR Queue & Logs** monitor (`src/pages/admin/OcrMonitorPage.tsx`, route `${ADMIN_BASE_PATH}/ocr-logs`) with `Done`/`Ongoing`/`Pending`/`Failed` cards, active row indicator, 15s auto-refresh, model & token breakdown, actor/source (`Admin verified` vs `OCR Cron Worker`), IST timestamps, remarks/errors, search/filter tabs, and one-click `Re-queue`.
+- Upgraded `src/lib/katexRenderer.ts` (`\[...\]`, `\(...\)`, `output: "htmlAndMathml"`, escaped fallbacks), added semantic OCR HTML styling under `.question-paper-article` in `src/index.css` (`.ocr-page`, `h2`/`h3`/`h4`, `p`, `ul`/`ol`/`li`, `sub`/`sup`, `hr`, `.chem-formula`, Odia/Hindi/math wrapping), and synced `ocr-cron-worker` with `OCR_PRODUCTION_SPEC.md` (row-by-row `BATCH_SIZE=1`, `pending`/`ongoing`/`done`/`failed` statuses, `ocr_remark`/`ocr_error`/`next_retry_at`/`ocr_model_used`/`ocr_tokens_total`, `v_ocr_queue_summary` view, compact prompt, `cleanEscapedUnderscores()`, 5-step page-number auto-detection & sorting, inline `[[DIAGRAM:...]]` annotations, 4-step Gemini→OpenRouter fallback chain, `5.0s` pacing, `*/5 * * * *` cron, and `CRON_SECRET`-protected `GET /status`).
+
 ## 2026-12-25 — AdSense Verification & Non-Personalized Ads Under Consent Mode v2
 - Added async `adsbygoogle.js?client=ca-pub-6478099902530820` (`id="mpc-adsense-script"`), `google-adsense-account` meta, and Google Consent Mode v2 default `'denied'` to both `index.html` and `scripts/generate-static-site.js` (so pre-rendered SSG HTML pages no longer strip AdSense/Consent tags; omitted on `noindex`/`404.html`).
 - Detached inherited `Cache-Control` on `/ads.txt` in `public/_headers` (`! Cache-Control`) to prevent duplicate `Cache-Control` headers.
@@ -65,3 +72,7 @@
 - Decoupled `draftQuery` from URL `?q=` updates (`500ms` pause / `Enter` / manual Search button) with 2-minute LRU caching and `AbortController`.
 - Fixed `SelectDropdown.tsx` scroll-reset bug across all dropdowns.
 - Removed public `/admin/syllabus` leaks and fabricated syllabus placeholder cards from `SyllabusCurriculumArticle.tsx`, restored Footer 6-click shortcut, and mounted the lazy 5-tab Admin Command Center at `/secure-mpc-mgmt-9x7k2`.
+
+## 2026-12-28 · Local candidate
+
+Added content audit and backup export, OCR guards, shared paper document, course routes, trust pages, analysis review and default-off ad eligibility. Removed unconditional AdSense loading. No changes to ads.txt. See docs/ADSENSE_AUDIT_RESULTS.md for verification scope.
