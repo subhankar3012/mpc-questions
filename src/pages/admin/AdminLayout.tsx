@@ -602,6 +602,7 @@ export default function AdminLayout() {
       collapsible: true,
       links: [
         { to: `${ADMIN_BASE_PATH}/content?tab=syllabus`, label: "CBCS Syllabi", icon: BookOpen },
+        { to: `${ADMIN_BASE_PATH}/syllabus-logs`, label: "Syllabus Queue & Logs", icon: Terminal },
         { to: `${ADMIN_BASE_PATH}/content?tab=notices`, label: "Notices & Popups", icon: Megaphone },
         { to: `${ADMIN_BASE_PATH}/content?tab=review`, label: "Paper analysis", icon: BookMarked },
         { to: `${ADMIN_BASE_PATH}/content?tab=docs`, label: "Documentation", icon: BookMarked },
@@ -668,6 +669,7 @@ export default function AdminLayout() {
     if (pathname.includes("/admin/courses")) return ["Administration", "Academic", "Courses & Syllabi"];
     if (pathname.includes("/admin/semesters")) return ["Administration", "Academic", "Academic Semesters"];
     if (pathname.includes("/ocr-logs")) return ["Administration", "Papers & Bulk OCR", "OCR Queue & Logs"];
+    if (pathname.includes("/syllabus-logs")) return ["Administration", "Syllabus & Docs", "Syllabus Queue & Logs"];
     if (pathname.includes("/admin/papers")) return ["Administration", "Academic", "Papers & Subjects"];
     if (pathname.includes("/admin/exam-types")) return ["Administration", "Academic", "Examination Types"];
     if (pathname.includes("/admin/reports")) return ["Administration", "Operations", "Paper Reports"];

@@ -1,0 +1,13 @@
+{
+  "name": "mpc-syllabus-cron-worker",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "deploy": "wrangler deploy",
+    "tail": "wrangler tail"
+  },
+  "dependencies": {
+    "unpdf": "^1.4.0"
+  }
+}

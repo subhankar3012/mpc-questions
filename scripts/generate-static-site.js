@@ -248,7 +248,7 @@ async function main() {
     fetchFromSupabase("paper_analysis?select=paper_id,status,overview,exam_pattern,topics,unit_mapping,preparation_notes&status=eq.published"),
     fetchFromSupabase("departments?select=id,name,short_name,slug,program_level&is_active=eq.true&order=display_order.asc,name.asc"),
     fetchFromSupabase("question_papers?select=id,slug,title,subject_name,subject_normalized,ocr_status,paper_code,semester,exam_year,exam_type,department_id,uploaded_by_name,extracted_questions_html,ocr_text,approved_at,created_at,paper_images(page_number,storage_key)&status=eq.approved&order=approved_at.desc.nullslast,created_at.desc"),
-    fetchFromSupabase("public_syllabi?select=id,slug,title,department_id,semester,regulation_year,file_url,description,updated_at&order=regulation_year.desc"),
+    fetchFromSupabase("public_syllabi?select=id,slug,title,department_id,semester,regulation_year,file_url,description,extracted_html,updated_at&order=regulation_year.desc"),
     fetchFromSupabase("docs?select=slug,title,description,doc_sections(slug)&status=eq.published").catch(() => []),
   ]);
 
@@ -342,7 +342,7 @@ async function main() {
         },
         url: canonicalUrl,
       },
-      bodyHtml: `<article><h1>${escapeHtml(s.title)}</h1><p>${escapeHtml(dept?.name || "")} Â· Regulation ${escapeHtml(s.regulation_year)}</p>${s.file_url ? `<a href="${escapeHtml(s.file_url)}">Download Syllabus PDF</a>` : ""}</article>`,
+      bodyHtml: `<article><h1>${escapeHtml(s.title)}</h1><p>${escapeHtml(dept?.name || "")} · Regulation ${escapeHtml(s.regulation_year)}</p>${s.file_url ? `<p><a href="${escapeHtml(s.file_url)}">Download Syllabus PDF</a></p>` : ""}${s.extracted_html ? `<section class="syllabus-content">${sanitizeServerSideHtml(s.extracted_html)}</section>` : ""}</article>`,
     });
     writeCleanRouteHtml(`/syllabus/${s.slug}`, html);
   }

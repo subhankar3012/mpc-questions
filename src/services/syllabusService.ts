@@ -18,6 +18,8 @@ export interface SyllabusRecord {
   fileSize?: string;
   pageCount?: number;
   description?: string;
+  extractedHtml?: string;
+  extractStatus?: string;
   uploadedByName?: string;
   uploadedByEmail?: string;
   status: string;
@@ -55,6 +57,8 @@ export interface SyllabusUploadPayload {
   semester?: number | null;
   file: File;
   description?: string;
+  extractedHtml?: string;
+  extractStatus?: string;
   uploadedByName?: string;
   uploadedByEmail?: string;
   turnstileToken?: string;
@@ -84,6 +88,8 @@ function mapSyllabusRow(d: any): SyllabusRecord {
     fileSize: d.file_size || undefined,
     pageCount: d.page_count || 0,
     description: normalizeInstitutionText(d.description) || undefined,
+    extractedHtml: d.extracted_html || undefined,
+    extractStatus: d.extract_status || undefined,
     uploadedByName: d.uploaded_by_name || undefined,
     uploadedByEmail: d.uploaded_by_email || undefined,
     status: d.status || "approved",
@@ -161,6 +167,8 @@ export async function getSyllabi(filters?: {
         file_size,
         page_count,
         description,
+    extracted_html,
+    extract_status,
         uploaded_by_name,
         status,
         is_active,
@@ -232,6 +240,8 @@ export async function getSyllabusBySlug(slugOrId: string): Promise<SyllabusRecor
       file_size,
       page_count,
       description,
+    extracted_html,
+    extract_status,
       uploaded_by_name,
       status,
       is_active,
@@ -346,6 +356,8 @@ export async function uploadSyllabus(payload: SyllabusUploadPayload): Promise<Sy
       file_size,
       page_count,
       description,
+    extracted_html,
+    extract_status,
       uploaded_by_name,
       status,
       is_active,
@@ -387,6 +399,8 @@ export async function getAdminSyllabi(filters?: {
         file_size,
         page_count,
         description,
+    extracted_html,
+    extract_status,
         uploaded_by_name,
         uploaded_by_email,
         status,

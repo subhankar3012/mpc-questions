@@ -38,6 +38,7 @@ const Dashboard = lazyWithRetry(() => import("@/pages/admin/Dashboard"));
 const PendingUploads = lazyWithRetry(() => import("@/pages/admin/PendingUploads"));
 const ManagePapers = lazyWithRetry(() => import("@/pages/admin/ManagePapers"));
 const OcrMonitorPage = lazyWithRetry(() => import("@/pages/admin/OcrMonitorPage"));
+const SyllabusMonitorPage = lazyWithRetry(() => import("@/pages/admin/SyllabusMonitorPage"));
 const AdminPaperQuestionsEditor = lazyWithRetry(() => import("@/pages/admin/AdminPaperQuestionsEditor"));
 const ManageDepartments = lazyWithRetry(() => import("@/pages/admin/ManageDepartments"));
 const AdminContentHub = lazyWithRetry(() => import("@/pages/admin/AdminContentHub"));
@@ -136,6 +137,7 @@ function AdminRouteTree() {
       <Route path="docs" element={<Navigate to={`${ADMIN_BASE_PATH}/content?tab=docs`} replace />} />
       <Route path="papers" element={<ManagePapers />} />
       <Route path="ocr-logs" element={<OcrMonitorPage />} />
+      <Route path="syllabus-logs" element={<SyllabusMonitorPage />} />
       <Route path="departments" element={<ManageDepartments />} />
       <Route path="colleges/*" element={<Navigate to={`${ADMIN_BASE_PATH}/departments`} replace />} />
       <Route path="categories" element={<Navigate to={`${ADMIN_BASE_PATH}/departments`} replace />} />

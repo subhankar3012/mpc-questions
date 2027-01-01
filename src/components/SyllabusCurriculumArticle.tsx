@@ -235,7 +235,7 @@ export function SyllabusCurriculumArticle({
   const totalSemesters = course?.semesters || 6;
 
   // Process rich syllabus text
-  const rawText = (syllabus.description || "").trim();
+  const rawText = (syllabus.extractedHtml || syllabus.description || "").trim();
   const hasCustomCurriculum = rawText.length > 50;
 
   // Render and sanitize full curriculum HTML

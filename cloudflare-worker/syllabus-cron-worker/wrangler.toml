@@ -1,0 +1,35 @@
+# MPC Questions - Production Background Syllabus PDF Text Extractor Cron Worker
+# Target Database: Supabase PostgreSQL (public.syllabi ONLY)
+# Target Storage:  Cloudflare R2 (mpc-questions-papers)
+# Cost:            Zero AI/OCR API cost (uses unpdf / serverless PDF.js)
+#
+# NEVER put secrets (SUPABASE_SERVICE_ROLE_KEY, CRON_SECRET) here.
+# Set them using `npx wrangler secret put <SECRET_NAME>` or `.dev.vars` locally.
+
+name = "mpc-syllabus-cron-worker"
+main = "src/index.js"
+compatibility_date = "2026-12-31"
+compatibility_flags = ["nodejs_compat"]
+
+# Background Cron Trigger: every 5 minutes, strictly 1 pending syllabus PDF per run.
+# Sleeps immediately when queue is empty; auto-wakes whenever a new syllabus is uploaded.
+[triggers]
+crons = ["*/5 * * * *"]
+
+[observability]
+enabled = true
+
+[observability.traces]
+enabled = true
+head_sampling_rate = 1
+
+[vars]
+SUPABASE_URL = "https://wkrdiyrtylwyhuhumcik.supabase.co"
+R2_PUBLIC_BASE = "https://pub-ca460f094fec4b0d9566c50cc2847595.r2.dev"
+MAX_PDF_BYTES = "26214400"
+MAX_ATTEMPTS = "2"
+
+# R2 Bucket Binding (read-only usage to fetch syllabus PDFs with zero egress)
+[[r2_buckets]]
+binding = "MPC_PAPERS"
+bucket_name = "mpc-questions-papers"

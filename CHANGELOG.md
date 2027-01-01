@@ -1,5 +1,19 @@
 # Changelog (v2 Redesign)
 
+## 2027-01-01 - Syllabus PDF text extractor & Admin monitor
+- Added additive-only Supabase migration `supabase/migrations/20270101000000_syllabus_extract_queue.sql` introducing `extracted_html`, `extract_status` (`pending`/`ongoing`/`done`/`failed`), `extract_attempts`, `extract_pages`, `extract_chars`, `extract_remark`, `extract_error`, `extract_updated_at`, queue index `idx_syllabi_extract_queue` on `public.syllabi`, `extracted_html`/`extract_status` on `public.public_syllabi` (excluding `uploaded_by_email`), and `public.v_syllabus_extract_summary`.
+- Added low-computation Python worker `scripts/syllabus-extract-worker.py` (PyMuPDF, strictly `public.syllabi` only, 1 row at a time, 25 MB cap, `gc.collect()`, atomic claim PATCH, 2-attempt retry, escaped semantic HTML `<section class="syllabus-page" data-page="N">`, `--dry-run`, `--once`, `--loop --interval`).
+- Added **Admin Syllabus Queue & Logs** monitor (`src/pages/admin/SyllabusMonitorPage.tsx`, route `${ADMIN_BASE_PATH}/syllabus-logs`, sidebar link in `src/pages/admin/AdminLayout.tsx`).
+- Updated `src/services/syllabusService.ts`, `src/components/SyllabusCurriculumArticle.tsx`, and `scripts/generate-static-site.js` to render and statically pre-render `extracted_html` safely via `sanitizeQuestionArticleHtml` / `sanitizeServerSideHtml` (also fixed `Â·` mojibake in `generate-static-site.js`).
+
+## 2027-01-01 - Admin workflow audit
+
+Recorded [30 findings and the proposed redesign](docs/ADMIN_WORKFLOW_AUDIT.md), including isolated workflow checks, the Portfolio login comparison, email delivery requirements and the daily report contract. Documentation only.
+
+## 2027-01-01 - OCR review
+
+Recorded the [queue snapshot and open regression tests](docs/OCR_REVIEW_2027-01-01.md). Corrected the documented cron interval, batch size and fallback behaviour. No runtime changes.
+
 ## 2026-12-31 — Automated Background OCR Cron Worker & Safe Queue Migration
 - Added non-destructive Supabase migration `supabase/migrations/20261231000000_ocr_cron_queue.sql` introducing `ocr_html`, `ocr_job_status` (`pending`/`done`/`failed`), `ocr_attempts`, `ocr_updated_at`, and a partial queue index on `public.question_papers` without altering the existing `ocr_status` column or metadata.
 - Added standalone Cloudflare Cron Worker (`cloudflare-worker/ocr-cron-worker/`) with `wrangler.toml` (`*/15 * * * *`), `.dev.vars.example`, direct `MPC_PAPERS` R2 binding, `gemini-3.5-flash-lite` Vision OCR, strict HTTP `429`/quota abort handling, XSS-safe UTF-8 semantic HTML sanitizer (English/Odia/Hindi + math/science symbols), and `CRON_SECRET`-protected `POST /run-now`.
