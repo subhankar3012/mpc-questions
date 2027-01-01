@@ -227,7 +227,9 @@ function cleanEscapedUnderscores(raw) {
     .replace(/^\s*M\s*[-–]\s*\d{2,4}\s*$/gim, "")
     .replace(/^\s*\[\s*(?:cont\.{0,3}|turn\s*over|p\.t\.o\.?)\s*\]?\s*$/gim, "")
     .replace(/^\s*[□■]+\s*$/gm, "")
-    .replace(/\n{3,}/g, "\n\n")
+    .replace(/[ \t]+\n/g, "\n")
+    // Compact excessive blank lines (Gemini often emits \n\n between every single line)
+    .replace(/\n{2,}/g, "\n")
     .trim();
 
   // 3. Restore protected LaTeX math spans untouched
@@ -243,17 +245,24 @@ function cleanEscapedUnderscores(raw) {
  *   5. filename       (`page-02.webp`, `pg_3`, `p-1`)
  *   6. none           (unknown -> sorted to end)
  */
-function detectPageNumber(rawText, storageKey = "") {
+function detectPageNumber(rawText, storageKey = "", totalPages = 1) {
   const lines = String(rawText || "").split(/\r?\n/);
   const firstLine = (lines[0] || "").trim();
+  const maxValidPage = Math.max(1, Number(totalPages) || 1);
 
-  // 1. First-line PAGE:<n> tag
+  // Strip first-line PAGE:<n> tag from body even if we discard the number
   const tagMatch = firstLine.match(/^PAGE\s*:\s*(\d{1,3}|\?)\s*$/i);
-  let body = String(rawText || "");
+  const body = tagMatch ? lines.slice(1).join("\n").trim() : String(rawText || "");
+
+  // Single-page exam papers can NEVER be Page 10 or Page 20 (Full Marks misread)
+  if (maxValidPage === 1) {
+    return { pageNum: 1, source: "single-page", body };
+  }
+
+  // 1. First-line PAGE:<n> tag (ONLY if within [1, totalPages])
   if (tagMatch) {
-    body = lines.slice(1).join("\n").trim();
     const num = Number.parseInt(tagMatch[1], 10);
-    if (Number.isFinite(num) && num >= 1 && num <= 200) {
+    if (Number.isFinite(num) && num >= 1 && num <= maxValidPage) {
       return { pageNum: num, source: "ocr-tag", body };
     }
   }
@@ -264,7 +273,7 @@ function detectPageNumber(rawText, storageKey = "") {
     .filter(Boolean);
   const edges = [...nonEmpty.slice(0, 3), ...nonEmpty.slice(-3)];
 
-  // 2. header-footer patterns
+  // 2. header-footer patterns (within [1, totalPages])
   for (const line of edges) {
     const hf =
       line.match(/^\[\s*(\d{1,3})\s*\]$/) ||
@@ -273,19 +282,11 @@ function detectPageNumber(rawText, storageKey = "") {
       line.match(/^[-–—]\s*(\d{1,3})\s*[-–—]$/);
     if (hf) {
       const n = Number.parseInt(hf[1], 10);
-      if (n >= 1 && n <= 200) return { pageNum: n, source: "header-footer", body };
+      if (n >= 1 && n <= maxValidPage) return { pageNum: n, source: "header-footer", body };
     }
   }
 
-  // 3. standalone-num at top/bottom edge
-  for (const line of edges) {
-    if (/^\d{1,2}$/.test(line)) {
-      const n = Number.parseInt(line, 10);
-      if (n >= 1 && n <= 40) return { pageNum: n, source: "standalone-num", body };
-    }
-  }
-
-  // 4. cover-header detection -> Page 1
+  // 3. cover-header detection -> Page 1 (checked BEFORE standalone-num so F.M. 10/20 never wins!)
   if (
     /full\s*marks?|F\.?\s*M\.?\s*[-:]|time\s*[-:]|answer\s+all\s+(?:groups|questions)|mid[-\s]?sem(?:ester)?[-\s]+examination|figures\s+in\s+the\s+right[-\s]+hand\s+margin/i.test(
       body
@@ -294,11 +295,19 @@ function detectPageNumber(rawText, storageKey = "") {
     return { pageNum: 1, source: "cover-header", body };
   }
 
-  // 5. filename / storage_key fallback
+  // 4. standalone-num at top/bottom edge (within [1, totalPages])
+  for (const line of edges) {
+    if (/^\d{1,2}$/.test(line)) {
+      const n = Number.parseInt(line, 10);
+      if (n >= 1 && n <= maxValidPage) return { pageNum: n, source: "standalone-num", body };
+    }
+  }
+
+  // 5. filename / storage_key fallback (within [1, totalPages])
   const fnMatch = String(storageKey || "").match(/(?:page|pg|p)[\s_\-]*(\d{1,3})/i);
   if (fnMatch) {
     const n = Number.parseInt(fnMatch[1], 10);
-    if (n >= 1 && n <= 200) return { pageNum: n, source: "filename", body };
+    if (n >= 1 && n <= maxValidPage) return { pageNum: n, source: "filename", body };
   }
 
   return { pageNum: null, source: "none", body };
@@ -694,7 +703,7 @@ async function processSinglePaperRow(env, cfg, paper) {
     modelsUsed.add(`${ocrResult.provider}:${ocrResult.model}`);
     totalTokens += Number(ocrResult.tokens || 0);
 
-    const detected = detectPageNumber(ocrResult.rawText, img.storage_key);
+    const detected = detectPageNumber(ocrResult.rawText, img.storage_key, images.length);
     const cleanedText = cleanEscapedUnderscores(detected.body);
     const { formatted, diagrams } = formatDiagramMarkers(cleanedText);
     totalDiagrams += diagrams.length;

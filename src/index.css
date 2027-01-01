@@ -428,6 +428,23 @@ kbd {
   font-variant-numeric: lining-nums;
 }
 
+.question-paper-article .plain-page-body {
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  color: #1F2937;
+  overflow-wrap: break-word;
+}
+
+.question-paper-article .ocr-page > h3 {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #475569;
+  margin: 0 0 0.5rem;
+}
+
 .question-paper-article .paper-section {
   margin-bottom: 2rem;
 }
