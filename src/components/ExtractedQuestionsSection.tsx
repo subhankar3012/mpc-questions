@@ -23,7 +23,15 @@ function enhancePlainOcrBlocks(html: string): string {
         (match) => `\u0000MATH${mathBlocks.push(match) - 1}\u0000`
       );
 
-      const lines = protectedInner.replace(/\r\n/g, "\n").split("\n");
+      // Convert leaked Markdown **bold** and *italic* safely while protecting inline $...$ math
+      const inlineMath: string[] = [];
+      const withInlineEmphasis = protectedInner
+        .replace(/(?<!\\)\$([^\$\n\r]+?)\$/g, (m) => `\u0000IMATH${inlineMath.push(m) - 1}\u0000`)
+        .replace(/\*\*([^*\n]+?)\*\*/g, "<strong>$1</strong>")
+        .replace(/(?<!\*)\*([^*\n]+?)\*(?!\*)/g, "<em>$1</em>")
+        .replace(/\u0000IMATH(\d+)\u0000/g, (_, idx) => inlineMath[Number(idx)]);
+
+      const lines = withInlineEmphasis.replace(/\r\n/g, "\n").split("\n");
       const out: string[] = [];
 
       for (const rawLine of lines) {
