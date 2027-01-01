@@ -250,20 +250,30 @@ function detectPageNumber(rawText, storageKey = "", totalPages = 1) {
   const firstLine = (lines[0] || "").trim();
   const maxValidPage = Math.max(1, Number(totalPages) || 1);
 
-  // Strip first-line PAGE:<n> tag from body even if we discard the number
-  const tagMatch = firstLine.match(/^PAGE\s*:\s*(\d{1,3}|\?)\s*$/i);
-  const body = tagMatch ? lines.slice(1).join("\n").trim() : String(rawText || "");
+  // Strip first-line PAGE:<n> tag (even if model echoed "Line 1: PAGE:<n>")
+  const tagMatch = firstLine.match(/^(?:Line\s*\d+\s*:\s*)?PAGE\s*:\s*(\d{1,3}|\?)\s*$/i);
+  let body = tagMatch ? lines.slice(1).join("\n").trim() : String(rawText || "");
+  // Also guard against a stray second-line "Line 1: PAGE:<n>" echo
+  body = body.replace(/^\s*(?:Line\s*\d+\s*:\s*)?PAGE\s*:\s*(?:\d{1,3}|\?)\s*\r?\n/i, "").trim();
 
   // Single-page exam papers can NEVER be Page 10 or Page 20 (Full Marks misread)
   if (maxValidPage === 1) {
     return { pageNum: 1, source: "single-page", body };
   }
 
-  // 1. First-line PAGE:<n> tag (ONLY if within [1, totalPages])
+  // 1. First-line PAGE:<n> tag (ONLY if within [1, totalPages], and reject false PAGE:1 on non-cover pages)
+  const hasCoverHeader =
+    /full\s*marks?|F\.?\s*M\.?\s*[-:]|time\s*[-:]|answer\s+all\s+(?:groups|questions)|mid[-\s]?sem(?:ester)?[-\s]+examination|figures\s+in\s+the\s+right[-\s]+hand\s+margin/i.test(
+      body
+    );
   if (tagMatch) {
     const num = Number.parseInt(tagMatch[1], 10);
     if (Number.isFinite(num) && num >= 1 && num <= maxValidPage) {
-      return { pageNum: num, source: "ocr-tag", body };
+      if (num === 1 && !hasCoverHeader) {
+        // Ignore likely hallucinated PAGE:1 on a continuation spread (let header-footer/db order win)
+      } else {
+        return { pageNum: num, source: "ocr-tag", body };
+      }
     }
   }
 
