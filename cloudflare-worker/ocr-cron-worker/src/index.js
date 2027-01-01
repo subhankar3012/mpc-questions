@@ -556,9 +556,13 @@ async function callGeminiProvider(cfg, model, base64Data, mimeType) {
 
   const data = await res.json();
   const candidate = data?.candidates?.[0];
+  const finishReason = candidate?.finishReason;
+  if (finishReason && finishReason !== "STOP") {
+    throw new Error(`Gemini ${model} incomplete stop reason: ${finishReason}`);
+  }
   const rawText = candidate?.content?.parts?.map((p) => p.text || "").join("") || "";
   if (!rawText.trim()) {
-    throw new Error(`Gemini ${model} empty output (finishReason=${candidate?.finishReason || "unknown"})`);
+    throw new Error(`Gemini ${model} empty output (finishReason=${finishReason || "unknown"})`);
   }
 
   return {
@@ -622,7 +626,12 @@ async function callOpenRouterProvider(cfg, model, base64Data, mimeType) {
   }
 
   const data = await res.json();
-  const rawText = String(data?.choices?.[0]?.message?.content || "").trim();
+  const choice = data?.choices?.[0];
+  const finishReason = choice?.finish_reason;
+  if (finishReason && finishReason !== "stop" && finishReason !== "end_turn") {
+    throw new Error(`OpenRouter ${model} incomplete finish_reason: ${finishReason}`);
+  }
+  const rawText = String(choice?.message?.content || "").trim();
   if (!rawText) {
     throw new Error(`OpenRouter ${model} empty output`);
   }
@@ -715,18 +724,68 @@ async function updatePaperRow(cfg, paperId, patch) {
   );
 }
 
+async function claimPaperRowAtomic(cfg, paper, imageCount) {
+  const claimTs = new Date().toISOString();
+  const staleIso = new Date(Date.now() - STALE_ONGOING_MS).toISOString();
+  const orClause = [
+    `and(ocr_job_status.eq.pending,or(next_retry_at.is.null,next_retry_at.lte.${claimTs}))`,
+    `and(ocr_job_status.eq.ongoing,or(ocr_updated_at.is.null,ocr_updated_at.lte.${staleIso}))`,
+  ].join(",");
+
+  const path =
+    `/rest/v1/question_papers?id=eq.${encodeURIComponent(paper.id)}` +
+    "&status=eq.approved" +
+    `&or=(${encodeURIComponent(orClause)})`;
+
+  const updated = await supabaseFetch(cfg, path, {
+    method: "PATCH",
+    headers: { Prefer: "return=representation" },
+    body: JSON.stringify({
+      ocr_job_status: "ongoing",
+      ocr_remark: `Ongoing: processing ${imageCount} page(s)...`,
+      ocr_updated_at: claimTs,
+    }),
+  });
+
+  if (!Array.isArray(updated) || updated.length === 0) {
+    return null; // Already claimed by another concurrent runner
+  }
+  return claimTs;
+}
+
+async function finalizePaperRowConditional(cfg, paper, claimTs, patch) {
+  let path =
+    `/rest/v1/question_papers?id=eq.${encodeURIComponent(paper.id)}` +
+    "&status=eq.approved" +
+    "&ocr_job_status=eq.ongoing" +
+    `&ocr_updated_at=eq.${encodeURIComponent(claimTs)}`;
+
+  // Guarantee we NEVER overwrite a concurrent admin_verified save mid-OCR
+  if (paper.ocr_status !== "admin_verified") {
+    path += "&ocr_status=neq.admin_verified";
+  }
+
+  const updated = await supabaseFetch(cfg, path, {
+    method: "PATCH",
+    headers: { Prefer: "return=representation" },
+    body: JSON.stringify(patch),
+  });
+
+  return Array.isArray(updated) && updated.length > 0;
+}
+
 async function processSinglePaperRow(env, cfg, paper) {
   const images = await fetchPaperImages(cfg, paper.id);
   if (!images.length) {
     throw new Error("No paper_images rows found for paper");
   }
 
-  // Mark row 'ongoing' so Admin & DB clearly show active row-by-row progress
-  await updatePaperRow(cfg, paper.id, {
-    ocr_job_status: "ongoing",
-    ocr_remark: `Ongoing: processing ${images.length} page(s)...`,
-    ocr_updated_at: new Date().toISOString(),
-  });
+  // Atomic claim BEFORE calling any OCR provider so concurrent runs never double-process
+  const claimTs = await claimPaperRowAtomic(cfg, paper, images.length);
+  if (!claimTs) {
+    logEvent("info", "[SKIP_CLAIMED]", `id=${paper.id} slug=${paper.slug} already claimed by another runner`);
+    return { skipped: true, reason: "already_claimed" };
+  }
 
   const extractedPages = [];
   const modelsUsed = new Set();
@@ -748,6 +807,9 @@ async function processSinglePaperRow(env, cfg, paper) {
     const detected = detectPageNumber(ocrResult.rawText, img.storage_key, images.length);
     const cleanedText = cleanEscapedUnderscores(detected.body);
     const { formatted, diagrams } = formatDiagramMarkers(cleanedText);
+    if (!formatted || formatted.trim().length < 10) {
+      throw new Error(`Cleaned OCR output empty or too short on page ${i + 1} (${formatted.trim().length} chars)`);
+    }
     totalDiagrams += diagrams.length;
 
     extractedPages.push({
@@ -786,6 +848,9 @@ async function processSinglePaperRow(env, cfg, paper) {
 
   const finalHtml = buildContinuousPaperHtml(extractedPages);
   const plainText = extractedPages.map((p) => p.formattedText).join("\n\n").trim();
+  if (!plainText || plainText.length < 10) {
+    throw new Error(`Assembled OCR text empty or too short (${plainText.length} chars)`);
+  }
   const continuity = analyzeQuestionContinuity(plainText);
   const pageOrderDesc = extractedPages
     .map((p) => `${p.detectedPageNum ?? "?"}(${p.pageSource})`)
@@ -824,7 +889,11 @@ async function processSinglePaperRow(env, cfg, paper) {
     }
   }
 
-  await updatePaperRow(cfg, paper.id, patch);
+  const saved = await finalizePaperRowConditional(cfg, paper, claimTs, patch);
+  if (!saved) {
+    logEvent("warn", "[CONFLICT]", `id=${paper.id} slug=${paper.slug} skipped final write (admin verified or claim lost mid-OCR)`);
+    return { skipped: true, reason: "write_conflict" };
+  }
   return {
     pages: extractedPages.length,
     pageOrder: pageOrderDesc,
@@ -877,6 +946,10 @@ async function runOcrBatch(env, triggerSource) {
   for (const paper of papers) {
     try {
       const result = await processSinglePaperRow(env, cfg, paper);
+      if (result.skipped) {
+        summary.items.push({ id: paper.id, slug: paper.slug, status: "skipped", reason: result.reason });
+        continue;
+      }
       summary.completed += 1;
       summary.items.push({ id: paper.id, slug: paper.slug, status: "done", ...result });
       logEvent("info", "[DONE]", `id=${paper.id} slug=${paper.slug} pages=${result.pages} order=${result.pageOrder}`, result);
