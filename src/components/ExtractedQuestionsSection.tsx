@@ -1,8 +1,71 @@
 import { useMemo, useState } from "react";
-import { Check, Copy, HelpCircle } from "lucide-react";
+import { Check, Copy } from "lucide-react";
 import type { PaperQuestion, QuestionPaper } from "@/types";
 import { renderMathAndChemistry } from "@/lib/katexRenderer";
 import { sanitizeQuestionArticleHtml } from "@/utils/sanitizeHtml";
+
+/**
+ * Adds clear visual hierarchy (PART/SECTION headings, bold numbered questions,
+ * crisp sub-question spacing, indented options, centered OR dividers) to
+ * plain-text OCR blocks produced by the background OCR worker — zero API cost
+ * and 100% verbatim text preservation across English, Odia, Hindi, and Math.
+ */
+function enhancePlainOcrBlocks(html: string): string {
+  if (!html || !html.includes("plain-page-body")) return html;
+
+  return html.replace(
+    /<div class="plain-page-body"[^>]*>([\s\S]*?)<\/div>/g,
+    (_, inner: string) => {
+      const lines = inner.replace(/\r\n/g, "\n").split("\n");
+      const out: string[] = [];
+
+      for (const rawLine of lines) {
+        const line = rawLine.trim();
+        if (!line) continue;
+
+        // Centered OR / Odia / Hindi divider
+        if (/^(?:OR|ଅଥବା|अथवा)$/i.test(line)) {
+          out.push(`<div class="or-divider"><span>${line}</span></div>`);
+          continue;
+        }
+
+        // Major section/part headings (PART-I, SECTION-A, Group-B, क-विभाग)
+        if (/^(?:PART|SECTION|GROUP)\s*[-–:\s]*[IVX\dA-Z]+\b|^[\u0905-\u0939]-\s*विभाग/i.test(line)) {
+          out.push(`<div class="ocr-part-heading">${line}</div>`);
+          continue;
+        }
+
+        // Main numbered question (1. ..., Q.1 ..., 2. ...)
+        const qMatch = line.match(/^((?:Q\.?\s*)?\d{1,2}\s*[.)])\s*(.*)$/i);
+        if (qMatch) {
+          out.push(
+            `<div class="ocr-q-head"><span class="ocr-q-num">${qMatch[1]}</span> ${qMatch[2]}</div>`
+          );
+          continue;
+        }
+
+        // Sub-question (a) ..., (a) ..., b) ...)
+        const subMatch = line.match(/^(\(?[a-j]\)|[a-j]\.)\s+(.*)$/);
+        if (subMatch) {
+          out.push(
+            `<div class="ocr-sub-q"><span class="ocr-sub-num">${subMatch[1]}</span> ${subMatch[2]}</div>`
+          );
+          continue;
+        }
+
+        // MCQ options (A) ..., B) ..., (i) ..., (ii) ...)
+        if (/^(?:[A-D]\)|\((?:i{1,3}|iv)\)|(?:i{1,3}|iv)\))\s+/.test(line)) {
+          out.push(`<div class="ocr-opt">${line}</div>`);
+          continue;
+        }
+
+        out.push(`<div class="ocr-line">${line}</div>`);
+      }
+
+      return `<div class="plain-page-body ocr-structured">${out.join("")}</div>`;
+    }
+  );
+}
 
 interface Props {
   paper: QuestionPaper;
@@ -23,12 +86,13 @@ export function ExtractedQuestionsSection({ paper, questions = [] }: Props) {
   const headingText = `${subjectName} ${paperCode} ${year} Questions`.replace(/\s+/g, " ");
 
   // Concise summary strip text
-  const geoSummaryText = `Transcribed questions for ${subjectName} (${courseName}, ${examType} ${year}) including all sections, choices, marks, equations, and diagrams.`;
+  const geoSummaryText = `Transcribed questions for ${subjectName} (${courseName}, ${examType} ${year}) · ${paper.ocrStatus==="admin_verified"?"Admin-verified transcription":"Check against the scan"}.`;
 
   // 1. Determine if we have rich custom HTML article or structured questions
   const renderedHtml = useMemo(() => {
     if (paper.extractedQuestionsHtml && paper.extractedQuestionsHtml.trim().length > 0) {
-      const rendered = renderMathAndChemistry(paper.extractedQuestionsHtml);
+      const structured = enhancePlainOcrBlocks(paper.extractedQuestionsHtml);
+      const rendered = renderMathAndChemistry(structured);
       return sanitizeQuestionArticleHtml(rendered);
     }
 
@@ -84,35 +148,7 @@ export function ExtractedQuestionsSection({ paper, questions = [] }: Props) {
   };
 
   // If no questions exist yet
-  if (!renderedHtml) {
-    return (
-      <section
-        className="extracted-questions-card border-t border-[rgba(8,28,44,0.08)] pt-4 lg:border-t-0 lg:pt-0"
-        aria-labelledby="extracted-questions-heading"
-      >
-        <header className="border-b border-[rgba(8,28,44,0.08)] pb-3 mb-4">
-          <h2 id="extracted-questions-heading" className="text-base sm:text-lg font-medium text-[#0F172A]">
-            {headingText}
-          </h2>
-          <p className="text-xs text-[#64748B] mt-1 leading-relaxed">
-            {geoSummaryText}
-          </p>
-        </header>
-
-        <div className="flex items-start gap-3 py-2">
-          <HelpCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#64748B]" strokeWidth={1.5} />
-          <div>
-            <h3 className="text-sm font-medium text-[#0F172A]">
-              Questions available in scanned pages
-            </h3>
-            <p className="mt-1 text-xs text-[#64748B] leading-relaxed">
-              Transcribed text has not been added for this paper yet. View all examination questions directly in the scanned page viewer.
-            </p>
-          </div>
-        </div>
-      </section>
-    );
-  }
+  if (!renderedHtml) return null;
 
   return (
     <section
