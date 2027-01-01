@@ -43,7 +43,7 @@ const STALE_ONGOING_MS = 10 * 60 * 1000; // Recover rows stuck in 'ongoing' > 10
 
 // Verbatim compact system prompt from OCR_PRODUCTION_SPEC.md (htmlMode=false)
 const COMPACT_OCR_SYSTEM_PROMPT = [
-  "Line 1: PAGE:<num_or_1_if_Full_Marks/F.M./Time_header_else_?>",
+  "Output ONLY PAGE:<num_or_1_if_Full_Marks/F.M./Time_header_else_?> on the very first line.",
   "Transcribe ALL printed text verbatim — DO NOT stop after exam header; ALWAYS include ALL questions on Page 1.",
   "Whenever a printed diagram/figure/graph/circuit/sketch appears, place this marker RIGHT BELOW that exact question/sub-part (before OR or the next question):",
   "[[DIAGRAM:<ymin>,<xmin>,<ymax>,<xmax>|<short_label>]] (normalized 0-1000 coords; include ALL outer vertex labels, arrows & edge weights with generous left/right padding).",
@@ -209,7 +209,39 @@ function cleanEscapedUnderscores(raw) {
   let s = String(raw || "");
   // Strip accidental markdown code fences if wrapped by the model
   s = s.replace(/^\s*```(?:markdown|text|latex|html)?\s*/i, "").replace(/\s*```\s*$/i, "");
-  // 0. Convert \rule{2cm}{0.15mm} & \text{___} blanks inside LaTeX math mode
+  // 0. Strip stray PAGE:<n> / "Line 1: PAGE:<n>" echoes anywhere in body
+  s = s.replace(/^\s*(?:Line\s*\d+\s*:\s*)?PAGE\s*:\s*(?:\d{1,3}|\?)\s*$/gim, "");
+
+  // 0a. Unwrap LaTeX ordinals like $\text{V}^{\text{th}}$, $\text{V}^\text{th}$, $\text{III}^{\text{RD}}$, $\mathrm{II}^{\mathrm{nd}}$ -> Vth, IIIRD, IInd
+  s = s.replace(
+    /\$\s*\\(?:text|mathrm|textbf)\{\s*([IVX]+|\d+)\s*\}\s*\^\s*(?:\{\s*(?:\\(?:text|mathrm|textbf)\{\s*)?(st|nd|rd|th)(?:\s*\})?\s*\}|\\(?:text|mathrm|textbf)\{\s*(st|nd|rd|th)\s*\})\s*\$/gi,
+    (_, num, s1, s2) => `${num}${s1 || s2}`
+  );
+  s = s.replace(
+    /\$\s*([IVX]+|\d+)\s*\^\s*(?:\{\s*(?:\\(?:text|mathrm|textbf)\{\s*)?(st|nd|rd|th)(?:\s*\})?\s*\}|\\(?:text|mathrm|textbf)\{\s*(st|nd|rd|th)\s*\})\s*\$/gi,
+    (_, num, s1, s2) => `${num}${s1 || s2}`
+  );
+  // Also handle bare \text{V}^{\text{th}} or \text{V}^\text{th} outside $...$
+  s = s.replace(
+    /\\(?:text|mathrm|textbf)\{\s*([IVX]+|\d+)\s*\}\s*\^\s*(?:\{\s*(?:\\(?:text|mathrm|textbf)\{\s*)?(st|nd|rd|th)(?:\s*\})?\s*\}|\\(?:text|mathrm|textbf)\{\s*(st|nd|rd|th)\s*\})/gi,
+    (_, num, s1, s2) => `${num}${s1 || s2}`
+  );
+
+  // 0b. Unwrap marks multipliers like [5$\times$8], [$12 \times 1$], [$2\times 5 = 10$] -> [5×8], [12×1], [2×5=10]
+  s = s.replace(
+    /\[\s*\$?\s*(\d+)\s*\$?\s*\\times\s*\$?\s*(\d+)\s*(?:=\s*(\d+)\s*)?\$?\s*\]/gi,
+    (_, a, b, eq) => (eq ? `[${a}×${b}=${eq}]` : `[${a}×${b}]`)
+  );
+  s = s.replace(
+    /\[\s*(\d+)\s*\$\s*\\times\s*\$\s*(\d+)\s*(?:=\s*(\d+)\s*)?\]/gi,
+    (_, a, b, eq) => (eq ? `[${a}×${b}=${eq}]` : `[${a}×${b}]`)
+  );
+
+  // 0c. Unwrap plain-number marks wrapped in $...$ (e.g. [$20$] -> [20], F.M. $10$ -> F.M. 10, standalone $20$ -> 20)
+  s = s.replace(/\[\s*\$\s*(\d+(?:\.\d+)?)\s*\$\s*\]/g, "[$1]");
+  s = s.replace(/(?<!\\)\$\s*(\d+(?:\.\d+)?)\s*\$/g, "$1");
+
+  // 0d. Convert \rule{2cm}{0.15mm} & \text{___} blanks inside LaTeX math mode
   s = s.replace(/\$\s*\\rule\{[^}]*\}\{[^}]*\}\s*\$/g, "______");
   s = s.replace(/\\rule\{[^}]*\}\{[^}]*\}/g, "\\underline{\\quad}");
   s = s.replace(/\\text\{\s*(?:\\?_)+\s*\}/g, "\\underline{\\quad}");
@@ -728,15 +760,29 @@ async function processSinglePaperRow(env, cfg, paper) {
     });
   }
 
-  // Auto-sort continuously by detected page number (Page 1 -> N; unknown last in DB order)
-  extractedPages.sort((a, b) => {
-    if (a.detectedPageNum !== null && b.detectedPageNum !== null) {
-      return a.detectedPageNum - b.detectedPageNum;
-    }
-    if (a.detectedPageNum !== null) return -1;
-    if (b.detectedPageNum !== null) return 1;
-    return a.dbPageNumber - b.dbPageNumber;
-  });
+  // Auto-sort safely: trust detectedPageNum ONLY when every page has a unique,
+  // in-range number within [1, totalPages]; otherwise fall back to dbPageNumber
+  // upload order to avoid duplicate "Page 1" headers or shuffled spreads.
+  const allDetected = extractedPages.every(
+    (p) => p.detectedPageNum !== null && p.detectedPageNum >= 1 && p.detectedPageNum <= extractedPages.length
+  );
+  const uniqueNums = new Set(extractedPages.map((p) => p.detectedPageNum));
+  const hasCollisions = uniqueNums.size !== extractedPages.length;
+
+  let sortFallbackUsed = false;
+  if (allDetected && !hasCollisions) {
+    extractedPages.sort((a, b) => a.detectedPageNum - b.detectedPageNum);
+  } else {
+    sortFallbackUsed = extractedPages.length > 1;
+    extractedPages.sort((a, b) => a.dbPageNumber - b.dbPageNumber);
+    // Normalize sequential display numbering on collision/missing fallback
+    extractedPages.forEach((p, idx) => {
+      if (hasCollisions || p.detectedPageNum === null || p.detectedPageNum > extractedPages.length) {
+        p.detectedPageNum = idx + 1;
+        p.pageSource = sortFallbackUsed ? `${p.pageSource}->db-order` : p.pageSource;
+      }
+    });
+  }
 
   const finalHtml = buildContinuousPaperHtml(extractedPages);
   const plainText = extractedPages.map((p) => p.formattedText).join("\n\n").trim();

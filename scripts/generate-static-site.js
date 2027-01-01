@@ -29,10 +29,11 @@ const ROOT_DIR = path.resolve(__dirname, "..");
 const DIST_DIR = path.resolve(ROOT_DIR, "dist");
 
 const SITE_URL = "https://mpcquestions.com";
-const SUPABASE_URL = (process.env.VITE_SUPABASE_URL || "https://wkrdiyrtylwyhuhumcik.supabase.co").replace(/\/+$/, "");
-const ANON_KEY =
-  process.env.VITE_SUPABASE_ANON_KEY ||
-  "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndrcmRpeXJ0eWx3eWh1aHVtY2lrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODcwMjE5NTQsImV4cCI6MjEwMjU5Nzk1NH0.wrAhqlYMP4VLvdgke3mdGg2_rwbdEEN9roxdMnypfsg";
+if(!process.env.VITE_SUPABASE_URL && fs.existsSync(".env"))process.loadEnvFile(".env")
+const SUPABASE_URL=process.env.VITE_SUPABASE_URL?.replace(/\/+$/, "")
+const ANON_KEY=process.env.VITE_SUPABASE_ANON_KEY
+const snapshot=process.env.MPC_TEST_SNAPSHOT
+if(snapshot && (process.env.CF_PAGES || process.env.CI))throw Error("Snapshot disabled in production")
 const R2_BASE = (process.env.VITE_R2_PUBLIC_BASE || "https://pub-ca460f094fec4b0d9566c50cc2847595.r2.dev").replace(/\/+$/, "");
 const SITEMAP_CHUNK_SIZE = 500;
 
@@ -96,6 +97,16 @@ function renderServerSideMath(html) {
 }
 
 async function fetchFromSupabase(pathAndQuery) {
+  if(snapshot){
+    const get=t=>JSON.parse(fs.readFileSync(path.join(snapshot,t+'.json'),'utf8'))
+    const t=pathAndQuery.split('?')[0]
+    if(t==='paper_analysis')return []
+    if(t!=='question_papers')return get(t)
+    const images=get('paper_images')
+    return get(t).filter(p=>p.status==='approved').sort((a,b)=>String(b.approved_at||b.created_at).localeCompare(a.approved_at||a.created_at)).map(p=>({...p,paper_images:images.filter(i=>i.question_paper_id===p.id)}))
+  }
+  if(!SUPABASE_URL||!ANON_KEY)throw Error('Live build requires VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY')
+
   const res = await fetch(`${SUPABASE_URL}/rest/v1/${pathAndQuery}`, {
     headers: {
       apikey: ANON_KEY,
@@ -106,7 +117,9 @@ async function fetchFromSupabase(pathAndQuery) {
   if (!res.ok) {
     throw new Error(`Supabase fetch failed (${res.status}): ${pathAndQuery}`);
   }
-  return res.json();
+  const data=await res.json()
+  if(data.length>=1000)throw Error('Check REST pagination before publishing this build')
+  return data;
 }
 
 function writeCleanRouteHtml(routePath, html) {
@@ -224,10 +237,17 @@ function renderHtmlPage({
 async function main() {
   console.log("[SSG-v2] Generating MPC Questions v2 static pages, split sitemaps & LLM feeds...");
   const { cssTag, scriptTag } = extractBuiltAssets();
+  // Stable names let the edge serve identical HTML across hashed Vite releases.
+  const entries=(tags,ext)=>[...tags.matchAll(/(?:href|src)="(\/assets\/[a-zA-Z0-9._-]+)"/g)].map(m=>m[1]).filter(x=>x.endsWith(ext))
+  const styles=entries(cssTag,'.css'), modules=entries(scriptTag,'.js')
+  if(!styles.length||!modules.length)throw Error('Vite entry points missing')
+  fs.writeFileSync(path.join(DIST_DIR,"paper-entry.css"),styles.map(x=>'@import url("'+x+'");').join('\n'))
+  fs.writeFileSync(path.join(DIST_DIR,"paper-entry.js"),modules.map(x=>'import "'+x+'";').join('\n'))
 
-  const [departments, papers, syllabi, docs] = await Promise.all([
+  const [analyses, departments, papers, syllabi, docs] = await Promise.all([
+    fetchFromSupabase("paper_analysis?select=paper_id,status,overview,exam_pattern,topics,unit_mapping,preparation_notes&status=eq.published"),
     fetchFromSupabase("departments?select=id,name,short_name,slug,program_level&is_active=eq.true&order=display_order.asc,name.asc"),
-    fetchFromSupabase("question_papers?select=id,slug,title,subject_name,paper_code,semester,exam_year,exam_type,department_id,uploaded_by_name,extracted_questions_html,ocr_text,approved_at,created_at,paper_images(page_number,storage_key)&status=eq.approved&order=approved_at.desc.nullslast,created_at.desc"),
+    fetchFromSupabase("question_papers?select=id,slug,title,subject_name,subject_normalized,ocr_status,paper_code,semester,exam_year,exam_type,department_id,uploaded_by_name,extracted_questions_html,ocr_text,approved_at,created_at,paper_images(page_number,storage_key)&status=eq.approved&order=approved_at.desc.nullslast,created_at.desc"),
     fetchFromSupabase("public_syllabi?select=id,slug,title,department_id,semester,regulation_year,file_url,description,updated_at&order=regulation_year.desc"),
     fetchFromSupabase("docs?select=slug,title,description,doc_sections(slug)&status=eq.published").catch(() => []),
   ]);
@@ -329,7 +349,6 @@ async function main() {
 
   // 3. Emit Core Static Pages & /questions Archive Graph
   const latestPapersLinks = papers
-    .slice(0, 100)
     .map((p) => `<li><a href="/questions/${escapeHtml(p.slug)}">${escapeHtml(p.title)}</a></li>`)
     .join("\n");
   const syllabiLinks = syllabi
@@ -381,8 +400,8 @@ async function main() {
     {
       path: "/questions",
       title: "Question Bank | MPC Autonomous College | MPC Questions",
-      description: "Browse verified previous-year question papers by department, semester, exam year, and exam type for MPC Autonomous College, Baripada.",
-      bodyHtml: `<h1>Question Bank</h1><p>${papers.length} verified papers.</p><ul>${latestPapersLinks}</ul>`,
+      description: "Browse approved previous-year question papers by department, semester, exam year, and exam type for MPC Autonomous College, Baripada.",
+      bodyHtml: `<h1>Question Bank</h1><p>${papers.length} approved papers.</p><ul>${latestPapersLinks}</ul>`,
     },
     {
       path: "/syllabus",
@@ -397,7 +416,7 @@ async function main() {
   ];
 
   // Load Articles & Official Handbook Docs from TS sources via esbuild for 100% single-source SSG
-  const ssgBundlePath = path.join(DIST_DIR, ".ssg-catalog.mjs");
+  const ssgBundlePath = path.join(ROOT_DIR,"node_modules",".ssg-catalog.mjs");
   buildSync({
     stdin: {
       contents: `export { STUDENT_ARTICLES } from "./src/data/articlesData.ts";\nexport { HANDBOOK_DOC_SECTION, HANDBOOK_DOC_CONTENT } from "./src/services/docHandbookData.ts";\nexport { MPC_NEP_GRADING_BANDS } from "./src/data/mpcHandbookData.ts";`,
@@ -413,7 +432,7 @@ async function main() {
   });
   const { STUDENT_ARTICLES, HANDBOOK_DOC_SECTION, HANDBOOK_DOC_CONTENT, MPC_NEP_GRADING_BANDS } =
     await import(`${pathToFileURL(ssgBundlePath).href}?t=${Date.now()}`);
-  fs.rmSync(ssgBundlePath, { force: true });
+
 
   corePages.push({
     path: "/articles",
@@ -470,7 +489,7 @@ async function main() {
             : []),
         ],
       },
-      bodyHtml: `<h1>${escapeHtml(a.title)}</h1><p><strong>Quick Answer:</strong> ${escapeHtml(a.quickAnswer)}</p>${sectionsHtml}${faqHtml}<p><a href="${escapeHtml(a.relatedDocPath)}">${escapeHtml(a.relatedDocLabel)}</a></p>`,
+      bodyHtml: `<h1>${escapeHtml(a.title)}</h1>${a.author?'<p>By '+escapeHtml(a.author)+'</p>':''}${a.reviewer&&a.last_reviewed?'<p>Reviewed by '+escapeHtml(a.reviewer)+' on '+escapeHtml(a.last_reviewed)+'</p>':''}<p><strong>Quick Answer:</strong> ${escapeHtml(a.quickAnswer)}</p>${sectionsHtml}${faqHtml}${(a.sources??a.officialLinks??[]).filter(x=>x.url.startsWith('https://')).map(x=>'<p><a href="'+escapeHtml(x.url)+'">'+escapeHtml(x.label)+'</a></p>').join('')}<p><a href="${escapeHtml(a.relatedDocPath)}">${escapeHtml(a.relatedDocLabel)}</a></p>`,
     });
   }
 
@@ -532,6 +551,15 @@ async function main() {
     });
   }
 
+  for(const [key,[title,description]] of Object.entries(policies))corePages.push({path:'/'+key,title,description,bodyHtml:'<h1>'+title+'</h1><p>'+description+'</p><a href="/contact">Contact</a>'})
+  const hubs=new Map()
+  for(const p of papers){const url=hub(p);if(!hubs.has(url))hubs.set(url,[]);hubs.get(url).push(p)}
+  for(const [url,rows] of hubs){
+    const p=rows[0],title=(deptMap.get(p.department_id)?.name||'MPC')+' · Semester '+p.semester
+    const links=rows.map(r=>'<li><a href="/questions/'+escapeHtml(r.slug)+'">'+escapeHtml(r.subject_name)+' · '+r.exam_year+' · '+escapeHtml(r.exam_type)+'</a></li>').join('')
+    const courses=syllabi.filter(r=>r.department_id===p.department_id&&(r.semester==null||r.semester===p.semester)).map(r=>'<a href="/syllabus/'+escapeHtml(r.slug)+'">'+escapeHtml(r.title)+'</a>').join(' ')
+    corePages.push({path:url,title,description:title+' papers by subject and year',bodyHtml:'<h1>'+escapeHtml(title)+'</h1>'+courses+'<ul>'+links+'</ul>'})
+  }
   for (const page of corePages) {
     writeCleanRouteHtml(
       page.path,
@@ -579,7 +607,7 @@ ${syllabi.filter((s) => s.slug).map((s) => `  <url>\n    <loc>${SITE_URL}/syllab
 
   const writeBoth = (filename, content) => {
     fs.writeFileSync(path.join(DIST_DIR, filename), content, "utf-8");
-    fs.writeFileSync(path.join(ROOT_DIR, "public", filename), content, "utf-8");
+    if(!snapshot) fs.writeFileSync(path.join(ROOT_DIR, "public", filename), content, "utf-8");
   };
 
   writeBoth("sitemap-static.xml", sitemapStaticXml);
@@ -630,7 +658,7 @@ ${indexEntries.map((loc) => `  <sitemap>\n    <loc>${escapeHtml(loc)}</loc>\n   
   <channel>
     <title>MPC Questions â€” Latest Papers &amp; Syllabi</title>
     <link>${SITE_URL}/</link>
-    <description>Latest verified previous-year question papers and official CBCS/NEP syllabi for M.P.C. Autonomous College, Baripada.</description>
+    <description>Latest approved previous-year question papers and official CBCS/NEP syllabi for M.P.C. Autonomous College, Baripada.</description>
     <language>en-in</language>
     <atom:link href="${SITE_URL}/rss.xml" rel="self" type="application/rss+xml" />
 ${papers.slice(0, 50).map((p) => `    <item>\n      <title>${escapeHtml(p.title)}</title>\n      <link>${SITE_URL}/questions/${escapeHtml(p.slug)}</link>\n      <guid isPermaLink="true">${SITE_URL}/questions/${escapeHtml(p.slug)}</guid>\n      <pubDate>${new Date(p.approved_at || p.created_at || Date.now()).toUTCString()}</pubDate>\n      <description>${escapeHtml(p.subject_name)} (${escapeHtml(p.exam_type)} ${escapeHtml(p.exam_year)})</description>\n    </item>`).join("\n")}
@@ -643,7 +671,7 @@ ${papers.slice(0, 50).map((p) => `    <item>\n      <title>${escapeHtml(p.title)
   for (const entry of fs.readdirSync(publicDir)) {
     const src = path.join(publicDir, entry);
     const dst = path.join(DIST_DIR, entry);
-    if (fs.statSync(src).isFile()) {
+    if (fs.statSync(src).isFile() && !/^(sitemap.*xml|llms-full.txt|rss.xml)$/.test(entry)) {
       fs.copyFileSync(src, dst);
     }
   }

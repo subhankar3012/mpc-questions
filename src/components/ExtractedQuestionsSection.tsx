@@ -16,7 +16,14 @@ function enhancePlainOcrBlocks(html: string): string {
   return html.replace(
     /<div class="plain-page-body"[^>]*>([\s\S]*?)<\/div>/g,
     (_, inner: string) => {
-      const lines = inner.replace(/\r\n/g, "\n").split("\n");
+      // Protect multi-line display math blocks ($$...$$ and \[...\]) from line splitting
+      const mathBlocks: string[] = [];
+      const protectedInner = inner.replace(
+        /(\$\$[\s\S]*?\$\$|\\\[[\s\S]*?\\\])/g,
+        (match) => `\u0000MATH${mathBlocks.push(match) - 1}\u0000`
+      );
+
+      const lines = protectedInner.replace(/\r\n/g, "\n").split("\n");
       const out: string[] = [];
 
       for (const rawLine of lines) {
@@ -62,7 +69,11 @@ function enhancePlainOcrBlocks(html: string): string {
         out.push(`<div class="ocr-line">${line}</div>`);
       }
 
-      return `<div class="plain-page-body ocr-structured">${out.join("")}</div>`;
+      const restored = out
+        .join("")
+        .replace(/\u0000MATH(\d+)\u0000/g, (_, idx) => mathBlocks[Number(idx)]);
+
+      return `<div class="plain-page-body ocr-structured">${restored}</div>`;
     }
   );
 }

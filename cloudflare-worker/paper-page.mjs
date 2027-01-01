@@ -27,7 +27,7 @@ export function paperPage(p,dept,images,papers,syllabi,analysis,base){
  return '<article data-thin="'+thin+'"><h1>'+esc(p.title)+'</h1><p>'+[dept?.name,p.subject_name,p.paper_code,'Semester '+p.semester,p.exam_type,p.exam_year,scans.length+' scanned pages',status].filter(Boolean).map(esc).join(' · ')+'</p>'+
  (credit?'<p>Contributed by '+esc(credit)+'</p>':'')+
  (scans.length?'<section><h2>Scanned question paper pages</h2>'+scanFigures+'</section>':'')+
- (text?'<section><h2>Questions</h2><pre data-paper-text style="white-space:pre-wrap">'+esc((p.ocr_text?.trim()||text).replaceAll("&amp;","&").replaceAll("&times;","×"))+'</pre></section>':'')+
+ (text?'<section><h2>Questions</h2><pre data-paper-text style="white-space:pre-wrap">'+esc((p.ocr_text?.trim()||text).replaceAll("&amp;","&").replaceAll("&times;","×").replaceAll("&#39;","'").replaceAll("&quot;",'"').replaceAll("&lt;","<").replaceAll("&gt;",">"))+'</pre></section>':'')+
  (a?section('Study notes',[a.overview,a.exam_pattern,a.topics,a.unit_mapping,a.preparation_notes].filter(Boolean).map(esc)):'')+
  section('Syllabus',links.map(s=>link('/syllabus/'+s.slug,s.title)))+
  section('Previous-year comparison',same.map(r=>link('/questions/'+r.slug,r.exam_year+' · '+r.subject_name+' · '+r.exam_type)))+
