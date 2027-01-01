@@ -1,4 +1,4 @@
-/**
+﻿/**
  * MPC Questions v2: Production Static Site Generator & Discovery Asset Emitter
  *
  * Runs post-build (`node scripts/generate-static-site.js`) to emit clean, crawlable
@@ -51,7 +51,7 @@ function truncateSeoTitle(rawTitle, maxLen = 65) {
   if (clean.length <= maxLen) return clean;
   const suffix = " | MPC Questions";
   const withoutBrand = clean
-    .replace(/\s*[–—-]\s*MPC Autonomous College$/i, "")
+    .replace(/\s*[â€“â€”-]\s*MPC Autonomous College$/i, "")
     .replace(/\s*\|\s*MPC Questions$/i, "")
     .trim();
   const budget = Math.max(18, maxLen - suffix.length);
@@ -59,7 +59,7 @@ function truncateSeoTitle(rawTitle, maxLen = 65) {
   if (head.length > budget) {
     const cut = head.slice(0, budget);
     const lastSpace = cut.lastIndexOf(" ");
-    head = (lastSpace > 14 ? cut.slice(0, lastSpace) : cut).replace(/[|,:\-–—]+$/, "").trim();
+    head = (lastSpace > 14 ? cut.slice(0, lastSpace) : cut).replace(/[|,:\-â€“â€”]+$/, "").trim();
   }
   return `${head}${suffix}`.slice(0, maxLen);
 }
@@ -212,8 +212,8 @@ function renderHtmlPage({
       </header>
       <main>${bodyHtml}</main>
       <footer>
-        <p>MPC Questions — Independent student archive for Maharaja Purna Chandra (Autonomous) College, Baripada.</p>
-        <a href="/privacy">Privacy Policy</a> · <a href="/terms">Terms of Service</a> · <a href="/contact">Contact</a>
+        <p>MPC Questions â€” Independent student archive for Maharaja Purna Chandra (Autonomous) College, Baripada.</p>
+        <a href="/privacy">Privacy Policy</a> Â· <a href="/terms">Terms of Service</a> Â· <a href="/contact">Contact</a>
       </footer>
     </div>
     ${scriptTag}
@@ -240,7 +240,7 @@ async function main() {
     const dept = deptMap.get(p.department_id);
     const canonicalUrl = `${SITE_URL}/questions/${p.slug}`;
     const seoTitle = `${dept?.short_name || "MPC"} Sem ${p.semester} ${p.paper_code || p.subject_name} ${p.exam_year} | MPC Questions`;
-    const desc = `Complete ${p.subject_name} (${p.paper_code || p.exam_type}) ${p.exam_year} question paper for ${dept?.name || "MPC Autonomous College"} Semester ${p.semester} — Baripada.`;
+    const desc = `Complete ${p.subject_name} (${p.paper_code || p.exam_type}) ${p.exam_year} question paper for ${dept?.name || "MPC Autonomous College"} Semester ${p.semester} â€” Baripada.`;
     const images = (p.paper_images || []).sort((a, b) => a.page_number - b.page_number);
     const safeQuestionsHtml = p.extracted_questions_html
       ? renderServerSideMath(sanitizeServerSideHtml(p.extracted_questions_html))
@@ -249,9 +249,15 @@ async function main() {
     const bodyHtml = `
       <article>
         <h1>${escapeHtml(p.title)}</h1>
-        <p>${escapeHtml(dept?.name || "")} · Semester ${escapeHtml(p.semester)} · ${escapeHtml(p.exam_type)} ${escapeHtml(p.exam_year)}</p>
+        <p>${escapeHtml(dept?.name || "")} Â· Semester ${escapeHtml(p.semester)} Â· ${escapeHtml(p.exam_type)} ${escapeHtml(p.exam_year)}</p>
         <section>${safeQuestionsHtml}</section>
-        <ul>${images.map((img) => `<li><a href="${escapeHtml(`${R2_BASE}/${img.storage_key}`)}">Page ${escapeHtml(img.page_number)}</a></li>`).join("")}</ul>
+        ${images.length ? `<section><h2>Scanned question paper pages</h2>${images.map((img, idx) => {
+          const url = escapeHtml(`${R2_BASE}/${img.storage_key}`);
+          const label = `Page ${escapeHtml(img.page_number)}`;
+          const alt = escapeHtml(`${p.title} - Page ${img.page_number}`);
+          const loading = idx === 0 ? "eager" : "lazy";
+          return `<figure><img src="${url}" alt="${alt}" width="800" height="1060" loading="${loading}" /><figcaption><a href="${url}">${label}</a></figcaption></figure>`;
+        }).join("")}</section>` : ""}
       </article>`;
 
     const html = renderHtmlPage({
@@ -316,7 +322,7 @@ async function main() {
         },
         url: canonicalUrl,
       },
-      bodyHtml: `<article><h1>${escapeHtml(s.title)}</h1><p>${escapeHtml(dept?.name || "")} · Regulation ${escapeHtml(s.regulation_year)}</p>${s.file_url ? `<a href="${escapeHtml(s.file_url)}">Download Syllabus PDF</a>` : ""}</article>`,
+      bodyHtml: `<article><h1>${escapeHtml(s.title)}</h1><p>${escapeHtml(dept?.name || "")} Â· Regulation ${escapeHtml(s.regulation_year)}</p>${s.file_url ? `<a href="${escapeHtml(s.file_url)}">Download Syllabus PDF</a>` : ""}</article>`,
     });
     writeCleanRouteHtml(`/syllabus/${s.slug}`, html);
   }
@@ -336,7 +342,7 @@ async function main() {
     .map((p) => {
       const dept = deptMap.get(p.department_id);
       const deptShort = dept?.short_name || "MPC";
-      return `<article><h3><a href="/questions/${escapeHtml(p.slug)}">${escapeHtml(p.title || p.subject_name)}</a></h3><p>${escapeHtml(deptShort)} · Semester ${escapeHtml(p.semester || 1)} · ${escapeHtml(p.exam_year)} · ${escapeHtml(p.exam_type || "Semester")}</p></article>`;
+      return `<article><h3><a href="/questions/${escapeHtml(p.slug)}">${escapeHtml(p.title || p.subject_name)}</a></h3><p>${escapeHtml(deptShort)} Â· Semester ${escapeHtml(p.semester || 1)} Â· ${escapeHtml(p.exam_year)} Â· ${escapeHtml(p.exam_type || "Semester")}</p></article>`;
     })
     .join("\n");
 
@@ -345,7 +351,7 @@ async function main() {
       path: "/",
       title: "MPC Questions | M.P.C. Autonomous College Papers & Syllabus",
       description: "Find verified previous-year question papers and official CBCS/NEP syllabi for M.P.C. Autonomous College, Baripada across 67+ UG and PG programmes.",
-      bodyHtml: `<h1>MPC Questions — M.P.C. Autonomous College Archive</h1><p>${papers.length} verified question papers and ${syllabi.length} official syllabi indexed across ${departments.length} departments.</p><section><h2>Latest Question Papers</h2>${homeLatestPapersHtml}<ul>${papers.slice(6, 30).map((p) => `<li><a href="/questions/${escapeHtml(p.slug)}">${escapeHtml(p.title)}</a></li>`).join("\n")}</ul></section><section><h2>Official Syllabi</h2><ul>${syllabiLinks}</ul></section>`,
+      bodyHtml: `<h1>MPC Questions â€” M.P.C. Autonomous College Archive</h1><p>${papers.length} verified question papers and ${syllabi.length} official syllabi indexed across ${departments.length} departments.</p><section><h2>Latest Question Papers</h2>${homeLatestPapersHtml}<ul>${papers.slice(6, 30).map((p) => `<li><a href="/questions/${escapeHtml(p.slug)}">${escapeHtml(p.title)}</a></li>`).join("\n")}</ul></section><section><h2>Official Syllabi</h2><ul>${syllabiLinks}</ul></section>`,
       jsonLd: {
         "@context": "https://schema.org",
         "@graph": [
@@ -549,7 +555,7 @@ async function main() {
       description: "The requested page or question paper could not be found.",
       canonicalUrl: `${SITE_URL}/404`,
       robots: "noindex, follow",
-      bodyHtml: `<h1>404 — Page Not Found</h1><p><a href="/">Return Home</a> or <a href="/questions">Browse Question Bank</a>.</p>`,
+      bodyHtml: `<h1>404 â€” Page Not Found</h1><p><a href="/">Return Home</a> or <a href="/questions">Browse Question Bank</a>.</p>`,
       cssTag,
       scriptTag,
     }),
@@ -604,16 +610,16 @@ ${indexEntries.map((loc) => `  <sitemap>\n    <loc>${escapeHtml(loc)}</loc>\n   
   writeBoth("sitemap.xml", sitemapIndexXml);
 
   const llmsFullMd = [
-    "# MPC Questions — Full Academic Discovery Catalog",
+    "# MPC Questions â€” Full Academic Discovery Catalog",
     "",
-    `> Updated: ${new Date().toISOString()} | ${papers.length} papers · ${syllabi.length} syllabi · ${departments.length} departments`,
+    `> Updated: ${new Date().toISOString()} | ${papers.length} papers Â· ${syllabi.length} syllabi Â· ${departments.length} departments`,
     "",
     "## Latest 100 Approved Question Papers",
     "",
     ...papers.slice(0, 100).map((p) => {
       const dept = deptMap.get(p.department_id);
       const preview = String(p.ocr_text || "").replace(/\s+/g, " ").trim().slice(0, 160);
-      return `- **${p.title}**\n  - URL: ${SITE_URL}/questions/${p.slug}\n  - Metadata: ${dept?.short_name || "MPC"} | Sem ${p.semester} | ${p.exam_type} | ${p.exam_year}${p.paper_code ? ` · ${p.paper_code}` : ""}${preview ? `\n  - Preview: ${preview}...` : ""}`;
+      return `- **${p.title}**\n  - URL: ${SITE_URL}/questions/${p.slug}\n  - Metadata: ${dept?.short_name || "MPC"} | Sem ${p.semester} | ${p.exam_type} | ${p.exam_year}${p.paper_code ? ` Â· ${p.paper_code}` : ""}${preview ? `\n  - Preview: ${preview}...` : ""}`;
     }),
     "",
   ].join("\n");
@@ -622,7 +628,7 @@ ${indexEntries.map((loc) => `  <sitemap>\n    <loc>${escapeHtml(loc)}</loc>\n   
   const rssXml = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
-    <title>MPC Questions — Latest Papers &amp; Syllabi</title>
+    <title>MPC Questions â€” Latest Papers &amp; Syllabi</title>
     <link>${SITE_URL}/</link>
     <description>Latest verified previous-year question papers and official CBCS/NEP syllabi for M.P.C. Autonomous College, Baripada.</description>
     <language>en-in</language>
