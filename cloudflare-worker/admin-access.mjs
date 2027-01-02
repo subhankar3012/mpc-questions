@@ -13,8 +13,11 @@ export async function adminAccess(req,env,ctx,cors,ip,verify){
     !req.headers.get('content-type')?.startsWith('application/json'))return reply(403)
   const action=new URL(req.url).pathname.split('/').pop()
   if(!['login','forgot','confirmed','password-changed','sessions-revoked','logout','reset','mfa-failed'].includes(action)) return reply(404)
+  let step='init'
   try {
+    step='len'
     if(Number(req.headers.get('content-length'))>8192)return reply(413)
+    step='json'
     const body=await req.json()
     const kv=env.RATE_LIMIT_KV
     const site=env.SUPABASE_URL.replace(/\/$/,'')
@@ -56,10 +59,10 @@ export async function adminAccess(req,env,ctx,cors,ip,verify){
       const Authorization=req.headers.get('Authorization')||''
       if(!Authorization.startsWith('Bearer ')||await hit(kv,'mfa:'+await digest(ip),60)>5)return reply(429)
       const headers={Authorization,apikey:env.SUPABASE_ANON_KEY}
-      const user=await fetch(site+'/auth/v1/user',{headers,redirect:'error'})
+      const user=await fetch(site+'/auth/v1/user',{headers,redirect:'manual'})
       if(!user.ok)return reply(403)
       const {id}=await user.json()
-      const role=await fetch(site+'/rest/v1/rpc/is_admin',{method:'POST',headers:{...headers,'Content-Type':'application/json'},body:JSON.stringify({lookup_uid:id}),redirect:'error'})
+      const role=await fetch(site+'/rest/v1/rpc/is_admin',{method:'POST',headers:{...headers,'Content-Type':'application/json'},body:JSON.stringify({lookup_uid:id}),redirect:'manual'})
       if(!role.ok||await role.json()!==true)return reply(403)
       notice('admin.mfa.failed',await digest(id+':'+Math.floor(Date.now()/300000)))
       return reply(202)
@@ -76,6 +79,7 @@ export async function adminAccess(req,env,ctx,cors,ip,verify){
       if(owner && action==='login')notice('admin.login.challenge_failed',await digest(email+':'+Math.floor(Date.now()/900000)))
       return reply(403,{code})
     }
+    step='turnstile'
     const check=await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify',{
       method:'POST',body:new URLSearchParams({secret:String(env.TURNSTILE_SECRET_KEY||'').trim(),response:body.challenge,remoteip:ip}),
       signal:AbortSignal.timeout(7000)})
@@ -103,16 +107,18 @@ export async function adminAccess(req,env,ctx,cors,ip,verify){
         await kv.put('cooldown:'+key,'1',{expirationTtl:60})
         ctx.waitUntil((async()=>{
           const res=await fetch(site+'/auth/v1/recover?redirect_to='+encodeURIComponent(origin+'/admin/reset-password'),
-            {method:'POST',headers,body:JSON.stringify({email}),redirect:'error',signal:AbortSignal.timeout(8000)})
+            {method:'POST',headers,body:JSON.stringify({email}),redirect:'manual',signal:AbortSignal.timeout(8000)})
           await record(res.ok?'admin.password.reset_requested':'admin.recovery.failed',crypto.randomUUID())
         })().catch(()=>record('admin.recovery.failed',crypto.randomUUID())))
       }
       return reply(202,{ok:true})
     }
+    step='lock_check'
     const lock='lock:'+address+':'+key
     if(await kv.get(lock))return reply(429)
     if(!owner)return reply(401)
-    const res=await fetch(site+'/auth/v1/token?grant_type=password',{method:'POST',headers,redirect:'error',
+    step='supabase_auth'
+    const res=await fetch(site+'/auth/v1/token?grant_type=password',{method:'POST',headers,redirect:'manual',
       body:JSON.stringify({email,password:body.password}),signal:AbortSignal.timeout(10000)})
     if(!res.ok){
       if(res.status===429)return reply(429)
@@ -125,6 +131,7 @@ export async function adminAccess(req,env,ctx,cors,ip,verify){
         console.error('adminAccess_auth_code',String(reason.error_code))
         return reply(503,{code:'AUTH_'+String(reason.error_code).toUpperCase().replace(/[^A-Z0-9_]/g,'').slice(0,32)})
       }
+      step='fail_counter'
       const failures=await hit(kv,'bad:'+lock,900)
       const bucket=await digest(lock+':'+Math.floor(Date.now()/900000))
       if(failures===1)notice('admin.login.failed',bucket)
@@ -136,6 +143,7 @@ export async function adminAccess(req,env,ctx,cors,ip,verify){
       }
       return reply(401)
     }
+    step='parse_tokens'
     const {access_token,refresh_token}=await res.json()
     if(!access_token||!refresh_token){
       console.error('adminAccess_no_tokens')
@@ -143,7 +151,9 @@ export async function adminAccess(req,env,ctx,cors,ip,verify){
     }
     return reply(200,{access_token,refresh_token})
   }catch(err){
-    console.error('adminAccess_exc',err?.name||'Error',String(err?.message||'').slice(0,120))
+    const safeErr=String(err?.name||'Error').replace(/[^A-Za-z0-9_]/g,'').slice(0,24)
+    const safeMsg=String(err?.message||'').replace(/https?:\/\/\S+/g,'[url]').replace(/[^A-Za-z0-9_ :.-]/g,'').slice(0,80)
+    console.error('adminAccess_exc',step,safeErr,safeMsg)
     return reply(503,{code:'ACCESS_EXC'})
   }
 }

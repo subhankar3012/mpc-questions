@@ -7,7 +7,7 @@ export async function requestPagesBuild(env, source, send = fetch) {
     if (!key || !base) return false
     try {
       const result = await send(base + '/rest/v1/publishing_events', {
-        method: 'POST', redirect: 'error', signal: AbortSignal.timeout(4000),
+        method: 'POST', redirect: 'manual', signal: AbortSignal.timeout(4000),
         headers: { apikey: key, Authorization: 'Bearer ' + key, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
         body: JSON.stringify({ attempt_id, source, event_type }),
       })
@@ -17,7 +17,7 @@ export async function requestPagesBuild(env, source, send = fetch) {
   const tracked = await record('attempted')
   let status = 'unconfirmed'
   try {
-    const response = await send(env.PAGES_DEPLOY_HOOK, { method: 'POST', redirect: 'error' })
+    const response = await send(env.PAGES_DEPLOY_HOOK, { method: 'POST', redirect: 'manual' })
     status = response.ok ? 'queued' : 'rejected'
   } catch {
     // Never log a hook URL or repeat a request whose outcome is unknown.

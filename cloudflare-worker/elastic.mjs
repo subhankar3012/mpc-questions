@@ -24,7 +24,7 @@ export async function elasticSearch(req,env,cors){
     if(url.protocol!=='https:'||!/^mpc-papers-[a-z0-9-]+$/.test(env.ELASTIC_INDEX))return reply(503)
     if(Number(req.headers.get('content-length'))>2048)return reply(413)
     const body=rankedQuery(await req.json())
-    const response=await fetch(url.origin+'/'+env.ELASTIC_INDEX+'/_search',{method:'POST',redirect:'error',
+    const response=await fetch(url.origin+'/'+env.ELASTIC_INDEX+'/_search',{method:'POST',redirect:'manual',
       headers:{Authorization:'ApiKey '+env.ELASTIC_READ_KEY,'Content-Type':'application/json'},
       signal:AbortSignal.timeout(1800),body:JSON.stringify(body)})
     if(!response.ok)return reply(503)

@@ -8,7 +8,7 @@ async function db(env,path,options={}) {
   const key=String(env.SUPABASE_SERVICE_ROLE_KEY||'').trim()
   if(!key) throw Error('Missing storage configuration')
   const response=await fetch(String(env.SUPABASE_URL||'').trim().replace(/\/$/,'')+'/rest/v1/'+path,{
-    ...options,redirect:'error',signal:AbortSignal.timeout(8000),
+    ...options,redirect:'manual',signal:AbortSignal.timeout(8000),
     headers:{apikey:key,Authorization:'Bearer '+key,'Content-Type':'application/json',...options.headers}
   })
   if(!response.ok) throw Error('Storage unavailable: HTTP '+response.status)
@@ -75,7 +75,7 @@ export async function send(env,row){
   if(res.status===302||res.status===303){
     const target=new URL(res.headers.get('location'))
     if(target.origin!=='https://script.googleusercontent.com'||target.username||target.password)throw Error('Invalid relay redirect')
-    res=await fetch(target,{method:'GET',redirect:'error',signal})
+    res=await fetch(target,{method:'GET',redirect:'manual',signal})
   }
   if(!res.ok)throw Error('Relay unavailable')
   const result=await res.json()
