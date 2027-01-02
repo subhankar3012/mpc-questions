@@ -5,6 +5,7 @@
 - Integrated `MPC.gs` + 6-line `doPost` dispatch into existing `Portfolio Notifications` Apps Script **Version 2** (same `/exec` URL, independent `MPC_RELAY_SECRET`, Portfolio relay verified `PASS`).
 - Deployed `mpc-r2-upload` Worker (`01a1b514-d11d-420b-9658-d35998e9c4c7`) with `MPC_MAIL_START_AT=2027-01-02T13:09:00.000Z`, `MPC_MAIL_ENABLED=true`, `MPC_DAILY_ENABLED=true`, `MPC_OPERATIONS_ENABLED=true`.
 - Owner confirmed real Gmail inbox receipt of automated test alert (`mpc-first-qa-01`). Recorded full evidence & rollback plan in `docs/PHASE_3_PRODUCTION_VERIFICATION.md` and updated `HANDOFF.md`.
+- Fixed live Cloudflare Workers `redirect: 'error'` `TypeError` (`19c0ae2`) and secret `.trim()` hardening (`8f8ddd0`), deploying `mpc-r2-upload` **`8818be30-7220-4687-b269-d8edadaf5ee2`**. Confirmed 7/7 real live `public.admin_deliveries` events delivered with `state = 'sent', attempts = 1` (`admin.login.new_device`, `daily.digest:2027-01-01`, `admin.logout`, `admin.password.reset_requested`, `admin.password.changed`, `admin.login`, `admin.logout`).
 
 Latest owner direction, 2 January 2027. Antigravity handles live testing and deployment. Reuse the existing Portfolio Notifications Apps Script with owner-only delivery, a separate MPC signing secret and a scoped handler. The local bundle supersedes the separate project plan. No live send or release. [Antigravity mail handoff](docs/ANTIGRAVITY_MAIL_HANDOFF.md).
 

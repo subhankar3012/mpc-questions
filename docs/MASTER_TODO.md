@@ -1,5 +1,18 @@
 # MPC Questions master TODO
 
+## Live Completed Items (2 January 2027, 19:21 IST)
+
+- [x] **D07 · Live Admin login, TOTP, recovery & reset** · **2 Jan 2027** (`19c0ae2`, `mpc-r2-upload` `8818be30`). Fixed Cloudflare Workers `redirect:'error'` `TypeError` (`admin-access.mjs`, `admin-updates.mjs`, `elastic.mjs`, `publishing-events.mjs`) + `.trim()` hardening (`8f8ddd0`). Live owner login (new & known device), existing TOTP, forgot-password, password change, and logout all verified end-to-end.
+- [x] **D09 · Automated security alerts via shared Portfolio Apps Script** · **2 Jan 2027**. Merged `MPC.gs` + `MPC_RELAY_SECRET` into `Portfolio Notifications` **Version 2** (same `/exec` URL; Portfolio `check-relay.mjs` → `PASS`). Live `public.admin_deliveries` verified `state='sent', attempts=1` for `admin.login.new_device`, `admin.login`, `admin.logout`, `admin.password.reset_requested`, `admin.password.changed`, plus owner-confirmed `[TEST] mpc-first-qa-01` inbox receipt.
+- [x] **D10 · Daily digest scheduler live** · **2 Jan 2027**. `MPC_DAILY_ENABLED=true`; `daily.digest:2027-01-01` sent cleanly (`state='sent', attempts=1`, `19:15:18 IST`). Follow-up: verify tonight's `21:00 IST` cutoff (`daily.digest:2027-01-02`).
+- [x] **Phase 3 DB migration & hardening** · **2 Jan 2027**. Applied `20270102000300_admin_updates.sql` (`6/6` indexes, `19/19` `mpc_admin_must_use_totp` restrictive policies, `admin_deliveries` in `supabase_realtime`, `anon` revoked all on `admin_deliveries`).
+- [x] **O05 · Remaining OCR completed** · **2 Jan 2027**. `mpc-ocr-cron-worker` reached **`422/422` done** (`0` failed); B.Com Sem 1 Entrepreneurship Development (`2d70c4`, empty Gemini output) visually verified & saved as `admin_verified`.
+- [x] **O07 · Syllabus extraction & reader UI (unlisted bugfixes recorded)** · **2 Jan 2027** (`458e2d0`, `3f4aed8`, `39b33bc`, `354c378`). Deployed `mpc-syllabus-cron-worker` (`unpdf` + R2, **`32/32` done**, `1,885`p, `2.90M` chars, `0` errors), fixed SSG build blockers (`paper_analysis` 404 + undefined `policies`/`hub`), added leak-filtered collapsible `<details>` Syllabus Reader + search, and added legacy non-Unicode Odia PDF font fallback (`Open Page X PDF`).
+- [x] **Additional live bugs fixed (not in original TODO)** · **2 Jan 2027**:
+  - `redirect: 'error'` unsupported in Cloudflare Workers (`compatibility_date = 2025-01-01`) → replaced with `redirect: 'manual'` across all 4 Worker modules (`19c0ae2`).
+  - `Portfolio Notifications` Script Properties 50-row UI limit → removed expired `hour.2026122719` log key to add `MPC_RELAY_SECRET`.
+  - PowerShell secret upload CRLF risk → added defensive `.trim()` on secret env vars (`8f8ddd0`).
+
 Latest owner direction, 2 January 2027. Antigravity handles live testing and deployment. Reuse the existing Portfolio Notifications Apps Script with owner-only delivery, a separate MPC signing secret and a scoped handler. The local bundle supersedes the separate project plan. No live send or release. [Antigravity mail handoff](ANTIGRAVITY_MAIL_HANDOFF.md).
 
 Admin access follow-up. The local test widget returns example.com without an action. The Vite adapter accepts that verified test response only with loopback UI and loopback Supabase. The current local configuration targets hosted Auth, so actual login and recovery remain blocked until a dedicated matching Turnstile pair is configured. No production change.

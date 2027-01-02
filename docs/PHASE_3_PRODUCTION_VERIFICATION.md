@@ -16,11 +16,27 @@ Recorded after controlled live deployment and non-destructive verification acros
 - **Cloudflare Worker (`mpc-r2-upload`):**
   - Previous version: `c6b7efd9-d73b-4c08-adc5-553ae52afc36`
   - Intermediate safe deploy (flags OFF): `f8c9fb91-3645-4dcd-a84b-5f17039d1a18`
-  - Active live version (flags ON): `01a1b514-d11d-420b-9658-d35998e9c4c7` (`*/5 * * * *`, startup `7 ms`)
+  - Initial flags-ON deploy: `01a1b514-d11d-420b-9658-d35998e9c4c7`
+  - Active live version (after `.trim()` + `redirect:'manual'` fixes): **`8818be30-7220-4687-b269-d8edadaf5ee2`** (`*/5 * * * *`, startup `9 ms`)
   - Secrets verified (names only): `BRIDGE_UPLOAD_SECRET`, `TURNSTILE_SECRET_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `MPC_ADMIN_EMAILS`, `MPC_RELAY_URL`, `MPC_RELAY_SECRET`.
   - Production vars enabled: `MPC_MAIL_START_AT=2027-01-02T13:09:00.000Z`, `MPC_MAIL_ENABLED=true`, `MPC_DAILY_ENABLED=true`, `MPC_OPERATIONS_ENABLED=true`.
 - **Cloudflare Pages (`mpc-questions`):**
-  - Existing live deployment serves `354c378` (`main`). Uncommitted Phase 3 / Batch 1–3 UI files were intentionally NOT blindly committed/deployed in this pass.
+  - Deployed `19c0ae2` (`main`).
+
+## Live Event Delivery Proof (`public.admin_deliveries`, 2 Jan 2027)
+All 7 real production events delivered with `state = 'sent'`, `attempts = 1`:
+- `admin.login.new_device` (`19:14:18 IST`)
+- `daily.digest:2027-01-01` (`19:15:18 IST`)
+- `admin.logout` (`19:17:04 IST`)
+- `admin.password.reset_requested` (`19:17:17 IST`)
+- `admin.password.changed` (`19:18:27 IST`)
+- `admin.login` (`19:19:02 IST`)
+- `admin.logout` (`19:19:52 IST`)
+
+## Root-Cause Bugs Fixed During Rollout
+- **`redirect: 'error'` `TypeError` on Cloudflare Workers (`19c0ae2`):** Replaced with `redirect: 'manual'` across `admin-access.mjs`, `admin-updates.mjs`, `elastic.mjs`, and `publishing-events.mjs` (fixed login `503`, forgot-password recovery, and `admin_deliveries` inserts).
+- **Defensive `.trim()` on secret env vars (`8f8ddd0`):** Protects against trailing CRLF from Windows PowerShell secret piping.
+- **Apps Script `MPC.gs` + 50-row UI limit:** Added `MPC.gs` to `Portfolio Notifications`, removed expired `hour.2026122719` key, added `MPC_RELAY_SECRET`, and deployed **Version 2**.
 
 ## Verification Results
 

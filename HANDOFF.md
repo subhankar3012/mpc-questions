@@ -1,28 +1,41 @@
 # MPC Questions handoff | 2 January 2027
 
-## LATEST LIVE CHECKPOINT (2 January 2027, 18:42 IST — Read This First!)
+## LATEST LIVE CHECKPOINT (2 January 2027, 19:21 IST — Read This First!)
 
-Phase 3 backend, shared Google Apps Script relay, Supabase migration, and production frontend are **LIVE & VERIFIED**:
+**Phase 3 is LIVE & END-TO-END VERIFIED in production!** All 7 real live event types have been confirmed in `public.admin_deliveries` with `state = 'sent'`, `attempts = 1`:
 
-- **Supabase (`wkrdiyrtylwyhuhumcik`, PG 17.6):**
-  - Applied `20270102000300_admin_updates.sql` (`admin_updates`) + defense-in-depth grants (`anon` revoked all on `public.admin_deliveries`; `authenticated` SELECT-only guarded by `read_mfa_deliveries`; `service_role` insert/update).
-  - Verified live: `6/6` new indexes, `19/19` `mpc_admin_must_use_totp` restrictive policies, `admin_deliveries` in `supabase_realtime`, `verified_totp_factors = 1`, data intact (`422` approved papers, `802` images, `32` syllabi).
-- **Google Apps Script (`Portfolio Notifications`, shared deployment — SAME Deployment ID & `/exec` URL):**
-  - Updated to **Version 2** (`Add MPC relay handler`, `2 Jan 2027, 18:37 IST`).
-  - `Code.gs` preserves existing Portfolio logic (6-line `app==='mpc'` dispatch added at top of `doPost`); `MPC.gs` added as separate file; `appsscript.json` & `uptimeCheck` trigger untouched.
-  - Independent 32-byte `MPC_RELAY_SECRET` added (expired `hour.2026122719` deleted to stay within 50-row UI limit); all Portfolio properties untouched.
-  - `node scripts/check-mpc-relay.mjs --check` → **PASS** (`Recipient proof and quota confirmed`).
-  - `Portfolio/scripts/check-relay.mjs` → **PASS** (`No mail sent`).
-  - `node scripts/check-mpc-relay.mjs --send-test mpc-first-qa-01` → **Owner CONFIRMED real Gmail inbox receipt (`[TEST] MPC Questions | Automated alert test`).**
-- **Cloudflare Worker (`mpc-r2-upload`):**
-  - Active Version ID: **`01a1b514-d11d-420b-9658-d35998e9c4c7`** (rollback: `c6b7efd9-d73b-4c08-adc5-553ae52afc36`).
-  - Secrets (6/6, never print values): `BRIDGE_UPLOAD_SECRET`, `TURNSTILE_SECRET_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `MPC_ADMIN_EMAILS`, `MPC_RELAY_URL`, `MPC_RELAY_SECRET`.
-  - Production flags ON: `MPC_MAIL_START_AT=2027-01-02T13:09:00.000Z`, `MPC_MAIL_ENABLED=true`, `MPC_DAILY_ENABLED=true`, `MPC_OPERATIONS_ENABLED=true` (`*/5 * * * *`).
-- **Remaining Follow-Ups for Next Agent:**
-  1. Verify first real **21:00 IST** daily digest tonight (`2027-01-02 21:00 IST` / `15:30 UTC`).
-  2. Have owner verify real login / existing TOTP / forgot-password flow privately on `https://mpcquestions.com`.
-  3. Elasticsearch stays `PENDING` (no approved cluster configured; Supabase hybrid search + 6 new PG indexes active).
-  4. Full evidence & rollback steps: [PHASE_3_PRODUCTION_VERIFICATION.md](docs/PHASE_3_PRODUCTION_VERIFICATION.md).
+| Event (`public.admin_deliveries`) | State | Attempts | Sent (IST) |
+| --- | --- | ---: | --- |
+| `admin.login.new_device` | **`sent`** | 1 | 2 Jan 2027, 19:14:18 |
+| `daily.digest:2027-01-01` | **`sent`** | 1 | 2 Jan 2027, 19:15:18 |
+| `admin.logout` (1st) | **`sent`** | 1 | 2 Jan 2027, 19:17:04 |
+| `admin.password.reset_requested` | **`sent`** | 1 | 2 Jan 2027, 19:17:17 |
+| `admin.password.changed` | **`sent`** | 1 | 2 Jan 2027, 19:18:27 |
+| `admin.login` (known device) | **`sent`** | 1 | 2 Jan 2027, 19:19:02 |
+| `admin.logout` (2nd) | **`sent`** | 1 | 2 Jan 2027, 19:19:52 |
+
+### Live Production Versions
+- **Supabase (`wkrdiyrtylwyhuhumcik`, PG 17.6):** `20270102000300_admin_updates.sql` applied + defense-in-depth grants (`anon` revoked all on `public.admin_deliveries`; `authenticated` SELECT-only via `read_mfa_deliveries`; `service_role` insert/update). `6/6` new indexes, `19/19` `mpc_admin_must_use_totp` restrictive policies, `admin_deliveries` in `supabase_realtime`, `verified_totp_factors = 1`. Data intact: **`422` approved papers, `802` images, `32` syllabi**.
+- **Google Apps Script (`Portfolio Notifications`, shared deployment, SAME `/exec` URL):** **Version 2** (`Code.gs` + `MPC.gs` + independent 32-byte `MPC_RELAY_SECRET`). Both `check-mpc-relay.mjs --check` and `Portfolio/scripts/check-relay.mjs` → **PASS**. Automated `[TEST] mpc-first-qa-01` Gmail inbox receipt **CONFIRMED**.
+- **Cloudflare Worker (`mpc-r2-upload`):** Active Version ID **`8818be30-7220-4687-b269-d8edadaf5ee2`** (rollback: `c6b7efd9-d73b-4c08-adc5-553ae52afc36`). All 6 secrets preserved. Flags ON: `MPC_MAIL_START_AT=2027-01-02T13:09:00.000Z`, `MPC_MAIL_ENABLED=true`, `MPC_DAILY_ENABLED=true`, `MPC_OPERATIONS_ENABLED=true` (`*/5 * * * *`).
+- **Cloudflare Worker (`mpc-syllabus-cron-worker`):** Live (`*/5 * * * *`, `unpdf` + R2, `₹0` cost). **`32/32` syllabi DONE** (`1,885` pages, `2,904,747` chars, `0` errors). Auto-wakes on new syllabus uploads.
+- **Cloudflare Worker (`mpc-ocr-cron-worker`):** Live (`*/5 * * * *`, `smart` placement). **`422/422` approved papers DONE** (`0` failed).
+- **Frontend (`origin/main`):** **`19c0ae2`** pushed & auto-deployed via Cloudflare Pages.
+
+### Bugs Found & Fixed During Live Rollout (Not Caught in Offline Mocks)
+1. **`fetch(..., { redirect: 'error' })` throws `TypeError` on Cloudflare Workers (`compatibility_date = 2025-01-01`):** Single bug that broke `/api/access/login` (`503`), forgot-password recovery, and all `admin_deliveries` inserts. Replaced `redirect: 'error'` with `redirect: 'manual'` across `admin-access.mjs`, `admin-updates.mjs`, `elastic.mjs`, and `publishing-events.mjs` (`19c0ae2`, `38/38` tests pass).
+2. **`Portfolio Notifications` Apps Script missing `MPC.gs` & 50-property UI cap:** `Code.gs` already dispatched to `mpcRelay_(e)` while `MPC.gs` was absent (`{"ok":false}`). Added `MPC.gs`, deleted expired `hour.2026122719` log key to fit within the 50-row UI limit, added `MPC_RELAY_SECRET`, and redeployed existing deployment as **Version 2**.
+3. **Secret trailing whitespace / CRLF hardening:** Added defensive `.trim()` on `SUPABASE_SERVICE_ROLE_KEY`, `TURNSTILE_SECRET_KEY`, `MPC_RELAY_SECRET`, `MPC_OWNER_EMAIL` in `admin-access.mjs` & `admin-updates.mjs` (`8f8ddd0`).
+4. **Cloudflare Pages SSG build blocker (`b89b01c`–`458e2d0`):** `generate-static-site.js` threw 404 on missing `paper_analysis` table and `ReferenceError: policies is not defined`. Fixed in `3f4aed8` (`.catch(() => [])` + removed leftover undefined block).
+5. **Syllabus Reader UI & legacy non-Unicode Odia PDF font:** Replaced uncollapsed 86-page raw dump with leak-filtered, line-reflowed collapsible `<details>` page cards + working search (`39b33bc`), and detected broken non-Unicode Odia CMaps (`odia-syllabus-2024` only) to show clean `Open Page X PDF` link cards (`354c378`).
+6. **B.Com Sem 1 Entrepreneurship Development (`2d70c4`):** Gemini returned `0` chars twice; visually verified valid 122 KB WebP scan and saved exact `admin_verified` OCR HTML directly (`done`).
+
+### Remaining Minor Upgrades & Follow-Ups
+- Observe **21:00 IST** cutoff tonight (`daily.digest:2027-01-02`) alongside the already-verified `daily.digest:2027-01-01`.
+- Optional: add lightweight Supabase REST proxy on `mpcquestions.com` Worker to shield Indian ISP users from sporadic `*.supabase.co` routing timeouts.
+- Elasticsearch remains **`PENDING`** (no approved cluster configured; Supabase hybrid search + 6 new PG indexes active).
+- Continue Admin redesign Batch 4+ and editorial backlog when requested by owner.
+- Full evidence & rollback steps: [PHASE_3_PRODUCTION_VERIFICATION.md](docs/PHASE_3_PRODUCTION_VERIFICATION.md).
 
 ---
 
