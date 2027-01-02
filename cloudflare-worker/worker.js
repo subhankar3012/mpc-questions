@@ -1,3 +1,8 @@
+import { elasticSearch } from './elastic.mjs'
+import { adminAccess } from './admin-access.mjs'
+import { tick } from './admin-updates.mjs'
+import { paperDocument, nav, guides, footer, hub } from './paper-page.mjs'
+import { requestPagesBuild } from './publishing-events.mjs'
 /**
  * MPC Questions v2: Hardened Cloudflare Edge Worker
  * - Public R2 upload endpoints (Turnstile fail-closed + file magic bytes)
@@ -55,7 +60,7 @@ function getCorsHeaders(request, env) {
   const origin = request.headers.get("Origin") || "";
   const allowed =
     env?.ENVIRONMENT === "local"
-      ? [...PROD_ALLOWED_ORIGINS, ...LOCAL_ALLOWED_ORIGINS]
+      ? [...PROD_ALLOWED_ORIGINS, ...LOCAL_ALLOWED_ORIGINS, env.LOCAL_ADMIN_ORIGIN].filter(Boolean)
       : PROD_ALLOWED_ORIGINS;
   const allowOrigin = allowed.includes(origin) ? origin : PROD_ALLOWED_ORIGINS[0];
   return {
@@ -183,10 +188,10 @@ async function fetchSupabaseJson(env, pathWithQuery, bearerToken) {
  * Verifies caller Supabase JWT signature (HS256 via SUPABASE_JWT_SECRET when configured)
  * and checks authoritative administrator privileges via `/auth/v1/user` + `/rest/v1/rpc/is_admin`.
  */
-async function verifyAdminJwt(request, env) {
+async function verifyAdminJwt(request, env, allowBridge = false) {
   const uploadSecret = String(request.headers.get("X-Upload-Secret") || "").trim();
   const expectedSecret = String(env.BRIDGE_UPLOAD_SECRET || "").trim();
-  if (uploadSecret && expectedSecret) {
+  if (allowBridge && uploadSecret && expectedSecret) {
     const enc = new TextEncoder();
     const key = await crypto.subtle.importKey(
       "raw",
@@ -230,7 +235,7 @@ async function verifyAdminJwt(request, env) {
     return { ok: false, status: 401, code: "INVALID_TOKEN", message: "Unable to decode JWT." };
   }
 
-  if (claims.exp && Math.floor(Date.now() / 1000) > Number(claims.exp)) {
+  if (!Number.isSafeInteger(claims.exp) || Math.floor(Date.now() / 1000) >= claims.exp) {
     return { ok: false, status: 401, code: "TOKEN_EXPIRED", message: "Session token expired." };
   }
 
@@ -276,6 +281,15 @@ async function verifyAdminJwt(request, env) {
   });
   if (!userRes.ok) {
     return { ok: false, status: 401, code: "UNAUTHORIZED", message: "Invalid or revoked Supabase session." };
+  }
+
+  const identity = await userRes.json().catch(() => null);
+  if (!identity || identity.id !== claims.sub ||
+      !Array.isArray(identity.factors) ||
+        identity.factors.some(f => !["verified", "unverified"].includes(f?.status)) ||
+      claims.aal !== "aal2" || !Array.isArray(claims.amr) || !claims.amr.some(a=>a?.method==="totp") ||
+      !identity.factors.some(f => f.status === "verified" && f.factor_type === "totp")) {
+    return { ok: false, status: 403, code: "MFA_REQUIRED", message: "Verify your admin session and retry." };
   }
 
   const rpcRes = await fetch(`${supabaseUrl}/rest/v1/rpc/is_admin`, {
@@ -542,7 +556,7 @@ async function handleUpload(request, env, cors, clientIp, pathname) {
   }
 
   if (pathname === "/upload/admin") {
-    const auth = await verifyAdminJwt(request, env);
+    const auth = await verifyAdminJwt(request, env, true);
     if (!auth.ok) return jsonError(cors, auth.status, auth.code, auth.message);
   } else {
     const tv = await verifyTurnstileFailClosed(env, request.headers.get("X-Turnstile-Token"), clientIp);
@@ -583,13 +597,16 @@ async function handleUpload(request, env, cors, clientIp, pathname) {
   const bucket = env.MPC_PAPERS || env.BUCKET;
   if (!bucket) return jsonError(cors, 503, "SERVICE_UNAVAILABLE", "R2 storage bucket binding not configured.");
 
-  await bucket.put(resolved.storageKey, bodyBuffer, {
+  const scan = isScanKey(resolved.storageKey);
+  const stored = await bucket.put(resolved.storageKey, bodyBuffer, {
+    ...(scan ? { onlyIf: { etagDoesNotMatch: "*" } } : {}),
     httpMetadata: {
       contentType: magic.mime,
       cacheControl: "public, max-age=31536000, immutable",
     },
   });
 
+  if (scan && !stored) return jsonError(cors, 409, "SCAN_EXISTS", "Use a fresh scan key.");
   const publicBase = (env.R2_PUBLIC_BASE || env.PUBLIC_BASE_URL || "http://127.0.0.1:8787").replace(/\/+$/, "");
   return jsonResponse(cors, 200, {
     success: true,
@@ -598,6 +615,15 @@ async function handleUpload(request, env, cors, clientIp, pathname) {
     format: magic.format,
     publicUrl: `${publicBase}/${resolved.storageKey}`,
   });
+}
+
+// Scan keys can be shared across papers and retained in revision history.
+function isScanKey(key) {
+  return key.startsWith("question-papers/") || key.startsWith("papers/");
+}
+
+function retainedScanError(cors) {
+  return jsonError(cors, 409, "SCAN_RETAINED", "Scan files are retained for shared papers and revision history.");
 }
 
 async function handleDelete(request, env, cors) {
@@ -618,6 +644,7 @@ async function handleDelete(request, env, cors) {
     if (!allowed) {
       return jsonError(cors, 400, "VALIDATION_ERROR", "Key must live under question-papers/, syllabus/, notices/, or docs/.");
     }
+    if (isScanKey(exactKey)) return retainedScanError(cors);
     await bucket.delete(exactKey);
     return jsonResponse(cors, 200, { success: true, deletedCount: 1, keys: [exactKey] });
   }
@@ -635,6 +662,7 @@ async function handleDelete(request, env, cors) {
     return jsonError(cors, 400, "VALIDATION_ERROR", "Invalid X-Paper-Id characters.");
   }
 
+  if (isScanKey(prefix)) return retainedScanError(cors);
   const listed = await bucket.list({ prefix });
   const keysToDelete = (listed.objects || []).map((o) => o.key);
   if (keysToDelete.length > 0) {
@@ -715,11 +743,14 @@ async function handleOcrProxy(request, env, cors, clientIp) {
             }),
           }
         );
+        if(gemRes.status===429)return jsonError(cors,429,"QUOTA","OCR quota reached")
         if (!gemRes.ok) continue;
         const gemJson = await gemRes.json();
+        if(gemJson?.candidates?.[0]?.finishReason!=="STOP")continue;
         const textOut = gemJson?.candidates?.[0]?.content?.parts?.[0]?.text || "";
         if (!textOut) continue;
-        const parsed = parseJsonObjectSafe(textOut) || { html: textOut, plainText: textOut };
+        const parsed = parseJsonObjectSafe(textOut);
+        if(!parsed?.html?.trim()||!parsed?.plainText?.trim())continue;
         return jsonResponse(cors, 200, { success: true, model: `gemini:${model}`, result: parsed }, rateLimitHeaders(rl));
       } catch {
         // Try next model or OpenRouter fallback
@@ -756,11 +787,14 @@ async function handleOcrProxy(request, env, cors, clientIp) {
             temperature: 0.1,
           }),
         });
+        if(orRes.status===429)return jsonError(cors,429,"QUOTA","OCR quota reached")
         if (!orRes.ok) continue;
         const orJson = await orRes.json();
+        if(orJson?.choices?.[0]?.finish_reason!=="stop")continue;
         const textOut = orJson?.choices?.[0]?.message?.content || "";
         if (!textOut) continue;
-        const parsed = parseJsonObjectSafe(textOut) || { html: textOut, plainText: textOut };
+        const parsed = parseJsonObjectSafe(textOut);
+        if(!parsed?.html?.trim()||!parsed?.plainText?.trim())continue;
         return jsonResponse(cors, 200, { success: true, model: `openrouter:${model}`, result: parsed }, rateLimitHeaders(rl));
       } catch {
         // Try next fallback
@@ -806,7 +840,7 @@ async function fetchApprovedCatalog(env) {
   const [papers, departments, syllabi] = await Promise.all([
     fetchSupabaseJson(
       env,
-      "/rest/v1/question_papers?select=id,slug,title,subject_name,paper_code,semester,exam_year,exam_type,department_id,uploaded_by_name,ocr_text,approved_at,created_at&status=eq.approved&order=approved_at.desc.nullslast,created_at.desc"
+      "/rest/v1/question_papers?select=id,slug,title,subject_name,subject_normalized,ocr_status,paper_code,semester,exam_year,exam_type,department_id,uploaded_by_name,ocr_text,approved_at,created_at&status=eq.approved&order=approved_at.desc.nullslast,created_at.desc"
     ),
     fetchSupabaseJson(env, "/rest/v1/departments?select=id,name,short_name,slug,program_level&is_active=eq.true&order=display_order.asc,name.asc"),
     fetchSupabaseJson(
@@ -847,7 +881,7 @@ function truncateSeoTitle(rawTitle, maxLen = 65) {
 
 function renderBotHtmlDocument({ title, description, canonicalUrl, jsonLd, bodyHtml, robots = "index, follow" }) {
   const ldScript = jsonLd
-    ? `<script type="application/ld+json">${JSON.stringify(jsonLd)}</script>`
+    ? `<script type="application/ld+json">${JSON.stringify(jsonLd).replaceAll('<','\\u003c')}</script>`
     : "";
   const safeTitle = truncateSeoTitle(title, 65);
   return `<!doctype html>
@@ -868,7 +902,7 @@ function renderBotHtmlDocument({ title, description, canonicalUrl, jsonLd, bodyH
 </head>
 <body>
   <header>
-    <nav aria-label="Primary Navigation">
+    <nav aria-label="Primary Navigation">${nav}
       <a href="/">MPC Questions</a> |
       <a href="/questions">Question Papers</a> |
       <a href="/syllabus">Syllabi</a> |
@@ -876,7 +910,7 @@ function renderBotHtmlDocument({ title, description, canonicalUrl, jsonLd, bodyH
     </nav>
   </header>
   ${bodyHtml}
-  <footer>
+  <footer>${footer}
     <p>MPC Questions Archive — Maharaja Purna Chandra (Autonomous) College, Baripada, Odisha.</p>
   </footer>
 </body>
@@ -932,7 +966,7 @@ async function handleBotOrSpaRoute(request, env, url) {
       title: isHome
         ? "MPC Questions | M.P.C. Autonomous College Papers & Syllabus"
         : "Question Bank | MPC Autonomous College | MPC Questions",
-      description: `Browse ${papers.length} verified previous-year question papers and CBCS/NEP syllabi for Maharaja Purna Chandra (Autonomous) College, Baripada.`,
+      description: `Browse ${papers.length} approved previous-year question papers and CBCS/NEP syllabi for Maharaja Purna Chandra (Autonomous) College, Baripada.`,
       canonicalUrl: `${siteBase}${path === "/" ? "/" : "/questions"}`,
       jsonLd: isHome
         ? {
@@ -978,9 +1012,9 @@ async function handleBotOrSpaRoute(request, env, url) {
             },
           },
       bodyHtml: `<main>
-        <h1>${isHome ? "MPC Autonomous College Previous Year Question Papers" : "All Verified Question Papers"}</h1>
+        <h1>${isHome ? "MPC Autonomous College Previous Year Question Papers" : "Approved question papers"}</h1>
         <p>${papers.length} approved examination papers indexed across MPC Autonomous College departments.</p>
-        <section><h2>Latest Question Papers</h2><ul>${itemsHtml}</ul></section>
+        ${guides}<section><h2>Latest Question Papers</h2><ul>${itemsHtml}</ul></section>
         <section><h2>Official Syllabi</h2><ul>${sylLinks}</ul></section>
       </main>`,
     });
@@ -1004,7 +1038,7 @@ async function handleBotOrSpaRoute(request, env, url) {
 
     const rows = await fetchSupabaseJson(
       env,
-      `/rest/v1/question_papers?select=id,slug,title,subject_name,paper_code,semester,exam_year,exam_type,department_id,uploaded_by_name,extracted_questions_html,ocr_text,approved_at,created_at&${filterParam}&status=eq.approved&limit=1`
+      `/rest/v1/question_papers?select=id,slug,title,subject_name,subject_normalized,ocr_status,paper_code,semester,exam_year,exam_type,department_id,uploaded_by_name,extracted_questions_html,ocr_text,approved_at,created_at&${filterParam}&status=eq.approved&limit=1`
     );
     const paper = rows?.[0];
     if (!paper) {
@@ -1021,7 +1055,7 @@ async function handleBotOrSpaRoute(request, env, url) {
       });
     }
 
-    const [courses, images, related] = await Promise.all([
+    const [courses, images, related, analyses] = await Promise.all([
       fetchSupabaseJson(env, `/rest/v1/departments?select=id,name,short_name,slug,program_level&id=eq.${paper.department_id}&limit=1`),
       fetchSupabaseJson(
         env,
@@ -1029,77 +1063,13 @@ async function handleBotOrSpaRoute(request, env, url) {
       ),
       fetchSupabaseJson(
         env,
-        `/rest/v1/question_papers?select=slug,title,exam_year&department_id=eq.${paper.department_id}&status=eq.approved&order=exam_year.desc&limit=6`
+        `/rest/v1/question_papers?select=slug,title,exam_year,subject_normalized,subject_name,department_id,semester,exam_type&department_id=eq.${paper.department_id}&semester=eq.${paper.semester}&status=eq.approved`
       ),
+      fetchSupabaseJson(env,`/rest/v1/paper_analysis?select=overview,exam_pattern,topics,unit_mapping,preparation_notes,status&status=eq.published&paper_id=eq.${paper.id}`).catch(() => []),
     ]);
     const course = courses?.[0];
-    const r2Base = (env.R2_PUBLIC_BASE || "http://127.0.0.1:8787").replace(/\/+$/, "");
-    const safeQuestionsHtml = paper.extracted_questions_html
-      ? stripUnsafeTagsForCrawler(paper.extracted_questions_html)
-      : `<p>${escapeHtml(paper.ocr_text || "Scanned question paper images available below.")}</p>`;
-
-    const scansHtml = (images || [])
-      .map(
-        (img) =>
-          `<li><a href="${escapeHtml(`${r2Base}/${img.storage_key}`)}">Page ${escapeHtml(img.page_number)} Scan</a></li>`
-      )
-      .join("");
-    const relatedHtml = (related || [])
-      .filter((r) => r.slug !== paper.slug)
-      .map((r) => `<li><a href="/questions/${escapeHtml(r.slug)}">${escapeHtml(r.title)}</a></li>`)
-      .join("");
-
-    const canonical = `${siteBase}/questions/${paper.slug}`;
-    const shortPaperTitle = `${course?.short_name || ""} Sem ${paper.semester} ${paper.paper_code || paper.subject_name} ${paper.exam_year} | MPC Questions`;
-    const html = renderBotHtmlDocument({
-      title: shortPaperTitle,
-      description: `Complete ${paper.subject_name} (${paper.paper_code || paper.exam_type}) ${paper.exam_year} question paper for ${
-        course?.name || "MPC Autonomous College"
-      } Semester ${paper.semester} — Baripada.`,
-      canonicalUrl: canonical,
-      jsonLd: {
-        "@context": "https://schema.org",
-        "@graph": [
-          {
-            "@type": "Article",
-            headline: paper.title,
-            datePublished: paper.approved_at || paper.created_at,
-            author: { "@type": "Person", name: paper.uploaded_by_name || "MPC Student Contributor" },
-            publisher: {
-              "@type": "EducationalOrganization",
-              name: "Maharaja Purna Chandra (Autonomous) College, Baripada",
-            },
-            about: paper.subject_name,
-            url: canonical,
-          },
-          {
-            "@type": "BreadcrumbList",
-            itemListElement: [
-              { "@type": "ListItem", position: 1, name: "Home", item: `${siteBase}/` },
-              { "@type": "ListItem", position: 2, name: "Question Papers", item: `${siteBase}/questions` },
-              { "@type": "ListItem", position: 3, name: paper.title, item: canonical },
-            ],
-          },
-        ],
-      },
-      bodyHtml: `<main>
-        <article>
-          <h1>${escapeHtml(paper.title)}</h1>
-          <dl>
-            <dt>Course</dt><dd>${escapeHtml(course?.name || "")} (${escapeHtml(course?.short_name || "")})</dd>
-            <dt>Semester</dt><dd>Semester ${escapeHtml(paper.semester)}</dd>
-            <dt>Subject</dt><dd>${escapeHtml(paper.subject_name)}</dd>
-            <dt>Paper Code</dt><dd>${escapeHtml(paper.paper_code || "N/A")}</dd>
-            <dt>Exam Type</dt><dd>${escapeHtml(paper.exam_type)}</dd>
-            <dt>Exam Year</dt><dd>${escapeHtml(paper.exam_year)}</dd>
-          </dl>
-          <section aria-label="Extracted Questions">${safeQuestionsHtml}</section>
-          <section aria-label="Scanned Pages"><h2>Scanned Question Paper Pages</h2><ul>${scansHtml}</ul></section>
-          <section aria-label="Related Papers"><h2>Related Papers</h2><ul>${relatedHtml}</ul></section>
-        </article>
-      </main>`,
-    });
-
+    const r2Base = (env.R2_PUBLIC_BASE || "https://pub-ca460f094fec4b0d9566c50cc2847595.r2.dev").replace(/\/+$/, "");
+    const html=paperDocument(paper,course,images,related,[],analyses[0],r2Base)
     return new Response(html, {
       status: 200,
       headers: {
@@ -1270,7 +1240,9 @@ ${sitemaps
 async function handleSitemapStaticXml(env) {
   const siteBase = (env.SITE_BASE_URL || "https://mpcquestions.com").replace(/\/+$/, "");
   return getCachedOrBuildEdgeDoc(env, SITEMAP_STATIC_KV_KEY, "application/xml; charset=utf-8", async () => {
+    const hubRows=await fetchSupabaseJson(env,"/rest/v1/question_papers?select=department_id,semester&status=eq.approved")
     const staticUrls = [
+      ...[...new Set(["/editorial-policy","/copyright",...hubRows.map(hub)])].map(path=>({loc:siteBase+path,priority:"0.6",changefreq:"weekly"})),
       { loc: `${siteBase}/`, priority: "1.0", changefreq: "daily" },
       { loc: `${siteBase}/questions`, priority: "0.9", changefreq: "daily" },
       { loc: `${siteBase}/syllabus`, priority: "0.8", changefreq: "weekly" },
@@ -1476,7 +1448,7 @@ async function handleRssXml(env) {
   <channel>
     <title>MPC Questions — Latest Papers &amp; Syllabi</title>
     <link>${escapeHtml(siteBase)}/</link>
-    <description>Latest verified previous-year question papers and official CBCS/NEP syllabi for M.P.C. Autonomous College, Baripada.</description>
+    <description>Latest approved previous-year question papers and official CBCS/NEP syllabi for M.P.C. Autonomous College, Baripada.</description>
     <language>en-in</language>
     <atom:link href="${escapeHtml(siteBase)}/rss.xml" rel="self" type="application/rss+xml" />
 ${combined
@@ -1505,6 +1477,11 @@ async function handlePaperApprovedWebhook(request, env, cors) {
   }
 
   const body = await request.json().catch(() => ({}));
+  if(body.rebuild && env.ENVIRONMENT!=="local"){
+    if(!env.PAGES_DEPLOY_HOOK)return jsonError(cors,503,"HOOK_MISSING","Rebuild not configured")
+    const outcome=await requestPagesBuild(env,'admin')
+    if(outcome!=='queued')return jsonError(cors,502,"HOOK_FAILED","Rebuild "+outcome)
+  }
   const slug = String(body.slug || "").trim();
   const itemType = String(body.type || "paper").trim() === "syllabus" ? "syllabus" : "questions";
   const siteBase = (env.SITE_BASE_URL || "https://mpcquestions.com").replace(/\/+$/, "");
@@ -1806,6 +1783,38 @@ async function handlePublicDonation(request, env, cors, clientIp) {
   );
 }
 
+async function handleScanRevision(request, env, cors) {
+  const auth = await verifyAdminJwt(request, env);
+  if (!auth.ok) return jsonError(cors, auth.status, auth.code, auth.message);
+  const { paperId, pages, expected } = await request.json().catch(() => null) || {};
+  const invalid = () => jsonError(cors, 400, "INVALID_REVISION", "Check page count, WebP files and dimensions.");
+  if (!UUID_RE.test(paperId) || !Array.isArray(pages) || !Array.isArray(expected) ||
+      !pages.length || pages.length > 12 || expected.length !== pages.length) return invalid();
+  const bucket = env.MPC_PAPERS || env.BUCKET;
+  const { supabaseUrl, serviceKey } = getServiceSupabaseConfig(env);
+  if (!bucket || !serviceKey) return jsonError(cors, 503, "UNAVAILABLE", "Scan revision storage unavailable.");
+  const keys = new Set(expected);
+  const staged = [];
+  for (const page of pages) {
+    const key = page?.storageKey;
+    if (!/^question-papers\/[a-f0-9-]{36}\/page-(0[1-9]|1[0-2])\.webp$/.test(key) ||
+        keys.has(key) || ![page.width, page.height, page.fileSize].every(n => Number.isSafeInteger(n) && n > 0)) return invalid();
+    keys.add(key);
+    const obj = await bucket.head(key);
+    if (!obj || obj.size !== page.fileSize || obj.httpMetadata?.contentType !== "image/webp") return invalid();
+    staged.push({ storage_key: key, file_size: obj.size, width: page.width, height: page.height,
+      original_filename: String(page.originalFilename || "scan.webp").slice(0, 200) });
+  }
+  const result = await fetch(supabaseUrl + "/rest/v1/rpc/commit_scan_revision", {
+    method: "POST",
+    headers: { apikey: serviceKey, Authorization: "Bearer " + serviceKey, "Content-Type": "application/json" },
+    body: JSON.stringify({ target: paperId, actor: auth.userId, expected, staged }),
+  });
+  if (!result.ok || await result.json().catch(() => null) !== true)
+    return jsonError(cors, 409, "REVISION_CONFLICT", "Revision unconfirmed. Reload and check protected text or concurrent changes.");
+  return jsonResponse(cors, 200, { success: true });
+}
+
 async function handleAdminDeletePaper(paperId, request, env, cors) {
   const auth = await verifyAdminJwt(request, env);
   if (!auth.ok) return jsonError(cors, auth.status, auth.code, auth.message);
@@ -1825,38 +1834,8 @@ async function handleAdminDeletePaper(paperId, request, env, cors) {
     "Content-Type": "application/json",
   };
 
-  const imgRes = await fetch(
-    `${supabaseUrl}/rest/v1/paper_images?question_paper_id=eq.${paperId}&select=storage_key`,
-    { headers }
-  );
-  const imgRows = imgRes.ok ? await imgRes.json().catch(() => []) : [];
-
-  const keySet = new Set(
-    (Array.isArray(imgRows) ? imgRows : [])
-      .map((r) => String(r?.storage_key || "").trim())
-      .filter((k) => k && !k.includes(".."))
-  );
-
-  const bucket = env.MPC_PAPERS || env.BUCKET;
-  let deletedR2Objects = 0;
-  if (bucket) {
-    for (const prefix of [`papers/${paperId}/`, `question-papers/${paperId}/`]) {
-      const listed = await bucket.list({ prefix }).catch(() => ({ objects: [] }));
-      for (const obj of listed?.objects || []) {
-        if (obj?.key) keySet.add(obj.key);
-      }
-    }
-    const keys = Array.from(keySet);
-    if (keys.length > 0) {
-      await bucket.delete(keys);
-      deletedR2Objects = keys.length;
-    }
-  }
-
-  await fetch(`${supabaseUrl}/rest/v1/paper_images?question_paper_id=eq.${paperId}`, { method: "DELETE", headers }).catch(() => {});
-  await fetch(`${supabaseUrl}/rest/v1/paper_questions?paper_id=eq.${paperId}`, { method: "DELETE", headers }).catch(() => {});
-  await fetch(`${supabaseUrl}/rest/v1/question_paper_reports?question_paper_id=eq.${paperId}`, { method: "DELETE", headers }).catch(() => {});
-
+  // Let PostgreSQL cascade in one transaction. A revision FK may reject
+  // the delete. Never infer R2 ownership from a paper ID or a key prefix.
   const delRes = await fetch(`${supabaseUrl}/rest/v1/question_papers?id=eq.${paperId}`, {
     method: "DELETE",
     headers,
@@ -1868,7 +1847,7 @@ async function handleAdminDeletePaper(paperId, request, env, cors) {
 
   await purgeEdgeDiscoveryCaches(env, new URL(request.url).origin);
 
-  return jsonResponse(cors, 200, { success: true, id: paperId, deletedR2Objects });
+  return jsonResponse(cors, 200, { success: true, id: paperId, deletedR2Objects: 0 });
 }
 
 async function handleAdminDeleteSyllabus(syllabusId, request, env, cors) {
@@ -1898,7 +1877,7 @@ async function handleAdminDeleteSyllabus(syllabusId, request, env, cors) {
   const row = Array.isArray(sylRows) ? sylRows[0] : null;
 
   const keySet = new Set();
-  if (row?.storage_key && !String(row.storage_key).includes("..")) {
+  if (/^(syllabus|syllabi)\//.test(row?.storage_key) && !String(row.storage_key).includes("..")) {
     keySet.add(String(row.storage_key));
   }
 
@@ -2031,6 +2010,14 @@ export default {
     }
 
     const url = new URL(request.url);
+
+    if(url.pathname==="/api/search/papers" && request.method==="POST"){
+      if(env.MPC_ELASTIC_ENABLED!=="true")return new Response(null,{status:503,headers:cors});
+      const limit=await checkRateLimit(env,clientIp,"paper-search",60,60);
+      if(!limit.allowed)return new Response(null,{status:429,headers:cors});
+      return elasticSearch(request,env,cors);
+    }
+    if(url.pathname.startsWith("/api/access/"))return adminAccess(request,env,ctx,cors,clientIp,verifyAdminJwt);
 
     // 1. Health Endpoints (/health and /api/health)
     if (request.method === "GET" && (url.pathname === "/health" || url.pathname === "/api/health")) {
@@ -2215,6 +2202,12 @@ export default {
       return handlePaperApprovedWebhook(request, env, cors);
     }
 
+    if (request.method === "POST" && url.pathname === "/api/admin/scan-revisions") {
+      const rl = await checkRateLimit(env, clientIp, "admin_mut", 15, 60);
+      if (!rl.allowed) return jsonError(cors, 429, "RATE_LIMITED", "Retry later.");
+      return handleScanRevision(request, env, cors);
+    }
+
     // 5b. Atomic Admin Delete Endpoints (R2 Cleanup + DB Row Delete)
     if (request.method === "DELETE" && url.pathname.startsWith("/api/admin/paper/")) {
       const rl = await checkRateLimit(env, clientIp, "admin_mut", 15, 60);
@@ -2266,6 +2259,7 @@ export default {
   },
 
   async scheduled(event, env) {
+    await tick(env,event.scheduledTime);
     const ping = await pingSupabase(env);
     if (env.RATE_LIMIT_KV) {
       await env.RATE_LIMIT_KV.put(

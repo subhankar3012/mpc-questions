@@ -30,7 +30,7 @@ export function DangerousActionModal({
   itemName,
   itemType,
   confirmationKeyword = "DELETE",
-  confirmButtonText = "Delete Permanently",
+  confirmButtonText="Delete permanently",
   busy = false,
   loading = false,
   children,
@@ -63,13 +63,13 @@ export function DangerousActionModal({
         <div className="flex items-start gap-3 rounded-xl border border-red-200 bg-red-50/70 p-3.5 text-xs text-red-900 leading-relaxed">
           <AlertTriangle className="h-4 w-4 shrink-0 text-red-600 mt-0.5" />
           <div>
-            <p className="font-semibold text-red-950">Destructive Action Warning</p>
+            <p className="font-semibold text-red-950">Destructive action warning</p>
             <p className="mt-0.5">{descText}</p>
           </div>
         </div>
 
         {itemName && (
-          <div className="rounded-lg border border-[#D9DEE5] bg-[#F7F7F4] px-3.5 py-2 font-mono text-xs text-[#081C2C] font-semibold break-all">
+          <div className="rounded-lg border border-[#D9DEE5] bg-[#F7F7F4] px-3.5 py-2 text-xs text-[#081C2C] font-semibold break-all">
             Target: {itemName} {itemType ? `(${itemType})` : ""}
           </div>
         )}
@@ -79,9 +79,9 @@ export function DangerousActionModal({
         <div>
           <label
             htmlFor="dangerous-action-input"
-            className="block text-xs font-bold uppercase tracking-wider text-[#4B5563] mb-1.5"
+            className="block text-xs font-semibold text-[#4B5563] mb-1.5"
           >
-            Type <span className="font-mono text-red-600 font-extrabold">{confirmationKeyword}</span> to confirm:
+            Type <span className="text-red-600 font-semibold">{confirmationKeyword}</span> to confirm:
           </label>
           <input
             id="dangerous-action-input"
@@ -90,7 +90,7 @@ export function DangerousActionModal({
             onChange={(e) => setTypedKeyword(e.target.value)}
             placeholder={`Type ${confirmationKeyword}`}
             autoComplete="off"
-            className="h-10 w-full rounded-xl border border-[#D9DEE5] bg-white px-3.5 text-sm font-mono text-[#081C2C] placeholder:text-[#9CA3AF] shadow-2xs focus:border-red-500 focus:outline-none focus:ring-2 focus:ring-red-500/15"
+            className="h-10 w-full rounded-xl border border-[#D9DEE5] bg-white px-3.5 text-sm text-[#081C2C] placeholder:text-[#9CA3AF] shadow-2xs focus:border-red-500 focus:outline-none focus:ring-2 focus:ring-red-500/15"
           />
         </div>
 

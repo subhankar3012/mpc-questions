@@ -19,13 +19,14 @@ const __dirname = path.dirname(__filename);
 const ROOT_DIR = path.resolve(__dirname, "..");
 const OUT_FILE = path.resolve(ROOT_DIR, "src", "data", "initialHomePapers.ts");
 
-const SUPABASE_URL = (process.env.VITE_SUPABASE_URL || "https://wkrdiyrtylwyhuhumcik.supabase.co").replace(/\/+$/, "");
-const ANON_KEY =
-  process.env.VITE_SUPABASE_ANON_KEY ||
-  "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndrcmRpeXJ0eWx3eWh1aHVtY2lrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODcwMjE5NTQsImV4cCI6MjEwMjU5Nzk1NH0.wrAhqlYMP4VLvdgke3mdGg2_rwbdEEN9roxdMnypfsg";
+if(!process.env.VITE_SUPABASE_URL && fs.existsSync(".env"))process.loadEnvFile(".env")
+const SUPABASE_URL=process.env.VITE_SUPABASE_URL?.replace(/\/+$/, "")
+const ANON_KEY=process.env.VITE_SUPABASE_ANON_KEY
 const R2_BASE = (process.env.VITE_R2_PUBLIC_BASE || "https://pub-ca460f094fec4b0d9566c50cc2847595.r2.dev").replace(/\/+$/, "");
 
 async function main() {
+  if (process.env.MPC_TEST_SNAPSHOT) return;
+  if(!SUPABASE_URL||!ANON_KEY)throw Error("Missing live build environment");
   try {
     const endpoint =
       `${SUPABASE_URL}/rest/v1/question_papers` +

@@ -15,9 +15,17 @@ export interface MfaEnrollmentResponse {
   uri: string;
 }
 
+function validFactors(value: unknown): boolean {
+  return Array.isArray(value) && value.every(f =>
+    typeof f?.id === "string" && f.id.length > 0 &&
+    typeof f.factor_type === "string" && ["verified", "unverified"].includes(f.status));
+}
+
 export interface MfaRequirementStatus {
+  state: "verified" | "unenrolled" | "challenge";
   isMfaEnforced: boolean;
   factorId?: string;
+  choices?: {id:string; label:string}[];
   currentLevel: string | null;
   nextLevel: string | null;
 }
@@ -28,46 +36,26 @@ export interface MfaRequirementStatus {
  */
 export async function checkMfaRequirement(): Promise<MfaRequirementStatus> {
   try {
-    const { data: aalData } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
-    const { data: factorsData } = await supabase.auth.mfa.listFactors();
-
-    const verifiedTotp =
-      (factorsData?.totp && factorsData.totp.length > 0)
-        ? factorsData.totp[0]
-        : (factorsData?.all || []).find(
-            (f: any) =>
-              (f.factor_type === "totp" || f.factorType === "totp") &&
-              f.status === "verified"
-          );
-
-    const hasVerifiedTotp = Boolean(verifiedTotp);
-    const currentLevel = aalData?.currentLevel || null;
-    const nextLevel = aalData?.nextLevel || null;
-
-    // If current session has already achieved AAL2, MFA verification is already complete!
-    if (currentLevel === "aal2") {
-      return {
-        isMfaEnforced: false,
-        factorId: verifiedTotp?.id,
-        currentLevel,
-        nextLevel,
-      };
-    }
-
-    // MFA is only enforced if the user actually has a verified TOTP factor AND is at AAL1
-    const isMfaEnforced =
-      hasVerifiedTotp && (currentLevel === "aal1" || nextLevel === "aal2" || !currentLevel);
-
-    return {
-      isMfaEnforced,
-      factorId: verifiedTotp?.id,
-      currentLevel,
-      nextLevel,
-    };
-  } catch (err) {
-    console.warn("[mfaService] checkMfaRequirement failed:", err);
-    return { isMfaEnforced: false, currentLevel: null, nextLevel: null };
+    const { data: levels, error } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+    const { data: factors, error: factorError } = await supabase.auth.mfa.listFactors();
+    if (error || factorError || !levels || !factors || !validFactors(factors.all)) throw new Error();
+    const { currentLevel, nextLevel } = levels;
+    const verified = factors.all.filter(f => f.status === "verified");
+    const choices = verified.filter(f => f.factor_type === "totp").map((f,i) => ({
+      id:f.id, label:f.friendly_name || "Authenticator " + (i+1),
+    }));
+    const totp = choices[0];
+    if (currentLevel === "aal2" && nextLevel === "aal2" && totp?.id &&
+        levels.currentAuthenticationMethods?.some(entry => typeof entry === "object" && entry !== null && entry.method === "totp"))
+      return { state: "verified", isMfaEnforced: false, choices, factorId: totp?.id, currentLevel, nextLevel };
+    if (currentLevel === "aal1" && nextLevel === "aal1" && !verified.length)
+      return { state: "unenrolled", isMfaEnforced: false, currentLevel, nextLevel };
+    if (currentLevel === "aal1" && nextLevel === "aal2" && totp?.id)
+      return { state: "challenge", isMfaEnforced: true, choices, factorId: totp.id, currentLevel, nextLevel };
+  } catch {
+    // No session details or provider errors in browser logs.
   }
+  throw new Error("Could not verify MFA. Sign in again to retry.");
 }
 
 /**
@@ -79,9 +67,7 @@ export async function getMfaFactors(): Promise<{
 }> {
   try {
     const { data, error } = await supabase.auth.mfa.listFactors();
-    if (error || !data) {
-      return { factors: [], hasVerifiedTotp: false };
-    }
+    if (error || !data || !validFactors(data.all)) throw new Error();
 
     const factors: MfaFactorInfo[] = (data.all || []).map((f: any) => ({
       id: f.id,
@@ -96,31 +82,20 @@ export async function getMfaFactors(): Promise<{
       factors.some((f) => f.factorType === "totp" && f.status === "verified");
 
     return { factors, hasVerifiedTotp };
-  } catch (err) {
-    console.warn("[mfaService] Failed to query MFA factors:", err);
-    return { factors: [], hasVerifiedTotp: false };
+  } catch {
+    throw new Error("Could not verify MFA. Please retry.");
   }
 }
 
 /**
  * Start TOTP Authenticator enrollment.
- * Automatically cleans up any stale unverified factors before starting a new enrollment.
+ * Never remove existing factors during sign-in.
  * Returns factorId, QR code SVG data/URL, and secret text.
  */
 export async function enrollMfaTotp(
   friendlyName = "MPC Questions Admin"
 ): Promise<MfaEnrollmentResponse | null> {
   try {
-    // Clean up stale unverified factors to avoid duplication
-    const { data: existing } = await supabase.auth.mfa.listFactors();
-    if (existing?.all) {
-      for (const factor of existing.all) {
-        if (factor.status === "unverified") {
-          await supabase.auth.mfa.unenroll({ factorId: factor.id }).catch(() => {});
-        }
-      }
-    }
-
     const { data, error } = await supabase.auth.mfa.enroll({
       factorType: "totp",
       friendlyName,
@@ -137,7 +112,7 @@ export async function enrollMfaTotp(
       uri: data.totp?.uri || "",
     };
   } catch (err) {
-    console.warn("[mfaService] enrollMfaTotp error:", err);
+
     throw err;
   }
 }
@@ -172,6 +147,9 @@ export async function unenrollMfaFactor(
   factorId: string
 ): Promise<{ success: boolean; error?: string }> {
   try {
+    const {data,error:lookupError}=await supabase.auth.mfa.listFactors();
+    if (lookupError || !data?.totp.some(f=>f.id!==factorId && f.status==="verified"))
+      return {success:false,error:"Set up another authenticator before removing this one."};
     const { error } = await supabase.auth.mfa.unenroll({
       factorId,
     });

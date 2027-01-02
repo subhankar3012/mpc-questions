@@ -1,7 +1,6 @@
 import { ArrowRight, BookOpen, Download, FileUp, HelpCircle, Layers, Search, ShieldCheck } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { AdSlot } from "@/components/AdSlot";
 import { AsyncBoundary } from "@/components/AsyncBoundary";
 import { Page } from "@/components/Layout";
 import { DocSearchModal } from "@/components/docs/DocSearchModal";
@@ -173,7 +172,7 @@ export default function DocsHome() {
               })}
             </div>
           </AsyncBoundary>
-          <AdSlot enabled={sections.length > 0} format="horizontal" />
+
         </div>
 
         {/* Community Footer Banner */}

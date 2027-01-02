@@ -1,306 +1,406 @@
-# MPC Questions — Full Academic Discovery Catalog
+# MPC Questions – Full Academic Discovery Catalog
 
-> Updated: 2026-12-25T14:21:57.348Z | 417 papers · 32 syllabi · 69 departments
+> Updated: 2027-01-02T13:13:24.994Z | 422 papers · 32 syllabi · 69 departments
 
 ## Latest 100 Approved Question Papers
 
+- **BA English Sem 3 Core 1.7 British Prose (UG-III-Eng-C-1.7(Maj)) Mid Semester Question Paper 2026 - MPC Autonomous College**
+  - URL: https://mpcquestions.com/questions/ba-english-sem-3-core-1-7-british-prose-ug-iii-eng-c-1-7-maj-mid-semester-question-paper-2026-mpc-autonomous-college-57e31d
+  - Metadata: BA ENG | Sem 3 | Mid Semester | 2026 · UG-III-ENG-C-1.7(MAJ)
+  - Preview: UG-III-Eng-C-1.7(Maj) $IIIRD\text{-Mid-Sem-Examination-2026}$ Time : $1\text{ hr.}$ F.M. - 20 *The figure in the right hand margine indicate marks.* *Answer ALL...
+- **BA English Sem 3 Core 1.6 British Poetry (UG-III-Eng-C-1.6(Maj)) Mid Semester Question Paper 2026 - MPC Autonomous College**
+  - URL: https://mpcquestions.com/questions/ba-english-sem-3-core-1-6-british-poetry-ug-iii-eng-c-1-6-maj-mid-semester-question-paper-2026-mpc-autonomous-college-0ee0b5
+  - Metadata: BA ENG | Sem 3 | Mid Semester | 2026 · UG-III-ENG-C-1.6(MAJ)
+  - Preview: UG-III-Eng-C-1.6(Maj) $IIIRD\text{-Mid-Sem-Examination-2026}$ Time : 1 hr. F.M. - 20 _The figure in the right hand margine indicate marks._ _Answer ALL question...
+- **BA English Sem 3 Core 1.5 Indian Classical Literature (UG-III-Eng-C-1.5(Maj)) Mid Semester Question Paper 2026 - MPC Autonomous College**
+  - URL: https://mpcquestions.com/questions/ba-english-sem-3-core-1-5-indian-classical-literature-ug-iii-eng-c-1-5-maj-mid-semester-question-paper-2026-mpc-autonomous-college-090bac
+  - Metadata: BA ENG | Sem 3 | Mid Semester | 2026 · UG-III-ENG-C-1.5(MAJ)
+  - Preview: UG-III-Eng-C-1.5(Maj) $IIIRD\text{-Mid-Sem-Examination-2026}$ Time : $1\text{ hr.}$ F.M. - 20 *The figure in the right hand margine indicate marks.* *Answer ALL...
+- **BA English Sem 2 Major Core 1.3 British Poetry & Drama (US-II-Eng.-Maj-1.3) Semester Question Paper 2026 - MPC Autonomous College**
+  - URL: https://mpcquestions.com/questions/ba-english-sem-2-major-core-1-3-british-poetry-drama-us-ii-eng-maj-1-3-semester-question-paper-2026-mpc-autonomous-college-764e84
+  - Metadata: BA ENG | Sem 2 | Semester | 2026 · US-II-ENG.-MAJ-1.3
+  - Preview: US-II-Eng.-Maj-1.3 2026 Full marks-100 Time-3 hrs The figures in the right-hand margin indicate marks Answer *all* questions Part-I 1. Answer *all* questions in...
+- **BA English Sem 2 Major Core 1.4 Classical Literature (US-II-Eng-Maj-1.4) Semester Question Paper 2026 - MPC Autonomous College**
+  - URL: https://mpcquestions.com/questions/ba-english-sem-2-major-core-1-4-classical-literature-us-ii-eng-maj-1-4-semester-question-paper-2026-mpc-autonomous-college-aa14e5
+  - Metadata: BA ENG | Sem 2 | Semester | 2026 · US-II-ENG-MAJ-1.4
+  - Preview: PAGE:1_if_Full_Marks/F.M./Time_header_else_? US-II-Eng-Maj-1.4 2026 Full Marks - 100 Time - 3 hours The figures in the right-hand margin indicate marks Answer *...
 - **BCA Sem 2 Data Structure (UM-II-BCA-CC-104(D.S)) Mid Semester Question Paper 2026 - MPC Autonomous College**
   - URL: https://mpcquestions.com/questions/bca-sem-2-data-structure-um-ii-bca-cc-104-d-s-mid-semester-question-paper-2026-mpc-autonomous-college-1fd697
   - Metadata: BCA | Sem 2 | Mid Semester | 2026 · UM-II-BCA-CC-104(D.S)
+  - Preview: UM-II-BCA-CC-104(D.S) 2nd Mid-Sem-Examination-2026 Time-1 hr. Full marks-10 The figures in the right-hand margin indicate marks Answer *all* questions 1. Answer...
 - **BCA Sem 2 Object Oriented Programming Using Java (UM-II-BCA-SEC-102) Mid Semester Question Paper 2026 - MPC Autonomous College**
   - URL: https://mpcquestions.com/questions/bca-sem-2-object-oriented-programming-using-java-um-ii-bca-sec-102-mid-semester-question-paper-2026-mpc-autonomous-college-8ffb1c
   - Metadata: BCA | Sem 2 | Mid Semester | 2026 · UM-II-BCA-SEC-102
+  - Preview: UM-II-BCA-SEC-102 2nd Mid-Sem-Examination-2026 Time-1 hr. Full marks-10 The figures in the right-hand margin indicate marks Answer all questions 1. Answer any *...
 - **BCA Sem 2 Mathematical Foundation to Computer Science II (UM-II-BCA-CC-103) Mid Semester Question Paper 2026 - MPC Autonomous College**
   - URL: https://mpcquestions.com/questions/bca-sem-2-mathematical-foundation-to-computer-science-ii-um-ii-bca-cc-103-mid-semester-question-paper-2026-mpc-autonomous-college-c5de32
   - Metadata: BCA | Sem 2 | Mid Semester | 2026 · UM-II-BCA-CC-103
+  - Preview: UM-II-BCA-CC-103 2nd Mid-Sem-Examination-2026 Time-1 hr. Full marks-20 The figures in the right-hand margin indicate marks Answer all questions 1. Answer any on...
 - **BCA Sem 2 Operating System (UM-II-BCA-CC-105(OS)) Mid Semester Question Paper 2026 - MPC Autonomous College**
   - URL: https://mpcquestions.com/questions/bca-sem-2-operating-system-um-ii-bca-cc-105-os-mid-semester-question-paper-2026-mpc-autonomous-college-25ef3a
   - Metadata: BCA | Sem 2 | Mid Semester | 2026 · UM-II-BCA-CC-105(OS)
+  - Preview: UM-II-BCA-CC-105(OS) 2nd Mid-Sem-Examination-2026 Time-1 hr. Full marks-10 The figures in the right-hand margin indicate marks Answer *all* questions 1. Answer ...
 - **BCA Sem 2 Web Technology (UM-II-BCA-SEC-103(WT)) Mid Semester Question Paper 2026 - MPC Autonomous College**
   - URL: https://mpcquestions.com/questions/bca-sem-2-web-technology-um-ii-bca-sec-103-wt-mid-semester-question-paper-2026-mpc-autonomous-college-0bfbf7
   - Metadata: BCA | Sem 2 | Mid Semester | 2026 · UM-II-BCA-SEC-103(WT)
+  - Preview: UM-II-BCA-SEC-103(WT) 2nd Mid-Sem-Examination-2026 Time-1 hr. Full marks-10 The figures in the right-hand margin indicate marks Answer all questions 1. Answer a...
 - **BCA Sem 2 Indian Constitution (UM-II-AEDP-VAC-1) Mid Semester Question Paper 2026 - MPC Autonomous College**
   - URL: https://mpcquestions.com/questions/bca-sem-2-indian-constitution-um-ii-aedp-vac-1-mid-semester-question-paper-2026-mpc-autonomous-college-a7c860
   - Metadata: BCA | Sem 2 | Mid Semester | 2026 · UM-II-AEDP-VAC-1
+  - Preview: UM-II-AEDP-VAC-1 $IInd\text{ Mid-Sem-Examination-2026}$ Time: 1hr. Full Mark-20 The figures in the right-hand margin indicate marks Answer all questions. Q1. Ex...
 - **BCA Sem 1 Indian Knowledge System (UM-I-BCA-MDE-101) Mid Semester Question Paper 2026 - MPC Autonomous College**
   - URL: https://mpcquestions.com/questions/bca-sem-1-indian-knowledge-system-um-i-bca-mde-101-mid-semester-question-paper-2026-mpc-autonomous-college-1aff37
   - Metadata: BCA | Sem 1 | Mid Semester | 2026 · UM-I-BCA-MDE-101
+  - Preview: UM-I-BCA-MDE-101 1st-Mid-Sem-Examination-2026 Time : 1 hr. F.M. - 20 The figure in the right hand margine indicate marks. Answer ALL questions. 1. Answer any ON...
 - **B.Com Sem 1 Business Economics (UM-I-Com-Maj-1.3(AEDP)) Mid Semester Question Paper 2026 - MPC Autonomous College**
   - URL: https://mpcquestions.com/questions/b-com-sem-1-business-economics-um-i-com-maj-1-3-aedp-mid-semester-question-paper-2026-mpc-autonomous-college-ea2ad8
   - Metadata: B.Com | Sem 1 | Mid Semester | 2026 · UM-I-COM-MAJ-1.3(AEDP)
+  - Preview: UM-I-Com-Maj-1.3(AEDP) $Ist\text{-Mid-Sem-Examination-2026}$ Time : 1 hr. F.M. - 20 *The figure in the right hand margine indicate marks.* *Answer ALL questions...
 - **B.Com Sem 1 Business Law (UM-I-Com-C-1.1(Maj)(AEDP)) Mid Semester Question Paper 2026 - MPC Autonomous College**
   - URL: https://mpcquestions.com/questions/b-com-sem-1-business-law-um-i-com-c-1-1-maj-aedp-mid-semester-question-paper-2026-mpc-autonomous-college-35f26a
   - Metadata: B.Com | Sem 1 | Mid Semester | 2026 · UM-I-COM-C-1.1(MAJ)(AEDP)
+  - Preview: UM-I-Com-C-1.1(Maj)(AEDP) $Ist\text{-Mid-Sem-Examination-2026}$ Time : 1 hr. F.M. - 20 *The figure in the right hand margine indicate marks.* *Answer ALL questi...
 - **B.Com Sem 1 Business Mathematics & Statistics (UM-I-Com-C-1.2(Maj)(AEDP)) Mid Semester Question Paper 2026 - MPC Autonomous College**
   - URL: https://mpcquestions.com/questions/b-com-sem-1-business-mathematics-statistics-um-i-com-c-1-2-maj-aedp-mid-semester-question-paper-2026-mpc-autonomous-college-62246c
   - Metadata: B.Com | Sem 1 | Mid Semester | 2026 · UM-I-COM-C-1.2(MAJ)(AEDP)
+  - Preview: UM-I-Com-C-1.2(Maj)(AEDP) Ist-Mid-Sem-Examination-2026 Time : $1\text{ hr.}$ F.M. - 20 *The figure in the right hand margine indicate marks.* *Answer ALL questi...
 - **B.Com Sem 1 Entrepreneurship Development (UM-1-MDC-1(E.D)) Mid Semester Question Paper 2026 - MPC Autonomous College**
   - URL: https://mpcquestions.com/questions/b-com-sem-1-entrepreneurship-development-um-1-mdc-1-e-d-mid-semester-question-paper-2026-mpc-autonomous-college-2d70c4
   - Metadata: B.Com | Sem 1 | Mid Semester | 2026 · UM-1-MDC-1(E.D)
+  - Preview: UM-1-MDC-1(E.D) 1st-Mid-Sem-Examination-2026 Time : 1 hr. F.M. - 20 The figure in the right hand margin indicate marks. Answer ALL questions. 1. Define Entrepre...
 - **B.Com Sem 1 Financial Accounting (UM-I-Com-Minor-2.1(AEDP)) Mid Semester Question Paper 2026 - MPC Autonomous College**
   - URL: https://mpcquestions.com/questions/b-com-sem-1-financial-accounting-um-i-com-minor-2-1-aedp-mid-semester-question-paper-2026-mpc-autonomous-college-614a66
   - Metadata: B.Com | Sem 1 | Mid Semester | 2026 · UM-I-COM-MINOR-2.1(AEDP)
+  - Preview: UM-I-Com-Minor-2.1(AEDP) 1st-Mid-Sem-Examination-2026 Time : 1 hr. F.M. - 20 *The figure in the right hand margine indicate marks.* *Answer ALL questions.* 1. W...
 - **MA Education Sem 1 Philosophical Foundations of Education (PM-I-Edn-CC-101) Mid Semester Question Paper 2026 - MPC Autonomous College**
   - URL: https://mpcquestions.com/questions/ma-education-sem-1-philosophical-foundations-of-education-pm-i-edn-cc-101-mid-semester-question-paper-2026-mpc-autonomous-college-fa5fd0
   - Metadata: MA EDN | Sem 1 | Mid Semester | 2026 · PM-I-EDN-CC-101
+  - Preview: PM-I-Edn-CC-101 $Ist\text{-Mid-Sem-Examination-}2026$ Time : $1\text{ hr.}$ F.M. - 20 The figure in the right hand margine indicate marks. Answer ALL questions....
 - **MA Education Sem 1 Educational Sociology (PM-I-Edn-CC-102) Mid Semester Question Paper 2026 - MPC Autonomous College**
   - URL: https://mpcquestions.com/questions/ma-education-sem-1-educational-sociology-pm-i-edn-cc-102-mid-semester-question-paper-2026-mpc-autonomous-college-36d950
   - Metadata: MA EDN | Sem 1 | Mid Semester | 2026 · PM-I-EDN-CC-102
+  - Preview: PM-I-Edn-CC-102 $Ist\text{-Mid-Sem-Examination-2026}$ Time : $1\text{ hr.}$ F.M. - 20 *The figure in the right hand margine indicate marks.* *Answer ALL questio...
 - **MA Education Sem 1 Educational Psychology (PM-I-Edn-CC-103) Mid Semester Question Paper 2026 - MPC Autonomous College**
   - URL: https://mpcquestions.com/questions/ma-education-sem-1-educational-psychology-pm-i-edn-cc-103-mid-semester-question-paper-2026-mpc-autonomous-college-5a4e80
   - Metadata: MA EDN | Sem 1 | Mid Semester | 2026 · PM-I-EDN-CC-103
+  - Preview: PM-I-Edn-CC-103 $Ist\text{-Mid-Sem-Examination-2026}$ Time : $1\text{ hr.}$ $\text{F.M. - } 20$ *The figure in the right hand margine indicate marks.* *Answer A...
 - **BA Economics Sem 4 Statistics (US-IV-Eco-Maj-I-P-10) Semester Question Paper 2026 - MPC Autonomous College**
   - URL: https://mpcquestions.com/questions/ba-economics-sem-4-statistics-us-iv-eco-maj-i-p-10-semester-question-paper-2026-mpc-autonomous-college-dd9951
   - Metadata: BA ECO | Sem 4 | Semester | 2026 · US-IV-ECO-MAJ-I-P-10
+  - Preview: PAGE:1_of_Full_Marks/F.M./Time_header_else_? US-IV-Eco-Maj-I-P-10 2026 Full Marks - 100 Time : 3 hrs. The figures in the right hand margin indicate marks. Answe...
 - **BA Economics Sem 4 Statistics (UM-IV-Eco-C-1.10(Maj)) Mid Semester Question Paper 2026 - MPC Autonomous College**
   - URL: https://mpcquestions.com/questions/ba-economics-sem-4-statistics-um-iv-eco-c-1-10-maj-mid-semester-question-paper-2026-mpc-autonomous-college-d40dd5
   - Metadata: BA ECO | Sem 4 | Mid Semester | 2026 · UM-IV-ECO-C-1.10(MAJ)
+  - Preview: UM-IV-Eco-C-1.10(Maj) IVth Mid-Sem-Examination-2026 Time-1 hr. Full marks-20 The figures in the right-hand margin indicate marks Answer *all* questions 1. Answe...
 - **BA Economics Sem 4 Macroeconomics II (US-IV-Eco-Maj-I-P-9) Semester Question Paper 2026 - MPC Autonomous College**
   - URL: https://mpcquestions.com/questions/ba-economics-sem-4-macroeconomics-ii-us-iv-eco-maj-i-p-9-semester-question-paper-2026-mpc-autonomous-college-6acc12
   - Metadata: BA ECO | Sem 4 | Semester | 2026 · US-IV-ECO-MAJ-I-P-9
+  - Preview: US-IV-Eco-Maj-I-P-9 2026 Full Marks - 100 Time : 3 hrs. The figures in the right hand margin indicate marks. Answer ALL questions. PART-I 1. Fill in the blanks ...
 - **BA Economics Sem 4 Macroeconomics II (UM-IV-Eco-C-1.9(Maj)) Mid Semester Question Paper 2026 - MPC Autonomous College**
   - URL: https://mpcquestions.com/questions/ba-economics-sem-4-macroeconomics-ii-um-iv-eco-c-1-9-maj-mid-semester-question-paper-2026-mpc-autonomous-college-7f98a7
   - Metadata: BA ECO | Sem 4 | Mid Semester | 2026 · UM-IV-ECO-C-1.9(MAJ)
+  - Preview: UM-IV-Eco-C-1.9(Maj) $IVth\text{ Mid-Sem-Examination-2026}$ Time-1 hr. Full marks-20 The figures in the right-hand margin indicate marks Answer $\textit{all}$ q...
 - **B.Com Sem 2 Fundamentals of Entrepreneurship & E-Commerce (UM-II-FE&E-MDC) Mid Semester Question Paper 2025 - MPC Autonomous College**
   - URL: https://mpcquestions.com/questions/b-com-sem-2-fundamentals-of-entrepreneurship-e-commerce-um-ii-fe-e-mdc-mid-semester-question-paper-2025-mpc-autonomous-college-042274
   - Metadata: B.Com | Sem 2 | Mid Semester | 2025 · UM-II-FE&E-MDC
+  - Preview: UM-II-FE&E-MDC 2ND-Mid-Sem-Examination-2025 Time : 1 hr. F.M. - 20 The figures in the right hand margin indicate marks. Answer ALL questions. 1. Define Enterpre...
 - **BA Economics Sem 4 Microeconomics II (US-IV-Eco-Maj-I-P-8) Semester Question Paper 2026 - MPC Autonomous College**
   - URL: https://mpcquestions.com/questions/ba-economics-sem-4-microeconomics-ii-us-iv-eco-maj-i-p-8-semester-question-paper-2026-mpc-autonomous-college-c99791
   - Metadata: BA ECO | Sem 4 | Semester | 2026 · US-IV-ECO-MAJ-I-P-8
+  - Preview: 2026 Full Marks - 100 Time : 3 hrs. The figures in the right hand margin indicate marks. Answer ALL questions. PART-I 1. Answer all questions $[1×10]$ ସମସ୍ତ ପ୍ର...
 - **BA Economics Sem 4 Microeconomics II (UM-IV-Eco-C-1.8(Maj)) Mid Semester Question Paper 2026 - MPC Autonomous College**
   - URL: https://mpcquestions.com/questions/ba-economics-sem-4-microeconomics-ii-um-iv-eco-c-1-8-maj-mid-semester-question-paper-2026-mpc-autonomous-college-2c16cc
   - Metadata: BA ECO | Sem 4 | Mid Semester | 2026 · UM-IV-ECO-C-1.8(MAJ)
+  - Preview: UM-IV-Eco-C-1.8(Maj) IVth Mid-Sem-Examination-2026 Time-1 hr. Full marks-20 The figures in the right-hand margin indicate marks Answer *all* questions 1. Explai...
 - **BA Sociology Sem 4 Sociology Minor 3.2 (US-IV-Soc-Minor-3.2) Semester Question Paper 2026 - MPC Autonomous College**
   - URL: https://mpcquestions.com/questions/ba-sociology-sem-4-sociology-minor-3-2-us-iv-soc-minor-3-2-semester-question-paper-2026-mpc-autonomous-college-88d22b
   - Metadata: BA SOC | Sem 4 | Semester | 2026 · US-IV-SOC-MINOR-3.2
+  - Preview: US-IV-Soc-Minor-3.2 2026 Full Marks - 100 Time : 3 hrs. The figures in the right hand margin indicate marks. Answer ALL questions. Group-A 1. Fill in the blanks...
 - **BA Sociology Sem 4 Sociology Minor-II (UG-IV-SOCIOLOGY-MN-II(P-2)) Mid Semester Question Paper 2026 - MPC Autonomous College**
   - URL: https://mpcquestions.com/questions/ba-sociology-sem-4-sociology-minor-ii-ug-iv-sociology-mn-ii-p-2-mid-semester-question-paper-2026-mpc-autonomous-college-bef74d
   - Metadata: BA SOC | Sem 4 | Mid Semester | 2026 · UG-IV-SOCIOLOGY-MN-II(P-2)
+  - Preview: PAGE:Full Mark : 20 UG-IV-SOCIOLOGY-MN-II(P-2) 4th Mid-Semester Examinatioon-2026 Time : 01 hr. Full Mark : 20 The figures in the right hand margin indicate mar...
 - **BA Sociology Sem 2 Sociology Minor 3.1 (US-II-Soc-(Min)-3.1) Semester Question Paper 2025 - MPC Autonomous College**
   - URL: https://mpcquestions.com/questions/ba-sociology-sem-2-sociology-minor-3-1-us-ii-soc-min-3-1-semester-question-paper-2025-mpc-autonomous-college-a99626
   - Metadata: BA SOC | Sem 2 | Semester | 2025 · US-II-SOC-(MIN)-3.1
+  - Preview: PAGE:Full Marks - 100 US-II-Soc-(Min)-3.1 2025 Full Marks - 100 Time : 3 Hrs. The figures in the right hand margin indicate marks. Answer ALL questions. Group-A...
 - **BA Education Sem 3 Educational Psychology (US-III-Edn-C-1.2(Minor)) Semester Question Paper 2025 - MPC Autonomous College**
   - URL: https://mpcquestions.com/questions/ba-education-sem-3-educational-psychology-us-iii-edn-c-1-2-minor-semester-question-paper-2025-mpc-autonomous-college-1e8958
   - Metadata: BA EDN | Sem 3 | Semester | 2025 · US-III-EDN-C-1.2(MINOR)
+  - Preview: US-III-Edn-C-1.2(Minor) 2025 Full Marks - 100 Time : 3 hrs. The figures in the right-hand margin indicate marks Answer ALL questions. PART-I 1. Answer the follo...
 - **BA Pol. Sc. Sem 1 MDC-I Human Rights (US-I-MDC-I-(Human Right)) Semester Question Paper 2024 - MPC Autonomous College**
   - URL: https://mpcquestions.com/questions/ba-pol-sc-sem-1-mdc-i-human-rights-us-i-mdc-i-human-right-semester-question-paper-2024-mpc-autonomous-college-6445ba
   - Metadata: BA POL.SC | Sem 1 | Semester | 2024 · US-I-MDC-I-(HUMAN RIGHT)
+  - Preview: PAGE:1_if_Full_Marks/F.M./Time_header_else_? US - I - MDC - I - (Human Right) 2024 Full Marks - 100 Time - 3 Hours. The figures in the right-hand margin indicat...
 - **BA Pol. Sc. Sem 1 MDC Human Rights (UM-I-MDC-Human Rights) Mid Semester Question Paper 2024 - MPC Autonomous College**
   - URL: https://mpcquestions.com/questions/ba-pol-sc-sem-1-mdc-human-rights-um-i-mdc-human-rights-mid-semester-question-paper-2024-mpc-autonomous-college-a3cd67
   - Metadata: BA POL.SC | Sem 1 | Mid Semester | 2024 · UM-I-MDC-HUMAN RIGHTS
+  - Preview: UG 1st Mid-Sem. Examination-2024 Political Science MDC-Human Rights Full Marks- 20 Time- 1 Hour The figures in the right hand margin indicate marks. 1. Define H...
 - **BA Hindi Sem 1 AEC-I (US-I-(Hindi)-AEC-I) Semester Question Paper 2024 - MPC Autonomous College**
   - URL: https://mpcquestions.com/questions/ba-hindi-sem-1-aec-i-us-i-hindi-aec-i-semester-question-paper-2024-mpc-autonomous-college-b0c9fe
   - Metadata: BA HIN | Sem 1 | Semester | 2024 · US-I-(HINDI)-AEC-I
+  - Preview: PAGE:1_if_Full_Marks/F.M./Time_header_else_? US - I - (Hindi) - AEC - I 2024 Full Marks - 100 Time - 3 Hours. The figures in the right-hand margin indicate mark...
 - **BA Pol. Sc. Sem 1 Political Theory & State (UM-I-P.Sc.-C-2.1(Minor)) Mid Semester Question Paper 2026 - MPC Autonomous College**
   - URL: https://mpcquestions.com/questions/ba-pol-sc-sem-1-political-theory-state-um-i-p-sc-c-2-1-minor-mid-semester-question-paper-2026-mpc-autonomous-college-28045d
   - Metadata: BA POL.SC | Sem 1 | Mid Semester | 2026 · UM-I-P.SC.-C-2.1(MINOR)
+  - Preview: UM-I-P.Sc.-C-2.1(Minor) $Ist\text{-Mid-Sem-Examination-2026}$ Time : 1 hr. F.M. - 20 The figure in the right hand margine indicate marks. Answer ALL questions. ...
 - **BA ECO Sem 1 Hindi (AEC I) Mid Semester Question Paper 2026 – MPC Autonomous College**
   - URL: https://mpcquestions.com/questions/ba-eco-sem-1-hindi-aec-i-mid-semester-2026
   - Metadata: BA ECO | Sem 1 | Mid Semester | 2026 · AEC I
+  - Preview: PAGE:1_if_Full_Marks/F.M./Time_header_else_? UM-I-Hindi-AEC 1ST-Mid-Sem-Examination-2024 Time : 1 hr. F.M. - 20 *The figures in the right hand margin indicate m...
 - **B.Com Sem 1 Business Organisation & Management (UM-I-Com-C-2.1(Minor)) Mid Semester Question Paper 2026 - MPC Autonomous College**
   - URL: https://mpcquestions.com/questions/b-com-sem-1-business-organisation-management-um-i-com-c-2-1-minor-mid-semester-question-paper-2026-mpc-autonomous-college-88d0f6
   - Metadata: B.Com | Sem 1 | Mid Semester | 2026 · UM-I-COM-C-2.1(MINOR)
+  - Preview: PAGE:1_if_Full_Marks/F.M./Time_header_else_? UM-I-Com-C-2.1(Minor) 1st -Mid-Sem-Examination-2026 Time : 1 hr. F.M. - 20 *The figure in the right hand margine in...
 - **BCA Sem 1 Problem Solving Techniques (UM-I-BCA-SEC-101) Mid Semester Question Paper 2026 - MPC Autonomous College**
   - URL: https://mpcquestions.com/questions/bca-sem-1-problem-solving-techniques-um-i-bca-sec-101-mid-semester-question-paper-2026-mpc-autonomous-college-bf5b9e
   - Metadata: BCA | Sem 1 | Mid Semester | 2026 · UM-I-BCA-SEC-101
+  - Preview: UM-I-BCA-SEC-101 1st-Mid-Sem-Examination-2026 Time : 1 hr. F.M. - 10 The figure in the right hand margine indicate marks. Answer ALL questions. 1. Answer any ON...
 - **Int. B.Ed. Sci Sem 7 Educational Management (BED 16T) Semester Question Paper 2024 – MPC Autonomous College**
   - URL: https://mpcquestions.com/questions/int-b-ed-sci-sem-7-educational-management-bed-16t-semester-2024
   - Metadata: Int. B.Ed. Sci | Sem 7 | Semester | 2024 · BED 16T
+  - Preview: US-VII-I.B.Ed.-15T-(E.M.) 2024 F.M. - 80 Time : 3 hrs. The figures in the right hand margin indicate marks. Answer ALL questions. Group-A 1. Answer any four of ...
 - **BA History Sem 1 History of Education in Modern India (UM-I-HIST-MDC-I) Mid Semester Question Paper 2025 - MPC Autonomous College**
   - URL: https://mpcquestions.com/questions/ba-history-sem-1-history-of-education-in-modern-india-um-i-hist-mdc-i-mid-semester-question-paper-2025-mpc-autonomous-college-7db8c5
   - Metadata: BA HIST | Sem 1 | Mid Semester | 2025 · UM-I-HIST-MDC-I
+  - Preview: UM-I-HIST-MDC-I 1st Mid-Semester Examination-2025 Time : $1\text{ hr.}$ Full Mark : 20 The figures in the right hand margin indicate marks. Answer ALL questions...
 - **BA Hindi Sem 2 Hindi Major 1.3 Adhunik Kal & Hindi Gadya (UM-II-Hindi-Maj-1.3) Mid Semester Question Paper 2025 - MPC Autonomous College**
   - URL: https://mpcquestions.com/questions/ba-hindi-sem-2-hindi-major-1-3-adhunik-kal-hindi-gadya-um-ii-hindi-maj-1-3-mid-semester-question-paper-2025-mpc-autonomous-college-88a645
   - Metadata: BA HIN | Sem 2 | Mid Semester | 2025 · UM-II-HINDI-MAJ-1.3
+  - Preview: UM-II-Hindi-Maj-1. 31 2ND-Mid-Sem-Examination-2025 Time : $1\text{ hr.}$ F.M. - 20 The figures in the right hand margin indicate marks. Answer ALL questions. 1....
 - **BA Hindi Sem 2 Hindi Major 1.4 Krishna Bhakti Kavya Dhara (UM-II-Hindi-Maj-1.4) Mid Semester Question Paper 2025 - MPC Autonomous College**
   - URL: https://mpcquestions.com/questions/ba-hindi-sem-2-hindi-major-1-4-krishna-bhakti-kavya-dhara-um-ii-hindi-maj-1-4-mid-semester-question-paper-2025-mpc-autonomous-college-7156e1
   - Metadata: BA HIN | Sem 2 | Mid Semester | 2025 · UM-II-HINDI-MAJ-1.4
+  - Preview: 2ND-Mid-Sem-Examination-2025 Time : 1 hr. F.M. - 20 The figures in the right hand margin indicate marks. Answer ALL questions. 1. निम्न में से किसी एक प्रश्न का...
 - **BA English Sem 2 AEC English Communication (UM-II-Eng-AEC) Mid Semester Question Paper 2025 - MPC Autonomous College**
   - URL: https://mpcquestions.com/questions/ba-english-sem-2-aec-english-communication-um-ii-eng-aec-mid-semester-question-paper-2025-mpc-autonomous-college-2eb0e7
   - Metadata: BA ENG | Sem 2 | Mid Semester | 2025 · UM-II-ENG-AEC
+  - Preview: UM-II-Eng-AEC $\mathrm{2^{ND}}$-Mid-Sem-Examination-2025 Time : 1 hr. F.M. - 20 The figures in the right hand margin indicate marks. Answer ALL questions. 1. An...
 - **BA Sociology Sem 2 Sociology Minor 3.1 (UM-II-Soc-Minor-3.1) Mid Semester Question Paper 2025 - MPC Autonomous College**
   - URL: https://mpcquestions.com/questions/ba-sociology-sem-2-sociology-minor-3-1-um-ii-soc-minor-3-1-mid-semester-question-paper-2025-mpc-autonomous-college-3ca247
   - Metadata: BA SOC | Sem 2 | Mid Semester | 2025 · UM-II-SOC-MINOR-3.1
+  - Preview: UM-II-Soc-Minor-3.1 $2^{\text{ND}}\text{-Mid-Sem-Examination-2025}$ Time : $1\text{ hr.}$ F.M. - 20 The figures in the right hand margin indicate marks. Answer ...
 - **BA Hindi Sem 2 Quantitative & Logical Thinking (UM-II-QLT-SEC) Mid Semester Question Paper 2025 - MPC Autonomous College**
   - URL: https://mpcquestions.com/questions/ba-hindi-sem-2-quantitative-logical-thinking-um-ii-qlt-sec-mid-semester-question-paper-2025-mpc-autonomous-college-e474bb
   - Metadata: BA HIN | Sem 2 | Mid Semester | 2025 · UM-II-QLT-SEC
+  - Preview: UM-II-QLT-SEC $2ND\text{-Mid-Sem-Examination-2025}$ Time : $1\text{ hr.}$ $\text{F.M.} - 20$ The figures in the right hand margin indicate marks. Answer ALL que...
 - **BA Education Sem 2 Environmental Education (UM-II-E.Edn-Minor-3.1) Mid Semester Question Paper 2025 - MPC Autonomous College**
   - URL: https://mpcquestions.com/questions/ba-education-sem-2-environmental-education-um-ii-e-edn-minor-3-1-mid-semester-question-paper-2025-mpc-autonomous-college-40cbc7
   - Metadata: BA EDN | Sem 2 | Mid Semester | 2025 · UM-II-E.EDN-MINOR-3.1
+  - Preview: PAGE:1_if_Full_Marks/F.M./Time_header_else_? UM-II-E.Edn-Minor-3.1 2ND-Mid-Sem-Examination-2025 Time : 1 hr. F.M. - 20 The figures in the right hand margin indi...
 - **BA Pol. Sc. Sem 1 Political Science GE (UM-I-Pol.Sc.-GE) Mid Semester Question Paper 2024 - MPC Autonomous College**
   - URL: https://mpcquestions.com/questions/ba-pol-sc-sem-1-political-science-ge-um-i-pol-sc-ge-mid-semester-question-paper-2024-mpc-autonomous-college-66440b
   - Metadata: BA POL.SC | Sem 1 | Mid Semester | 2024 · UM-I-POL.SC.-GE
+  - Preview: UM-I-Pol.Sc.-GE 1ST-Mid-Sem-Examination-2024 Time : $1 \text{ hr.}$ F.M. - 20 The figures in the right hand margin indicate marks. Answer ALL questions. Discuss...
 - **BA Pol. Sc. Sem 3 Indian Constitution & Parliament (UM-III-P.Sc.-1.2 (Minor)) Mid Semester Question Paper 2025 - MPC Autonomous College**
   - URL: https://mpcquestions.com/questions/ba-pol-sc-sem-3-indian-constitution-parliament-um-iii-p-sc-1-2-minor-mid-semester-question-paper-2025-mpc-autonomous-college-2294b7
   - Metadata: BA POL.SC | Sem 3 | Mid Semester | 2025 · UM-III-P.SC.-1.2 (MINOR)
+  - Preview: UM-III-P.Sc.-1.2 (Minor) 3rd Mid-Semester Examination-2025 Time : 1 hr. Full Mark : 20 *The figures in the right hand margin indicate marks.* *Answer ALL questi...
 - **BA Hindi Sem 1 Environmental Studies & Disaster Management (US-I-VAC-ES-DM-(B)) Semester Question Paper 2026 - MPC Autonomous College**
   - URL: https://mpcquestions.com/questions/ba-hindi-sem-1-environmental-studies-disaster-management-us-i-vac-es-dm-b-semester-question-paper-2026-mpc-autonomous-college-fd72f7
   - Metadata: BA HIN | Sem 1 | Semester | 2026 · US-I-VAC-ES-DM-(B)
+  - Preview: PAGE:1_if_Full_Marks/F.M./Time_header_else_? US-I-VAC-ES-DM-(B) 2026 Full Marks - 100 Time : 3 Hrs. The figures in the right hand margin indicate marks. Answer ...
 - **BA Hindi Sem 1 Hindi Core C-1 Hindi Sahitya ka Itihas (UM-I-Hin-C-1) Mid Semester Question Paper 2024 - MPC Autonomous College**
   - URL: https://mpcquestions.com/questions/ba-hindi-sem-1-hindi-core-c-1-hindi-sahitya-ka-itihas-um-i-hin-c-1-mid-semester-question-paper-2024-mpc-autonomous-college-19661b
   - Metadata: BA HIN | Sem 1 | Mid Semester | 2024 · UM-I-HIN-C-1
+  - Preview: UM-I-Hin-C-1 $1ST\text{-Mid-Sem-Examination-2024}$ Time : $1\text{ hr.}$ $\text{F.M. - } 20$ The figures in the right hand margin indicate marks. Answer ALL que...
 - **BA Hindi Sem 1 Hindi Core C-2 Nirgun Bhakti Kavya (UM-I-Hin-C-2) Mid Semester Question Paper 2024 - MPC Autonomous College**
   - URL: https://mpcquestions.com/questions/ba-hindi-sem-1-hindi-core-c-2-nirgun-bhakti-kavya-um-i-hin-c-2-mid-semester-question-paper-2024-mpc-autonomous-college-1406f2
   - Metadata: BA HIN | Sem 1 | Mid Semester | 2024 · UM-I-HIN-C-2
+  - Preview: UM-I-Hin-C-2 1ST-Mid-Sem-Examination-2024 Time : $1\text{ hr.}$ F.M. - 20 The figures in the right hand margin indicate marks. Answer ALL questions. 1. किसी एक ...
 - **BA Hindi Sem 1 AEC Hindi (UM-I-Hindi-AEC) Mid Semester Question Paper 2024 - MPC Autonomous College**
   - URL: https://mpcquestions.com/questions/ba-hindi-sem-1-aec-hindi-um-i-hindi-aec-mid-semester-question-paper-2024-mpc-autonomous-college-ea9ffb
   - Metadata: BA HIN | Sem 1 | Mid Semester | 2024 · UM-I-HINDI-AEC
+  - Preview: 20 UM-I-Hindi-AEC $1ST\text{-Mid-Sem-Examination-2024}$ Time : $1\text{ hr.}$ F.M. - 20 The figures in the right hand margin indicate marks. Answer ALL question...
 - **Computer Organization and Architecture (CA-1.3)**
   - URL: https://mpcquestions.com/questions/computer-organization-and-architecture-ca-1-3-ce12c9
   - Metadata: MCA | Sem 1 | Mid Semester | 2026 · PM-I-MCA-CA-1.3
+  - Preview: PM-I-MCA-CA-1.3 $Ist\text{-Mid-Sem-Examination-2026}$ Time : 1 hr. F.M. - 20 _The figure in the right hand margine indicate marks._ _Answer ALL questions._ 1. A...
 - **Programming in C (CA-1.2)**
   - URL: https://mpcquestions.com/questions/programming-in-c-ca-1-2-529107
   - Metadata: MCA | Sem 1 | Mid Semester | 2026 · PM-I-MCA-CA-1.2
+  - Preview: PM-I-MCA-CA-1.2 Ist-Mid-Sem-Examination-2026 Time : $1\text{ hr.}$ $\text{F.M.} - 20$ *The figure in the right hand margine indicate marks.* *Answer ALL questio...
 - **Discrete Mathematics (CA-1.1)**
   - URL: https://mpcquestions.com/questions/discrete-mathematics-ca-1-1-f63f6a
   - Metadata: MCA | Sem 1 | Mid Semester | 2026 · PM-I-MCA-CA-1.1
+  - Preview: PM-I-MCA-CA-1.1 Ist-Mid-Sem-Examination-2026 Time : 1 hr. F.M. - 20 _The figure in the right hand margine indicate marks._ _Answer ALL questions._ 1. a) Find ei...
 - **Sanskrit (AEC-I)**
   - URL: https://mpcquestions.com/questions/sanskrit-aec-i-4754f6
   - Metadata: BA SKT | Sem 1 | Semester | 2025 · US-I-SANS-AEC-I(ARTS/SC/COM/B.ED)
+  - Preview: US-I-Sans-AEC-I(Arts/Sc/Com/B.Ed) 2025 Full Marks - 80 Time : 3 hrs. The figures in the right hand margin indicate marks. Answer ALL questions. PART-I 1. समीचीन...
 - **Sanskrit (AEC-I)**
   - URL: https://mpcquestions.com/questions/sanskrit-aec-i-7934a4
   - Metadata: BA SKT | Sem 1 | Mid Semester | 2025 · UG-I-SANS-AEC-I
+  - Preview: UG-I-Sans-AEC-I 2025 Time-1 Hour Full Marks-20 The figures in the right hand margin indicate marks. Answer all questions. १. प्रबन्धमेकं लिखत । [10×1=10] विद्या...
 - **English (AEC-101)**
   - URL: https://mpcquestions.com/questions/english-aec-101-5c6fb2
   - Metadata: BCA | Sem 1 | Mid Semester | 2026 · UM-I-BCA-AEC-101
+  - Preview: UM-I-BCA-AEC-101 $Ist\text{-Mid-Sem-Examination-2026}$ Time : 1 hr. F.M. - 20 The figure in the right hand margine indicate marks. Answer ALL questions. 1. Answ...
 - **Odia (AEC-1)**
   - URL: https://mpcquestions.com/questions/odia-aec-1-90dcab
   - Metadata: BA ODIA | Sem 1 | Mid Semester | 2026 · UM-I-ODIA-AEC-1
+  - Preview: UM-I-Odia-AEC-1 Ist-Mid-Sem-Examination-2026 Time : 1 hr. F.M. - 20 The figure in the right hand margine indicate marks. Answer ALL questions. ୧. ଯେକୌଣସି ଗୋଟିଏ ...
 - **Hindi (AEC-1)**
   - URL: https://mpcquestions.com/questions/hindi-aec-1-bd6187
   - Metadata: BA HIN | Sem 1 | Mid Semester | 2026 · UM-I-HINDI-AEC-1
+  - Preview: UM-I-Hindi-AEC-1 1st-Mid-Sem-Examination-2026 Time : 1 hr. F.M. - 20 The figure in the right hand margine indicate marks. Answer ALL questions. 1. निम्न में से ...
 - **Food and Nutrition (Major 1.2)**
   - URL: https://mpcquestions.com/questions/food-and-nutrition-major-1-2-3e69f3
   - Metadata: BA H.SC | Sem 1 | Mid Semester | 2026 · UM-I-H.SC.-C-1.2(MAJ)
+  - Preview: UM-I-H.Sc.-C-1.2(Maj) Iˢᵗ-Mid-Sem-Examination-2026 Time : 1 hr. F.M. - 10 The figure in the right hand margine indicate marks. Answer ALL questions. 1. Answer a...
 - **Computer Architecture (C-102)**
   - URL: https://mpcquestions.com/questions/computer-architecture-c-102-ea4557
   - Metadata: BCA | Sem 1 | Mid Semester | 2026 · UM-I-BCA-C-102
+  - Preview: UM-I-BCA-C-102 $Ist\text{-Mid-Sem-Examination-2026}$ Time : $1\text{ hr.}$ F.M. - 10 *The figure in the right hand margine indicate marks.* *Answer ALL question...
 - **Database Management System (CC-202)**
   - URL: https://mpcquestions.com/questions/database-management-system-cc-202-322b2a
   - Metadata: BCA | Sem 3 | Mid Semester | 2026 · UG-III-BCA-CC-202
+  - Preview: UG-III-BCA-CC-202 $IIIRD\text{-Mid-Sem-Examination-2026}$ Time : 1 hr. F.M. - 10 The figure in the right hand margine indicate marks. Answer ALL questions. 1. A...
 - **Python Programming (SEC-201)**
   - URL: https://mpcquestions.com/questions/python-programming-sec-201-cbd4ff
   - Metadata: BCA | Sem 3 | Mid Semester | 2026 · UG-III-BCA-SEC-201
+  - Preview: UG-III-BCA-SEC-201 $IIIRD\text{-Mid-Sem-Examination-2026}$ Time : 1 hr. F.M. - 10 *The figure in the right hand margine indicate marks.* *Answer ALL questions.*...
 - **Statistics and Probability (CC-201)**
   - URL: https://mpcquestions.com/questions/statistics-and-probability-cc-201-79f572
   - Metadata: BCA | Sem 3 | Mid Semester | 2026 · UG-III-BCA-CC-201
+  - Preview: UG-III-BCA-CC-201 $IIIRD\text{-Mid-Sem-Examination-2026}$ Time : $1\text{ hr.}$ F.M. - 20 The figure in the right hand margine indicate marks. Answer ALL questi...
 - **Feature Engineering (DSE-201)**
   - URL: https://mpcquestions.com/questions/feature-engineering-dse-201-697703
   - Metadata: BCA | Sem 3 | Mid Semester | 2026 · UG-III-BCA-DSE-201
+  - Preview: UG-III-BCA-DSE-201 IIIRD-Mid-Sem-Examination-2026 Time : 1 hr. F.M. - 10 The figure in the right hand margine indicate marks. Answer ALL questions. 1. Answer an...
 - **Software Engineering (CC-203)**
   - URL: https://mpcquestions.com/questions/software-engineering-cc-203-4fa9a4
   - Metadata: BCA | Sem 3 | Mid Semester | 2026 · UG-III-BCA-CC-203(SE)
+  - Preview: UG-III-BCA-CC-203(SE) $IIIRD\text{-Mid-Sem-Examination-2026}$ Time : 1 hr. F.M. - 20 *The figure in the right hand margine indicate marks.* *Answer ALL question...
 - **BCA Sem 3 Software engineering (CC-203) Mid Semester Question Paper 2026 – MPC Autonomous College**
   - URL: https://mpcquestions.com/questions/bca-sem-3-software-engineering-cc-203-mid-semester-2026
   - Metadata: BCA | Sem 3 | Mid Semester | 2026 · CC-203
+  - Preview: UG-III-BCA-CC-203(SE) IIIRD-Mid-Sem-Examination-2026 Time : 1 hr. F.M. - 20 *The figure in the right hand margine indicate marks.* *Answer ALL questions.* Secti...
 - **English Communication (AEC-II)**
   - URL: https://mpcquestions.com/questions/english-communication-aec-ii-66f328
   - Metadata: BA ENG | Sem 2 | Mid Semester | 2026 · UM-II-ENG-AEC-II
+  - Preview: PAGE:1_if_Full_Marks/F.M./Time_header_else_? UM-II-Eng-AEC-II (arts/Sc./Com./B.Ed./ITM/DS) 2nd Mid-Sem-Examination-2026 Time-1 hr. Full marks-20 The figures in ...
 - **Political Processes in India (MDC-2)**
   - URL: https://mpcquestions.com/questions/political-processes-in-india-mdc-2-9b5b8d
   - Metadata: BA POL.SC | Sem 2 | Mid Semester | 2026 · UM-II-P.SC-MDC-2
+  - Preview: PAGE:Full marks-20 UM-II-P.Sc-MDC-2 2nd Mid-Sem-Examination-2026 Time-1 hr. Full marks-20 The figures in the right-hand margin indicate marks Answer all questio...
 - **Odia (Minor 2.1)**
   - URL: https://mpcquestions.com/questions/odia-minor-2-1-f6898f
   - Metadata: BA ODIA | Sem 2 | Mid Semester | 2026 · UM-II-ODIA-C-2.1(MINOR)
+  - Preview: UM-II-Odia-C-2.1(Minor) IInd Mid-Sem-Examination-2026 Time-1 hr. Full marks-20 The figures in the right-hand margin indicate marks Answer all questions ୧. ଯେକୌଣ...
 - **Political Processes in India (MDC-II)**
   - URL: https://mpcquestions.com/questions/political-processes-in-india-mdc-ii-d17899
   - Metadata: BA POL.SC | Sem 2 | Semester | 2026 · US-II-MDC-II (PPI)
+  - Preview: US-II-MDC-II (PPI) 2026 Full marks-100 Time-3 hrs The figures in the right-hand margin indicate marks Answer all questions Part-I 1. Answer all questions : $[1×...
 - **Quantitative and Logical Thinking (SEC)**
   - URL: https://mpcquestions.com/questions/quantitative-and-logical-thinking-sec-fa5c8c
   - Metadata: BA POL.SC | Sem 2 | Semester | 2026 · US-II-SEC-Q&LT
+  - Preview: US-II-SEC-Q&LT 2026 Full marks-100 Time-3 hrs The figures in the right-hand margin indicate marks Answer all questions Part-I 1. Answer all questions : $[1×10=1...
 - **Political Theory (Major 1.3)**
   - URL: https://mpcquestions.com/questions/political-theory-major-1-3-99d436
   - Metadata: BA POL.SC | Sem 2 | Semester | 2026 · US-II-P.SC.-MAJ-1.3
+  - Preview: [2] Part-II ୧. ନିମ୍ନୋକ୍ତ ପ୍ରତ୍ୟେକ ପ୍ରଶ୍ନର ଉତ୍ତର ପ୍ରତ୍ୟେକକୁ ୫୦ ଶବ୍ଦ ମଧ୍ୟରେ ଦିଅ । [୧୫୯ କ) ଉପଭାଷାର ବିଶେଷତ୍ତ୍ଵ ଲେଖ । ଖ) ଭାଷା ସାଦୃଶ୍ଵିକ କାହିଁକି ? ଗ) ଧାତୁ ସିଦ୍ଧାନ୍ତ କ...
 - **Odia (Minor 2.1)**
   - URL: https://mpcquestions.com/questions/odia-minor-2-1-854389
   - Metadata: BA ODIA | Sem 2 | Semester | 2026 · US-II-ODIA-MINOR-2.1/ITEP-MN-3.2T
+  - Preview: US-II-P.Sc.-Maj-1.3 2026 Full marks-100 Time-3 hrs The figures in the right-hand margin indicate marks Answer all questions Part-I 1. Answer all questions: $[1×...
 - **Cost Accounting (Major 1.2)**
   - URL: https://mpcquestions.com/questions/cost-accounting-major-1-2-247700
   - Metadata: B.Com | Sem 1 | Mid Semester | 2026 · UM-I-COM-C-1.2(MAJ)
+  - Preview: UM-I-Com-C-1.2(Maj) $\mathbf{1}^\text{st}$ $\text{Mid-Sem-Examination-2026}$ Time : $\text{1 hr.}$ $\text{F.M. - 20}$ *The figure in the right hand margine indi...
 - **Comparative Government and Politics (Major 1.4)**
   - URL: https://mpcquestions.com/questions/comparative-government-and-politics-major-1-4-4ae48f
   - Metadata: BA POL.SC | Sem 2 | Semester | 2026 · US-II-P.SC.-MAJ-1.4
+  - Preview: US-II-P.Sc.-Maj-1.4 2026 Full Marks - 100 Time - 3 hours The figures in the right-hand margin indicate marks Answer all questions Part-I 1. Answer All questions...
 - **English Communication (AEC-II)**
   - URL: https://mpcquestions.com/questions/english-communication-aec-ii-61aa5f
   - Metadata: BA ENG | Sem 2 | Semester | 2026 · US-II-AEC-II-ENG
+  - Preview: US-II-AEC-II-Eng(Arts/Sc/Com/B.Ed./ITM/DS) 2026 Full marks-100 Time-3 hrs The figures in the right-hand margin indicate marks Answer all questions Part-I 1. Ans...
 - **Western Political Thought (Major 1.7)**
   - URL: https://mpcquestions.com/questions/western-political-thought-major-1-7-2cbd04
   - Metadata: BA POL.SC | Sem 3 | Mid Semester | 2026 · UG-III-P.SC.-C-1.7(MAJ)
+  - Preview: PAGE:F.M. - 20 UG-III-P.Sc.-C-1.7(Maj) III\(^{\text{RD}}\)-Mid-Sem-Examination-2026 Time : 1 hr. F.M. - 20 The figure in the right hand margine indicate marks. ...
 - **Human Rights (MDC-I)**
   - URL: https://mpcquestions.com/questions/human-rights-mdc-i-42352c
   - Metadata: BA POL.SC | Sem 1 | Mid Semester | 2025 · UM-I-P.SC.-MDC-I
+  - Preview: UM-I-P.Sc.-MDC-I (Human Right) 1st Mid-Semester Examination-2025 Time : 1 hr. Full Mark : 20 The figures in the right hand margin indicate marks. Answer ALL que...
 - **Comparative Government and Politics (Major 1.4)**
   - URL: https://mpcquestions.com/questions/comparative-government-and-politics-major-1-4-457c56
   - Metadata: BA POL.SC | Sem 2 | Mid Semester | 2026 · UM-II-P.SC-C-1.4(MAJ)
+  - Preview: UM-II-P.Sc-C-1.4(Maj) 2nd Mid-Sem-Examination-2026 Time-1 hr. Full marks-20 The figures in the right-hand margin indicate marks Answer *all* questions Section-A...
 - **Political Theory (Major 1.3)**
   - URL: https://mpcquestions.com/questions/political-theory-major-1-3-8897c8
   - Metadata: BA POL.SC | Sem 2 | Mid Semester | 2026 · UM-II-P.SC-C-1.3(MAJ)
+  - Preview: UM-II-P.Sc-C-1.3(Maj) 2nd Mid-Sem-Examination-2026 Time-1 hr. Full marks-20 The figures in the right-hand margin indicate marks Answer *all* questions 1. Answer...
 - **International Relations (Major 1.6)**
   - URL: https://mpcquestions.com/questions/international-relations-major-1-6-70a149
   - Metadata: BA POL.SC | Sem 3 | Mid Semester | 2026 · UG-III-P.SC.-C-1.6(MAJ)
+  - Preview: UG-III-P.Sc.-C-1.6(Maj) $IIIRD\text{-Mid-Sem-Examination-2026}$ Time : 1 hr. F.M. - 20 *The figure in the right hand margine indicate marks.* *Answer ALL questi...
 - **Colonialism and Nationalism (Major 1.5)**
   - URL: https://mpcquestions.com/questions/colonialism-and-nationalism-major-1-5-27844a
   - Metadata: BA POL.SC | Sem 3 | Mid Semester | 2026 · UG-III-P.SC.-C-1.5(MAJ)
+  - Preview: UG-III-P.Sc.-C-1.5(Maj) $IIIRD\text{-Mid-Sem-Examination-2026}$ Time : $1\text{ hr.}$ F.M. - 20 _The figure in the right hand margine indicate marks._ _Answer A...
 - **Human Geography (Minor 2.2)**
   - URL: https://mpcquestions.com/questions/human-geography-minor-2-2-3e0b83
   - Metadata: BA GEO | Sem 3 | Mid Semester | 2026 · UG-III-GEOG-C-2.2(MINOR)
+  - Preview: UG-III-Geog-C-2.2(Minor) $IIIRD\text{-Mid-Sem-Examination-2026}$ Time : 1 hr. F.M. - 10 *The figure in the right hand margine indicate marks.* *Answer ALL quest...
 - **Mechanics (Major 1.2)**
   - URL: https://mpcquestions.com/questions/mechanics-major-1-2-0d8c9c
   - Metadata: B.Sc. Physics | Sem 1 | Mid Semester | 2026 · UM-I-PHY-C-1.2(MAJ)
+  - Preview: UM-I-Phy-C-1.2(Maj) $Ist\text{-Mid-Sem-Examination-2026}$ Time : $1\text{ hr.}$ F.M. - 10 *The figure in the right hand margine indicate marks.* *Answer ALL que...
 - **Algebra and Number Theory (Major 1.2)**
   - URL: https://mpcquestions.com/questions/algebra-and-number-theory-major-1-2-4fd246
   - Metadata: B.Sc. Math | Sem 1 | Mid Semester | 2026 · UM-I-MATH-C-1.2(MAJ)(NEP/AEDP)
+  - Preview: UM-I-Math-C-1.2(Maj)(NEP/AEDP) $Ist\text{-Mid-Sem-Examination-2026}$ Time : 1 hr. F.M. - 20 *The figure in the right hand margine indicate marks.* *Answer ALL q...
 - **Introduction to Language and Linguistics (Major 1.2)**
   - URL: https://mpcquestions.com/questions/introduction-to-language-and-linguistics-major-1-2-c1ec8f
   - Metadata: BA ENG | Sem 1 | Mid Semester | 2026 · UM-I-ENG-C-1.2(MAJ)
+  - Preview: UM-I-Eng-C-1.2(Maj) $Ist\text{-Mid-Sem-Examination-2026}$ Time : $1\text{ hr.}$ $\text{F.M. - } 20$ The figure in the right hand margine indicate marks. Answer ...
 - **Indian Economy I (Major 1.2)**
   - URL: https://mpcquestions.com/questions/indian-economy-i-major-1-2-5d676a
   - Metadata: BA ECO | Sem 1 | Mid Semester | 2026 · UM-I-ECO-C-1.2(MAJ)
+  - Preview: UM-I-Eco-C-1.2(Maj) $Ist\text{-Mid-Sem-Examination-2026}$ Time : $1\text{ hr.}$ F.M. - 20 *The figure in the right hand margine indicate marks.* *Answer ALL que...
 - **Psychology (CC-101)**
   - URL: https://mpcquestions.com/questions/psychology-cc-101-3c22e8
   - Metadata: MA PSY | Sem 1 | Mid Semester | 2026 · PM-I-PSY-CC-101
+  - Preview: PM-I-Psy-CC-101 $Ist\text{-Mid-Sem-Examination-2026}$ Time : $1\text{ hr.}$ F.M. - 20 The figure in the right hand margine indicate marks. Answer ALL questions....
 - **M.Sc. Bot Sem 1 Microbiology (PM-I-Bot-CC-101) Mid Semester Question Paper 2026 – MPC Autonomous College**
   - URL: https://mpcquestions.com/questions/b-sc-bot-sem-1-cc-101-pm-1-bot-cc-101-mid-semester-2026
   - Metadata: M.Sc. Bot | Sem 1 | Mid Semester | 2026 · PM-I-BOT-CC-101
+  - Preview: PAGE:F.M. PM-I-Bot-CC-101 $Ist\text{-Mid-Sem-Examination-2026}$ Time : $1\text{ hr.}$ $\text{F.M.} - 20$ *The figure in the right hand margine indicate marks.* ...
 - **B.Sc. CS Sem 1 computer science / paper -1 Mid Semester Question Paper 2026 – MPC Autonomous College**
   - URL: https://mpcquestions.com/questions/b-sc-cs-sem-1-computer-science-paper-1-mid-semester-2026
   - Metadata: B.Sc. CS | Sem 1 | Mid Semester | 2026
+  - Preview: UM-I-Comp.Sc.-C-1.1(Maj) $Ist\text{-Mid-Sem-Examination-2026}$ Time : $1\text{ hr.}$ F.M. - 10 _The figure in the right hand margine indicate marks._ _Answer AL...
 - **Discrete Mathematics (CC-101)**
   - URL: https://mpcquestions.com/questions/discrete-mathematics-cc-101-bbc6f9
   - Metadata: BCA | Sem 1 | Mid Semester | 2026 · UM-I-BCA-CC-101
+  - Preview: UM-I-BCA-CC-101 1st-Mid-Sem-Examination-2026 Time : 1 hr. F.M. - 20 *The figure in the right hand margine indicate marks.* *Answer ALL questions.* 1. a) What is...
 - **Chemistry (Major 1.1)**
   - URL: https://mpcquestions.com/questions/chemistry-major-1-1-47c7f3
   - Metadata: B.Sc. Chem | Sem 1 | Mid Semester | 2026 · UM-I-CHEM-C-1.1(MAJ)
+  - Preview: UM-I-Chem (Maj) 1st-Mid-Sem-Examination-2026 Time : $1\text{ hr.}$ F.M. - 10 The figure in the right hand margine indicate marks. Answer ALL questions. 1. Answe...
 - **B.Sc. Geol Sem 1 Bsc 1year geology Mid Semester Question Paper 2026 – MPC Autonomous College**
   - URL: https://mpcquestions.com/questions/b-sc-geol-sem-1-bsc-1year-geology-mid-semester-2026
   - Metadata: B.Sc. Geol | Sem 1 | Mid Semester | 2026
+  - Preview: UM-I-Geol-C-1.1(Maj) $Ist\text{-Mid-Sem-Examination-2026}$ Time : 1 hr. F.M. - 10 *The figure in the right hand margine indicate marks.* *Answer ALL questions.*...
 - **Introduction to Literary Studies (Major 1.1)**
   - URL: https://mpcquestions.com/questions/introduction-to-literary-studies-major-1-1-de6d3c
   - Metadata: BA ENG | Sem 1 | Mid Semester | 2026 · UM-I-ENG-C-1.1(MAJ)
+  - Preview: UM-I-Eng-C-1.1(Maj) $Ist\text{-Mid-Sem-Examination-2026}$ Time : $1\text{ hr.}$ F.M. - 20 _The figure in the right hand margine indicate marks._ _Answer ALL que...
 - **Basic Economics I (Major 1.1)**
   - URL: https://mpcquestions.com/questions/basic-economics-i-major-1-1-839e38
   - Metadata: BA ECO | Sem 1 | Mid Semester | 2026 · UM-I-ECO-C-1.1(MAJ)
+  - Preview: UM-I-Eco-C-1.1(Maj) $Ist\text{-Mid-Sem-Examination-2026}$ Time : $1\text{ hr.}$ F.M. - 20 _The figure in the right hand margine indicate marks._ _Answer ALL que...
 - **Financial Accounting (Major 1.1)**
   - URL: https://mpcquestions.com/questions/financial-accounting-major-1-1-c97c30
   - Metadata: B.Com | Sem 1 | Mid Semester | 2026 · UM-I-COM-C-1.1(MAJ)(F.A)
+  - Preview: UM-I-Com-C-1.1(Maj)(F.A) $Ist\text{-Mid-Sem-Examination-2026}$ Time : 1 hr. F.M. - 20 The figure in the right hand margin indicate marks. Answer ALL questions. ...
 - **B.Sc. Geol Sem 4 Sedimentary Petrology (MAJOR-1.10) Semester Question Paper 2026 – MPC Autonomous College**
   - URL: https://mpcquestions.com/questions/b-sc-geol-sem-4-sedimentary-petrology-major-1-10-semester-2026
   - Metadata: B.Sc. Geol | Sem 4 | Semester | 2026 · MAJOR-1.10
+  - Preview: US-IV-Geol-Maj-I-P-10 2026 Full Marks - 100 Time : 3 hrs. The figures in the right hand margin indicate marks. Answer ALL questions. GROUP-A 1. Fill in the blan...
 - **B.Sc. Geol Sem 4 Igneous Petrology (MAJOR -1.9) Semester Question Paper 2026 – MPC Autonomous College**
   - URL: https://mpcquestions.com/questions/bbd23d4e-53c6-4c85-8ad0-d37ad13c9563-sem-4-igneous-petrology-major-1-9-semester-2026
   - Metadata: B.Sc. Geol | Sem 4 | Semester | 2026 · MAJOR -1.9
-- **B.Sc. Geol Sem 4 Stratigraphy (MAJOR-1.8) Semester Question Paper 2026 – MPC Autonomous College**
-  - URL: https://mpcquestions.com/questions/b-sc-geol-sem-4-stratigraphy-major-1-8-semester-2026
-  - Metadata: B.Sc. Geol | Sem 4 | Semester | 2026 · MAJOR-1.8
-- **BA HIN 3rd Semester Hindi Core 7 (US-III-SEM-HINDI-(H)-CC-7 · 2025 · Regular)**
-  - URL: https://mpcquestions.com/questions/ba-hin-3rd-semester-hindi-core-7-us-iii-sem-hindi-h-cc-7-2025-regular-41f807
-  - Metadata: BA HIN | Sem 3 | Semester | 2025 · US-III-SEM-HINDI-(H)-CC-7
-- **BA HIN 3rd Semester Hindi Core 5 (III-CC-Hindi-V · 2024 · Regular)**
-  - URL: https://mpcquestions.com/questions/ba-hin-3rd-semester-hindi-core-5-iii-cc-hindi-v-2024-regular-3a4143
-  - Metadata: BA HIN | Sem 3 | Semester | 2024 · III-CC-HINDI-V
-- **BA HIN 3rd Semester Hindi Core 5 (US-III-Sem-Hindi-(H)-CC-5-(R/B) · 2024 · Regular)**
-  - URL: https://mpcquestions.com/questions/ba-hin-3rd-semester-hindi-core-5-us-iii-sem-hindi-h-cc-5-r-b-2024-regular-3160a6
-  - Metadata: BA HIN | Sem 3 | Semester | 2024 · US-III-SEM-HINDI-(H)-CC-5-(R/B)
-- **BA HIN 3rd Semester Hindi Core 6 (III-CC-Hindi-VI · 2025 · Back)**
-  - URL: https://mpcquestions.com/questions/ba-hin-3rd-semester-hindi-core-6-iii-cc-hindi-vi-2025-back-a05b9b
-  - Metadata: BA HIN | Sem 3 | Semester | 2025 · III-CC-HINDI-VI (BACK)
+  - Preview: US-IV-Geol-Maj-I-P-9 2026 Full Marks - 100 Time : 3 hrs. The figures in the right hand margin indicate marks. Answer ALL questions. Group-A 1. Fill in the blank...

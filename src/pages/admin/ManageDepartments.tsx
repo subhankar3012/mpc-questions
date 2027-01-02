@@ -152,16 +152,16 @@ export default function ManageDepartments() {
   return (
     <div>
       <AdminHeading
-        title="Departments & Semesters"
+        title="Departments & semesters"
         description="Manage all MPC Autonomous College UG (8 sem), PG (4 sem), and PGDCA (2 sem) programmes."
         action={
           <button
             type="button"
             onClick={openCreate}
-            className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-[#081C2C] px-4 font-mono text-xs font-bold text-white hover:bg-[#2563EB] transition-colors cursor-pointer"
+            className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-[#081C2C] px-4 text-xs font-semibold text-white hover:bg-[#2563EB] transition-colors cursor-pointer"
           >
             <Plus className="h-4 w-4" />
-            <span>Add Programme</span>
+            <span>Add programme</span>
           </button>
         }
       />
@@ -174,7 +174,7 @@ export default function ManageDepartments() {
               key={lvl}
               type="button"
               onClick={() => setLevelFilter(lvl)}
-              className={`rounded-lg px-3.5 py-1.5 font-mono text-xs font-bold transition-colors cursor-pointer ${
+              className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
                 levelFilter === lvl
                   ? "bg-[#081C2C] text-white"
                   : "text-[#4B5563] hover:text-[#081C2C]"
@@ -207,7 +207,7 @@ export default function ManageDepartments() {
         <div className="overflow-hidden rounded-2xl border border-[#D9DEE5] bg-white shadow-paper">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="border-b border-[#D9DEE5] bg-[#F7F7F4] font-mono text-[10px] font-bold uppercase tracking-wider text-[#667085]">
+              <thead className="border-b border-[#D9DEE5] bg-[#F7F7F4] text-[11px] font-semibold text-[#667085]">
                 <tr>
                   <th className="px-4 py-3">Programme</th>
                   <th className="px-3 py-3">Level</th>
@@ -227,7 +227,7 @@ export default function ManageDepartments() {
                         </span>
                         <div>
                           <div className="font-semibold text-[#081C2C]">{d.name}</div>
-                          <div className="font-mono text-[11px] text-[#667085]">
+                          <div className="text-[11px] text-[#667085]">
                             {d.shortName} · <span className="text-[#94A3B8]">/{d.slug}</span>
                           </div>
                         </div>
@@ -235,7 +235,7 @@ export default function ManageDepartments() {
                     </td>
                     <td className="px-3 py-3">
                       <span
-                        className={`inline-flex rounded-md px-2 py-0.5 font-mono text-[10px] font-bold ${
+                        className={`inline-flex rounded-md px-2 py-0.5 text-[11px] font-semibold ${
                           d.programLevel === "PG"
                             ? "bg-purple-50 text-purple-700"
                             : "bg-blue-50 text-blue-700"
@@ -244,16 +244,16 @@ export default function ManageDepartments() {
                         {d.programLevel}
                       </span>
                     </td>
-                    <td className="px-3 py-3 font-mono text-[#334155]">
+                    <td className="px-3 py-3 text-[#334155]">
                       <span className="inline-flex items-center gap-1">
                         <Calendar className="h-3.5 w-3.5 text-[#64748B]" />
                         {d.semestersCount} sems
                       </span>
                     </td>
-                    <td className="px-3 py-3 font-mono font-bold text-[#081C2C]">{d.papersCount}</td>
+                    <td className="px-3 py-3 font-semibold text-[#081C2C]">{d.papersCount}</td>
                     <td className="px-3 py-3">
                       <span
-                        className={`inline-flex rounded-full px-2 py-0.5 font-mono text-[10px] font-bold ${
+                        className={`inline-flex rounded-full px-2 py-0.5 text-[11px] font-semibold ${
                           d.isActive
                             ? "bg-emerald-50 text-emerald-700"
                             : "bg-slate-100 text-slate-600"
@@ -268,8 +268,8 @@ export default function ManageDepartments() {
                           type="button"
                           onClick={() => handleSyncSemesters(d)}
                           disabled={syncingId === d.id}
-                          title="Sync Semesters"
-                          className="inline-flex h-8 items-center gap-1 rounded-lg border border-[#D9DEE5] px-2.5 font-mono text-[11px] font-semibold text-[#334155] hover:bg-[#F7F7F4] cursor-pointer disabled:opacity-50"
+                          title="Sync semesters"
+                          className="inline-flex h-8 items-center gap-1 rounded-lg border border-[#D9DEE5] px-2.5 text-[11px] font-semibold text-[#334155] hover:bg-[#F7F7F4] cursor-pointer disabled:opacity-50"
                         >
                           <RefreshCw className={`h-3 w-3 ${syncingId === d.id ? "animate-spin" : ""}`} />
                           <span>Sync</span>
@@ -277,7 +277,7 @@ export default function ManageDepartments() {
                         <button
                           type="button"
                           onClick={() => openEdit(d)}
-                          title="Edit Programme"
+                          title="Edit programme"
                           className="grid h-8 w-8 place-items-center rounded-lg border border-[#D9DEE5] text-[#334155] hover:bg-[#F7F7F4] cursor-pointer"
                         >
                           <Pencil className="h-3.5 w-3.5" />
@@ -285,7 +285,7 @@ export default function ManageDepartments() {
                         <button
                           type="button"
                           onClick={() => setDeleting(d)}
-                          title="Delete Programme"
+                          title="Delete programme"
                           className="grid h-8 w-8 place-items-center rounded-lg border border-red-200 text-red-600 hover:bg-red-50 cursor-pointer"
                         >
                           <Trash2 className="h-3.5 w-3.5" />
@@ -307,12 +307,12 @@ export default function ManageDepartments() {
           setCreating(false);
           setEditing(null);
         }}
-        title={editing ? `Edit ${editing.shortName}` : "Add New Programme"}
+        title={editing ? `Edit ${editing.shortName}` : "Add new programme"}
       >
         <div className="space-y-4">
           <div>
-            <label className="mb-1 block font-mono text-[11px] font-bold uppercase text-[#4B5563]">
-              Programme Name
+            <label className="mb-1 block text-[11px] font-semibold text-[#4B5563]">
+              Programme name
             </label>
             <input
               type="text"
@@ -324,8 +324,8 @@ export default function ManageDepartments() {
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="mb-1 block font-mono text-[11px] font-bold uppercase text-[#4B5563]">
-                Short Name
+              <label className="mb-1 block text-[11px] font-semibold text-[#4B5563]">
+                Short name
               </label>
               <input
                 type="text"
@@ -336,8 +336,8 @@ export default function ManageDepartments() {
               />
             </div>
             <div>
-              <label className="mb-1 block font-mono text-[11px] font-bold uppercase text-[#4B5563]">
-                Program Level
+              <label className="mb-1 block text-[11px] font-semibold text-[#4B5563]">
+                Program level
               </label>
               <select
                 value={programLevel}
@@ -348,15 +348,15 @@ export default function ManageDepartments() {
                 }}
                 className="h-10 w-full rounded-xl border border-[#D9DEE5] px-3 text-sm"
               >
-                <option value="UG">UG (8 Semesters)</option>
-                <option value="PG">PG (4 / 2 Semesters)</option>
+                <option value="UG">UG (8 semesters)</option>
+                <option value="PG">PG (4 / 2 semesters)</option>
               </select>
             </div>
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="mb-1 block font-mono text-[11px] font-bold uppercase text-[#4B5563]">
-                Semester Count
+              <label className="mb-1 block text-[11px] font-semibold text-[#4B5563]">
+                Semester count
               </label>
               <input
                 type="number"
@@ -368,8 +368,8 @@ export default function ManageDepartments() {
               />
             </div>
             <div>
-              <label className="mb-1 block font-mono text-[11px] font-bold uppercase text-[#4B5563]">
-                Display Order
+              <label className="mb-1 block text-[11px] font-semibold text-[#4B5563]">
+                Display order
               </label>
               <input
                 type="number"
@@ -380,15 +380,15 @@ export default function ManageDepartments() {
             </div>
           </div>
           <div>
-            <label className="mb-1 block font-mono text-[11px] font-bold uppercase text-[#4B5563]">
-              URL Slug
+            <label className="mb-1 block text-[11px] font-semibold text-[#4B5563]">
+              URL slug
             </label>
             <input
               type="text"
               value={slug}
               onChange={(e) => setSlug(e.target.value)}
               placeholder="auto-generated if blank"
-              className="h-10 w-full rounded-xl border border-[#D9DEE5] px-3 font-mono text-xs"
+              className="h-10 w-full rounded-xl border border-[#D9DEE5] px-3 text-xs"
             />
           </div>
           <label className="flex items-center gap-2 text-sm text-[#081C2C]">
@@ -415,9 +415,9 @@ export default function ManageDepartments() {
               type="button"
               onClick={handleSave}
               disabled={busy}
-              className="h-10 rounded-xl bg-[#081C2C] px-5 font-mono text-xs font-bold text-white hover:bg-[#2563EB] cursor-pointer disabled:opacity-50"
+              className="h-10 rounded-xl bg-[#081C2C] px-5 text-xs font-semibold text-white hover:bg-[#2563EB] cursor-pointer disabled:opacity-50"
             >
-              {busy ? "Saving..." : "Save Programme"}
+              {busy ? "Saving..." : "Save programme"}
             </button>
           </div>
         </div>
@@ -428,9 +428,9 @@ export default function ManageDepartments() {
         onClose={() => setDeleting(null)}
         onConfirm={handleDelete}
         busy={busy}
-        title="Delete Programme?"
+        title="Delete programme?"
         description={`Delete "${deleting?.name}"? Programmes with archived question papers cannot be deleted (deactivate instead).`}
-        confirmButtonText="Delete Programme"
+        confirmButtonText="Delete programme"
       />
     </div>
   );

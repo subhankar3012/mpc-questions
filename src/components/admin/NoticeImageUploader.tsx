@@ -53,8 +53,8 @@ export function NoticeImageUploader({
 
   return (
     <div className="space-y-2">
-      <label className="block text-xs font-bold text-[#081C2C] uppercase tracking-wider">
-        Notice Banner Image (Optional)
+      <label className="block text-xs font-semibold text-[#081C2C] ">
+        Notice banner image (optional)
       </label>
 
       {error && (
@@ -76,7 +76,7 @@ export function NoticeImageUploader({
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="flex h-8 items-center gap-1.5 rounded-lg bg-white px-3 text-xs font-bold text-[#081C2C] shadow-paper hover:bg-[#F7F7F4] transition-colors cursor-pointer"
+              className="flex h-8 items-center gap-1.5 rounded-lg bg-white px-3 text-xs font-semibold text-[#081C2C] shadow-paper hover:bg-[#F7F7F4] transition-colors cursor-pointer"
             >
               <Upload className="h-3.5 w-3.5" />
               <span>Replace</span>
@@ -84,7 +84,7 @@ export function NoticeImageUploader({
             <button
               type="button"
               onClick={handleRemove}
-              className="flex h-8 items-center gap-1.5 rounded-lg bg-red-600 px-3 text-xs font-bold text-white shadow-paper hover:bg-red-700 transition-colors cursor-pointer"
+              className="flex h-8 items-center gap-1.5 rounded-lg bg-red-600 px-3 text-xs font-semibold text-white shadow-paper hover:bg-red-700 transition-colors cursor-pointer"
             >
               <Trash2 className="h-3.5 w-3.5" />
               <span>Remove</span>
@@ -100,11 +100,11 @@ export function NoticeImageUploader({
             <ImageIcon className="h-5 w-5" />
           </div>
           <div>
-            <span className="font-mono text-xs font-bold text-[#2563EB]">
+            <span className="text-xs font-semibold text-[#2563EB]">
               Click to upload notice banner
             </span>
             <p className="text-[11px] text-[#667085] mt-0.5">
-              PNG, JPG or WebP (Auto-optimized to WebP on upload)
+              PNG, JPG or WebP (auto-optimized to WebP on upload)
             </p>
           </div>
         </div>

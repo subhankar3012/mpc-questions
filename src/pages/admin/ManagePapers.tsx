@@ -21,11 +21,9 @@ import {
 import { useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { routes } from "@/config/routes";
-import { Button } from "@/components/Button";
-import { Modal } from "@/components/Modal";
-import { SelectDropdown } from "@/components/SelectDropdown";
-import { ErrorState, PaperRowSkeleton } from "@/components/States";
-import { useToast } from "@/components/Toast";
+import {
+  Button, Card, Dialog, EmptyState, ErrorState, Input, Select, Skeleton, Table, useToast,
+} from "@/components/admin/AdminUI";
 import { useQuery } from "@/hooks/useQuery";
 import {
   deletePaper,
@@ -54,10 +52,17 @@ import { ARCHIVE_PAGE_SIZE as PAGE, getArchivePage } from "@/services/adminArchi
 export default function ManagePapers() {
   const toast = useToast();
   const [searchParams, setSearchParams] = useSearchParams();
-  const [q, setQ] = useState("");
+  const initialQuery = searchParams.get("q") ?? "";
+  const [q, setQ] = useState(initialQuery);
   const [course, setCourse] = useState("");
   const [page, setPage] = useState(1);
-  const [search, setSearch] = useState("");
+  const [search, setSearch] = useState(initialQuery);
+  useEffect(() => {
+    setQ(initialQuery);
+    setSearch(initialQuery);
+    setPage(1);
+    if (initialQuery) setCourse("");
+  }, [initialQuery]);
   useEffect(() => {
     if (q.trim() === search) return;
     const timer = window.setTimeout(() => {
@@ -198,7 +203,7 @@ export default function ManagePapers() {
       for (let i = 0; i < newItems.length; i++) {
         const item = newItems[i];
         const pageSlot = startIndex + i + 1;
-        await processAndUploadSinglePage(item, editing.id, pageSlot, (upd) => {
+        await processAndUploadSinglePage(item, crypto.randomUUID(), pageSlot, (upd) => {
           setReplacementPages((prev) =>
             prev.map((p) => (p.id === upd.id ? { ...upd } : p))
           );
@@ -236,7 +241,7 @@ export default function ManagePapers() {
             width: p.width,
             height: p.height,
             originalFilename: p.originalName,
-          }))
+          })), editing.pages
         );
       }
 
@@ -424,28 +429,23 @@ export default function ManagePapers() {
   return (
     <div className="space-y-6">
       <AdminHeading
-        title="Question Papers"
+        title="Question papers"
         description={
           total == null
             ? papers.error ? "Archive unavailable" : "Loading archive…"
             : total + (total === 1 ? " approved paper" : " approved papers") + (search || course ? " matching filters" : " archived")
         }
         action={
-          <button
-            type="button"
-            onClick={openUploadModal}
-            className="inline-flex items-center gap-2 rounded-xl bg-[#081C2C] px-4 py-2 font-mono text-xs font-bold uppercase tracking-wider text-white shadow-sm hover:bg-[#2563EB] transition-all cursor-pointer"
-          >
-            <Plus className="h-4 w-4" />
-            <span>+ Upload Question Paper</span>
-          </button>
+          <Button type="button" onClick={openUploadModal} icon={<Plus aria-hidden size={17} />}>
+            Upload question paper
+          </Button>
         }
       />
 
       {/* Filter and Search Bar */}
-      <div className="flex flex-col sm:flex-row gap-3 items-end">
-        <div className="relative flex-1 max-w-md w-full">
-          <label className="block font-mono text-[11px] font-bold uppercase tracking-wider text-[#081C2C] mb-1.5">
+      <Card className="flex flex-col sm:flex-row gap-4 items-end p-4">
+        <div className="relative flex-1 min-w-0 w-full">
+          <label htmlFor="admin-search" className="block text-[11px] font-semibold text-[#081C2C] mb-1.5">
             Search
           </label>
           <div className="relative">
@@ -453,7 +453,7 @@ export default function ManagePapers() {
               className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#667085]"
               aria-hidden
             />
-            <input
+            <Input type="search"
               id="admin-search"
               aria-label="Search approved papers"
               value={q}
@@ -461,17 +461,16 @@ export default function ManagePapers() {
                 setQ(e.target.value);
               }}
               placeholder="Search papers, codes or OCR text"
-              className="h-10.5 w-full rounded-xl border border-[#D9DEE5] bg-white pl-9 pr-4 py-2 text-xs text-[#081C2C] placeholder:text-[#667085] focus:border-[#2563EB] focus:outline-none focus:ring-1 focus:ring-[#2563EB]"
             />
           </div>
         </div>
 
         <div className="w-full sm:w-64">
-          <label className="block font-mono text-[11px] font-bold uppercase tracking-wider text-[#081C2C] mb-1.5">
-            Course Filter
+          <label className="block text-[11px] font-semibold text-[#081C2C] mb-1.5">
+            Course filter
           </label>
-          <SelectDropdown
-            label="Course Filter"
+          <Select
+            label="Course filter"
             placeholder="All courses"
             value={course}
             options={[
@@ -491,34 +490,28 @@ export default function ManagePapers() {
             sortMode="alpha"
           />
         </div>
-      </div>
+      </Card>
 
       {/* Papers Data Table */}
       {papers.loading ? (
-        <PaperRowSkeleton count={5} />
+        <Card role="status" className="space-y-4 p-4"><span className="sr-only">Loading papers</span>
+          {[1,2,3,4,5].map(i => <Skeleton key={i} className="h-11 w-full" />)}
+        </Card>
       ) : papers.error ? (
         <ErrorState error={papers.error} onRetry={papers.retry} />
       ) : filtered.length === 0 ? (
-        <div className="rounded-xl border border-[#D9DEE5] bg-white p-8 text-center">
-          <FileText className="mx-auto h-8 w-8 text-[#667085]" />
-          <h3 className="mt-2 text-sm font-bold text-[#081C2C]">No question papers found</h3>
-          <p className="mt-1 text-xs text-[#667085]">
-            {q
-              ? "No archived question papers match your search filter."
-              : "No question papers uploaded yet."}
-          </p>
-        </div>
+        <EmptyState title="No question papers found"
+          message={search || course ? "No archived papers match these filters." : "No papers have been approved yet."} />
       ) : (
         <>
-          <div className="overflow-hidden rounded-xl border border-[#D9DEE5] bg-white shadow-xs">
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
-                <thead className="border-b border-[#D9DEE5] bg-[#F7F7F4] text-[11px] font-bold uppercase tracking-wider text-[#667085]">
+          <Card className="overflow-hidden">
+            <Table aria-label="Approved papers">
+                <thead className="border-b border-[#D9DEE5] bg-[#F7F7F4] text-[11px] font-semibold text-[#667085]">
                   <tr>
-                    <th scope="col" className="px-4 py-3">Paper / Subject</th>
-                    <th scope="col" className="px-4 py-3">Course & Semester</th>
+                    <th scope="col" className="px-4 py-3">Paper / subject</th>
+                    <th scope="col" className="px-4 py-3">Course & semester</th>
                     <th scope="col" className="px-4 py-3">Year</th>
-                    <th scope="col" className="px-4 py-3">Exam Type</th>
+                    <th scope="col" className="px-4 py-3">Exam type</th>
                     <th scope="col" className="px-4 py-3">Uploader</th>
                     <th scope="col" className="px-4 py-3">Pages</th>
                     <th scope="col" className="px-4 py-3 text-right">Actions</th>
@@ -529,22 +522,22 @@ export default function ManagePapers() {
                     <tr key={p.id} className="hover:bg-[#F7F7F4]/60 transition-colors">
                       <td className="px-4 py-3 min-w-[200px]">
                         <div className="flex items-center gap-2">
-                          <span className="font-bold text-[#081C2C]">{p.paperName || p.title}</span>
+                          <span className="font-semibold text-[#081C2C]">{p.paperName || p.title}</span>
                           {p.paperCode && (
-                            <span className="font-mono text-[11px] font-semibold text-[#081C2C] bg-[#F1F3F5] border border-[#D9DEE5] px-1.5 py-0.5 rounded">
+                            <span className="font-mono text-xs font-semibold text-[#081C2C] bg-[#F1F3F5] border border-[#D9DEE5] px-1.5 py-0.5 rounded">
                               {p.paperCode}
                             </span>
                           )}
                         </div>
-                        <p className="font-mono text-[10px] text-[#667085] truncate max-w-xs">
+                        <p className="text-xs text-[#667085] truncate max-w-xs">
                           {p.title}
                         </p>
                       </td>
                       <td className="px-4 py-3 whitespace-nowrap">
-                        <span className="font-bold text-[#081C2C]">{p.course}</span>
+                        <span className="font-semibold text-[#081C2C]">{p.course}</span>
                         <span className="ml-1 text-[11px] text-[#667085]">(Sem {p.semester || 1})</span>
                       </td>
-                      <td className="px-4 py-3 font-mono font-bold text-[#081C2C]">{p.year}</td>
+                      <td className="px-4 py-3 font-mono font-semibold text-[#081C2C]">{p.year}</td>
                       <td className="px-4 py-3 whitespace-nowrap">
                         <span className="rounded bg-blue-50 border border-blue-200 px-2 py-0.5 text-[11px] font-semibold text-[#2563EB]">
                           {p.examType}
@@ -553,14 +546,14 @@ export default function ManagePapers() {
                       <td className="px-4 py-3 whitespace-nowrap text-[#4B5563]">
                         {p.uploadedByName || "Student Contributor"}
                       </td>
-                      <td className="px-4 py-3 font-mono text-[#667085]">
+                      <td className="px-4 py-3 text-[#667085]">
                         <button
                           type="button"
                           onClick={() => setViewing(p)}
                           className="hover:text-[#2563EB] hover:underline cursor-pointer"
                           title="Click to preview scans"
                         >
-                          {p.pages.length} pages
+                          {p.pages.length} {p.pages.length === 1 ? "page" : "pages"}
                         </button>
                       </td>
                       <td className="px-4 py-3 text-right whitespace-nowrap">
@@ -569,7 +562,7 @@ export default function ManagePapers() {
                           <button
                             type="button"
                             onClick={() => setViewing(p)}
-                            className="grid h-7 w-7 place-items-center rounded text-[#667085] hover:bg-[#F1F3F5] hover:text-[#2563EB] transition-colors cursor-pointer"
+                            className="grid h-11 w-11 place-items-center rounded text-[#667085] hover:bg-[#F1F3F5] hover:text-[#2563EB] transition-colors cursor-pointer"
                             title="Preview paper pages in admin panel"
                           >
                             <Eye className="h-3.5 w-3.5" />
@@ -579,7 +572,7 @@ export default function ManagePapers() {
                           <Link
                             to={`/questions/${p.id}`}
                             target="_blank"
-                            className="grid h-7 w-7 place-items-center rounded text-[#667085] hover:bg-[#F1F3F5] hover:text-[#081C2C] transition-colors"
+                            className="grid h-11 w-11 place-items-center rounded text-[#667085] hover:bg-[#F1F3F5] hover:text-[#081C2C] transition-colors"
                             title="Open live student reader in new tab"
                           >
                             <ExternalLink className="h-3.5 w-3.5" />
@@ -588,8 +581,8 @@ export default function ManagePapers() {
                           {/* Manage Extracted Questions Article */}
                           <Link
                             to={routes.admin.paperQuestions(p.id)}
-                            className="grid h-7 w-7 place-items-center rounded text-[#667085] hover:bg-[#F1F3F5] hover:text-[#2563EB] transition-colors"
-                            title="Edit & Verify Extracted Questions Article (Multimodal OCR & Math)"
+                            className="grid h-11 w-11 place-items-center rounded text-[#667085] hover:bg-[#F1F3F5] hover:text-[#2563EB] transition-colors"
+                            title="Edit & verify extracted questions article (multimodal OCR & math)"
                           >
                             <ListOrdered className="h-3.5 w-3.5" />
                           </Link>
@@ -598,7 +591,7 @@ export default function ManagePapers() {
                           <button
                             type="button"
                             onClick={() => openEdit(p)}
-                            className="grid h-7 w-7 place-items-center rounded text-[#667085] hover:bg-[#F1F3F5] hover:text-[#081C2C] transition-colors cursor-pointer"
+                            className="grid h-11 w-11 place-items-center rounded text-[#667085] hover:bg-[#F1F3F5] hover:text-[#081C2C] transition-colors cursor-pointer"
                             title="Edit metadata & replace scans"
                           >
                             <Pencil className="h-3.5 w-3.5" />
@@ -608,7 +601,7 @@ export default function ManagePapers() {
                           <button
                             type="button"
                             onClick={() => setDeleting(p)}
-                            className="grid h-7 w-7 place-items-center rounded text-[#667085] hover:bg-red-50 hover:text-red-700 transition-colors cursor-pointer"
+                            className="grid h-11 w-11 place-items-center rounded text-[#667085] hover:bg-red-50 hover:text-red-700 transition-colors cursor-pointer"
                             title="Delete paper permanently"
                           >
                             <Trash2 className="h-3.5 w-3.5 text-red-600" />
@@ -618,24 +611,23 @@ export default function ManagePapers() {
                     </tr>
                   ))}
                 </tbody>
-              </table>
-            </div>
-          </div>
+            </Table>
+          </Card>
 
           {total != null && total > PAGE && (
             <nav aria-label="Paper pages" className="mt-4 flex flex-wrap items-center justify-center gap-3 text-sm">
-              <button type="button" className="min-h-11 rounded-lg border bg-white px-3 disabled:opacity-50"
-                disabled={page === 1} onClick={() => setPage(page - 1)}>Previous</button>
+              <Button type="button" variant="secondary"
+                disabled={page === 1} onClick={() => setPage(page - 1)}>Previous</Button>
               <span aria-live="polite">{(page - 1) * PAGE + 1}–{(page - 1) * PAGE + filtered.length} of {total}</span>
-              <button type="button" className="min-h-11 rounded-lg border bg-white px-3 disabled:opacity-50"
-                disabled={page * PAGE >= total} onClick={() => setPage(page + 1)}>Next</button>
+              <Button type="button" variant="secondary"
+                disabled={page * PAGE >= total} onClick={() => setPage(page + 1)}>Next</Button>
             </nav>
           )}
         </>
       )}
 
       {/* 1. IN-PANEL QUESTION PAPER PREVIEW MODAL */}
-      <Modal
+      <Dialog
         open={Boolean(viewing)}
         onClose={() => setViewing(null)}
         title={viewing ? viewing.paperName || viewing.title : ""}
@@ -649,21 +641,21 @@ export default function ManagePapers() {
         {viewing && (
           <div className="space-y-4 pt-2">
             <div className="flex flex-wrap items-center gap-2 pb-2 border-b border-[#E2E8F0] text-xs">
-              <span className="font-mono bg-blue-50 text-[#2563EB] border border-blue-200 px-2 py-0.5 rounded font-bold">
+              <span className="bg-blue-50 text-[#2563EB] border border-blue-200 px-2 py-0.5 rounded font-semibold">
                 {viewing.course}
               </span>
-              <span className="font-mono bg-[#F1F3F5] text-[#081C2C] border border-[#D9DEE5] px-2 py-0.5 rounded">
+              <span className="bg-[#F1F3F5] text-[#081C2C] border border-[#D9DEE5] px-2 py-0.5 rounded">
                 Sem {viewing.semester || 1}
               </span>
-              <span className="font-mono bg-[#F1F3F5] text-[#081C2C] border border-[#D9DEE5] px-2 py-0.5 rounded">
-                Year: {viewing.year}
+              <span className="bg-[#F1F3F5] text-[#081C2C] border border-[#D9DEE5] px-2 py-0.5 rounded">
+                Year: <span className="font-mono">{viewing.year}</span>
               </span>
-              <span className="font-mono bg-[#F1F3F5] text-[#081C2C] border border-[#D9DEE5] px-2 py-0.5 rounded">
+              <span className="bg-[#F1F3F5] text-[#081C2C] border border-[#D9DEE5] px-2 py-0.5 rounded">
                 {viewing.examType}
               </span>
               {viewing.paperCode && (
-                <span className="font-mono bg-purple-50 text-purple-700 border border-purple-200 px-2 py-0.5 rounded">
-                  Code: {viewing.paperCode}
+                <span className="bg-blue-50 text-blue-700 border border-blue-200 px-2 py-0.5 rounded">
+                  Code: <span className="font-mono">{viewing.paperCode}</span>
                 </span>
               )}
               {viewing.uploadedByName && (
@@ -686,7 +678,7 @@ export default function ManagePapers() {
                         className="text-[#2563EB] hover:underline inline-flex items-center gap-1"
                       >
                         <ExternalLink className="h-3 w-3" />
-                        <span>Open High-Res</span>
+                        <span>Open high-res</span>
                       </a>
                     </div>
                     <img
@@ -702,7 +694,7 @@ export default function ManagePapers() {
               ) : (
                 <div className="py-12 text-center text-xs text-[#64748B]">
                   <FileText className="mx-auto h-8 w-8 text-[#94A3B8] mb-2" />
-                  <p className="font-bold text-[#081C2C]">No scanned pages attached</p>
+                  <p className="font-semibold text-[#081C2C]">No scanned pages attached</p>
                   <p className="mt-1">This question paper record has no page images stored.</p>
                 </div>
               )}
@@ -715,7 +707,7 @@ export default function ManagePapers() {
                 className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#2563EB] hover:underline"
               >
                 <ExternalLink className="h-3.5 w-3.5" />
-                <span>Open in Student Interactive Reader</span>
+                <span>Open in student interactive reader</span>
               </Link>
               <div className="flex items-center gap-2">
                 <button
@@ -727,7 +719,7 @@ export default function ManagePapers() {
                   }}
                   className="rounded-xl border border-[#D9DEE5] bg-white px-3.5 py-2 text-xs font-semibold text-[#081C2C] hover:bg-[#F1F3F5] transition-colors cursor-pointer"
                 >
-                  Edit Paper Details & Scans
+                  Edit paper details & scans
                 </button>
                 <button
                   type="button"
@@ -740,13 +732,13 @@ export default function ManagePapers() {
             </div>
           </div>
         )}
-      </Modal>
+      </Dialog>
 
       {/* 2. COMPREHENSIVE EDIT MODAL (Academic Metadata + Scan Replacement) */}
-      <Modal
+      <Dialog
         open={Boolean(editing)}
         onClose={() => setEditing(null)}
-        title="Edit Question Paper & Scans"
+        title="Edit question paper & scans"
         description={editing ? `Paper ID: ${editing.id}` : ""}
         size="lg"
       >
@@ -754,8 +746,8 @@ export default function ManagePapers() {
           {/* Paper Name / Subject */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-bold text-[#081C2C] uppercase tracking-wider mb-1.5">
-                Subject / Paper Name *
+              <label className="block text-xs font-semibold text-[#081C2C] mb-1.5">
+                Subject / paper name *
               </label>
               <input
                 type="text"
@@ -768,15 +760,15 @@ export default function ManagePapers() {
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-[#081C2C] uppercase tracking-wider mb-1.5">
-                Paper Code (Optional)
+              <label className="block text-xs font-semibold text-[#081C2C] mb-1.5">
+                Paper code (optional)
               </label>
               <input
                 type="text"
                 value={draft.paperCode}
                 onChange={(e) => setDraft((d) => ({ ...d, paperCode: e.target.value }))}
                 placeholder="e.g. CA-2.2"
-                className="w-full rounded-lg border border-[#D9DEE5] bg-white px-3.5 py-2 text-sm font-mono text-[#081C2C] focus:border-[#2563EB] focus:outline-none focus:ring-1 focus:ring-[#2563EB]"
+                className="w-full rounded-lg border border-[#D9DEE5] bg-white px-3.5 py-2 text-sm text-[#081C2C] focus:border-[#2563EB] focus:outline-none focus:ring-1 focus:ring-[#2563EB]"
               />
             </div>
           </div>
@@ -784,17 +776,17 @@ export default function ManagePapers() {
           {/* Canonical Title with Auto-generate Button */}
           <div>
             <div className="flex items-center justify-between mb-1.5">
-              <label className="text-xs font-bold text-[#081C2C] uppercase tracking-wider">
-                Canonical Question Paper Title *
+              <label className="text-xs font-semibold text-[#081C2C] ">
+                Canonical question paper title *
               </label>
               <button
                 type="button"
                 onClick={handleAutoGenerateTitle}
-                className="inline-flex items-center gap-1 text-[11px] font-mono font-semibold text-[#2563EB] hover:underline cursor-pointer"
+                className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#2563EB] hover:underline cursor-pointer"
                 title="Automatically generate title from course, semester, and paper name"
               >
                 <Sparkles className="h-3 w-3" />
-                <span>Auto-generate Title</span>
+                <span>Auto-generate title</span>
               </button>
             </div>
             <input
@@ -808,8 +800,8 @@ export default function ManagePapers() {
 
           {/* Academic Hierarchy: Course, Semester, Year, Exam Type */}
           <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
-            <SelectDropdown
-              label="Course Programme"
+            <Select
+              label="Course programme"
               placeholder="Select course..."
               value={draft.courseId}
               options={(courses.data ?? []).map((c) => ({
@@ -823,8 +815,8 @@ export default function ManagePapers() {
             />
 
             <div>
-              <label className="block text-xs font-bold text-[#081C2C] uppercase tracking-wider mb-1.5">
-                Semester Term *
+              <label className="block text-xs font-semibold text-[#081C2C] mb-1.5">
+                Semester term *
               </label>
               <input
                 type="number"
@@ -832,12 +824,12 @@ export default function ManagePapers() {
                 max={12}
                 value={draft.semester}
                 onChange={(e) => setDraft((d) => ({ ...d, semester: e.target.value }))}
-                className="w-full rounded-lg border border-[#D9DEE5] bg-white px-2.5 py-2 text-xs font-mono text-[#081C2C] focus:border-[#2563EB] focus:outline-none focus:ring-1 focus:ring-[#2563EB]"
+                className="w-full rounded-lg border border-[#D9DEE5] bg-white px-2.5 py-2 text-xs text-[#081C2C] focus:border-[#2563EB] focus:outline-none focus:ring-1 focus:ring-[#2563EB]"
               />
             </div>
 
-            <SelectDropdown
-              label="Examination Year"
+            <Select
+              label="Examination year"
               placeholder="Select year..."
               value={String(draft.year)}
               options={Array.from({ length: 14 }, (_, i) => String(2026 - i)).map((y) => ({
@@ -849,8 +841,8 @@ export default function ManagePapers() {
               sortMode="year-desc"
             />
 
-            <SelectDropdown
-              label="Exam Type"
+            <Select
+              label="Exam type"
               placeholder="Select type..."
               value={draft.examType}
               options={(examTypes.data ?? []).map((t) => ({ value: t, label: t }))}
@@ -863,8 +855,8 @@ export default function ManagePapers() {
           {/* Contributor and Notes */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-bold text-[#081C2C] uppercase tracking-wider mb-1.5">
-                Uploaded By (Contributor Name)
+              <label className="block text-xs font-semibold text-[#081C2C] mb-1.5">
+                Uploaded by (contributor name)
               </label>
               <input
                 type="text"
@@ -876,8 +868,8 @@ export default function ManagePapers() {
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-[#081C2C] uppercase tracking-wider mb-1.5">
-                Additional Note
+              <label className="block text-xs font-semibold text-[#081C2C] mb-1.5">
+                Additional note
               </label>
               <input
                 type="text"
@@ -893,24 +885,24 @@ export default function ManagePapers() {
           <div className="rounded-xl border border-[#D9DEE5] bg-[#F8FAFC] p-4 space-y-3">
             <div className="flex items-center justify-between">
               <div>
-                <h4 className="text-xs font-bold text-[#081C2C] uppercase tracking-wider font-mono">
-                  Scanned Paper Images ({editing?.pages.length || 0} Current Pages)
+                <h4 className="text-xs font-semibold text-[#081C2C] ">
+                  Scanned paper images ({editing?.pages.length || 0} Current pages)
                 </h4>
                 <p className="text-[11px] text-[#64748B] mt-0.5">
-                  Inspect current page scans or replace all pages with new scans.
+                  Stage one new scan per existing page. saving keeps the previous version.
                 </p>
               </div>
 
               <button
                 type="button"
                 onClick={() => setIsReplacingPages(!isReplacingPages)}
-                className={`rounded-lg px-3 py-1.5 font-mono text-xs font-bold transition-all cursor-pointer ${
+                className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-all cursor-pointer ${
                   isReplacingPages
                     ? "bg-red-50 border border-red-200 text-red-700"
                     : "bg-white border border-[#D9DEE5] text-[#2563EB] hover:border-[#2563EB]"
                 }`}
               >
-                {isReplacingPages ? "Cancel Replacement" : "⇄ Replace Scans with New Images"}
+                {isReplacingPages ? "Cancel replacement" : "⇄ Replace scans with new images"}
               </button>
             </div>
 
@@ -926,7 +918,7 @@ export default function ManagePapers() {
                       height={112}
                       className="w-full h-full object-cover"
                     />
-                    <div className="absolute inset-x-0 bottom-0 bg-[#081C2C]/80 text-[10px] text-white text-center font-mono py-0.5">
+                    <div className="absolute inset-x-0 bottom-0 bg-[#081C2C]/80 text-[11px] text-white text-center py-0.5">
                       P{idx + 1}
                     </div>
                   </div>
@@ -950,7 +942,7 @@ export default function ManagePapers() {
                     onChange={(e) => handleReplacementFilesSelected(e.target.files)}
                   />
                   <Upload className="mx-auto h-7 w-7 text-[#2563EB] mb-2" />
-                  <p className="text-xs font-bold text-[#081C2C]">
+                  <p className="text-xs font-semibold text-[#081C2C]">
                     Select new scanned pages to replace all existing pages
                   </p>
                   <p className="text-[11px] text-[#64748B] mt-0.5">
@@ -959,7 +951,7 @@ export default function ManagePapers() {
                 </div>
 
                 {isProcessingReplacement && (
-                  <div className="flex items-center justify-center gap-2 text-xs font-mono text-[#2563EB] py-2">
+                  <div className="flex items-center justify-center gap-2 text-xs text-[#2563EB] py-2">
                     <Loader2 className="h-4 w-4 animate-spin" />
                     <span>Converting & uploading replacement scans to Cloudflare R2...</span>
                   </div>
@@ -985,7 +977,7 @@ export default function ManagePapers() {
                               height={320}
                               className="w-full h-full object-cover"
                             />
-                            <div className="absolute top-1 left-1 bg-[#081C2C]/80 text-white rounded px-1.5 py-0.5 text-[9px] font-mono">
+                            <div className="absolute top-1 left-1 bg-[#081C2C]/80 text-white rounded px-1.5 py-0.5 text-[11px] ">
                               P{idx + 1}
                             </div>
                             <button
@@ -998,14 +990,14 @@ export default function ManagePapers() {
                             </button>
                           </div>
 
-                          <div className="truncate text-[10px] text-[#081C2C] font-mono" title={page.originalName}>
+                          <div className="truncate text-[11px] text-[#081C2C] " title={page.originalName}>
                             {page.originalName}
                           </div>
 
                           {/* Status Pill */}
-                          <div className="text-[10px]">
+                          <div className="text-[11px]">
                             {page.status === "ready" ? (
-                              <span className="inline-flex items-center gap-1 text-emerald-700 font-bold">
+                              <span className="inline-flex items-center gap-1 text-emerald-700 font-semibold">
                                 <CheckCircle2 className="h-3 w-3" />
                                 Ready ({Math.round((page.webpSize || page.originalSize) / 1024)} KB)
                               </span>
@@ -1044,17 +1036,17 @@ export default function ManagePapers() {
               disabled={busy || (isReplacingPages && isProcessingReplacement)}
               className="rounded-lg bg-[#2563EB] px-4 py-2 text-xs font-semibold text-white hover:bg-[#1D4ED8] transition-colors disabled:opacity-50 cursor-pointer shadow-2xs"
             >
-              {busy ? "Saving Changes..." : "Save Changes"}
+              {busy ? "Saving changes..." : "Save changes"}
             </button>
           </div>
         </div>
-      </Modal>
+      </Dialog>
 
       {/* 3. DIRECT ADMIN UPLOAD QUESTION PAPER MODAL */}
-      <Modal
+      <Dialog
         open={isUploading}
         onClose={() => setIsUploading(false)}
-        title="Direct Question Paper Upload & Digitization"
+        title="Direct question paper upload & digitization"
         description="Digitize examination papers directly as an Administrator. Automatically approved and indexed into public archive."
         size="lg"
       >
@@ -1062,8 +1054,8 @@ export default function ManagePapers() {
           {/* Course Programme & Semester */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-bold text-[#081C2C] uppercase tracking-wider mb-1.5">
-                Course Programme *
+              <label className="block text-xs font-semibold text-[#081C2C] mb-1.5">
+                Course programme *
               </label>
               <select
                 required
@@ -1072,7 +1064,7 @@ export default function ManagePapers() {
                 disabled={!uploadCollege}
                 className="w-full rounded-lg border border-[#D9DEE5] bg-white px-3 py-2 text-sm text-[#081C2C] focus:border-[#2563EB] focus:outline-none focus:ring-1 focus:ring-[#2563EB] disabled:bg-gray-100 disabled:cursor-not-allowed"
               >
-                <option value="">{uploadCollege ? "Select Course..." : "Select College first..."}</option>
+                <option value="">{uploadCollege ? "Select course..." : "Select college first..."}</option>
                 {(modalCoursesQuery.data ?? []).map((c) => (
                   <option key={c.id} value={c.slug || c.id}>
                     {c.code || c.shortName || c.name}: {c.name}
@@ -1082,8 +1074,8 @@ export default function ManagePapers() {
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-[#081C2C] uppercase tracking-wider mb-1.5">
-                Semester Term *
+              <label className="block text-xs font-semibold text-[#081C2C] mb-1.5">
+                Semester term *
               </label>
               <input
                 type="number"
@@ -1092,7 +1084,7 @@ export default function ManagePapers() {
                 max={12}
                 value={uploadSemester}
                 onChange={(e) => setUploadSemester(e.target.value)}
-                className="w-full rounded-lg border border-[#D9DEE5] bg-white px-3.5 py-2 text-sm font-mono text-[#081C2C] focus:border-[#2563EB] focus:outline-none focus:ring-1 focus:ring-[#2563EB]"
+                className="w-full rounded-lg border border-[#D9DEE5] bg-white px-3.5 py-2 text-sm text-[#081C2C] focus:border-[#2563EB] focus:outline-none focus:ring-1 focus:ring-[#2563EB]"
               />
             </div>
           </div>
@@ -1100,8 +1092,8 @@ export default function ManagePapers() {
           {/* Subject / Paper Name & Paper Code */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-bold text-[#081C2C] uppercase tracking-wider mb-1.5">
-                Subject / Paper Name *
+              <label className="block text-xs font-semibold text-[#081C2C] mb-1.5">
+                Subject / paper name *
               </label>
               <input
                 type="text"
@@ -1114,15 +1106,15 @@ export default function ManagePapers() {
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-[#081C2C] uppercase tracking-wider mb-1.5">
-                Paper Code (Optional)
+              <label className="block text-xs font-semibold text-[#081C2C] mb-1.5">
+                Paper code (optional)
               </label>
               <input
                 type="text"
                 value={uploadPaperCode}
                 onChange={(e) => setUploadPaperCode(e.target.value)}
                 placeholder="e.g. CA-2.2"
-                className="w-full rounded-lg border border-[#D9DEE5] bg-white px-3.5 py-2 text-sm font-mono text-[#081C2C] focus:border-[#2563EB] focus:outline-none focus:ring-1 focus:ring-[#2563EB]"
+                className="w-full rounded-lg border border-[#D9DEE5] bg-white px-3.5 py-2 text-sm text-[#081C2C] focus:border-[#2563EB] focus:outline-none focus:ring-1 focus:ring-[#2563EB]"
               />
             </div>
           </div>
@@ -1130,8 +1122,8 @@ export default function ManagePapers() {
           {/* Year & Exam Type */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-bold text-[#081C2C] uppercase tracking-wider mb-1.5">
-                Examination Year *
+              <label className="block text-xs font-semibold text-[#081C2C] mb-1.5">
+                Examination year *
               </label>
               <select
                 required
@@ -1146,8 +1138,8 @@ export default function ManagePapers() {
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-[#081C2C] uppercase tracking-wider mb-1.5">
-                Examination Type *
+              <label className="block text-xs font-semibold text-[#081C2C] mb-1.5">
+                Examination type *
               </label>
               <select
                 required
@@ -1165,8 +1157,8 @@ export default function ManagePapers() {
           {/* Contributor and Notes */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-bold text-[#081C2C] uppercase tracking-wider mb-1.5">
-                Contributor / Faculty Attribution
+              <label className="block text-xs font-semibold text-[#081C2C] mb-1.5">
+                Contributor / faculty attribution
               </label>
               <input
                 type="text"
@@ -1178,8 +1170,8 @@ export default function ManagePapers() {
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-[#081C2C] uppercase tracking-wider mb-1.5">
-                Additional Note (Optional)
+              <label className="block text-xs font-semibold text-[#081C2C] mb-1.5">
+                Additional note (optional)
               </label>
               <input
                 type="text"
@@ -1194,8 +1186,8 @@ export default function ManagePapers() {
           {/* Scanned Pages Multi-Image Upload Dropzone */}
           <div className="rounded-xl border border-[#D9DEE5] bg-[#F8FAFC] p-4 space-y-3">
             <div>
-              <label className="block text-xs font-bold text-[#081C2C] uppercase tracking-wider mb-1 font-mono">
-                Scanned Paper Pages * ({uploadPages.length} Selected)
+              <label className="block text-xs font-semibold text-[#081C2C] mb-1">
+                Scanned paper pages * ({uploadPages.length} Selected)
               </label>
               <p className="text-[11px] text-[#64748B]">
                 Upload high-resolution scans of the question paper. Converted to WebP and securely mirrored to Cloudflare R2.
@@ -1215,16 +1207,16 @@ export default function ManagePapers() {
                 onChange={(e) => handleUploadFilesSelected(e.target.files)}
               />
               <Upload className="mx-auto h-8 w-8 text-[#2563EB] mb-2" />
-              <p className="text-xs font-bold text-[#081C2C]">
+              <p className="text-xs font-semibold text-[#081C2C]">
                 Click or drag & drop question paper scans here
               </p>
               <p className="text-[11px] text-[#64748B] mt-0.5">
-                JPG, PNG, or WebP. Select pages in numerical order.
+                JPG, PNG, or WebP. select pages in numerical order.
               </p>
             </div>
 
             {isProcessingUploadPages && (
-              <div className="flex items-center justify-center gap-2 text-xs font-mono text-[#2563EB] py-2">
+              <div className="flex items-center justify-center gap-2 text-xs text-[#2563EB] py-2">
                 <Loader2 className="h-4 w-4 animate-spin" />
                 <span>Converting and uploading scans to Cloudflare R2...</span>
               </div>
@@ -1246,7 +1238,7 @@ export default function ManagePapers() {
                         height={320}
                         className="w-full h-full object-cover"
                       />
-                      <div className="absolute top-1 left-1 bg-[#081C2C]/80 text-white rounded px-1.5 py-0.5 text-[9px] font-mono">
+                      <div className="absolute top-1 left-1 bg-[#081C2C]/80 text-white rounded px-1.5 py-0.5 text-[11px] ">
                         Page {idx + 1}
                       </div>
                       <button
@@ -1259,14 +1251,14 @@ export default function ManagePapers() {
                       </button>
                     </div>
 
-                    <div className="truncate text-[10px] text-[#081C2C] font-mono" title={page.originalName}>
+                    <div className="truncate text-[11px] text-[#081C2C] " title={page.originalName}>
                       {page.originalName}
                     </div>
 
                     {/* Status Pill */}
-                    <div className="text-[10px]">
+                    <div className="text-[11px]">
                       {page.status === "ready" ? (
-                        <span className="inline-flex items-center gap-1 text-emerald-700 font-bold">
+                        <span className="inline-flex items-center gap-1 text-emerald-700 font-semibold">
                           <CheckCircle2 className="h-3 w-3" />
                           Ready ({Math.round((page.webpSize || page.originalSize) / 1024)} KB)
                         </span>
@@ -1299,24 +1291,24 @@ export default function ManagePapers() {
             <button
               type="submit"
               disabled={uploadBusy || isProcessingUploadPages || uploadPages.length === 0}
-              className="rounded-lg bg-[#081C2C] px-5 py-2 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#2563EB] transition-colors disabled:opacity-50 cursor-pointer shadow-sm"
+              className="rounded-lg bg-[#081C2C] px-5 py-2 text-xs font-semibold text-white hover:bg-[#2563EB] transition-colors disabled:opacity-50 cursor-pointer shadow-sm"
             >
-              {uploadBusy ? "Publishing to Archive..." : "Publish to Archive Directly →"}
+              {uploadBusy ? "Publishing to archive..." : "Publish to archive directly →"}
             </button>
           </div>
         </form>
-      </Modal>
+      </Dialog>
 
       {/* 4. HARDENED DANGEROUS ACTION CONFIRMATION MODAL */}
       <DangerousActionModal
         open={Boolean(deleting)}
         onClose={() => setDeleting(null)}
         onConfirm={confirmDelete}
-        title="Delete Question Paper"
+        title="Delete question paper"
         description="This question paper and all its page image metadata will be permanently removed from the archive repository. This action cannot be undone."
         itemName={deleting ? deleting.title || deleting.paperName : ""}
         confirmationKeyword="DELETE"
-        confirmButtonText="Delete Paper Permanently"
+        confirmButtonText="Delete paper permanently"
         busy={busy}
       />
 

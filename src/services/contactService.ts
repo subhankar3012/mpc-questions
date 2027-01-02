@@ -70,6 +70,7 @@ export async function submitContact(payload: ContactPayload): Promise<{ ok: bool
  * Admin: Fetches contact submissions with optional server-side filters.
  */
 export async function getContactSubmissions(filters?: {
+  focus?: string;
   status?: string;
   reason?: string;
   search?: string;
@@ -79,6 +80,7 @@ export async function getContactSubmissions(filters?: {
     .select("*")
     .order("created_at", { ascending: false });
 
+  if (filters?.focus) query = query.eq("id", filters.focus);
   if (filters?.status && filters.status !== "all") {
     query = query.eq("status", filters.status);
   }

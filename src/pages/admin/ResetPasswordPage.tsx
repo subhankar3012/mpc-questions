@@ -1,3 +1,7 @@
+import AccessCard, { AuthenticatorPicker } from "./AccessCard";
+import {adminEvent,checkReset} from "@/services/adminAccess";
+import {TurnstileWidget} from "@/components/TurnstileWidget";
+import {checkMfaRequirement,verifyMfaChallenge} from "@/services/mfaService";
 import {
   CheckCircle2,
   Clock,
@@ -32,7 +36,11 @@ export default function ResetPasswordPage() {
 
   // Target Account & Security Constraints (10m expiration & email ownership)
   const [targetEmail, setTargetEmail] = useState<string>("");
-  const [enteredEmail, setEnteredEmail] = useState<string>("");
+  const [choices,setChoices] = useState<{id:string;label:string}[]>([]);
+  const [selected,setSelected] = useState("");
+  const [totp,setTotp]=useState("");
+  const [challenge,setChallenge]=useState("");
+  const [widget,setWidget]=useState(0);
   const [remainingSeconds, setRemainingSeconds] = useState<number>(600); // 10 minutes (600s)
   const [timerActive, setTimerActive] = useState<boolean>(false);
 
@@ -50,10 +58,6 @@ export default function ResetPasswordPage() {
   // Policy validation
   const policy: PasswordPolicyCheck = validatePasswordPolicy(newPassword);
   const passwordsMatch = newPassword.length > 0 && newPassword === confirmPassword;
-  const emailMatches =
-    targetEmail.length > 0 &&
-    enteredEmail.trim().toLowerCase() === targetEmail.trim().toLowerCase();
-
   // Active 10-Minute Countdown Timer
   useEffect(() => {
     if (!timerActive || remainingSeconds <= 0 || !hasValidRecoverySession || success) return;
@@ -123,6 +127,10 @@ export default function ResetPasswordPage() {
     // Helper: Validates recovery session, asserts target account email, and enforces 10-minute window
     const handleEstablishedSession = async (session: any) => {
       if (isCancelled || !session) return;
+      const {data,error}=await supabase.auth.getClaims(session.access_token);
+      if(error||!data?.claims.amr?.some((entry:any)=>entry.method==="otp"||entry.method==="recovery")){
+        setHasValidRecoverySession(false);setCheckingSession(false);setSessionErrorReason("Open your latest recovery link.");return;
+      }
       const user = session.user;
       if (!user) return;
 
@@ -143,7 +151,7 @@ export default function ResetPasswordPage() {
           return;
         }
       } catch (adminErr) {
-        console.warn("[ResetPassword] Admin verification check notice:", adminErr);
+        setHasValidRecoverySession(false); setCheckingSession(false); setSessionErrorReason("Could not verify access."); return;
       }
 
       if (isCancelled) return;
@@ -152,7 +160,7 @@ export default function ResetPasswordPage() {
 
       // 10-Minute Validity Check (600 seconds)
       const recoverySentAt = user?.recovery_sent_at;
-      if (recoverySentAt) {
+      if (recoverySentAt && Number.isFinite(Date.parse(recoverySentAt)) && Date.parse(recoverySentAt)<=Date.now()+30000) {
         const elapsed = Math.floor((Date.now() - new Date(recoverySentAt).getTime()) / 1000);
         if (elapsed >= 600) {
           setHasValidRecoverySession(false);
@@ -165,9 +173,14 @@ export default function ResetPasswordPage() {
         }
         setRemainingSeconds(Math.max(1, 600 - elapsed));
       } else {
-        setRemainingSeconds(600);
+        setHasValidRecoverySession(false); setCheckingSession(false); setSessionErrorReason("Request a new link."); return;
       }
 
+      const factors = await checkMfaRequirement();
+      if (isCancelled) return;
+      if (!factors.factorId) throw Error("No enrolled authenticator. Contact the site owner.");
+      setChoices(factors.choices ?? []);
+      setSelected(factors.factorId);
       setTimerActive(true);
       setHasValidRecoverySession(true);
       setCheckingSession(false);
@@ -179,7 +192,7 @@ export default function ResetPasswordPage() {
         // Step A: Check if session is already established
         const { data: sessionData } = await supabase.auth.getSession();
         if (sessionData?.session) {
-          handleEstablishedSession(sessionData.session);
+          await handleEstablishedSession(sessionData.session);
           return;
         }
 
@@ -188,7 +201,7 @@ export default function ResetPasswordPage() {
         if (code) {
           const { data, error } = await supabase.auth.exchangeCodeForSession(code);
           if (!error && data?.session) {
-            handleEstablishedSession(data.session);
+            await handleEstablishedSession(data.session);
             return;
           }
           if (error) {
@@ -213,7 +226,7 @@ export default function ResetPasswordPage() {
             type: (type as any) || "recovery",
           });
           if (!error && data?.session) {
-            handleEstablishedSession(data.session);
+            await handleEstablishedSession(data.session);
             return;
           }
           if (error) {
@@ -239,7 +252,7 @@ export default function ResetPasswordPage() {
               refresh_token: refreshToken,
             });
             if (!error && data?.session) {
-              handleEstablishedSession(data.session);
+              await handleEstablishedSession(data.session);
               return;
             }
           }
@@ -283,7 +296,9 @@ export default function ResetPasswordPage() {
         event === "USER_UPDATED" ||
         (session && (event === "SIGNED_IN" || event === "TOKEN_REFRESHED"))
       ) {
-        handleEstablishedSession(session);
+        window.setTimeout(()=>void handleEstablishedSession(session).catch(()=>{
+          if (!isCancelled) { setHasValidRecoverySession(false); setCheckingSession(false); setSessionErrorReason("Could not verify access."); }
+        }),0);
       }
     });
 
@@ -314,13 +329,7 @@ export default function ResetPasswordPage() {
     e.preventDefault();
     setErrorMessage("");
 
-    if (!emailMatches) {
-      setErrorMessage(
-        `Email verification mismatch: You must enter the exact administrator email ("${targetEmail}") for which this recovery link was authorized.`
-      );
-      return;
-    }
-
+    if(busy || !challenge || !targetEmail)return;
     if (remainingSeconds <= 0) {
       setErrorMessage(
         "This password recovery session has expired (10-minute limit exceeded). Please request a fresh reset link."
@@ -341,7 +350,17 @@ export default function ResetPasswordPage() {
     setBusy(true);
 
     try {
-      const result = await completeAdminPasswordReset(newPassword, confirmPassword, enteredEmail);
+      if(!await checkReset(targetEmail,challenge))throw Error("Complete verification again.");
+      const factor=await checkMfaRequirement();
+      if(!factor.choices?.some(f=>f.id===selected))throw Error("No enrolled authenticator. Contact the site owner.");
+      const verification=await verifyMfaChallenge(selected,totp);
+      setTotp("");
+      if(!verification.success){
+        const {data}=await supabase.auth.getSession();
+        if(data.session)void adminEvent("mfa-failed",data.session.access_token);
+        throw Error("Check your authenticator code and try again.");
+      }
+      const result = await completeAdminPasswordReset(newPassword, confirmPassword, targetEmail);
       if (result.success) {
         setSuccess(true);
         setTimerActive(false);
@@ -351,466 +370,273 @@ export default function ResetPasswordPage() {
     } catch (err: any) {
       setErrorMessage(err.message || "An unexpected error occurred while resetting your password.");
     } finally {
-      setBusy(false);
+      setBusy(false);setChallenge("");setWidget(v=>v+1);
     }
   };
 
-  return (
-    <div className="min-h-screen bg-[#F8FAFC] flex flex-col justify-between selection:bg-[#2563EB]/15 selection:text-[#2563EB]">
-      {/* Top Header */}
-      <header className="border-b border-[#E2E8F0] bg-white/95 backdrop-blur-md px-4 sm:px-8 py-3.5 flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <Logo to="/" suffix="Admin" />
-          <span className="hidden sm:inline-block h-4 w-px bg-[#E2E8F0]" />
-          <span className="hidden sm:inline-block font-mono text-[11px] font-bold text-[#64748B] uppercase tracking-wider">
-            Examination Control Division • Password Recovery
-          </span>
-        </div>
-        <div className="flex items-center gap-2.5">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-1 text-[11px] font-mono font-bold text-emerald-700">
-            <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
-            <span>TLS 1.3 • Zero-Trust Active</span>
-          </span>
-        </div>
-      </header>
-
-      {/* Main Container */}
-      <main className="flex-1 flex items-center justify-center p-4 sm:p-8">
-        <div className="w-full max-w-4xl rounded-3xl border border-[#D9DEE5] bg-white shadow-xl overflow-hidden grid grid-cols-1 lg:grid-cols-12 min-h-[540px]">
-          {/* Left Column: Security Guarantees & Policy (5 cols) */}
-          <div className="lg:col-span-5 bg-[#081C2C] text-white p-7 sm:p-10 flex flex-col justify-between border-b lg:border-b-0 lg:border-r border-[#1E293B]">
-            <div>
-              <div className="inline-flex items-center gap-2 rounded-full bg-white/10 border border-white/15 px-3 py-1 font-mono text-[10px] font-bold text-blue-200 uppercase mb-6">
-                <Terminal className="h-3 w-3 text-[#38BDF8]" />
-                <span>ZONE: AS-IN-01 • CREDENTIAL CELL</span>
-              </div>
-
-              <div className="space-y-3">
-                <h1 className="text-2xl font-extrabold tracking-tight text-white leading-tight">
-                  Cryptographic Password Recovery
-                </h1>
-                <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
-                  Establish new primary administrative credentials with automated session invalidation.
-                </p>
-              </div>
-
-              {/* Security Policy Highlights */}
-              <div className="mt-8 space-y-4">
-                <div className="flex items-start gap-3">
-                  <div className="grid h-8 w-8 place-items-center rounded-lg bg-white/10 text-amber-400 shrink-0">
-                    <Timer className="h-4 w-4" />
-                  </div>
-                  <div>
-                    <h4 className="text-xs font-bold text-white uppercase tracking-wider font-mono">
-                      10-Minute Validity Window
-                    </h4>
-                    <p className="text-[11px] text-slate-400 mt-0.5">
-                      Recovery tokens automatically self-destruct after 10 minutes to protect against interception.
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-3">
-                  <div className="grid h-8 w-8 place-items-center rounded-lg bg-white/10 text-emerald-400 shrink-0">
-                    <Mail className="h-4 w-4" />
-                  </div>
-                  <div>
-                    <h4 className="text-xs font-bold text-white uppercase tracking-wider font-mono">
-                      Account-Bound Cryptography
-                    </h4>
-                    <p className="text-[11px] text-slate-400 mt-0.5">
-                      Link is permanently bound to the requesting email and cannot be used for any other account.
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-3">
-                  <div className="grid h-8 w-8 place-items-center rounded-lg bg-white/10 text-blue-400 shrink-0">
-                    <ShieldCheck className="h-4 w-4" />
-                  </div>
-                  <div>
-                    <h4 className="text-xs font-bold text-white uppercase tracking-wider font-mono">
-                      12-Character Minimum
-                    </h4>
-                    <p className="text-[11px] text-slate-400 mt-0.5">
-                      High-entropy requirement resistant to offline brute-force attacks.
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-3">
-                  <div className="grid h-8 w-8 place-items-center rounded-lg bg-white/10 text-[#38BDF8] shrink-0">
-                    <KeyRound className="h-4 w-4" />
-                  </div>
-                  <div>
-                    <h4 className="text-xs font-bold text-white uppercase tracking-wider font-mono">
-                      Single-Use Invalidation
-                    </h4>
-                    <p className="text-[11px] text-slate-400 mt-0.5">
-                      Temporary recovery tokens are destroyed immediately upon password update.
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-3">
-                  <div className="grid h-8 w-8 place-items-center rounded-lg bg-white/10 text-purple-400 shrink-0">
-                    <Lock className="h-4 w-4" />
-                  </div>
-                  <div>
-                    <h4 className="text-xs font-bold text-white uppercase tracking-wider font-mono">
-                      Re-Authentication Required
-                    </h4>
-                    <p className="text-[11px] text-slate-400 mt-0.5">
-                      Must log in freshly and pass MFA challenge before entering Command Center.
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div className="mt-8 pt-6 border-t border-white/10 flex items-center justify-between text-[11px] font-mono text-slate-400">
-              <span>Zero-Knowledge Policy</span>
-              <span className="text-emerald-400 font-bold">● Active Enforcer</span>
-            </div>
-          </div>
-
-          {/* Right Column: Interactive Reset Form (7 cols) */}
-          <div className="lg:col-span-7 p-7 sm:p-12 flex flex-col justify-between bg-white">
-            <div>
-              {/* State 1: Verifying Recovery Token */}
-              {checkingSession && (
-                <div className="py-16 text-center space-y-4">
-                  <div className="relative mx-auto w-12 h-12 flex items-center justify-center">
-                    <div className="absolute inset-0 rounded-full border-2 border-[#2563EB]/20 animate-ping" />
-                    <div className="h-10 w-10 animate-spin rounded-full border-2 border-[#2563EB] border-t-transparent" />
-                  </div>
-                  <h3 className="font-mono text-sm font-bold text-[#081C2C] uppercase tracking-wider">
-                    Verifying Recovery Cryptographic Token...
-                  </h3>
-                  <p className="font-mono text-xs text-[#64748B]">
-                    Checking token validity against Supabase Auth...
-                  </p>
-                </div>
-              )}
-
-              {/* State 2: Invalid or Expired Recovery Session */}
-              {!checkingSession && !hasValidRecoverySession && !success && (
-                <div className="space-y-6">
-                  <div className="rounded-2xl border border-red-200 bg-red-50 p-6 text-center space-y-3">
-                    <div className="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-white border border-red-200 text-red-600 shadow-2xs">
-                      <ShieldAlert className="h-6 w-6" />
-                    </div>
-                    <h2 className="text-base font-bold text-[#081C2C]">
-                      Invalid or Expired Recovery Session
-                    </h2>
-                    <p className="text-xs text-red-700 leading-relaxed max-w-md mx-auto">
-                      {sessionErrorReason || "This password recovery link is either invalid, expired, or has already been consumed. For security, recovery links are single-use only."}
-                    </p>
-                  </div>
-
-                  <div className="pt-2 flex flex-col sm:flex-row gap-3">
-                    <button
-                      type="button"
-                      onClick={() => navigate(`${ADMIN_BASE_PATH}?forgot=true`)}
-                      className="flex h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-[#2563EB] px-4 font-mono text-xs font-bold uppercase tracking-wider text-white shadow-md hover:bg-blue-700 transition-all cursor-pointer"
-                    >
-                      <span>Request New Reset Link →</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => navigate(ADMIN_BASE_PATH)}
-                      className="flex h-11 items-center justify-center gap-2 rounded-xl border border-[#D9DEE5] bg-white px-4 font-mono text-xs font-bold uppercase tracking-wider text-[#081C2C] shadow-2xs hover:bg-[#F1F3F5] transition-all cursor-pointer"
-                    >
-                      <span>← Admin Login</span>
-                    </button>
-                  </div>
-                </div>
-              )}
-
-              {/* State 3: Successful Password Reset */}
-              {success && (
-                <div className="space-y-6">
-                  <div className="rounded-2xl border border-emerald-200 bg-emerald-50/70 p-6 text-center space-y-3">
-                    <div className="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-white border border-emerald-200 text-emerald-600 shadow-2xs">
-                      <CheckCircle2 className="h-6 w-6" />
-                    </div>
-                    <h2 className="text-lg font-bold text-[#081C2C]">
-                      Password Reset Successful
-                    </h2>
-                    <p className="text-xs text-emerald-800 leading-relaxed max-w-md mx-auto">
-                      Your administrator credentials have been securely updated. The recovery session has been terminated. Please sign in with your new password and complete standard multi-factor authentication.
-                    </p>
-                  </div>
-
-                  <div className="pt-2">
-                    <button
-                      type="button"
-                      onClick={() => navigate(ADMIN_BASE_PATH)}
-                      className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#081C2C] px-5 font-mono text-xs font-bold uppercase tracking-wider text-white shadow-md hover:bg-[#2563EB] transition-all cursor-pointer"
-                    >
-                      <span>Sign In with New Password →</span>
-                    </button>
-                  </div>
-                </div>
-              )}
-
-              {/* State 4: Valid Recovery Session -> Enter New Password */}
-              {!checkingSession && hasValidRecoverySession && !success && (
-                <form onSubmit={handleSubmit} className="space-y-5">
-                  <div className="border-b border-[#E2E8F0] pb-4 mb-4">
-                    <h2 className="text-xl font-bold text-[#081C2C] tracking-tight">
-                      Set New Administrator Password
-                    </h2>
-                    <p className="text-xs text-[#64748B] mt-1">
-                      Choose a robust passphrase meeting the 12-character administrative policy.
-                    </p>
-                  </div>
-
-                  {/* 10-Minute Security Window & Target Account Pill */}
-                  <div className="rounded-2xl border border-amber-200 bg-amber-50/80 p-4 space-y-2.5">
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs font-mono">
-                      <div className="flex items-center gap-2 text-amber-900 font-bold">
-                        <Timer className="h-4 w-4 text-amber-600 animate-pulse shrink-0" />
-                        <span>Security Window: 10m Expiration</span>
-                      </div>
-                      <span
-                        className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg font-bold text-xs ${
-                          remainingSeconds < 120
-                            ? "bg-red-100 text-red-700 border border-red-300 animate-pulse"
-                            : "bg-white text-amber-900 border border-amber-300 shadow-2xs"
-                        }`}
-                      >
-                        <Clock className="h-3.5 w-3.5 text-amber-600" />
-                        <span>{formattedCountdown} remaining</span>
-                      </span>
-                    </div>
-                    {targetEmail && (
-                      <div className="flex items-center gap-2 pt-2 border-t border-amber-200/70 text-xs font-mono text-amber-950">
-                        <Mail className="h-3.5 w-3.5 text-amber-700 shrink-0" />
-                        <span>
-                          Authorized Account:{" "}
-                          <strong className="font-bold text-[#081C2C]">{targetEmail}</strong>
-                        </span>
-                      </div>
-                    )}
-                  </div>
-
-                  {errorMessage && (
-                    <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-xs text-red-700 leading-relaxed font-semibold flex items-start gap-2.5">
-                      <ShieldAlert className="h-4 w-4 shrink-0 text-red-600 mt-0.5" />
-                      <span>{errorMessage}</span>
-                    </div>
-                  )}
-
-                  {/* Confirm Administrator Email Field */}
-                  <div>
-                    <label className="block text-xs font-bold text-[#081C2C] uppercase tracking-wider mb-1.5 font-mono">
-                      Confirm Administrator Email *
-                    </label>
-                    <div className="relative">
-                      <input
-                        type="email"
-                        required
-                        value={enteredEmail}
-                        onChange={(e) => setEnteredEmail(e.target.value)}
-                        placeholder="Enter the account email to authorize reset"
-                        autoComplete="email"
-                        className={`w-full rounded-xl border bg-[#F8FAFC] pl-4 pr-11 py-3 text-sm text-[#081C2C] placeholder:text-[#94A3B8] transition-all shadow-2xs font-mono focus:outline-none ${
-                          enteredEmail.length > 0 && !emailMatches
-                            ? "border-red-400 focus:border-red-500 focus:ring-2 focus:ring-red-100"
-                            : emailMatches
-                            ? "border-emerald-400 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100"
-                            : "border-[#D9DEE5] focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/15"
-                        }`}
-                      />
-                      <div className="absolute right-3.5 top-1/2 -translate-y-1/2">
-                        {enteredEmail.length > 0 && emailMatches && (
-                          <CheckCircle2 className="h-4 w-4 text-emerald-600" />
-                        )}
-                        {enteredEmail.length > 0 && !emailMatches && (
-                          <XCircle className="h-4 w-4 text-red-500" />
-                        )}
-                      </div>
-                    </div>
-                    {enteredEmail.length > 0 && !emailMatches && (
-                      <p className="mt-1.5 text-[11px] text-red-600 font-mono">
-                        ✕ Must match the authorized account email ({targetEmail}).
-                      </p>
-                    )}
-                    {emailMatches && (
-                      <p className="mt-1.5 text-[11px] text-emerald-700 font-mono font-medium">
-                        ✓ Administrator account identity confirmed.
-                      </p>
-                    )}
-                  </div>
-
-                  {/* New Password Field */}
-                  <div>
-                    <label className="block text-xs font-bold text-[#081C2C] uppercase tracking-wider mb-1.5 font-mono">
-                      New Password *
-                    </label>
-                    <div className="relative">
-                      <input
-                        type={showNewPassword ? "text" : "password"}
-                        required
-                        value={newPassword}
-                        onChange={(e) => setNewPassword(e.target.value)}
-                        placeholder="••••••••••••••••"
-                        autoComplete="new-password"
-                        className="w-full rounded-xl border border-[#D9DEE5] bg-[#F8FAFC] pl-4 pr-11 py-3 text-sm text-[#081C2C] placeholder:text-[#94A3B8] focus:border-[#2563EB] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2563EB]/15 transition-all shadow-2xs font-mono"
-                      />
-                      <button
-                        type="button"
-                        onClick={() => setShowNewPassword(!showNewPassword)}
-                        className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#64748B] hover:text-[#081C2C] p-1 transition-colors cursor-pointer"
-                        title={showNewPassword ? "Hide password" : "Show password"}
-                      >
-                        {showNewPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                      </button>
-                    </div>
-                  </div>
-
-                  {/* Confirm Password Field */}
-                  <div>
-                    <label className="block text-xs font-bold text-[#081C2C] uppercase tracking-wider mb-1.5 font-mono">
-                      Confirm New Password *
-                    </label>
-                    <div className="relative">
-                      <input
-                        type={showConfirmPassword ? "text" : "password"}
-                        required
-                        value={confirmPassword}
-                        onChange={(e) => setConfirmPassword(e.target.value)}
-                        placeholder="••••••••••••••••"
-                        autoComplete="new-password"
-                        className="w-full rounded-xl border border-[#D9DEE5] bg-[#F8FAFC] pl-4 pr-11 py-3 text-sm text-[#081C2C] placeholder:text-[#94A3B8] focus:border-[#2563EB] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2563EB]/15 transition-all shadow-2xs font-mono"
-                      />
-                      <button
-                        type="button"
-                        onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                        className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#64748B] hover:text-[#081C2C] p-1 transition-colors cursor-pointer"
-                        title={showConfirmPassword ? "Hide password" : "Show password"}
-                      >
-                        {showConfirmPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                      </button>
-                    </div>
-                  </div>
-
-                  {/* Password Strength Checklist */}
-                  <div className="rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] p-4 space-y-2.5">
-                    <span className="block font-mono text-[11px] font-bold uppercase tracking-wider text-[#64748B]">
-                      Administrative Password Security Checklist
-                    </span>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-                      <div className="flex items-center gap-2">
-                        {policy.hasMinLength ? (
-                          <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
-                        ) : (
-                          <XCircle className="h-3.5 w-3.5 text-[#94A3B8] shrink-0" />
-                        )}
-                        <span className={policy.hasMinLength ? "text-emerald-700 font-medium" : "text-[#64748B]"}>
-                          At least 12 characters ({newPassword.length}/12)
-                        </span>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        {policy.hasUppercase ? (
-                          <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
-                        ) : (
-                          <XCircle className="h-3.5 w-3.5 text-[#94A3B8] shrink-0" />
-                        )}
-                        <span className={policy.hasUppercase ? "text-emerald-700 font-medium" : "text-[#64748B]"}>
-                          Uppercase letter (A-Z)
-                        </span>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        {policy.hasLowercase ? (
-                          <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
-                        ) : (
-                          <XCircle className="h-3.5 w-3.5 text-[#94A3B8] shrink-0" />
-                        )}
-                        <span className={policy.hasLowercase ? "text-emerald-700 font-medium" : "text-[#64748B]"}>
-                          Lowercase letter (a-z)
-                        </span>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        {policy.hasNumber ? (
-                          <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
-                        ) : (
-                          <XCircle className="h-3.5 w-3.5 text-[#94A3B8] shrink-0" />
-                        )}
-                        <span className={policy.hasNumber ? "text-emerald-700 font-medium" : "text-[#64748B]"}>
-                          Number (0-9)
-                        </span>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        {policy.hasSpecialChar ? (
-                          <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
-                        ) : (
-                          <XCircle className="h-3.5 w-3.5 text-[#94A3B8] shrink-0" />
-                        )}
-                        <span className={policy.hasSpecialChar ? "text-emerald-700 font-medium" : "text-[#64748B]"}>
-                          Special character (!@#$...)
-                        </span>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        {passwordsMatch ? (
-                          <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
-                        ) : (
-                          <XCircle className="h-3.5 w-3.5 text-[#94A3B8] shrink-0" />
-                        )}
-                        <span className={passwordsMatch ? "text-emerald-700 font-medium" : "text-[#64748B]"}>
-                          Passwords match
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="pt-2">
-                    <button
-                      type="submit"
-                      disabled={
-                        busy ||
-                        !emailMatches ||
-                        !policy.isValid ||
-                        !passwordsMatch ||
-                        remainingSeconds <= 0
-                      }
-                      className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#081C2C] px-5 font-mono text-xs font-bold uppercase tracking-wider text-white shadow-md hover:bg-[#2563EB] transition-all disabled:opacity-50 cursor-pointer"
-                    >
-                      <Lock className="h-3.5 w-3.5" />
-                      <span>
-                        {busy
-                          ? "Updating Credentials..."
-                          : remainingSeconds <= 0
-                          ? "Recovery Session Expired"
-                          : !emailMatches
-                          ? "Confirm Account Email to Continue"
-                          : "Update Password & Secure Account →"}
-                      </span>
-                    </button>
-                  </div>
-                </form>
-              )}
-            </div>
-
-            {/* Bottom Public Navigation */}
-            <div className="mt-8 pt-5 border-t border-[#E2E8F0] flex items-center justify-between text-xs font-semibold">
-              <Link
-                to={ADMIN_BASE_PATH}
-                className="inline-flex items-center gap-1.5 text-[#64748B] hover:text-[#081C2C] transition-colors"
-              >
-                <span>← Return to Administrator Login</span>
-              </Link>
-              <span className="font-mono text-[11px] text-[#94A3B8]">v2.4 Production</span>
-            </div>
-          </div>
-        </div>
-      </main>
-
-      {/* Footer */}
-      <footer className="border-t border-[#E2E8F0] bg-white py-4 px-4 text-center text-xs text-[#64748B] font-mono">
-        <p>© {new Date().getFullYear()} MPC Questions, Maharaja Purna Chandra Autonomous College, Baripada, Mayurbhanj, Odisha.</p>
-      </footer>
+  return <AccessCard title={success?"Password saved":"Reset password"}>
+  {/* State 1: Verifying Recovery Token */}
+  {checkingSession && (
+    <div className="py-16 text-center space-y-4">
+      <div className="relative mx-auto w-12 h-12 flex items-center justify-center">
+        <div className="absolute inset-0 rounded-full border-2 border-[#2563EB]/20 animate-ping" />
+        <div className="h-10 w-10 animate-spin rounded-full border-2 border-[#2563EB] border-t-transparent" />
+      </div>
+      <h3 className="text-sm font-semibold text-[#081C2C] ">
+        Checking your link…
+      </h3>
+      <p className="text-xs text-[#64748B]">
+        Please keep this tab open.
+      </p>
     </div>
-  );
+  )}
+
+  {/* State 2: Invalid or Expired Recovery Session */}
+  {!checkingSession && !hasValidRecoverySession && !success && (
+    <div className="space-y-6">
+      <div className="rounded-2xl border border-red-200 bg-red-50 p-6 text-center space-y-3">
+        <div className="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-white border border-red-200 text-red-600 shadow-2xs">
+          <ShieldAlert className="h-6 w-6" />
+        </div>
+        <h2 className="text-base font-semibold text-[#081C2C]">
+          Invalid or expired recovery session
+        </h2>
+        <p className="text-xs text-red-700 leading-relaxed max-w-md mx-auto">
+          {sessionErrorReason || "This password recovery link is either invalid, expired, or has already been consumed. For security, recovery links are single-use only."}
+        </p>
+      </div>
+
+      <div className="pt-2 flex flex-col sm:flex-row gap-3">
+        <button
+          type="button"
+          onClick={() => navigate(`${ADMIN_BASE_PATH}?forgot=true`)}
+          className="flex h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-[#2563EB] px-4 text-xs font-semibold text-white shadow-md hover:bg-blue-700 transition-all cursor-pointer"
+        >
+          <span>Request a new link</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => navigate(ADMIN_BASE_PATH)}
+          className="flex h-11 items-center justify-center gap-2 rounded-xl border border-[#D9DEE5] bg-white px-4 text-xs font-semibold text-[#081C2C] shadow-2xs hover:bg-[#F1F3F5] transition-all cursor-pointer"
+        >
+          <span>← Admin login</span>
+        </button>
+      </div>
+    </div>
+  )}
+
+  {/* State 3: Successful Password Reset */}
+  {success && (
+    <div className="space-y-6">
+      <div className="rounded-2xl border border-emerald-200 bg-emerald-50/70 p-6 text-center space-y-3">
+        <div className="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-white border border-emerald-200 text-emerald-600 shadow-2xs">
+          <CheckCircle2 className="h-6 w-6" />
+        </div>
+
+        <p className="text-xs text-emerald-800 leading-relaxed max-w-md mx-auto">
+          Your administrator credentials have been securely updated. The recovery session has been terminated. Please sign in with your new password and complete standard multi-factor authentication.
+        </p>
+      </div>
+
+      <div className="pt-2">
+        <button
+          type="button"
+          onClick={() => navigate(ADMIN_BASE_PATH)}
+          className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#081C2C] px-5 text-xs font-semibold text-white shadow-md hover:bg-[#2563EB] transition-all cursor-pointer"
+        >
+          <span>Sign in with new password →</span>
+        </button>
+      </div>
+    </div>
+  )}
+
+  {/* State 4: Valid Recovery Session -> Enter New Password */}
+  {!checkingSession && hasValidRecoverySession && !success && (
+    <form onSubmit={handleSubmit} className="space-y-5">
+
+
+      {/* 10-Minute Security Window & Target Account Pill */}
+      <div className="rounded-2xl border border-amber-200 bg-amber-50/80 p-4 space-y-2.5">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs ">
+          <div className="flex items-center gap-2 text-amber-900 font-semibold">
+            <Timer className="h-4 w-4 text-amber-600 animate-pulse shrink-0" />
+            <span>Security window: 10m expiration</span>
+          </div>
+          <span
+            className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg font-semibold text-xs ${
+              remainingSeconds < 120
+                ? "bg-red-100 text-red-700 border border-red-300 animate-pulse"
+                : "bg-white text-amber-900 border border-amber-300 shadow-2xs"
+            }`}
+          >
+            <Clock className="h-3.5 w-3.5 text-amber-600" />
+            <span>{formattedCountdown} remaining</span>
+          </span>
+        </div>
+      </div>
+
+      {errorMessage && (
+        <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-xs text-red-700 leading-relaxed font-semibold flex items-start gap-2.5">
+          <ShieldAlert className="h-4 w-4 shrink-0 text-red-600 mt-0.5" />
+          <span>{errorMessage}</span>
+        </div>
+      )}
+
+      {/* New Password Field */}
+      <div>
+        <label className="block text-xs font-semibold text-[#081C2C] mb-1.5 ">
+          New password *
+        </label>
+        <div className="relative">
+          <input
+            type={showNewPassword ? "text" : "password"}
+            required
+            value={newPassword}
+            onChange={(e) => setNewPassword(e.target.value.replace(/\s/g, ""))}
+            placeholder="••••••••••••••••"
+            autoComplete="new-password"
+            className="w-full rounded-xl border border-[#D9DEE5] bg-[#F8FAFC] pl-4 pr-11 py-3 text-sm text-[#081C2C] placeholder:text-[#94A3B8] focus:border-[#2563EB] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2563EB]/15 transition-all shadow-2xs "
+          />
+          <button
+            type="button"
+            onClick={() => setShowNewPassword(!showNewPassword)}
+            className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#64748B] hover:text-[#081C2C] p-1 transition-colors cursor-pointer"
+            title={showNewPassword ? "Hide password" : "Show password"}
+          >
+            {showNewPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+          </button>
+        </div>
+      </div>
+
+      {/* Confirm Password Field */}
+      <div>
+        <label className="block text-xs font-semibold text-[#081C2C] mb-1.5 ">
+          Confirm new password *
+        </label>
+        <div className="relative">
+          <input
+            type={showConfirmPassword ? "text" : "password"}
+            required
+            value={confirmPassword}
+            onChange={(e) => setConfirmPassword(e.target.value.replace(/\s/g, ""))}
+            placeholder="••••••••••••••••"
+            autoComplete="new-password"
+            className="w-full rounded-xl border border-[#D9DEE5] bg-[#F8FAFC] pl-4 pr-11 py-3 text-sm text-[#081C2C] placeholder:text-[#94A3B8] focus:border-[#2563EB] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2563EB]/15 transition-all shadow-2xs "
+          />
+          <button
+            type="button"
+            onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+            className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#64748B] hover:text-[#081C2C] p-1 transition-colors cursor-pointer"
+            title={showConfirmPassword ? "Hide password" : "Show password"}
+          >
+            {showConfirmPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+          </button>
+        </div>
+      </div>
+
+      {/* Password Strength Checklist */}
+      <div className="rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] p-4 space-y-2.5">
+        <span className="block text-[11px] font-semibold text-[#64748B]">
+          Administrative password security checklist
+        </span>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+          <div className="flex items-center gap-2">
+            {policy.hasMinLength ? (
+              <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
+            ) : (
+              <XCircle className="h-3.5 w-3.5 text-[#94A3B8] shrink-0" />
+            )}
+            <span className={policy.hasMinLength ? "text-emerald-700 font-medium" : "text-[#64748B]"}>
+              At least 12 characters ({newPassword.length}/12)
+            </span>
+          </div>
+          <div className="flex items-center gap-2">
+            {policy.hasUppercase ? (
+              <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
+            ) : (
+              <XCircle className="h-3.5 w-3.5 text-[#94A3B8] shrink-0" />
+            )}
+            <span className={policy.hasUppercase ? "text-emerald-700 font-medium" : "text-[#64748B]"}>
+              Uppercase letter (A-Z)
+            </span>
+          </div>
+          <div className="flex items-center gap-2">
+            {policy.hasLowercase ? (
+              <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
+            ) : (
+              <XCircle className="h-3.5 w-3.5 text-[#94A3B8] shrink-0" />
+            )}
+            <span className={policy.hasLowercase ? "text-emerald-700 font-medium" : "text-[#64748B]"}>
+              Lowercase letter (a-z)
+            </span>
+          </div>
+          <div className="flex items-center gap-2">
+            {policy.hasNumber ? (
+              <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
+            ) : (
+              <XCircle className="h-3.5 w-3.5 text-[#94A3B8] shrink-0" />
+            )}
+            <span className={policy.hasNumber ? "text-emerald-700 font-medium" : "text-[#64748B]"}>
+              Number (0-9)
+            </span>
+          </div>
+          <div className="flex items-center gap-2">
+            {policy.hasSpecialChar ? (
+              <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
+            ) : (
+              <XCircle className="h-3.5 w-3.5 text-[#94A3B8] shrink-0" />
+            )}
+            <span className={policy.hasSpecialChar ? "text-emerald-700 font-medium" : "text-[#64748B]"}>
+              Special character (!@#$...)
+            </span>
+          </div>
+          <div className="flex items-center gap-2">
+            {passwordsMatch ? (
+              <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
+            ) : (
+              <XCircle className="h-3.5 w-3.5 text-[#94A3B8] shrink-0" />
+            )}
+            <span className={passwordsMatch ? "text-emerald-700 font-medium" : "text-[#64748B]"}>
+              Passwords match
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <TurnstileWidget key={widget} action="reset" onSuccess={setChallenge} onExpire={()=>setChallenge("")}/>
+      <AuthenticatorPicker choices={choices} value={selected} busy={busy} change={id=>{setSelected(id);setTotp("");}}/>
+      <label className="block text-sm font-medium">Authenticator code
+        <input required autoComplete="one-time-code" inputMode="numeric" maxLength={6}
+          value={totp} onChange={e=>setTotp(e.target.value.replace(/\D/g,""))}
+          className="mt-2 block h-12 w-full rounded-lg border border-[#D9DEE5] px-4 font-mono"/>
+      </label>
+      <div className="pt-2">
+        <button
+          type="submit"
+          disabled={
+            busy || totp.length!==6 ||
+            !challenge ||
+            !policy.isValid ||
+            !passwordsMatch ||
+            remainingSeconds <= 0
+          }
+          className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#081C2C] px-5 text-xs font-semibold text-white shadow-md hover:bg-[#2563EB] transition-all disabled:opacity-50 cursor-pointer"
+        >
+          <Lock className="h-3.5 w-3.5" />
+          <span>
+            {busy
+              ? "Updating credentials..."
+              : remainingSeconds <= 0
+              ? "Recovery session expired"
+              : !challenge
+              ? "Complete verification"
+              : "Save password"}
+          </span>
+        </button>
+      </div>
+    </form>
+  )}
+
+    {!success && hasValidRecoverySession && <Link to={ADMIN_BASE_PATH} className="block pt-5 text-center text-sm text-[#2563EB]">Back to login</Link>}
+  </AccessCard>;
 }

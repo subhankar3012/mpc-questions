@@ -1,3 +1,4 @@
+import { JobBadge } from "@/components/admin/AdminUI";
 import {
   Activity,
   AlertTriangle,
@@ -43,13 +44,6 @@ interface SyllabusLogRow {
   extract_error: string | null;
   extract_updated_at: string | null;
 }
-
-const STATUS_BADGE: Record<ExtractStatus, { label: string; cls: string }> = {
-  done: { label: "Done", cls: "border-emerald-200 bg-emerald-50 text-emerald-700" },
-  ongoing: { label: "Ongoing", cls: "border-blue-200 bg-blue-50 text-blue-700" },
-  pending: { label: "Pending", cls: "border-amber-200 bg-amber-50 text-amber-700" },
-  failed: { label: "Failed", cls: "border-red-200 bg-red-50 text-red-700" },
-};
 
 function formatIst(ts: string | null): string {
   if (!ts) return "-";
@@ -188,7 +182,7 @@ export default function SyllabusMonitorPage() {
             type="button"
             onClick={() => setAutoRefresh((v) => !v)}
             className={cn(
-              "inline-flex h-9 items-center gap-1.5 rounded-[8px] border px-3 font-mono text-[11px] font-medium cursor-pointer",
+              "inline-flex h-11 items-center gap-1.5 rounded-[8px] border px-3 text-[11px] font-medium cursor-pointer",
               autoRefresh
                 ? "border-emerald-200 bg-emerald-50 text-emerald-700"
                 : "border-[#D9DEE5] bg-white text-[#475569]"
@@ -201,7 +195,7 @@ export default function SyllabusMonitorPage() {
             type="button"
             onClick={() => void fetchData(true)}
             disabled={refreshing}
-            className="inline-flex h-9 items-center gap-1.5 rounded-[8px] border border-[#D9DEE5] bg-white px-3 font-mono text-[11px] font-medium text-[#0F172A] hover:border-[#94A3B8] cursor-pointer disabled:opacity-60"
+            className="inline-flex h-11 items-center gap-1.5 rounded-[8px] border border-[#D9DEE5] bg-white px-3 text-[11px] font-medium text-[#0F172A] hover:border-[#94A3B8] cursor-pointer disabled:opacity-60"
           >
             <RefreshCw className={cn("h-3.5 w-3.5", refreshing && "animate-spin")} strokeWidth={1.5} />
             <span>Refresh</span>
@@ -222,7 +216,7 @@ export default function SyllabusMonitorPage() {
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
             {[
               { key: "done" as FilterTab, label: "Done", value: counts.done, sub: `${donePct}% (${totalPages.toLocaleString("en-IN")} pages)`, icon: CheckCircle2, accent: "text-emerald-700" },
-              { key: "ongoing" as FilterTab, label: "Ongoing", value: counts.ongoing, sub: ongoingRows.length > 0 ? "Extracting right now" : "Idle", icon: Activity, accent: "text-blue-700" },
+              { key: "ongoing" as FilterTab, label: "Running", value: counts.ongoing, sub: ongoingRows.length > 0 ? "Extracting right now" : "Idle", icon: Activity, accent: "text-blue-700" },
               { key: "pending" as FilterTab, label: "Pending", value: counts.pending, sub: "Queued (1 PDF at a time)", icon: Clock, accent: "text-amber-700" },
               { key: "failed" as FilterTab, label: "Failed", value: counts.failed, sub: counts.failed > 0 ? "Needs review / re-queue" : "Zero failures", icon: XCircle, accent: "text-red-700" },
             ].map((c) => {
@@ -238,7 +232,7 @@ export default function SyllabusMonitorPage() {
                   )}
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-mono text-[11px] uppercase tracking-wider text-[#64748B]">{c.label}</span>
+                    <span className="text-[11px] text-[#64748B]">{c.label}</span>
                     <Icon className={cn("h-4 w-4", c.accent)} strokeWidth={1.5} />
                   </div>
                   <div className="mt-2 font-mono text-2xl font-semibold tabular-nums text-[#0F172A]">{c.value}</div>
@@ -256,7 +250,7 @@ export default function SyllabusMonitorPage() {
                   {ongoingRows.length > 0 ? `Extracting: ${ongoingRows[0].title}` : "Python worker status: idle / ready"}
                 </span>
               </div>
-              <span className="font-mono text-[11px] text-[#64748B]">
+              <span className="text-[11px] text-[#64748B]">
                 Synced {lastSyncedAt ? formatIst(lastSyncedAt.toISOString()) : "-"}
               </span>
             </div>
@@ -272,14 +266,10 @@ export default function SyllabusMonitorPage() {
                   key={tab}
                   type="button"
                   onClick={() => setFilterTab(tab)}
-                  className={cn(
-                    "h-8 rounded-[8px] border px-2.5 font-mono text-[11px] font-medium capitalize cursor-pointer",
-                    filterTab === tab
-                      ? "border-[#081C2C] bg-[#081C2C] text-white"
-                      : "border-[#D9DEE5] bg-white text-[#475569]"
-                  )}
+                  aria-pressed={filterTab === tab}
+              className="workspace-filter"
                 >
-                  {tab}
+                  {tab === "ongoing" ? "Running" : tab.charAt(0).toUpperCase() + tab.slice(1)}
                 </button>
               ))}
             </div>
@@ -290,7 +280,7 @@ export default function SyllabusMonitorPage() {
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 placeholder="Search syllabus, slug, remark..."
-                className="h-8 w-full rounded-[8px] border border-[#D9DEE5] bg-[#F7F7F4] pl-8 pr-3 text-xs text-[#0F172A] focus:border-[#081C2C] focus:bg-white focus:outline-none"
+                className="h-11 w-full rounded-[8px] border border-[#D9DEE5] bg-[#F7F7F4] pl-8 pr-3 text-xs text-[#0F172A] focus:border-[#081C2C] focus:bg-white focus:outline-none"
               />
             </div>
           </div>
@@ -299,13 +289,13 @@ export default function SyllabusMonitorPage() {
             <div className="overflow-x-auto">
               <table className="w-full min-w-[780px] border-collapse text-left text-xs">
                 <thead>
-                  <tr className="border-b border-[#D9DEE5] bg-[#F7F7F4] font-mono text-[11px] uppercase tracking-wider text-[#64748B]">
+                  <tr className="border-b border-[#D9DEE5] bg-[#F7F7F4] text-[11px] text-[#64748B]">
                     <th className="px-4 py-2.5 font-medium">Syllabus</th>
                     <th className="px-3 py-2.5 font-medium">Status</th>
-                    <th className="px-3 py-2.5 font-medium">Pages / Chars</th>
+                    <th className="px-3 py-2.5 font-medium">Pages / chars</th>
                     <th className="px-3 py-2.5 font-medium">Attempts</th>
                     <th className="px-3 py-2.5 font-medium">Updated (IST)</th>
-                    <th className="px-4 py-2.5 font-medium">Remark / Error</th>
+                    <th className="px-4 py-2.5 font-medium">Remark / error</th>
                     <th className="px-3 py-2.5 font-medium text-right">Action</th>
                   </tr>
                 </thead>
@@ -318,7 +308,6 @@ export default function SyllabusMonitorPage() {
                     </tr>
                   ) : (
                     filteredRows.map((row) => {
-                      const badge = STATUS_BADGE[row.extract_status] || STATUS_BADGE.pending;
                       const canRequeue = row.extract_status === "failed" || Boolean(row.extract_error);
                       return (
                         <tr key={row.id} className="hover:bg-[#F7F7F4]/60 transition-colors">
@@ -332,16 +321,14 @@ export default function SyllabusMonitorPage() {
                               <span className="truncate max-w-[220px]" title={row.title}>{row.title}</span>
                               <ExternalLink className="h-3 w-3 shrink-0 text-[#64748B]" />
                             </Link>
-                            <div className="mt-0.5 font-mono text-[10px] text-[#64748B]">Reg {row.regulation_year}</div>
+                            <div className="mt-0.5 text-[11px] text-[#64748B]">Reg {row.regulation_year}</div>
                           </td>
                           <td className="px-3 py-3 align-top">
-                            <span className={cn("inline-flex rounded-[6px] border px-2 py-0.5 font-mono text-[10px] font-medium", badge.cls)}>
-                              {badge.label}
-                            </span>
+                            <JobBadge status={row.extract_status} />
                           </td>
                           <td className="px-3 py-3 align-top font-mono text-[11px] tabular-nums text-[#334155]">
                             <div>{row.extract_pages > 0 ? `${row.extract_pages} p` : "-"}</div>
-                            <div className="text-[10px] text-[#64748B]">
+                            <div className="text-[11px] text-[#64748B]">
                               {row.extract_chars > 0 ? `${row.extract_chars.toLocaleString("en-IN")} ch` : "-"}
                             </div>
                           </td>
@@ -354,7 +341,7 @@ export default function SyllabusMonitorPage() {
                           <td className="max-w-[260px] px-4 py-3 align-top text-[11px] text-[#334155]">
                             <p className="line-clamp-2">{row.extract_remark || "-"}</p>
                             {row.extract_error && (
-                              <p className="mt-1 inline-flex items-start gap-1 text-[10px] text-red-700">
+                              <p className="mt-1 inline-flex items-start gap-1 text-[11px] text-red-700">
                                 <AlertTriangle className="mt-0.5 h-3 w-3 shrink-0" />
                                 <span className="line-clamp-2">{row.extract_error}</span>
                               </p>
@@ -366,13 +353,13 @@ export default function SyllabusMonitorPage() {
                                 type="button"
                                 disabled={requeueingId === row.id}
                                 onClick={() => void handleRequeue(row)}
-                                className="inline-flex h-7 items-center gap-1 rounded-[6px] border border-[#D9DEE5] bg-white px-2 font-mono text-[10px] font-medium text-[#0F172A] hover:border-[#081C2C] cursor-pointer disabled:opacity-50"
+                                className="inline-flex h-7 items-center gap-1 rounded-[6px] border border-[#D9DEE5] bg-white px-2 text-[11px] font-medium text-[#0F172A] hover:border-[#081C2C] cursor-pointer disabled:opacity-50"
                               >
                                 <RotateCcw className="h-3 w-3" />
                                 <span>Re-queue</span>
                               </button>
                             ) : (
-                              <span className="font-mono text-[10px] text-[#94A3B8]">-</span>
+                              <span className="text-[11px] text-[#94A3B8]">-</span>
                             )}
                           </td>
                         </tr>

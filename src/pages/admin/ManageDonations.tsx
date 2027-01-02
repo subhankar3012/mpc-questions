@@ -24,7 +24,7 @@ import {
 } from "@/services/donationService";
 import { uploadStaticQrToR2 } from "@/services/storageService";
 
-export default function ManageDonations() {
+export default function ManageDonations({ submissionsOnly = false }: { submissionsOnly?: boolean }) {
   const toast = useToast();
   const [settings, setSettings] = useState<DonationSettings | null>(null);
   const [confirmations, setConfirmations] = useState<DonationConfirmation[]>([]);
@@ -131,7 +131,7 @@ export default function ManageDonations() {
 
   if (loading) {
     return (
-      <div className="p-8 text-center font-mono text-sm text-[#667085]">
+      <div className="p-8 text-center text-sm text-[#667085]">
         Loading donation settings...
       </div>
     );
@@ -139,11 +139,16 @@ export default function ManageDonations() {
 
   return (
     <div className="space-y-6">
-      {/* Top Header */}
+      {submissionsOnly ? (
+        <div>
+          <h1>Donation submissions</h1>
+          <p className="mt-2 text-sm text-slate-600">Check submitted claims against the bank statement before confirming payment.</p>
+        </div>
+      ) : <>
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#D9DEE5] pb-5">
         <div>
-          <h1 className="text-xl font-extrabold text-[#081C2C]">
-            Donation & UPI Settings
+          <h1 className="text-xl font-semibold text-[#081C2C]">
+            Donation & UPI settings
           </h1>
           <p className="text-xs text-[#667085] mt-1">
             Configure server-side UPI IDs, static Cloudflare R2 QR code, and student dialogues.
@@ -154,9 +159,9 @@ export default function ManageDonations() {
           <Link
             to="/donate"
             target="_blank"
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[#D9DEE5] bg-white px-3.5 py-2 font-mono text-xs font-bold text-[#081C2C] hover:bg-[#F7F7F4] transition-colors shadow-2xs"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[#D9DEE5] bg-white px-3.5 py-2 text-xs font-semibold text-[#081C2C] hover:bg-[#F7F7F4] transition-colors shadow-2xs"
           >
-            <span>View Live Page</span>
+            <span>View live page</span>
             <ExternalLink className="h-3.5 w-3.5 text-[#2563EB]" />
           </Link>
 
@@ -164,10 +169,10 @@ export default function ManageDonations() {
             type="button"
             onClick={handleSave}
             disabled={saving || !!upiError}
-            className="inline-flex items-center gap-2 rounded-xl bg-[#081C2C] px-5 py-2 font-mono text-xs font-bold text-white hover:bg-[#2563EB] disabled:opacity-50 transition-colors shadow-paper cursor-pointer"
+            className="inline-flex items-center gap-2 rounded-xl bg-[#081C2C] px-5 py-2 text-xs font-semibold text-white hover:bg-[#2563EB] disabled:opacity-50 transition-colors shadow-paper cursor-pointer"
           >
             <Save className="h-4 w-4" />
-            <span>{saving ? "Saving..." : "Save Settings"}</span>
+            <span>{saving ? "Saving..." : "Save settings"}</span>
           </button>
         </div>
       </div>
@@ -177,14 +182,14 @@ export default function ManageDonations() {
         <div className="lg:col-span-8 space-y-6">
           {/* Card 1: Core UPI Settings */}
           <div className="rounded-2xl border border-[#D9DEE5] bg-white p-6 shadow-paper space-y-4">
-            <h2 className="text-sm font-bold text-[#081C2C] border-b border-[#D9DEE5] pb-3 flex items-center gap-2">
+            <h2 className="text-sm font-semibold text-[#081C2C] border-b border-[#D9DEE5] pb-3 flex items-center gap-2">
               <QrCode className="h-4 w-4 text-[#2563EB]" />
-              <span>UPI Payment Configuration</span>
+              <span>UPI payment configuration</span>
             </h2>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-bold text-[#081C2C] uppercase tracking-wider mb-1.5">
+                <label className="block text-xs font-semibold text-[#081C2C] mb-1.5">
                   UPI ID *
                 </label>
                 <input
@@ -192,14 +197,14 @@ export default function ManageDonations() {
                   value={upiId}
                   onChange={(e) => handleUpiChange(e.target.value)}
                   placeholder="e.g. mpcquestions@upi"
-                  className={`w-full rounded-xl border px-3.5 py-2.5 font-mono text-sm text-[#081C2C] focus:bg-white focus:outline-none transition-all ${
+                  className={`w-full rounded-xl border px-3.5 py-2.5 text-sm text-[#081C2C] focus:bg-white focus:outline-none transition-all ${
                     upiError
                       ? "border-red-400 bg-red-50/20 ring-2 ring-red-400/20"
                       : "border-[#D9DEE5] bg-[#F7F7F4] focus:border-[#2563EB]"
                   }`}
                 />
                 {upiError ? (
-                  <p className="mt-1 font-mono text-xs text-red-600">{upiError}</p>
+                  <p className="mt-1 text-xs text-red-600">{upiError}</p>
                 ) : (
                   <p className="mt-1 text-[11px] text-[#667085]">
                     Must be in username@bank format.
@@ -208,8 +213,8 @@ export default function ManageDonations() {
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-[#081C2C] uppercase tracking-wider mb-1.5">
-                  UPI Payee Display Name
+                <label className="block text-xs font-semibold text-[#081C2C] mb-1.5">
+                  UPI payee display name
                 </label>
                 <input
                   type="text"
@@ -222,8 +227,8 @@ export default function ManageDonations() {
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-[#081C2C] uppercase tracking-wider mb-1.5">
-                Page Headline
+              <label className="block text-xs font-semibold text-[#081C2C] mb-1.5">
+                Page headline
               </label>
               <input
                 type="text"
@@ -235,8 +240,8 @@ export default function ManageDonations() {
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-[#081C2C] uppercase tracking-wider mb-1.5">
-                Tagline / Description
+              <label className="block text-xs font-semibold text-[#081C2C] mb-1.5">
+                Tagline / description
               </label>
               <textarea
                 rows={3}
@@ -251,11 +256,11 @@ export default function ManageDonations() {
           {/* Card 2: Dhasu Student Dialogues */}
           <div className="rounded-2xl border border-[#D9DEE5] bg-white p-6 shadow-paper space-y-4">
             <div className="flex items-center justify-between border-b border-[#D9DEE5] pb-3">
-              <h2 className="text-sm font-bold text-[#081C2C] flex items-center gap-2">
+              <h2 className="text-sm font-semibold text-[#081C2C] flex items-center gap-2">
                 <Flame className="h-4 w-4 text-amber-600" />
-                <span>Student Punchlines & Dialogues</span>
+                <span>Student punchlines & dialogues</span>
               </h2>
-              <span className="font-mono text-xs text-[#667085]">{dialogues.length} Active</span>
+              <span className="text-xs text-[#667085]"><span className="font-mono">{dialogues.length}</span> active</span>
             </div>
 
             <p className="text-xs text-[#667085]">
@@ -294,7 +299,7 @@ export default function ManageDonations() {
               <button
                 type="button"
                 onClick={handleAddDialogue}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[#081C2C] px-4 py-2.5 font-mono text-xs font-bold text-white hover:bg-[#2563EB] transition-colors shadow-2xs cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#081C2C] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#2563EB] transition-colors shadow-2xs cursor-pointer"
               >
                 <Plus className="h-3.5 w-3.5" />
                 <span>Add</span>
@@ -306,8 +311,8 @@ export default function ManageDonations() {
         {/* Right Column: Persistent Fallback QR Preview & Upload */}
         <div className="lg:col-span-4 space-y-6">
           <div className="rounded-2xl border border-[#D9DEE5] bg-white p-6 shadow-paper space-y-4 text-center">
-            <h2 className="text-sm font-bold text-[#081C2C] border-b border-[#D9DEE5] pb-3 text-left">
-              Persistent Fallback QR
+            <h2 className="text-sm font-semibold text-[#081C2C] border-b border-[#D9DEE5] pb-3 text-left">
+              Persistent fallback QR
             </h2>
 
             <p className="text-xs text-[#667085] text-left leading-relaxed">
@@ -325,7 +330,7 @@ export default function ManageDonations() {
                     className="h-48 w-48 object-contain rounded-xl"
                   />
                 ) : (
-                  <div className="grid h-48 w-48 place-items-center bg-[#F7F7F4] text-[#667085] text-xs font-mono">
+                  <div className="grid h-48 w-48 place-items-center bg-[#F7F7F4] text-[#667085] text-xs ">
                     No QR uploaded
                   </div>
                 )}
@@ -334,7 +339,7 @@ export default function ManageDonations() {
 
             {/* Upload Replacement QR to Cloudflare R2 */}
             <div className="pt-2">
-              <label className="flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-[#D9DEE5] bg-[#F7F7F4] px-4 font-mono text-xs font-bold text-[#081C2C] hover:bg-white hover:border-[#2563EB] transition-colors shadow-2xs cursor-pointer">
+              <label className="flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-[#D9DEE5] bg-[#F7F7F4] px-4 text-xs font-semibold text-[#081C2C] hover:bg-white hover:border-[#2563EB] transition-colors shadow-2xs cursor-pointer">
                 <Upload className="h-4 w-4 text-[#2563EB]" />
                 <span>{uploadingQr ? "Uploading to R2..." : "Replace QR Image"}</span>
                 <input
@@ -345,42 +350,42 @@ export default function ManageDonations() {
                   className="sr-only"
                 />
               </label>
-              <p className="text-[10px] text-[#667085] mt-1.5 font-mono">
-                PNG, JPG or WEBP (Max 5MB)
+              <p className="text-[11px] text-[#667085] mt-1.5 ">
+                PNG, JPG or WEBP (max 5MB)
               </p>
             </div>
           </div>
         </div>
       </div>
 
-      {/* Section: Recent Patron Confirmations & Certificates Issued */}
+      </>}
       <div className="rounded-2xl border border-[#D9DEE5] bg-white p-6 shadow-paper space-y-4">
         <div className="flex items-center justify-between border-b border-[#D9DEE5] pb-3">
           <div className="flex items-center gap-2">
             <Award className="h-5 w-5 text-[#2563EB]" />
-            <h2 className="text-sm font-bold text-[#081C2C]">
-              Recent Patron Confirmations & Issued Certificates ({confirmations.length})
+            <h2 className="text-sm font-semibold text-[#081C2C]">
+              Recent submissions ({confirmations.length})
             </h2>
           </div>
-          <span className="font-mono text-xs text-[#667085]">
-            Cross-check UTR numbers with your Bank / UPI statement
+          <span className="text-xs text-[#667085]">
+            Cross-check UTR numbers with your bank / UPI statement
           </span>
         </div>
 
         {confirmations.length === 0 ? (
-          <div className="py-8 text-center font-mono text-xs text-[#667085]">
+          <div className="py-8 text-center text-xs text-[#667085]">
             No patron confirmations submitted yet. Once students pay and claim their certificate, their records and UTR numbers will appear here!
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="border-b border-[#D9DEE5] bg-[#F7F7F4] font-mono text-[11px] uppercase tracking-wider text-[#667085]">
+              <thead className="border-b border-[#D9DEE5] bg-[#F7F7F4] text-[11px] text-[#667085]">
                 <tr>
                   <th className="py-2.5 px-3">Date</th>
-                  <th className="py-2.5 px-3">Donor Name</th>
-                  <th className="py-2.5 px-3">Course / Sem</th>
+                  <th className="py-2.5 px-3">Donor name</th>
+                  <th className="py-2.5 px-3">Course / sem</th>
                   <th className="py-2.5 px-3">Amount</th>
-                  <th className="py-2.5 px-3">UTR / Ref No.</th>
+                  <th className="py-2.5 px-3">UTR / ref no.</th>
                   <th className="py-2.5 px-3">Certificate ID</th>
                   <th className="py-2.5 px-3">Status</th>
                 </tr>
@@ -388,19 +393,19 @@ export default function ManageDonations() {
               <tbody className="divide-y divide-[#D9DEE5]">
                 {confirmations.map((c) => (
                   <tr key={c.id || c.certificate_id} className="hover:bg-[#F7F7F4]/60 transition-colors">
-                    <td className="py-2.5 px-3 font-mono text-[#667085]">
+                    <td className="py-2.5 px-3 text-[#667085]">
                       {c.created_at ? new Date(c.created_at).toLocaleDateString("en-IN") : "Today"}
                     </td>
-                    <td className="py-2.5 px-3 font-bold text-[#081C2C]">
+                    <td className="py-2.5 px-3 font-semibold text-[#081C2C]">
                       {c.donor_name}
                     </td>
                     <td className="py-2.5 px-3 text-[#4B5563]">
                       {c.donor_course || "-"}
                     </td>
-                    <td className="py-2.5 px-3 font-mono font-bold text-emerald-700">
+                    <td className="py-2.5 px-3 font-mono font-semibold text-emerald-700">
                       ₹{c.amount}
                     </td>
-                    <td className="py-2.5 px-3 font-mono text-[#081C2C]">
+                    <td className="py-2.5 px-3 text-[#081C2C]">
                       {c.utr_number ? (
                         <span className="bg-[#EAEFE9] px-1.5 py-0.5 rounded text-[11px] font-semibold">
                           {c.utr_number}
@@ -409,11 +414,11 @@ export default function ManageDonations() {
                         <span className="text-[#98A2B3] italic">Not provided</span>
                       )}
                     </td>
-                    <td className="py-2.5 px-3 font-mono text-[11px] text-[#2563EB]">
+                    <td className="py-2.5 px-3 text-[11px] text-[#2563EB]">
                       {c.certificate_id}
                     </td>
                     <td className="py-2.5 px-3">
-                      <span className="inline-flex items-center gap-1 rounded-full bg-blue-50 px-2 py-0.5 font-mono text-[10px] font-bold text-[#2563EB]">
+                      <span className="inline-flex items-center gap-1 rounded-full bg-blue-50 px-2 py-0.5 text-[11px] font-semibold text-[#2563EB]">
                         <CheckCircle2 className="h-3 w-3 text-emerald-600" />
                         <span>Submitted</span>
                       </span>

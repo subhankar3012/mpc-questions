@@ -13,7 +13,7 @@ The `/upload` flow is a clean, deterministic **3-step mobile-first wizard** with
    - Runs a live debounced duplicate-paper check (`checkDuplicateQuestionPaper`) against `public.question_papers` before allowing Step 3.
 3. **Step 3 — Review, Turnstile & Publish (`src/components/upload/UploadPreviewStep.tsx`):**
    - Shows live card preview, optional `Contributor Name`, optional `Notes`, and **Cloudflare Turnstile** (`TurnstileWidget`) right above `Submit Question Paper` (bypassed for authenticated admins).
-   - Uploads WebP pages concurrently (3 at a time, 1 automatic retry, atomic rollback on failure) via `uploadPaperPage()` (`POST /upload/paper-page`), then inserts `question_papers` + `paper_images` via `submitUpload()` (`src/services/uploadService.ts`).
+   - Uploads WebP pages concurrently (3 at a time, 1 automatic retry, staged files retained on failure) via `uploadPaperPage()` (`POST /upload/paper-page`), then inserts `question_papers` + `paper_images` via `submitUpload()` (`src/services/uploadService.ts`).
    - Respects `site_settings.auto_approve_uploads` via RLS (`is_auto_approve_enabled()` + `can_attach_paper_image()`).
    - Confirmation screen shows two actions: **`See Question →`** (or `See Questions →` if pending) and **`Upload Another`**.
 
@@ -40,9 +40,22 @@ Use a trusted Node 22 runner with the private root environment. Required environ
 
 ## Background OCR Cron Worker (`cloudflare-worker/ocr-cron-worker/`)
 
-- Dedicated standalone Cloudflare Worker scheduled every 15 minutes (`*/15 * * * *`) to backfill OCR for approved `public.question_papers` rows missing `ocr_html` (`ocr_job_status = 'pending'`).
-- Migration `supabase/migrations/20261231000000_ocr_cron_queue.sql` safely adds `ocr_html`, `ocr_job_status` (`pending`/`done`/`failed`), `ocr_attempts`, and `ocr_updated_at` without touching the existing `ocr_status` CHECK constraint (`pending`/`auto_extracted`/`admin_verified`), metadata, or R2 file URLs.
-- Processes small batches (`BATCH_SIZE = 2`, clamped `1..3`), reads scans from the `MPC_PAPERS` R2 binding (with `R2_PUBLIC_BASE` fallback), calls `gemini-3.5-flash-lite` via `env.OCR_API_KEY`, and sanitizes output into UTF-8 semantic HTML supporting English, Odia, Hindi, and math/science symbols.
-- On HTTP `429` or quota exhaustion, the batch aborts immediately without crashing, without incrementing `ocr_attempts`, and without marking rows `failed`.
+- The checked-in schedule runs every five minutes with one approved paper per batch. Due pending jobs and stale ongoing jobs are eligible. The selector does not require empty OCR fields.
+- The queue tracks pending, ongoing, done and failed separately from transcription verification. The Worker reads R2 scans, tries configured Gemini and OpenRouter providers and stores OCR HTML and processing details.
+- A rate-limited provider may fall through to another configured model. If no fallback succeeds after a quota error, the Worker defers the job without incrementing its attempt count.
+- See the [1 January 2027 review](OCR_REVIEW_2027-01-01.md) for open validation, concurrent-write and monitoring issues.
 - Optional `POST /run-now` manual trigger is protected behind `env.CRON_SECRET` (`X-Cron-Secret` or `Authorization: Bearer`) using constant-time HMAC comparison.
 
+## Local safety changes, 2 January 2027
+
+Manage Papers stages each replacement under a random UUID. Existing scan keys use conditional R2 creation. POST /api/admin/scan-revisions requires an admin session, checks WebP metadata and sizes and accepts one replacement per current scan, up to 12. Existing OCR, verified rows, an active job or stale keys block activation. A failed or cancelled upload leaves staged files in storage. Keep them for reconciliation. The local Worker treats question-papers/ and papers/ as create-only. DELETE /delete returns 409 SCAN_RETAINED for exact keys and prefixes in both namespaces. Deleting a paper retains all objects, even unreferenced ones. Syllabus cleanup accepts only syllabus/ and syllabi/ keys. Metadata saves separately after the revision.
+
+## OCR visibility, 2 January 2027
+
+Only successful OCR batches with no more due work request a build when the cron Worker has the optional PAGES_DEPLOY_HOOK secret. No hook was configured or called during testing. See [results](OCR_REVIEW_2027-01-01.md#ocr-visibility-follow-up-2-january-2027).
+
+The local Today queue links to a single pending upload by UUID. Pending reads join departments and report query errors separately from empty results. The focused screen hides bulk approval. Upload and review writes are unchanged.
+
+## Database update, 2 January 2027
+
+The scan history schema is installed. The guarded Worker remains local. Only the local R2 emulator was used. See [database verification](DB_VERIFICATION_20270102.md).

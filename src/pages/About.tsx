@@ -52,7 +52,7 @@ export default function About() {
               About MPC Questions
             </h1>
             <p className="mt-1.5 sm:mt-3 text-xs sm:text-lg leading-relaxed text-[#4B5563]">
-              A digital academic archive built for students of M.P.C. (Autonomous) College, Takhatpur, Baripada, Mayurbhanj, Odisha - 757003.
+              Students maintain MPC Questions independently. Students contribute scans and exam details. Approval makes a scan public. A separate check against the scan is required for a verified transcription. The archive serves students of M.P.C. (Autonomous) College, Takhatpur, Baripada, Mayurbhanj, Odisha - 757003.
             </p>
             <div className="mt-4 flex flex-wrap items-center gap-2 font-mono text-[11px] text-[#4B5563]">
               <span className="rounded-md border border-[#D9DEE5] bg-white px-2.5 py-1">Est. 10 July 1948</span>

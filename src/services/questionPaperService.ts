@@ -329,7 +329,39 @@ export async function searchQuestionPosts(
       rpcCall = rpcCall.abortSignal(params.signal);
     }
 
-    const { data: rows, error } = await rpcCall;
+    // Search only public metadata through the optional ranking service.
+    // Never display a stale index document or trust its approval state.
+    const ranked=async()=>{
+      const q=params.searchQuery?.trim();
+      if((import.meta as any).env?.VITE_ELASTIC_SEARCH!=="true"||!q||q.length<2)return null;
+      try{
+        const res=await fetch(WORKER_URL+"/api/search/papers",{method:"POST",
+          signal:params.signal?AbortSignal.any([params.signal,AbortSignal.timeout(2400)]):AbortSignal.timeout(2400),
+          headers:{"Content-Type":"application/json"},body:JSON.stringify({q,page,size:pageSize,
+            department_id:effectiveDeptUuid,semester:params.semester,exam_year:params.year,exam_type:params.examType?.trim()})});
+        if(!res.ok)return null;
+        const {ids,total}=await res.json();
+        if(!Array.isArray(ids)||!ids.length||ids.length>pageSize||!Number.isSafeInteger(total)||
+          new Set(ids).size!==ids.length||ids.some(id=>typeof id!=="string"||!/^[0-9a-f-]{36}$/i.test(id)))return null;
+        const query=supabase.from("question_papers")
+          .select("id,slug,title,department_id,semester,exam_year,exam_type,subject_name,paper_code,uploaded_by_name,ocr_status,approved_at,created_at,departments(name,short_name,slug)")
+          .eq("status","approved").in("id",ids);
+        if(effectiveDeptUuid)query.eq("department_id",effectiveDeptUuid);
+        if(params.semester)query.eq("semester",params.semester);
+        if(params.year)query.eq("exam_year",params.year);
+        if(params.examType?.trim())query.eq("exam_type",params.examType.trim());
+        if(params.signal)query.abortSignal(params.signal);
+        const {data,error}=await query;
+        if(error||data?.length!==ids.length)return null;
+        const byId=new Map(data.map(row=>[row.id,row]));
+        return {error:null,data:ids.map(id=>{
+          const row:any=byId.get(id);
+          return {...row,department_name:row.departments?.name,department_short_name:row.departments?.short_name,
+            department_slug:row.departments?.slug,total_count:total};
+        })};
+      }catch{return null}
+    };
+    const {data:rows,error}=await ranked()??await rpcCall;
 
     if (error) {
       console.warn("[QuestionPaperService] rpc_search_question_posts error:", error.message);
@@ -525,7 +557,7 @@ export async function getQuestion(idOrSlug: string): Promise<QuestionPaper> {
         note,
         status,
         uploaded_by_name,
-        extracted_questions_html,
+        extracted_questions_html, ocr_text,
         extracted_questions_json,
         ocr_status,
         approved_at,
@@ -573,7 +605,8 @@ export async function getQuestion(idOrSlug: string): Promise<QuestionPaper> {
         pages: pages.length > 0 ? pages : [`${R2_PUBLIC_BASE}/question-papers/${row.id}/page-01.webp`],
         pageCount: pages.length,
         uploadedAt: row.approved_at || row.created_at,
-        extractedQuestionsHtml: row.extracted_questions_html || null,
+        ocrText: row.ocr_text,
+        extractedQuestionsHtml: row.extracted_questions_html || (row.ocr_text ? "<p>"+String(row.ocr_text).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/\n/g,"<br>")+"</p>" : null),
         extractedQuestionsJson: row.extracted_questions_json || null,
         ocrStatus: row.ocr_status || "pending",
         lastVerifiedAt: row.last_verified_at || null,
@@ -878,28 +911,30 @@ export async function replacePaperPages(
     width?: number;
     height?: number;
     originalFilename?: string;
-  }>
+  }>,
+  previous: string[]
 ): Promise<void> {
   if (!isUuid(paperId) || pages.length === 0) {
     throw new ApiError("invalid", "Invalid paper ID or empty pages list.");
   }
 
-  await supabase.from("paper_images").delete().eq("question_paper_id", paperId);
-
-  const imageRows = pages.map((page, idx) => ({
-    question_paper_id: paperId,
-    storage_key: page.storageKey,
-    page_number: idx + 1,
-    mime_type: "image/webp",
-    file_size: page.fileSize || 0,
-    width: page.width || 1200,
-    height: page.height || 1600,
-    original_filename: page.originalFilename || `page-${idx + 1}.webp`,
-  }));
-
-  const { error: insErr } = await supabase.from("paper_images").insert(imageRows);
-  if (insErr) {
-    throw new ApiError("server", "Failed to save question paper images.");
+  if (!previous?.length || previous.length !== pages.length) {
+    throw new ApiError("invalid", "Provide exactly one replacement per existing scan.");
+  }
+  const { data } = await supabase.auth.getSession();
+  const token = data.session?.access_token;
+  if (!token) throw new ApiError("invalid", "Sign in to replace scans.");
+  const response = await fetch(`${WORKER_URL}/api/admin/scan-revisions`, {
+    method: "POST",
+    headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      paperId, pages,
+      expected: previous.map(url => new URL(url).pathname.slice(1)),
+    }),
+  });
+  const result = await response.json().catch(() => null);
+  if (!response.ok || result?.success !== true) {
+    throw new ApiError("server", result?.error || "Scan revision unconfirmed. Reload before retrying.");
   }
 
   const newPageUrls = pages.map((p) => `${R2_PUBLIC_BASE}/${p.storageKey}`);
@@ -950,16 +985,17 @@ export async function saveExtractedQuestionsArticle(
       extracted_questions_html: data.html,
       extracted_questions_json: data.json || [],
       ocr_status: ocrStatus,
-      last_verified_at: lastVerifiedAt,
+      last_verified_at: ocrStatus === "admin_verified" ? lastVerifiedAt : null,
     };
     if (data.ocrText !== undefined) {
       updatePayload.ocr_text = data.ocrText;
     }
 
-    const { error } = await supabase
-      .from("question_papers")
-      .update(updatePayload)
-      .eq("id", paperId);
+    if(!data.html.replace(/<[^>]*>/g,"").trim()) return {success:false,message:"Missing questions"}
+    const { error } = await supabase.from("question_papers").update(updatePayload)
+      .eq("id", paperId).neq("ocr_status","admin_verified")
+      .or('extracted_questions_html.is.null,extracted_questions_html.eq.""')
+      .or('ocr_text.is.null,ocr_text.eq.""').select("id").single();
 
     if (error) {
       return { success: false, message: error.message };
@@ -979,6 +1015,8 @@ export async function saveExtractedQuestionsArticle(
       );
     });
 
+    const {requestRebuild}=await import("@/lib/requestRebuild")
+    if(!await requestRebuild())return {success:false,message:"Saved. Rebuild failed, retry from Content."}
     return { success: true };
   } catch (err: any) {
     return { success: false, message: err.message || "Failed to save questions" };

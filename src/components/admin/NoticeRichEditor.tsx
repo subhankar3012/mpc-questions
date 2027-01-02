@@ -104,7 +104,7 @@ export function NoticeRichEditor({
           type="button"
           onClick={() => exec("bold")}
           className="grid h-7 w-7 place-items-center rounded hover:bg-white hover:text-[#081C2C] transition-colors cursor-pointer"
-          title="Bold (Ctrl+B)"
+          title="Bold (ctrl+B)"
         >
           <Bold className="h-3.5 w-3.5" />
         </button>
@@ -113,7 +113,7 @@ export function NoticeRichEditor({
           type="button"
           onClick={() => exec("italic")}
           className="grid h-7 w-7 place-items-center rounded hover:bg-white hover:text-[#081C2C] transition-colors cursor-pointer"
-          title="Italic (Ctrl+I)"
+          title="Italic (ctrl+I)"
         >
           <Italic className="h-3.5 w-3.5" />
         </button>
@@ -122,7 +122,7 @@ export function NoticeRichEditor({
           type="button"
           onClick={() => exec("underline")}
           className="grid h-7 w-7 place-items-center rounded hover:bg-white hover:text-[#081C2C] transition-colors cursor-pointer"
-          title="Underline (Ctrl+U)"
+          title="Underline (ctrl+U)"
         >
           <Underline className="h-3.5 w-3.5" />
         </button>
@@ -142,7 +142,7 @@ export function NoticeRichEditor({
           type="button"
           onClick={() => exec("insertUnorderedList")}
           className="grid h-7 w-7 place-items-center rounded hover:bg-white hover:text-[#081C2C] transition-colors cursor-pointer"
-          title="Bullet List"
+          title="Bullet list"
         >
           <List className="h-3.5 w-3.5" />
         </button>
@@ -151,7 +151,7 @@ export function NoticeRichEditor({
           type="button"
           onClick={() => exec("insertOrderedList")}
           className="grid h-7 w-7 place-items-center rounded hover:bg-white hover:text-[#081C2C] transition-colors cursor-pointer"
-          title="Numbered List"
+          title="Numbered list"
         >
           <ListOrdered className="h-3.5 w-3.5" />
         </button>
@@ -162,7 +162,7 @@ export function NoticeRichEditor({
           type="button"
           onClick={handleInsertLink}
           className="grid h-7 w-7 place-items-center rounded hover:bg-white hover:text-[#081C2C] transition-colors cursor-pointer"
-          title="Insert Link"
+          title="Insert link"
         >
           <LinkIcon className="h-3.5 w-3.5" />
         </button>
@@ -171,7 +171,7 @@ export function NoticeRichEditor({
           type="button"
           onClick={() => exec("removeFormat")}
           className="grid h-7 w-7 place-items-center rounded hover:bg-white hover:text-[#081C2C] transition-colors cursor-pointer"
-          title="Clear Formatting"
+          title="Clear formatting"
         >
           <RemoveFormatting className="h-3.5 w-3.5" />
         </button>
@@ -180,8 +180,8 @@ export function NoticeRichEditor({
           <button
             type="button"
             onClick={() => setIsHtmlMode(!isHtmlMode)}
-            className="flex h-7 items-center gap-1 rounded px-2 font-mono text-[10px] font-bold text-[#667085] hover:bg-white hover:text-[#081C2C] transition-colors cursor-pointer"
-            title="Toggle Raw HTML mode"
+            className="flex h-7 items-center gap-1 rounded px-2 text-[11px] font-semibold text-[#667085] hover:bg-white hover:text-[#081C2C] transition-colors cursor-pointer"
+            title="Toggle raw HTML mode"
           >
             <Code className="h-3 w-3" />
             <span>{isHtmlMode ? "Visual Editor" : "HTML View"}</span>
@@ -196,7 +196,7 @@ export function NoticeRichEditor({
           onChange={(e) => onChange(sanitizeHtml(e.target.value))}
           placeholder={placeholder}
           rows={6}
-          className="w-full p-4 font-mono text-xs text-[#081C2C] bg-white focus:outline-none"
+          className="w-full p-4 text-xs text-[#081C2C] bg-white focus:outline-none"
         />
       ) : (
         <div
@@ -212,7 +212,7 @@ export function NoticeRichEditor({
       <Modal
         open={linkModalOpen}
         onClose={() => setLinkModalOpen(false)}
-        title="Insert Link"
+        title="Insert link"
         description="Enter a destination URL starting with https://, http://, or /"
         size="sm"
       >
@@ -220,7 +220,7 @@ export function NoticeRichEditor({
           <div>
             <label
               htmlFor="notice-link-url"
-              className="block text-xs font-bold uppercase tracking-wider text-[#4B5563] mb-1.5"
+              className="block text-xs font-semibold text-[#4B5563] mb-1.5"
             >
               Link URL
             </label>
@@ -250,9 +250,9 @@ export function NoticeRichEditor({
             <button
               type="button"
               onClick={confirmInsertLink}
-              className="rounded-lg bg-[#2563EB] px-4 py-2 text-xs font-bold text-white hover:bg-[#1D4ED8] cursor-pointer"
+              className="rounded-lg bg-[#2563EB] px-4 py-2 text-xs font-semibold text-white hover:bg-[#1D4ED8] cursor-pointer"
             >
-              Insert Link
+              Insert link
             </button>
           </div>
         </div>

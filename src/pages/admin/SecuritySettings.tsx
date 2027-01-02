@@ -1,3 +1,4 @@
+import {adminEvent} from "@/services/adminAccess";
 import {
   AlertTriangle,
   CheckCircle2,
@@ -47,6 +48,7 @@ export default function SecuritySettings() {
   // MFA state
   const [factors, setFactors] = useState<MfaFactorInfo[]>([]);
   const [hasMfa, setHasMfa] = useState(false);
+  const [mfaUnavailable, setMfaUnavailable] = useState(false);
   const [mfaLoading, setMfaLoading] = useState(true);
   const [enrollModal, setEnrollModal] = useState(false);
   const [enrollData, setEnrollData] = useState<MfaEnrollmentResponse | null>(null);
@@ -132,10 +134,11 @@ export default function SecuritySettings() {
     setMfaLoading(true);
     try {
       const res = await getMfaFactors();
+      setMfaUnavailable(false);
       setFactors(res.factors);
       setHasMfa(res.hasVerifiedTotp);
     } catch {
-      // ignore
+      setMfaUnavailable(true);
     } finally {
       setMfaLoading(false);
     }
@@ -218,9 +221,9 @@ export default function SecuritySettings() {
       if (confirmAction.type === "disable_mfa") {
         const res = await unenrollMfaFactor(confirmAction.factorId);
         if (res.success) {
-          toast("Two-factor authentication disabled.", "info");
+          toast("Authenticator removed.", "info");
           await logAdminAction({
-            action: "MFA_DISABLED",
+            action: "MFA_FACTOR_REMOVED",
             metadata: { factorId: confirmAction.factorId },
           });
           loadMfa();
@@ -228,7 +231,10 @@ export default function SecuritySettings() {
           toast(res.error || "Failed to remove authenticator.", "error");
         }
       } else {
-        await supabase.auth.signOut({ scope: "others" });
+        const {error}=await supabase.auth.signOut({ scope: "others" });
+        if(error) throw error;
+        const {data}=await supabase.auth.getSession();
+        if(data.session) void adminEvent("sessions-revoked",data.session.access_token);
         toast("Signed out of all other sessions.", "success");
         await logAdminAction({ action: "SESSION_REVOKED_OTHERS" });
       }
@@ -236,7 +242,7 @@ export default function SecuritySettings() {
     } catch {
       toast(
         confirmAction.type === "disable_mfa"
-          ? "Error disabling MFA."
+          ? "Could not remove authenticator."
           : "Failed to sign out other sessions.",
         "error"
       );
@@ -244,6 +250,14 @@ export default function SecuritySettings() {
       setConfirmBusy(false);
     }
   };
+
+  if (mfaLoading) return <p role="status">Checking authenticator settings…</p>;
+  if (mfaUnavailable) return (
+    <div role="alert">
+      Could not verify authenticator settings.{" "}
+      <button type="button" className="underline" onClick={loadMfa}>Retry</button>
+    </div>
+  );
 
   const filteredLogs = auditLogs.filter((log) => {
     if (!auditFilter) return true;
@@ -259,68 +273,48 @@ export default function SecuritySettings() {
   return (
     <div className="space-y-6">
       <AdminHeading
-        title="Security & Audit Trail"
+        title="Security & audit trail"
         description="Two-factor authentication, active session policies, and immutable system audit trail."
       />
 
       {/* Navigation Pills */}
-      <div className="flex border-b border-[#D9DEE5]">
+      <div className="flex flex-wrap gap-1 border-b border-[#D9DEE5] pb-2">
         <button
           type="button"
           onClick={() => setActiveTab("overview")}
-          className={`px-4 py-2.5 font-mono text-xs font-bold transition-colors cursor-pointer border-b-2 -mb-[2px] ${
-            activeTab === "overview"
-              ? "border-[#2563EB] text-[#2563EB]"
-              : "border-transparent text-[#667085] hover:text-[#081C2C]"
-          }`}
+          aria-pressed={activeTab === "overview"} className="workspace-filter"
         >
-          Security Overview
+          Security overview
         </button>
         <button
           type="button"
           onClick={() => setActiveTab("audit")}
-          className={`px-4 py-2.5 font-mono text-xs font-bold transition-colors cursor-pointer border-b-2 -mb-[2px] ${
-            activeTab === "audit"
-              ? "border-[#2563EB] text-[#2563EB]"
-              : "border-transparent text-[#667085] hover:text-[#081C2C]"
-          }`}
+          aria-pressed={activeTab === "audit"} className="workspace-filter"
         >
-          Audit Trail ({auditLogs.length})
+          Audit trail ({auditLogs.length})
         </button>
         <button
           type="button"
           onClick={() => setActiveTab("mfa")}
-          className={`px-4 py-2.5 font-mono text-xs font-bold transition-colors cursor-pointer border-b-2 -mb-[2px] flex items-center gap-1.5 ${
-            activeTab === "mfa"
-              ? "border-[#2563EB] text-[#2563EB]"
-              : "border-transparent text-[#667085] hover:text-[#081C2C]"
-          }`}
+          aria-pressed={activeTab === "mfa"} className="workspace-filter"
         >
-          <span>Two-Factor Auth (MFA)</span>
+          <span>Two-factor auth (MFA)</span>
           {hasMfa && <span className="h-2 w-2 rounded-full bg-emerald-500" />}
         </button>
         <button
           type="button"
           onClick={() => setActiveTab("session")}
-          className={`px-4 py-2.5 font-mono text-xs font-bold transition-colors cursor-pointer border-b-2 -mb-[2px] ${
-            activeTab === "session"
-              ? "border-[#2563EB] text-[#2563EB]"
-              : "border-transparent text-[#667085] hover:text-[#081C2C]"
-          }`}
+          aria-pressed={activeTab === "session"} className="workspace-filter"
         >
-          Session & Device
+          Session & device
         </button>
         <button
           type="button"
           onClick={() => setActiveTab("password")}
-          className={`px-4 py-2.5 font-mono text-xs font-bold transition-colors cursor-pointer border-b-2 -mb-[2px] flex items-center gap-1.5 ${
-            activeTab === "password"
-              ? "border-[#2563EB] text-[#2563EB]"
-              : "border-transparent text-[#667085] hover:text-[#081C2C]"
-          }`}
+          aria-pressed={activeTab === "password"} className="workspace-filter"
         >
           <KeyRound className="h-3.5 w-3.5" />
-          <span>Password & Credentials</span>
+          <span>Password & credentials</span>
         </button>
       </div>
 
@@ -331,39 +325,39 @@ export default function SecuritySettings() {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
             <div className="rounded-2xl border border-[#D9DEE5] bg-white p-5 shadow-2xs">
               <div className="flex items-center justify-between">
-                <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#667085]">
+                <span className="text-[11px] font-semibold text-[#667085]">
                   Database RLS
                 </span>
-                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200 px-2 py-0.5 text-[10px] font-mono font-bold text-emerald-700">
+                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200 px-2 py-0.5 text-[11px] font-semibold text-emerald-700">
                   <CheckCircle2 className="h-3 w-3" />
-                  ACTIVE
+                  Active
                 </span>
               </div>
-              <p className="mt-3 text-lg font-bold text-[#081C2C]">Server-Enforced</p>
+              <p className="mt-3 text-lg font-semibold text-[#081C2C]">Server-enforced</p>
               <p className="mt-1 text-xs text-[#667085] leading-relaxed">
-                19 tables locked with <code className="font-mono text-[11px] bg-[#F7F7F4] px-1 py-0.5 rounded">is_admin()</code> SECURITY DEFINER check.
+                19 tables locked with <code className="text-[11px] bg-[#F7F7F4] px-1 py-0.5 rounded">is_admin()</code> SECURITY DEFINER check.
               </p>
             </div>
 
             <div className="rounded-2xl border border-[#D9DEE5] bg-white p-5 shadow-2xs">
               <div className="flex items-center justify-between">
-                <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#667085]">
-                  Two-Factor Auth
+                <span className="text-[11px] font-semibold text-[#667085]">
+                  Two-factor auth
                 </span>
                 {hasMfa ? (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200 px-2 py-0.5 text-[10px] font-mono font-bold text-emerald-700">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200 px-2 py-0.5 text-[11px] font-semibold text-emerald-700">
                     <ShieldCheck className="h-3 w-3" />
-                    ENFORCED
+                    Enforced
                   </span>
                 ) : (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 border border-amber-200 px-2 py-0.5 text-[10px] font-mono font-bold text-amber-700">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 border border-amber-200 px-2 py-0.5 text-[11px] font-semibold text-amber-700">
                     <ShieldAlert className="h-3 w-3" />
                     OFF
                   </span>
                 )}
               </div>
-              <p className="mt-3 text-lg font-bold text-[#081C2C]">
-                {hasMfa ? "Authenticator App" : "Password Only"}
+              <p className="mt-3 text-lg font-semibold text-[#081C2C]">
+                {hasMfa ? "Authenticator app" : "Password only"}
               </p>
               <p className="mt-1 text-xs text-[#667085] leading-relaxed">
                 {hasMfa
@@ -374,15 +368,15 @@ export default function SecuritySettings() {
 
             <div className="rounded-2xl border border-[#D9DEE5] bg-white p-5 shadow-2xs">
               <div className="flex items-center justify-between">
-                <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#667085]">
-                  Session Idle Policy
+                <span className="text-[11px] font-semibold text-[#667085]">
+                  Session idle policy
                 </span>
-                <span className="inline-flex items-center gap-1 rounded-full bg-blue-50 border border-blue-200 px-2 py-0.5 text-[10px] font-mono font-bold text-[#2563EB]">
+                <span className="inline-flex items-center gap-1 rounded-full bg-blue-50 border border-blue-200 px-2 py-0.5 text-[11px] font-semibold text-[#2563EB]">
                   <Clock className="h-3 w-3" />
                   30 MIN
                 </span>
               </div>
-              <p className="mt-3 text-lg font-bold text-[#081C2C]">Auto-Revoke</p>
+              <p className="mt-3 text-lg font-semibold text-[#081C2C]">Auto-revoke</p>
               <p className="mt-1 text-xs text-[#667085] leading-relaxed">
                 Active idle tracking revokes JWT on 30 minutes of no user interaction.
               </p>
@@ -390,41 +384,41 @@ export default function SecuritySettings() {
 
             <div className="rounded-2xl border border-[#D9DEE5] bg-white p-5 shadow-2xs">
               <div className="flex items-center justify-between">
-                <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#667085]">
-                  Audit Trail
+                <span className="text-[11px] font-semibold text-[#667085]">
+                  Audit trail
                 </span>
-                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200 px-2 py-0.5 text-[10px] font-mono font-bold text-emerald-700">
+                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200 px-2 py-0.5 text-[11px] font-semibold text-emerald-700">
                   <Shield className="h-3 w-3" />
-                  APPEND-ONLY
+                  Append-ONLY
                 </span>
               </div>
-              <p className="mt-3 text-lg font-bold text-[#081C2C]">{auditLogs.length} Events</p>
+              <p className="mt-3 text-lg font-semibold text-[#081C2C]">{auditLogs.length} Events</p>
               <p className="mt-1 text-xs text-[#667085] leading-relaxed">
-                Immutable table. Logs cannot be edited or fabricated by normal admins.
+                Immutable table. logs cannot be edited or fabricated by normal admins.
               </p>
             </div>
           </div>
 
           {/* Security Recommendations & Quick Setup */}
           <div className="rounded-2xl border border-[#D9DEE5] bg-white p-6 shadow-2xs space-y-4">
-            <h3 className="text-sm font-bold text-[#081C2C] uppercase tracking-wider font-mono">
-              Security Recommendations
+            <h3 className="text-sm font-semibold text-[#081C2C] ">
+              Security recommendations
             </h3>
             <div className="space-y-3">
               {!hasMfa ? (
                 <div className="flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50/70 p-4 text-xs text-amber-900 leading-relaxed">
                   <ShieldAlert className="h-5 w-5 text-amber-600 shrink-0 mt-0.5" />
                   <div className="flex-1">
-                    <p className="font-bold text-amber-950">Action Recommended: Enable Two-Factor Authentication</p>
+                    <p className="font-semibold text-amber-950">Action recommended: enable two-factor authentication</p>
                     <p className="mt-0.5 text-amber-800">
                       Your administrator account currently relies on password authentication. Scan a QR code using Google Authenticator or Microsoft Authenticator to protect administrative operations from credential leaks.
                     </p>
                     <button
                       type="button"
                       onClick={() => setActiveTab("mfa")}
-                      className="mt-2.5 inline-flex items-center gap-1.5 rounded-lg bg-[#081C2C] text-white px-3 py-1.5 font-mono text-[11px] font-bold hover:bg-[#2563EB] transition-colors cursor-pointer"
+                      className="mt-2.5 inline-flex items-center gap-1.5 rounded-lg bg-[#081C2C] text-white px-3 py-1.5 text-[11px] font-semibold hover:bg-[#2563EB] transition-colors cursor-pointer"
                     >
-                      Configure Authenticator App →
+                      Configure authenticator app →
                     </button>
                   </div>
                 </div>
@@ -432,7 +426,7 @@ export default function SecuritySettings() {
                 <div className="flex items-start gap-3 rounded-xl border border-emerald-200 bg-emerald-50/70 p-4 text-xs text-emerald-900 leading-relaxed">
                   <CheckCircle2 className="h-5 w-5 text-emerald-600 shrink-0 mt-0.5" />
                   <div>
-                    <p className="font-bold text-emerald-950">High Security Assurance Level Active</p>
+                    <p className="font-semibold text-emerald-950">High security assurance level active</p>
                     <p className="mt-0.5 text-emerald-800">
                       TOTP multi-factor verification is enforced. Unauthenticated or single-factor sessions cannot access administrative endpoints.
                     </p>
@@ -443,7 +437,7 @@ export default function SecuritySettings() {
               <div className="flex items-start gap-3 rounded-xl border border-[#D9DEE5] bg-[#F7F7F4] p-4 text-xs text-[#081C2C] leading-relaxed">
                 <CheckCircle2 className="h-4 w-4 text-[#2563EB] shrink-0 mt-0.5" />
                 <div>
-                  <p className="font-bold">Dangerous Action Confirmation Active</p>
+                  <p className="font-semibold">Dangerous action confirmation active</p>
                   <p className="mt-0.5 text-[#667085]">
                     All destructive operations (paper deletion, course deletion, category removal) require explicit manual confirmation by typing "DELETE" in the modal.
                   </p>
@@ -453,7 +447,7 @@ export default function SecuritySettings() {
               <div className="flex items-start gap-3 rounded-xl border border-[#D9DEE5] bg-[#F7F7F4] p-4 text-xs text-[#081C2C] leading-relaxed">
                 <CheckCircle2 className="h-4 w-4 text-[#2563EB] shrink-0 mt-0.5" />
                 <div>
-                  <p className="font-bold">Strict Security Headers Active</p>
+                  <p className="font-semibold">Strict security headers active</p>
                   <p className="mt-0.5 text-[#667085]">
                     Production headers enforce HSTS (31536000 seconds), X-Frame-Options (SAMEORIGIN), X-Content-Type-Options (nosniff), and strict Content-Security-Policy.
                   </p>
@@ -467,15 +461,15 @@ export default function SecuritySettings() {
             {/* Recent Audit Events */}
             <div className="rounded-2xl border border-[#D9DEE5] bg-white p-6 shadow-2xs">
               <div className="flex items-center justify-between mb-4 border-b border-[#E5E7EB] pb-3">
-                <h3 className="text-sm font-bold text-[#081C2C] uppercase tracking-wider font-mono">
-                  Recent Security Events
+                <h3 className="text-sm font-semibold text-[#081C2C] ">
+                  Recent security events
                 </h3>
                 <button
                   type="button"
                   onClick={() => setActiveTab("audit")}
-                  className="font-mono text-xs text-[#2563EB] hover:underline font-bold"
+                  className="text-xs text-[#2563EB] hover:underline font-semibold"
                 >
-                  View All ({auditLogs.length}) →
+                  View all ({auditLogs.length}) →
                 </button>
               </div>
 
@@ -486,14 +480,14 @@ export default function SecuritySettings() {
                     className="flex items-center justify-between rounded-xl border border-[#E5E7EB] bg-[#F7F7F4] p-3 text-xs"
                   >
                     <div>
-                      <span className="font-mono font-bold text-[#081C2C]">{log.action}</span>
+                      <span className="font-semibold text-[#081C2C]">{log.action}</span>
                       {log.target_type && (
-                        <span className="ml-2 rounded bg-white px-1.5 py-0.5 border border-[#D9DEE5] text-[10px] font-mono text-[#667085]">
+                        <span className="ml-2 rounded bg-white px-1.5 py-0.5 border border-[#D9DEE5] text-[11px] text-[#667085]">
                           {log.target_type}
                         </span>
                       )}
                     </div>
-                    <span className="font-mono text-[11px] text-[#667085]">
+                    <span className="text-[11px] text-[#667085]">
                       {new Date(log.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
                     </span>
                   </div>
@@ -507,33 +501,33 @@ export default function SecuritySettings() {
             {/* Current Device Context */}
             <div className="rounded-2xl border border-[#D9DEE5] bg-white p-6 shadow-2xs">
               <div className="flex items-center justify-between mb-4 border-b border-[#E5E7EB] pb-3">
-                <h3 className="text-sm font-bold text-[#081C2C] uppercase tracking-wider font-mono">
-                  Active Session Context
+                <h3 className="text-sm font-semibold text-[#081C2C] ">
+                  Active session context
                 </h3>
                 <button
                   type="button"
                   onClick={() => setActiveTab("session")}
-                  className="font-mono text-xs text-[#2563EB] hover:underline font-bold"
+                  className="text-xs text-[#2563EB] hover:underline font-semibold"
                 >
-                  Manage Sessions →
+                  Manage sessions →
                 </button>
               </div>
 
               {deviceInfo ? (
                 <div className="space-y-3">
                   <div className="flex items-center justify-between p-3 rounded-xl bg-[#F7F7F4] border border-[#E5E7EB] text-xs">
-                    <span className="text-[#667085]">Browser & Operating System</span>
-                    <span className="font-bold text-[#081C2C] font-mono">
+                    <span className="text-[#667085]">Browser & operating system</span>
+                    <span className="font-semibold text-[#081C2C] ">
                       {deviceInfo.browser} on {deviceInfo.os}
                     </span>
                   </div>
                   <div className="flex items-center justify-between p-3 rounded-xl bg-[#F7F7F4] border border-[#E5E7EB] text-xs">
-                    <span className="text-[#667085]">Form Factor</span>
-                    <span className="font-bold text-[#081C2C] font-mono">{deviceInfo.deviceType}</span>
+                    <span className="text-[#667085]">Form factor</span>
+                    <span className="font-semibold text-[#081C2C] ">{deviceInfo.deviceType}</span>
                   </div>
                   <div className="flex items-center justify-between p-3 rounded-xl bg-[#F7F7F4] border border-[#E5E7EB] text-xs">
                     <span className="text-[#667085]">Status</span>
-                    <span className="font-bold text-emerald-600 font-mono">Current Active Session</span>
+                    <span className="font-semibold text-emerald-600 ">Current active session</span>
                   </div>
                 </div>
               ) : (
@@ -562,10 +556,10 @@ export default function SecuritySettings() {
               type="button"
               onClick={loadLogs}
               disabled={auditLoading}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[#D9DEE5] bg-white px-3 py-1.5 font-mono text-xs font-semibold text-[#081C2C] hover:bg-[#F1F3F5] transition-colors shadow-2xs cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#D9DEE5] bg-white px-3 py-1.5 text-xs font-semibold text-[#081C2C] hover:bg-[#F1F3F5] transition-colors shadow-2xs cursor-pointer"
             >
               <RefreshCw className={`h-3.5 w-3.5 ${auditLoading ? "animate-spin" : ""}`} />
-              <span>Refresh Trail</span>
+              <span>Refresh trail</span>
             </button>
           </div>
 
@@ -573,10 +567,10 @@ export default function SecuritySettings() {
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse text-xs">
                 <thead>
-                  <tr className="border-b border-[#D9DEE5] bg-[#F7F7F4] font-mono text-[11px] font-bold text-[#667085] uppercase">
+                  <tr className="border-b border-[#D9DEE5] bg-[#F7F7F4] text-[11px] font-semibold text-[#667085] ">
                     <th className="py-3 px-4">Action</th>
                     <th className="py-3 px-4">Target</th>
-                    <th className="py-3 px-4">Admin Email</th>
+                    <th className="py-3 px-4">Admin email</th>
                     <th className="py-3 px-4">Timestamp</th>
                     <th className="py-3 px-4">Details</th>
                   </tr>
@@ -602,9 +596,9 @@ export default function SecuritySettings() {
 
                       return (
                         <tr key={log.id} className="hover:bg-[#F9FAFB] transition-colors">
-                          <td className="py-3 px-4 font-mono font-bold">
+                          <td className="py-3 px-4 font-semibold">
                             <span
-                              className={`inline-block rounded px-2 py-0.5 text-[10px] uppercase font-bold tracking-wider ${
+                              className={`inline-block rounded px-2 py-0.5 text-[11px] font-semibold ${
                                 isDanger
                                   ? "bg-red-50 text-red-700 border border-red-200"
                                   : isCreate
@@ -617,7 +611,7 @@ export default function SecuritySettings() {
                               {log.action}
                             </span>
                           </td>
-                          <td className="py-3 px-4 font-mono text-gray-800">
+                          <td className="py-3 px-4 text-gray-800">
                             {log.target_type ? (
                               <span>
                                 {log.target_type}
@@ -629,8 +623,8 @@ export default function SecuritySettings() {
                               <span className="text-gray-400">-</span>
                             )}
                           </td>
-                          <td className="py-3 px-4 font-mono text-gray-600">{log.admin_email}</td>
-                          <td className="py-3 px-4 font-mono text-gray-500 whitespace-nowrap">
+                          <td className="py-3 px-4 text-gray-600">{log.admin_email}</td>
+                          <td className="py-3 px-4 text-gray-500 whitespace-nowrap">
                             {new Date(log.created_at).toLocaleString([], {
                               month: "short",
                               day: "numeric",
@@ -638,7 +632,7 @@ export default function SecuritySettings() {
                               minute: "2-digit",
                             })}
                           </td>
-                          <td className="py-3 px-4 text-gray-500 font-mono text-[11px] max-w-xs truncate">
+                          <td className="py-3 px-4 text-gray-500 text-[11px] max-w-xs truncate">
                             {Object.keys(log.metadata || {}).length > 0
                               ? JSON.stringify(log.metadata)
                               : "-"}
@@ -668,15 +662,15 @@ export default function SecuritySettings() {
                   {hasMfa ? <ShieldCheck className="h-5 w-5" /> : <ShieldAlert className="h-5 w-5" />}
                 </div>
                 <div>
-                  <h3 className="text-base font-bold text-[#081C2C]">
-                    Authenticator App (TOTP)
+                  <h3 className="text-base font-semibold text-[#081C2C]">
+                    Authenticator app (TOTP)
                   </h3>
                   <p className="mt-1 text-xs text-[#667085] leading-relaxed">
                     Protect your administrative account with Google Authenticator, Authy, or Microsoft Authenticator. When enabled, signing in requires your password plus a 6-digit verification code generated on your phone.
                   </p>
                   <div className="mt-3 flex items-center gap-2">
                     <span
-                      className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-0.5 font-mono text-[11px] font-bold uppercase ${
+                      className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-0.5 text-[11px] font-semibold ${
                         hasMfa
                           ? "bg-emerald-100 text-emerald-800"
                           : "bg-gray-100 text-gray-700"
@@ -689,25 +683,25 @@ export default function SecuritySettings() {
               </div>
 
               <div>
-                {hasMfa ? (
+                {hasMfa && factors.filter(f=>f.status==="verified"&&f.factorType==="totp").length>1 ? (
                   <button
                     type="button"
                     onClick={() => {
-                      const verified = factors.find((f) => f.status === "verified") || factors[0];
+                      const verified = factors.find((f) => f.status === "verified" && f.factorType === "totp");
                       if (verified?.id) handleDisableMfa(verified.id);
                     }}
-                    className="rounded-lg border border-red-200 bg-red-50 px-3.5 py-2 font-mono text-xs font-semibold text-red-700 hover:bg-red-100 transition-colors cursor-pointer"
+                    className="rounded-lg border border-red-200 bg-red-50 px-3.5 py-2 text-xs font-semibold text-red-700 hover:bg-red-100 transition-colors cursor-pointer"
                   >
-                    Remove 2FA
+                    Remove one authenticator
                   </button>
                 ) : (
                   <button
                     type="button"
                     onClick={handleStartEnroll}
                     disabled={verifyBusy}
-                    className="rounded-lg bg-[#2563EB] px-4 py-2 font-mono text-xs font-bold text-white hover:bg-[#1D4ED8] transition-colors cursor-pointer shadow-2xs"
+                    className="rounded-lg bg-[#2563EB] px-4 py-2 text-xs font-semibold text-white hover:bg-[#1D4ED8] transition-colors cursor-pointer shadow-2xs"
                   >
-                    Setup 2FA Now
+                    {hasMfa?"Add backup authenticator":"Set up authenticator"}
                   </button>
                 )}
               </div>
@@ -720,27 +714,27 @@ export default function SecuritySettings() {
       {activeTab === "session" && (
         <div className="space-y-6 max-w-2xl">
           <div className="rounded-2xl border border-[#D9DEE5] bg-white p-6 shadow-paper space-y-4">
-            <div className="flex items-center gap-2 text-sm font-bold text-[#081C2C]">
+            <div className="flex items-center gap-2 text-sm font-semibold text-[#081C2C]">
               <Laptop className="h-4 w-4 text-[#2563EB]" />
-              <span>Current Admin Session & Environment</span>
+              <span>Current admin session & environment</span>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs font-mono">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs ">
               <div className="rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] p-3.5">
-                <span className="text-[#667085] block mb-1">OPERATING SYSTEM</span>
-                <span className="text-sm font-bold text-[#081C2C]">{deviceInfo?.os || "Windows"}</span>
+                <span className="text-[#667085] block mb-1">Operating system</span>
+                <span className="text-sm font-semibold text-[#081C2C]">{deviceInfo?.os || "Windows"}</span>
               </div>
               <div className="rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] p-3.5">
-                <span className="text-[#667085] block mb-1">BROWSER</span>
-                <span className="text-sm font-bold text-[#081C2C]">{deviceInfo?.browser || "Web Browser"}</span>
+                <span className="text-[#667085] block mb-1">Browser</span>
+                <span className="text-sm font-semibold text-[#081C2C]">{deviceInfo?.browser || "Web browser"}</span>
               </div>
               <div className="rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] p-3.5">
-                <span className="text-[#667085] block mb-1">DEVICE CLASSIFICATION</span>
-                <span className="text-sm font-bold text-[#081C2C]">{deviceInfo?.deviceType || "Desktop"}</span>
+                <span className="text-[#667085] block mb-1">Device classification</span>
+                <span className="text-sm font-semibold text-[#081C2C]">{deviceInfo?.deviceType || "Desktop"}</span>
               </div>
               <div className="rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] p-3.5">
-                <span className="text-[#667085] block mb-1">INACTIVITY AUTO-LOCKOUT</span>
-                <span className="text-sm font-bold text-emerald-700">30-Minute Idle Timeout Active</span>
+                <span className="text-[#667085] block mb-1">Inactivity AUTO-lockout</span>
+                <span className="text-sm font-semibold text-emerald-700">30-minute idle timeout active</span>
               </div>
             </div>
 
@@ -748,10 +742,10 @@ export default function SecuritySettings() {
               <button
                 type="button"
                 onClick={handleSignOutAllOther}
-                className="inline-flex items-center gap-2 rounded-lg border border-[#D9DEE5] bg-white px-3.5 py-2 font-mono text-xs font-semibold text-[#081C2C] hover:bg-[#F1F3F5] transition-colors cursor-pointer"
+                className="inline-flex items-center gap-2 rounded-lg border border-[#D9DEE5] bg-white px-3.5 py-2 text-xs font-semibold text-[#081C2C] hover:bg-[#F1F3F5] transition-colors cursor-pointer"
               >
                 <LogOut className="h-3.5 w-3.5" />
-                <span>Sign Out All Other Sessions</span>
+                <span>Sign out all other sessions</span>
               </button>
             </div>
           </div>
@@ -767,7 +761,7 @@ export default function SecuritySettings() {
                 <KeyRound className="h-5 w-5" />
               </div>
               <div>
-                <h3 className="text-base font-bold text-[#081C2C]">Change Administrator Password</h3>
+                <h3 className="text-base font-semibold text-[#081C2C]">Change administrator password</h3>
                 <p className="text-xs text-[#667085]">
                   Update your primary administrative login passphrase with mandatory identity re-authentication.
                 </p>
@@ -791,18 +785,18 @@ export default function SecuritySettings() {
             <form onSubmit={handleChangePassword} className="space-y-5 max-w-xl">
               {/* Current Password Field */}
               <div>
-                <label className="block text-xs font-bold text-[#081C2C] uppercase tracking-wider mb-1.5 font-mono">
-                  Current Password *
+                <label className="block text-xs font-semibold text-[#081C2C] mb-1.5 ">
+                  Current password *
                 </label>
                 <div className="relative">
                   <input
                     type={showCurrentPassword ? "text" : "password"}
                     required
                     value={currentPassword}
-                    onChange={(e) => setCurrentPassword(e.target.value)}
+                    onChange={(e) => setCurrentPassword(e.target.value.replace(/\s/g, ""))}
                     placeholder="••••••••••••••••"
                     autoComplete="current-password"
-                    className="w-full rounded-xl border border-[#D9DEE5] bg-[#F8FAFC] pl-4 pr-11 py-3 text-sm text-[#081C2C] placeholder:text-[#94A3B8] focus:border-[#2563EB] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2563EB]/15 transition-all shadow-2xs font-mono"
+                    className="w-full rounded-xl border border-[#D9DEE5] bg-[#F8FAFC] pl-4 pr-11 py-3 text-sm text-[#081C2C] placeholder:text-[#94A3B8] focus:border-[#2563EB] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2563EB]/15 transition-all shadow-2xs "
                   />
                   <button
                     type="button"
@@ -820,18 +814,18 @@ export default function SecuritySettings() {
 
               {/* New Password Field */}
               <div>
-                <label className="block text-xs font-bold text-[#081C2C] uppercase tracking-wider mb-1.5 font-mono">
-                  New Password *
+                <label className="block text-xs font-semibold text-[#081C2C] mb-1.5 ">
+                  New password *
                 </label>
                 <div className="relative">
                   <input
                     type={showNewPassword ? "text" : "password"}
                     required
                     value={newPassword}
-                    onChange={(e) => setNewPassword(e.target.value)}
+                    onChange={(e) => setNewPassword(e.target.value.replace(/\s/g, ""))}
                     placeholder="••••••••••••••••"
                     autoComplete="new-password"
-                    className="w-full rounded-xl border border-[#D9DEE5] bg-[#F8FAFC] pl-4 pr-11 py-3 text-sm text-[#081C2C] placeholder:text-[#94A3B8] focus:border-[#2563EB] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2563EB]/15 transition-all shadow-2xs font-mono"
+                    className="w-full rounded-xl border border-[#D9DEE5] bg-[#F8FAFC] pl-4 pr-11 py-3 text-sm text-[#081C2C] placeholder:text-[#94A3B8] focus:border-[#2563EB] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2563EB]/15 transition-all shadow-2xs "
                   />
                   <button
                     type="button"
@@ -846,18 +840,18 @@ export default function SecuritySettings() {
 
               {/* Confirm New Password Field */}
               <div>
-                <label className="block text-xs font-bold text-[#081C2C] uppercase tracking-wider mb-1.5 font-mono">
-                  Confirm New Password *
+                <label className="block text-xs font-semibold text-[#081C2C] mb-1.5 ">
+                  Confirm new password *
                 </label>
                 <div className="relative">
                   <input
                     type={showConfirmNewPassword ? "text" : "password"}
                     required
                     value={confirmNewPassword}
-                    onChange={(e) => setConfirmNewPassword(e.target.value)}
+                    onChange={(e) => setConfirmNewPassword(e.target.value.replace(/\s/g, ""))}
                     placeholder="••••••••••••••••"
                     autoComplete="new-password"
-                    className="w-full rounded-xl border border-[#D9DEE5] bg-[#F8FAFC] pl-4 pr-11 py-3 text-sm text-[#081C2C] placeholder:text-[#94A3B8] focus:border-[#2563EB] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2563EB]/15 transition-all shadow-2xs font-mono"
+                    className="w-full rounded-xl border border-[#D9DEE5] bg-[#F8FAFC] pl-4 pr-11 py-3 text-sm text-[#081C2C] placeholder:text-[#94A3B8] focus:border-[#2563EB] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2563EB]/15 transition-all shadow-2xs "
                   />
                   <button
                     type="button"
@@ -872,8 +866,8 @@ export default function SecuritySettings() {
 
               {/* Real-time Checklist */}
               <div className="rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] p-4 space-y-2.5">
-                <span className="block font-mono text-[11px] font-bold uppercase tracking-wider text-[#64748B]">
-                  Administrative Password Policy Checklist
+                <span className="block text-[11px] font-semibold text-[#64748B]">
+                  Administrative password policy checklist
                 </span>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
                   <div className="flex items-center gap-2">
@@ -965,10 +959,10 @@ export default function SecuritySettings() {
                     !passwordsMatch ||
                     !isDifferentPassword
                   }
-                  className="flex h-11 items-center justify-center gap-2 rounded-xl bg-[#081C2C] px-6 font-mono text-xs font-bold uppercase tracking-wider text-white shadow-md hover:bg-[#2563EB] transition-all disabled:opacity-40 cursor-pointer"
+                  className="flex h-11 items-center justify-center gap-2 rounded-xl bg-[#081C2C] px-6 text-xs font-semibold text-white shadow-md hover:bg-[#2563EB] transition-all disabled:opacity-40 cursor-pointer"
                 >
                   <KeyRound className="h-3.5 w-3.5" />
-                  <span>{passwordBusy ? "Updating Credentials..." : "Update Password & Revoke Other Sessions →"}</span>
+                  <span>{passwordBusy ? "Updating credentials..." : "Update password & revoke other sessions →"}</span>
                 </button>
               </div>
             </form>
@@ -980,14 +974,14 @@ export default function SecuritySettings() {
       <Modal
         open={enrollModal}
         onClose={() => setEnrollModal(false)}
-        title="Setup Authenticator App (TOTP)"
+        title="Setup authenticator app (TOTP)"
         size="md"
       >
         <div className="space-y-5">
           <p className="text-xs text-[#4B5563] leading-relaxed">
-            1. Open Google Authenticator or Authy on your phone.<br />
-            2. Scan the QR code below, or manually enter the secret key.<br />
-            3. Enter the 6-digit code shown in your app to activate.
+            1. open Google Authenticator or Authy on your phone.<br />
+            2. scan the QR code below, or manually enter the secret key.<br />
+            3. enter the 6-digit code shown in your app to activate.
           </p>
 
           {enrollData?.qrCode && (
@@ -999,7 +993,7 @@ export default function SecuritySettings() {
                 height={192}
                 className="h-48 w-48 rounded-lg shadow-2xs border border-white"
               />
-              <div className="mt-4 flex items-center gap-2 rounded-lg bg-white px-3 py-1.5 border border-[#D9DEE5] font-mono text-xs text-[#081C2C]">
+              <div className="mt-4 flex items-center gap-2 rounded-lg bg-white px-3 py-1.5 border border-[#D9DEE5] text-xs text-[#081C2C]">
                 <span>Secret: {enrollData.secret}</span>
                 <button
                   type="button"
@@ -1017,8 +1011,8 @@ export default function SecuritySettings() {
           )}
 
           <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-[#4B5563] mb-1.5">
-              Enter 6-Digit Verification Code
+            <label className="block text-xs font-semibold text-[#4B5563] mb-1.5">
+              Enter 6-digit verification code
             </label>
             <input
               type="text"
@@ -1026,7 +1020,7 @@ export default function SecuritySettings() {
               value={verifyCode}
               onChange={(e) => setVerifyCode(e.target.value.replace(/\D/g, ""))}
               placeholder="e.g. 123456"
-              className="h-11 w-full rounded-xl border border-[#D9DEE5] bg-white px-3.5 text-center font-mono text-lg font-bold tracking-widest text-[#081C2C] shadow-2xs focus:border-[#2563EB] focus:outline-none"
+              className="h-11 w-full rounded-xl border border-[#D9DEE5] bg-white px-3.5 text-center text-lg font-semibold text-[#081C2C] shadow-2xs focus:border-[#2563EB] focus:outline-none"
             />
             {verifyError && <p className="mt-1 text-xs text-red-600 font-medium">{verifyError}</p>}
           </div>
@@ -1043,7 +1037,7 @@ export default function SecuritySettings() {
               type="button"
               onClick={handleVerifyEnroll}
               disabled={verifyBusy || verifyCode.length < 6}
-              className="rounded-lg bg-[#2563EB] px-4 py-2 text-xs font-bold text-white hover:bg-[#1D4ED8] transition-colors disabled:opacity-40 cursor-pointer shadow-2xs"
+              className="rounded-lg bg-[#2563EB] px-4 py-2 text-xs font-semibold text-white hover:bg-[#1D4ED8] transition-colors disabled:opacity-40 cursor-pointer shadow-2xs"
             >
               {verifyBusy ? "Verifying..." : "Verify & Enable 2FA"}
             </button>
@@ -1058,15 +1052,15 @@ export default function SecuritySettings() {
         }}
         title={
           confirmAction?.type === "disable_mfa"
-            ? "Disable Two-Factor Authentication"
-            : "Sign Out Other Sessions"
+            ? "Remove authenticator"
+            : "Sign out other sessions"
         }
         size="sm"
       >
         <div className="space-y-4">
           <p className="text-xs sm:text-sm text-[#4B5563]">
             {confirmAction?.type === "disable_mfa"
-              ? "Are you sure you want to disable two-factor authentication for this admin account?"
+              ? "Remove this authenticator? You will still need your other authenticator at every sign-in."
               : "Sign out of all other active admin sessions across all devices?"}
           </p>
           <div className="flex justify-end gap-2.5 pt-2 border-t border-[#D9DEE5]">
@@ -1082,7 +1076,7 @@ export default function SecuritySettings() {
               type="button"
               disabled={confirmBusy}
               onClick={handleConfirmSecurityAction}
-              className="rounded-lg bg-red-600 px-4 py-2 text-xs font-bold text-white hover:bg-red-700 transition-colors cursor-pointer disabled:opacity-40"
+              className="rounded-lg bg-red-600 px-4 py-2 text-xs font-semibold text-white hover:bg-red-700 transition-colors cursor-pointer disabled:opacity-40"
             >
               {confirmBusy ? "Working..." : "Confirm"}
             </button>

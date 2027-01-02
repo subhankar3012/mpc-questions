@@ -1,3 +1,6 @@
+import { useSearchParams } from "react-router-dom";
+import { isUuid } from "@/lib/uuid";
+import { RecordBadge } from "@/components/admin/AdminUI";
 import {
   AlertTriangle,
   Archive,
@@ -39,37 +42,37 @@ const REASON_METADATA: Record<
   { label: string; badgeClass: string; icon: any; urgency: "high" | "medium" | "low" }
 > = {
   takedown: {
-    label: "Copyright / Takedown Request",
+    label: "Copyright / takedown request",
     badgeClass: "bg-red-50 text-red-700 border-red-200",
     icon: ShieldAlert,
     urgency: "high",
   },
   incorrect: {
-    label: "Broken / Blurry Paper Report",
+    label: "Broken / blurry paper report",
     badgeClass: "bg-amber-50 text-amber-700 border-amber-200",
     icon: AlertTriangle,
     urgency: "high",
   },
   missing: {
-    label: "Missing Paper Request",
+    label: "Missing paper request",
     badgeClass: "bg-blue-50 text-blue-700 border-blue-200",
     icon: Inbox,
     urgency: "medium",
   },
   upload: {
-    label: "Upload Issue",
+    label: "Upload issue",
     badgeClass: "bg-purple-50 text-purple-700 border-purple-200",
     icon: RefreshCw,
     urgency: "medium",
   },
   feedback: {
-    label: "General Feedback / Suggestion",
+    label: "General feedback / suggestion",
     badgeClass: "bg-emerald-50 text-emerald-700 border-emerald-200",
     icon: MessageSquare,
     urgency: "low",
   },
   privacy: {
-    label: "Privacy / Data Request",
+    label: "Privacy / data request",
     badgeClass: "bg-slate-50 text-slate-700 border-slate-200",
     icon: User,
     urgency: "medium",
@@ -77,6 +80,9 @@ const REASON_METADATA: Record<
 };
 
 export default function ManageContacts() {
+  const [params, setParams] = useSearchParams();
+  const requested = params.get("focus");
+  const focus = isUuid(requested) ? requested : undefined;
   const toast = useToast();
   const { settings } = useSiteSettings();
 
@@ -102,6 +108,7 @@ export default function ManageContacts() {
     setLoading(true);
     try {
       const data = await getContactSubmissions({
+        focus,
         status: statusFilter,
         reason: reasonFilter,
         search: searchQuery,
@@ -116,7 +123,7 @@ export default function ManageContacts() {
 
   useEffect(() => {
     loadData();
-  }, [statusFilter, reasonFilter, searchQuery]);
+  }, [focus, statusFilter, reasonFilter, searchQuery]);
 
   // Handle opening detail & reply modal
   const openDetailModal = (item: ContactSubmission) => {
@@ -237,15 +244,20 @@ export default function ManageContacts() {
 
   return (
     <div className="space-y-6">
+      {focus && <button className="min-h-11 text-sm font-semibold text-blue-700" onClick={() => {
+        const next = new URLSearchParams(params);
+        next.delete("focus");
+        setParams(next);
+      }}>Show all messages</button>}
       {/* Editorial Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-[#D9DEE5] pb-5">
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="text-2xl font-bold tracking-tight text-[#081C2C]">
-              Contact & Feedback Inquiries
+            <h1 className="text-2xl font-semibold tracking-tight text-[#081C2C]">
+              Contact & feedback inquiries
             </h1>
             {unreadCount > 0 && (
-              <span className="rounded-full bg-blue-100 px-2.5 py-0.5 text-xs font-mono font-bold text-blue-900 animate-pulse">
+              <span className="rounded-full bg-blue-100 px-2.5 py-0.5 text-xs font-semibold text-blue-900 animate-pulse">
                 {unreadCount} unread
               </span>
             )}
@@ -272,28 +284,28 @@ export default function ManageContacts() {
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <div className="rounded-2xl border border-[#E5E7EB] bg-white p-4 shadow-2xs">
           <div className="flex items-center justify-between text-xs text-[#6B7280]">
-            <span className="font-semibold">Total Inquiries</span>
+            <span className="font-semibold">Total inquiries</span>
             <Inbox className="h-4 w-4 text-[#2563EB]" />
           </div>
-          <div className="mt-2 text-2xl font-extrabold text-[#081C2C]">{submissions.length}</div>
+          <div className="mt-2 text-2xl font-semibold text-[#081C2C]">{submissions.length}</div>
           <div className="mt-0.5 text-[11px] text-[#9CA3AF]">All time submissions</div>
         </div>
 
         <div className="rounded-2xl border border-blue-200 bg-blue-50/50 p-4 shadow-2xs">
           <div className="flex items-center justify-between text-xs text-blue-800">
-            <span className="font-semibold">Unread / Pending</span>
+            <span className="font-semibold">Unread / pending</span>
             <Clock className="h-4 w-4 text-blue-600" />
           </div>
-          <div className="mt-2 text-2xl font-extrabold text-blue-950">{unreadCount}</div>
+          <div className="mt-2 text-2xl font-semibold text-blue-950">{unreadCount}</div>
           <div className="mt-0.5 text-[11px] text-blue-700">Requires review</div>
         </div>
 
         <div className="rounded-2xl border border-red-200 bg-red-50/50 p-4 shadow-2xs">
           <div className="flex items-center justify-between text-xs text-red-800">
-            <span className="font-semibold">Copyright / Takedowns</span>
+            <span className="font-semibold">Copyright / takedowns</span>
             <ShieldAlert className="h-4 w-4 text-red-600" />
           </div>
-          <div className="mt-2 text-2xl font-extrabold text-red-950">{takedownCount}</div>
+          <div className="mt-2 text-2xl font-semibold text-red-950">{takedownCount}</div>
           <div className="mt-0.5 text-[11px] text-red-700">High priority compliance</div>
         </div>
 
@@ -302,7 +314,7 @@ export default function ManageContacts() {
             <span className="font-semibold">Resolved</span>
             <CheckCircle2 className="h-4 w-4 text-emerald-600" />
           </div>
-          <div className="mt-2 text-2xl font-extrabold text-emerald-950">{resolvedCount}</div>
+          <div className="mt-2 text-2xl font-semibold text-emerald-950">{resolvedCount}</div>
           <div className="mt-0.5 text-[11px] text-emerald-700">Addressed & replied</div>
         </div>
       </div>
@@ -310,19 +322,16 @@ export default function ManageContacts() {
       {/* Filter and Search Bar */}
       <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between bg-white p-3 rounded-2xl border border-[#D9DEE5] shadow-2xs">
         {/* Status Tabs */}
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0 text-xs font-mono font-bold">
+        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0 text-xs font-semibold">
           {(["all", "unread", "in_progress", "resolved", "archived"] as const).map((tab) => (
             <button
               key={tab}
               type="button"
               onClick={() => setStatusFilter(tab)}
-              className={`px-3 py-1.5 rounded-lg uppercase tracking-wider transition-colors shrink-0 cursor-pointer ${
-                statusFilter === tab
-                  ? "bg-[#081C2C] text-white"
-                  : "bg-[#F9FAFB] text-[#667085] hover:bg-[#F3F4F6] hover:text-[#081C2C]"
-              }`}
+              aria-pressed={statusFilter === tab}
+              className="workspace-filter"
             >
-              {tab.replace("_", " ")}
+              {tab[0].toUpperCase() + tab.slice(1).replace("_", " ")}
             </button>
           ))}
         </div>
@@ -336,13 +345,13 @@ export default function ManageContacts() {
               onChange={(e) => setReasonFilter(e.target.value)}
               className="w-full sm:w-auto rounded-xl border border-[#D9DEE5] bg-white px-3 py-1.5 text-xs font-semibold text-[#081C2C] focus:border-[#2563EB] focus:outline-none cursor-pointer"
             >
-              <option value="all">All Categories</option>
-              <option value="takedown">Copyright / Takedowns</option>
-              <option value="incorrect">Broken / Blurry Scans</option>
-              <option value="missing">Missing Paper Requests</option>
-              <option value="upload">Upload Issues</option>
-              <option value="feedback">General Feedback</option>
-              <option value="privacy">Privacy Requests</option>
+              <option value="all">All categories</option>
+              <option value="takedown">Copyright / takedowns</option>
+              <option value="incorrect">Broken / blurry scans</option>
+              <option value="missing">Missing paper requests</option>
+              <option value="upload">Upload issues</option>
+              <option value="feedback">General feedback</option>
+              <option value="privacy">Privacy requests</option>
             </select>
           </div>
 
@@ -364,14 +373,14 @@ export default function ManageContacts() {
       {loading ? (
         <div className="rounded-2xl border border-[#D9DEE5] bg-white p-12 text-center shadow-2xs">
           <div className="h-7 w-7 animate-spin rounded-full border-2 border-[#2563EB] border-t-transparent mx-auto" />
-          <p className="mt-3 font-mono text-xs text-[#6B7280]">Loading contact inquiries...</p>
+          <p className="mt-3 text-xs text-[#6B7280]">Loading contact inquiries...</p>
         </div>
       ) : submissions.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-[#D9DEE5] bg-white p-12 text-center shadow-2xs">
           <div className="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-blue-50 text-[#2563EB]">
             <Inbox className="h-6 w-6" />
           </div>
-          <h3 className="mt-3 text-sm font-bold text-[#081C2C]">No Inquiries Found</h3>
+          <h3 className="mt-3 text-sm font-semibold text-[#081C2C]">No inquiries found</h3>
           <p className="mt-1 text-xs text-[#667085] max-w-sm mx-auto">
             {searchQuery || statusFilter !== "all" || reasonFilter !== "all"
               ? "No contact submissions match your search or filter criteria."
@@ -401,36 +410,24 @@ export default function ManageContacts() {
                   <div className="flex flex-wrap items-center gap-2">
                     {/* Urgency / Category Badge */}
                     <span
-                      className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-0.5 text-[11px] font-bold ${meta.badgeClass}`}
+                      className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-0.5 text-[11px] font-semibold ${meta.badgeClass}`}
                     >
                       <Icon className="h-3 w-3 shrink-0" />
                       <span>{meta.label}</span>
                     </span>
 
                     {/* Status Badge */}
-                    <span
-                      className={`rounded-full px-2 py-0.5 text-[10px] font-mono font-bold uppercase tracking-wider ${
-                        item.status === "unread"
-                          ? "bg-blue-100 text-blue-900"
-                          : item.status === "in_progress"
-                          ? "bg-amber-100 text-amber-900"
-                          : item.status === "resolved"
-                          ? "bg-emerald-100 text-emerald-900"
-                          : "bg-gray-100 text-gray-700"
-                      }`}
-                    >
-                      {item.status.replace("_", " ")}
-                    </span>
+                    <RecordBadge status={item.status} />
 
                     {/* Replied Badge */}
                     {item.replied_at && (
-                      <span className="inline-flex items-center gap-1 text-[11px] font-mono font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-md px-1.5 py-0.5">
+                      <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-md px-1.5 py-0.5">
                         <MailCheck className="h-3 w-3" />
                         <span>Replied</span>
                       </span>
                     )}
 
-                    <span className="text-[11px] font-mono text-[#9CA3AF]">
+                    <span className="text-[11px] text-[#9CA3AF]">
                       {new Date(item.created_at).toLocaleString([], {
                         month: "short",
                         day: "numeric",
@@ -442,11 +439,11 @@ export default function ManageContacts() {
 
                   {/* Sender & Email */}
                   <div className="flex items-center gap-2 text-xs">
-                    <span className="font-bold text-[#081C2C]">{item.name}</span>
+                    <span className="font-semibold text-[#081C2C]">{item.name}</span>
                     <span className="text-[#9CA3AF]">•</span>
                     <a
                       href={`mailto:${item.email}`}
-                      className="text-[#2563EB] hover:underline font-mono text-[11px]"
+                      className="text-[#2563EB] hover:underline text-[11px]"
                     >
                       {item.email}
                     </a>
@@ -459,7 +456,7 @@ export default function ManageContacts() {
 
                   {/* Admin Notes Preview */}
                   {item.admin_notes && (
-                    <div className="inline-block rounded-md bg-[#F1F3F5] px-2 py-0.5 text-[11px] text-[#4B5563] font-mono">
+                    <div className="inline-block rounded-md bg-[#F1F3F5] px-2 py-0.5 text-[11px] text-[#4B5563] ">
                       Note: {item.admin_notes}
                     </div>
                   )}
@@ -474,7 +471,7 @@ export default function ManageContacts() {
                     className="inline-flex items-center gap-1.5 rounded-xl bg-[#2563EB] px-3.5 py-2 text-xs font-semibold text-white shadow-xs hover:bg-[#1D4ED8] transition-colors cursor-pointer"
                   >
                     <Mail className="h-3.5 w-3.5" />
-                    <span>View & Reply</span>
+                    <span>View & reply</span>
                   </button>
 
                   {/* Quick Status Select */}
@@ -484,10 +481,10 @@ export default function ManageContacts() {
                       handleQuickStatusChange(item.id, e.target.value as ContactStatus)
                     }
                     className="rounded-xl border border-[#D9DEE5] bg-white px-2.5 py-2 text-xs font-semibold text-[#081C2C] cursor-pointer focus:border-[#2563EB] focus:outline-none"
-                    title="Change Status"
+                    title="Change status"
                   >
                     <option value="unread">Unread</option>
-                    <option value="in_progress">In Progress</option>
+                    <option value="in_progress">In progress</option>
                     <option value="resolved">Resolved</option>
                     <option value="archived">Archived</option>
                   </select>
@@ -497,7 +494,7 @@ export default function ManageContacts() {
                     type="button"
                     onClick={() => setDeletingItem(item)}
                     className="rounded-xl border border-[#E5E7EB] p-2 text-[#9CA3AF] hover:bg-red-50 hover:border-red-200 hover:text-red-600 transition-colors cursor-pointer"
-                    title="Delete Inquiry"
+                    title="Delete inquiry"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                   </button>
@@ -521,10 +518,10 @@ export default function ManageContacts() {
                   <Mail className="h-4 w-4" />
                 </div>
                 <div>
-                  <h3 className="text-base font-bold text-[#081C2C]">
-                    Inquiry Details & Official Reply Console
+                  <h3 className="text-base font-semibold text-[#081C2C]">
+                    Inquiry details & official reply console
                   </h3>
-                  <p className="text-[11px] font-mono text-[#6B7280]">
+                  <p className="text-[11px] text-[#6B7280]">
                     Inquiry ID: {selectedItem.id}
                   </p>
                 </div>
@@ -543,12 +540,12 @@ export default function ManageContacts() {
               <div className="rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] p-4 space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    <div className="text-xs text-[#6B7280]">Submitted By</div>
-                    <div className="text-sm font-bold text-[#081C2C]">{selectedItem.name}</div>
+                    <div className="text-xs text-[#6B7280]">Submitted by</div>
+                    <div className="text-sm font-semibold text-[#081C2C]">{selectedItem.name}</div>
                   </div>
                   <div>
-                    <div className="text-xs text-[#6B7280]">Contact Email</div>
-                    <div className="text-xs font-mono font-bold text-[#2563EB] flex items-center gap-1.5">
+                    <div className="text-xs text-[#6B7280]">Contact email</div>
+                    <div className="text-xs font-semibold text-[#2563EB] flex items-center gap-1.5">
                       <span>{selectedItem.email}</span>
                       <button
                         type="button"
@@ -557,15 +554,15 @@ export default function ManageContacts() {
                           toast("Email copied", "success");
                         }}
                         className="p-0.5 text-[#9CA3AF] hover:text-[#2563EB] cursor-pointer"
-                        title="Copy Email"
+                        title="Copy email"
                       >
                         <Copy className="h-3 w-3" />
                       </button>
                     </div>
                   </div>
                   <div>
-                    <div className="text-xs text-[#6B7280]">Received At</div>
-                    <div className="text-xs font-mono text-[#081C2C]">
+                    <div className="text-xs text-[#6B7280]">Received at</div>
+                    <div className="text-xs text-[#081C2C]">
                       {new Date(selectedItem.created_at).toLocaleString()}
                     </div>
                   </div>
@@ -574,7 +571,7 @@ export default function ManageContacts() {
                 <div className="pt-2 border-t border-[#E5E7EB] flex items-center gap-2">
                   <span className="text-xs text-[#6B7280]">Category:</span>
                   <span
-                    className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-xs font-bold ${
+                    className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-xs font-semibold ${
                       REASON_METADATA[selectedItem.reason]?.badgeClass || "bg-gray-100 text-gray-800"
                     }`}
                   >
@@ -585,8 +582,8 @@ export default function ManageContacts() {
 
               {/* Original Message */}
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-[#6B7280] mb-1.5">
-                  Original Student Message:
+                <label className="block text-xs font-semibold text-[#6B7280] mb-1.5">
+                  Original student message:
                 </label>
                 <div className="rounded-xl border border-[#D9DEE5] bg-white p-4 text-xs text-[#1F2937] leading-relaxed whitespace-pre-wrap select-text">
                   {selectedItem.message}
@@ -595,8 +592,8 @@ export default function ManageContacts() {
 
               {/* Internal Admin Notes */}
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-[#6B7280] mb-1.5">
-                  Internal Moderator Notes:
+                <label className="block text-xs font-semibold text-[#6B7280] mb-1.5">
+                  Internal moderator notes:
                 </label>
                 <input
                   type="text"
@@ -612,11 +609,11 @@ export default function ManageContacts() {
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <Send className="h-4 w-4 text-[#2563EB]" />
-                    <span className="text-xs font-bold text-[#081C2C]">
-                      Official Institutional Email Reply
+                    <span className="text-xs font-semibold text-[#081C2C]">
+                      Official institutional email reply
                     </span>
                   </div>
-                  <div className="flex items-center gap-1 text-[11px] font-mono text-emerald-800 bg-emerald-100 border border-emerald-200 px-2 py-0.5 rounded-full font-bold">
+                  <div className="flex items-center gap-1 text-[11px] text-emerald-800 bg-emerald-100 border border-emerald-200 px-2 py-0.5 rounded-full font-semibold">
                     <span>Sender: {settings?.contactEmail || "contact@mpcquestions.com"}</span>
                   </div>
                 </div>
@@ -624,7 +621,7 @@ export default function ManageContacts() {
                 {/* Template Fast Selector */}
                 <div>
                   <span className="text-[11px] font-semibold text-[#6B7280] block mb-1">
-                    Apply Response Template:
+                    Apply response template:
                   </span>
                   <div className="flex flex-wrap gap-1.5 text-xs">
                     <button
@@ -632,28 +629,28 @@ export default function ManageContacts() {
                       onClick={() => applyTemplate("resolved")}
                       className="rounded-lg border border-[#D9DEE5] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#081C2C] hover:border-[#2563EB] hover:text-[#2563EB] transition-colors cursor-pointer"
                     >
-                      ✓ Acknowledge & Resolved
+                      ✓ Acknowledge & resolved
                     </button>
                     <button
                       type="button"
                       onClick={() => applyTemplate("review")}
                       className="rounded-lg border border-[#D9DEE5] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#081C2C] hover:border-[#2563EB] hover:text-[#2563EB] transition-colors cursor-pointer"
                     >
-                      ⏳ Under Moderation
+                      ⏳ Under moderation
                     </button>
                     <button
                       type="button"
                       onClick={() => applyTemplate("clarify")}
                       className="rounded-lg border border-[#D9DEE5] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#081C2C] hover:border-[#2563EB] hover:text-[#2563EB] transition-colors cursor-pointer"
                     >
-                      ❓ Request Details
+                      ❓ Request details
                     </button>
                     <button
                       type="button"
                       onClick={() => applyTemplate("takedown")}
                       className="rounded-lg border border-[#D9DEE5] bg-white px-2.5 py-1 text-[11px] font-semibold text-red-700 hover:border-red-400 transition-colors cursor-pointer"
                     >
-                      🛡️ Takedown Notice
+                      🛡️ Takedown notice
                     </button>
                   </div>
                 </div>
@@ -661,26 +658,26 @@ export default function ManageContacts() {
                 {/* Subject Line */}
                 <div>
                   <label className="block text-[11px] font-semibold text-[#4B5563] mb-1">
-                    Subject Line:
+                    Subject line:
                   </label>
                   <input
                     type="text"
                     value={replySubject}
                     onChange={(e) => setReplySubject(e.target.value)}
-                    className="w-full rounded-xl border border-[#D9DEE5] bg-white px-3 py-1.5 text-xs text-[#081C2C] font-mono focus:border-[#2563EB] focus:outline-none"
+                    className="w-full rounded-xl border border-[#D9DEE5] bg-white px-3 py-1.5 text-xs text-[#081C2C] focus:border-[#2563EB] focus:outline-none"
                   />
                 </div>
 
                 {/* Reply Body */}
                 <div>
                   <label className="block text-[11px] font-semibold text-[#4B5563] mb-1">
-                    Email Body Content:
+                    Email body content:
                   </label>
                   <textarea
                     rows={6}
                     value={replyBody}
                     onChange={(e) => setReplyBody(e.target.value)}
-                    className="w-full rounded-xl border border-[#D9DEE5] bg-white p-3 text-xs text-[#081C2C] leading-relaxed font-mono focus:border-[#2563EB] focus:outline-none"
+                    className="w-full rounded-xl border border-[#D9DEE5] bg-white p-3 text-xs text-[#081C2C] leading-relaxed focus:border-[#2563EB] focus:outline-none"
                   />
                 </div>
 
@@ -695,7 +692,7 @@ export default function ManageContacts() {
                       title="Opens your desktop/browser email client pre-addressed to the student"
                     >
                       <ExternalLink className="h-3.5 w-3.5" />
-                      <span>Launch Mail Client (mailto:)</span>
+                      <span>Launch mail client (mailto:)</span>
                     </button>
 
                     {/* Copy Text */}
@@ -703,10 +700,10 @@ export default function ManageContacts() {
                       type="button"
                       onClick={handleCopyReplyText}
                       className="inline-flex items-center gap-1.5 rounded-xl bg-white border border-[#D9DEE5] text-[#081C2C] px-3 py-1.5 text-xs font-semibold hover:bg-[#F9FAFB] transition-colors cursor-pointer"
-                      title="Copy full email text for Webmail (Gmail/Proton)"
+                      title="Copy full email text for webmail (gmail/proton)"
                     >
                       <Copy className="h-3.5 w-3.5" />
-                      <span>Copy Email Draft</span>
+                      <span>Copy email draft</span>
                     </button>
                   </div>
 
@@ -715,7 +712,7 @@ export default function ManageContacts() {
                     type="button"
                     disabled={actionBusy}
                     onClick={handleSaveAndMarkReplied}
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-[#2563EB] text-white px-4 py-2 text-xs font-bold hover:bg-[#1D4ED8] transition-colors shadow-xs cursor-pointer disabled:opacity-50"
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-[#2563EB] text-white px-4 py-2 text-xs font-semibold hover:bg-[#1D4ED8] transition-colors shadow-xs cursor-pointer disabled:opacity-50"
                   >
                     <CheckCircle2 className="h-3.5 w-3.5" />
                     <span>{actionBusy ? "Saving..." : "Mark as Replied & Resolve"}</span>
@@ -727,7 +724,7 @@ export default function ManageContacts() {
             {/* Modal Footer */}
             <div className="flex items-center justify-between border-t border-[#E5E7EB] px-6 py-3 bg-[#F9FAFB]">
               <div className="flex items-center gap-2">
-                <span className="text-xs text-[#6B7280]">Update Status:</span>
+                <span className="text-xs text-[#6B7280]">Update status:</span>
                 <select
                   value={selectedItem.status}
                   onChange={(e) =>
@@ -736,7 +733,7 @@ export default function ManageContacts() {
                   className="rounded-lg border border-[#D9DEE5] bg-white px-2 py-1 text-xs font-semibold text-[#081C2C] cursor-pointer"
                 >
                   <option value="unread">Unread</option>
-                  <option value="in_progress">In Progress</option>
+                  <option value="in_progress">In progress</option>
                   <option value="resolved">Resolved</option>
                   <option value="archived">Archived</option>
                 </select>
@@ -759,9 +756,9 @@ export default function ManageContacts() {
       {/* ======================================================== */}
       <DangerousActionModal
         isOpen={Boolean(deletingItem)}
-        title="Delete Contact Inquiry"
+        title="Delete contact inquiry"
         description={`Are you sure you want to permanently delete the inquiry from ${deletingItem?.name} (${deletingItem?.email})? This action cannot be undone.`}
-        confirmButtonText="DELETE INQUIRY"
+        confirmButtonText="Delete inquiry"
         onConfirm={handleDeleteSubmission}
         onClose={() => setDeletingItem(null)}
         loading={actionBusy}

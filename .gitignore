@@ -100,3 +100,6 @@ live_48.png
 New logo/
 *.tmp
 task-*.log
+
+# Private database exports and OCR checkpoints
+/backups/

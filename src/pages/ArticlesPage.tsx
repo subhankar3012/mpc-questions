@@ -1,7 +1,6 @@
 import { ArrowRight, BookOpen, Calculator, FileText, Search } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { AdSlot } from "@/components/AdSlot";
 import { Container, Page } from "@/components/Layout";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import {
@@ -138,7 +137,7 @@ export default function ArticlesPage() {
               </Link>
             ))}
           </div>
-          <AdSlot format="horizontal" />
+
           </>
         ) : activeCategory === "Scholarships & Awards" && !query.trim() ? (
           <div className="rounded-[12px] border border-[#D9DEE5] bg-white p-6 sm:p-8">

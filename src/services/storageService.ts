@@ -390,7 +390,7 @@ export async function uploadStaticQrToR2(file: File): Promise<string> {
 }
 
 /**
- * Authenticated Admin deletion of R2 objects by exact storage key or paper prefix (`DELETE /delete`).
+ * Authenticated Admin deletion of R2 objects by non-scan storage key or prefix (`DELETE /delete`).
  */
 export async function deleteR2Objects(options: {
   paperId?: string;
@@ -429,17 +429,6 @@ export async function deleteR2Objects(options: {
   }
 
   return (await res.json()) as { success: boolean; deletedCount: number };
-}
-
-/**
- * Legacy-compatible alias delegating page/asset cleanup to `deleteR2Objects`.
- */
-export async function deleteR2Paper(paperId: string): Promise<void> {
-  try {
-    await deleteR2Objects({ paperId });
-  } catch (err) {
-    console.warn(`[StorageService] Failed to clean up R2 images for paper ${paperId}:`, err);
-  }
 }
 
 /**

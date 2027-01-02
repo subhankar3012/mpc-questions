@@ -1,3 +1,5 @@
+import { cleanPageStart } from "../../ocr-display.mjs";
+import { requestPagesBuild } from "../../publishing-events.mjs";
 /**
  * MPC Questions - Production Background OCR Cron Worker
  *
@@ -459,7 +461,7 @@ async function fetchDuePendingPapers(cfg) {
   const query =
     "/rest/v1/question_papers" +
     "?select=id,slug,title,paper_code,ocr_status,ocr_text,extracted_questions_html,ocr_html,ocr_job_status,ocr_attempts,ocr_tokens_total" +
-    "&status=eq.approved" +
+    "&status=eq.approved" + writableOcr +
     `&or=(${encodeURIComponent(orClause)})` +
     "&order=created_at.asc" +
     `&limit=${cfg.batchSize}`;
@@ -723,19 +725,14 @@ async function runFallbackChain(cfg, imageBytes, mimeType) {
   throw new Error(errors.join(" | ") || "No OCR providers configured");
 }
 
-async function updatePaperRow(cfg, paperId, patch) {
-  await supabaseFetch(
-    cfg,
-    `/rest/v1/question_papers?id=eq.${encodeURIComponent(paperId)}`,
-    {
-      method: "PATCH",
-      headers: { Prefer: "return=minimal" },
-      body: JSON.stringify(patch),
-    }
-  );
-}
+// Use the same PostgREST predicate at selection, claim and every final write.
+const writableOcr = "&and=(" + [
+  "or(ocr_status.is.null,ocr_status.neq.admin_verified)",
+  ...["ocr_text", "ocr_html", "extracted_questions_html"].map(field =>
+    "or(" + field + ".is.null," + field + ".eq.\"\")"),
+].join(",") + ")";
 
-async function claimPaperRowAtomic(cfg, paper, imageCount) {
+async function claimPaperRowAtomic(cfg, paper) {
   const claimTs = new Date().toISOString();
   const staleIso = new Date(Date.now() - STALE_ONGOING_MS).toISOString();
   const orClause = [
@@ -745,7 +742,7 @@ async function claimPaperRowAtomic(cfg, paper, imageCount) {
 
   const path =
     `/rest/v1/question_papers?id=eq.${encodeURIComponent(paper.id)}` +
-    "&status=eq.approved" +
+    "&status=eq.approved" + writableOcr +
     `&or=(${encodeURIComponent(orClause)})`;
 
   const updated = await supabaseFetch(cfg, path, {
@@ -753,7 +750,7 @@ async function claimPaperRowAtomic(cfg, paper, imageCount) {
     headers: { Prefer: "return=representation" },
     body: JSON.stringify({
       ocr_job_status: "ongoing",
-      ocr_remark: `Ongoing: processing ${imageCount} page(s)...`,
+      ocr_remark: "Ongoing: loading scans",
       ocr_updated_at: claimTs,
     }),
   });
@@ -767,14 +764,9 @@ async function claimPaperRowAtomic(cfg, paper, imageCount) {
 async function finalizePaperRowConditional(cfg, paper, claimTs, patch) {
   let path =
     `/rest/v1/question_papers?id=eq.${encodeURIComponent(paper.id)}` +
-    "&status=eq.approved" +
+    "&status=eq.approved" + writableOcr +
     "&ocr_job_status=eq.ongoing" +
     `&ocr_updated_at=eq.${encodeURIComponent(claimTs)}`;
-
-  // Guarantee we NEVER overwrite a concurrent admin_verified save mid-OCR
-  if (paper.ocr_status !== "admin_verified") {
-    path += "&ocr_status=neq.admin_verified";
-  }
 
   const updated = await supabaseFetch(cfg, path, {
     method: "PATCH",
@@ -785,18 +777,9 @@ async function finalizePaperRowConditional(cfg, paper, claimTs, patch) {
   return Array.isArray(updated) && updated.length > 0;
 }
 
-async function processSinglePaperRow(env, cfg, paper) {
+async function processSinglePaperRow(env, cfg, paper, claimTs) {
   const images = await fetchPaperImages(cfg, paper.id);
-  if (!images.length) {
-    throw new Error("No paper_images rows found for paper");
-  }
-
-  // Atomic claim BEFORE calling any OCR provider so concurrent runs never double-process
-  const claimTs = await claimPaperRowAtomic(cfg, paper, images.length);
-  if (!claimTs) {
-    logEvent("info", "[SKIP_CLAIMED]", `id=${paper.id} slug=${paper.slug} already claimed by another runner`);
-    return { skipped: true, reason: "already_claimed" };
-  }
+  if (!images.length) throw new Error("No paper_images rows found for paper");
 
   const extractedPages = [];
   const modelsUsed = new Set();
@@ -816,7 +799,9 @@ async function processSinglePaperRow(env, cfg, paper) {
     totalTokens += Number(ocrResult.tokens || 0);
 
     const detected = detectPageNumber(ocrResult.rawText, img.storage_key, images.length);
-    const cleanedText = cleanEscapedUnderscores(detected.body);
+    const pageText = cleanPageStart(detected.body);
+    if (/(?:\\ ){40,}/.test(pageText)) throw new Error("Malformed repeated OCR output");
+    const cleanedText = cleanEscapedUnderscores(pageText);
     const { formatted, diagrams } = formatDiagramMarkers(cleanedText);
     if (!formatted || formatted.trim().length < 10) {
       throw new Error(`Cleaned OCR output empty or too short on page ${i + 1} (${formatted.trim().length} chars)`);
@@ -887,18 +872,9 @@ async function processSinglePaperRow(env, cfg, paper) {
     ocr_updated_at: new Date().toISOString(),
   };
 
-  // Non-destructively populate live app columns ONLY if currently empty & not admin_verified
-  if (paper.ocr_status !== "admin_verified") {
-    if (!paper.extracted_questions_html || !String(paper.extracted_questions_html).trim()) {
-      patch.extracted_questions_html = finalHtml;
-    }
-    if (!paper.ocr_text || String(paper.ocr_text).trim().length <= 40) {
-      patch.ocr_text = plainText;
-      if (paper.ocr_status === "pending") {
-        patch.ocr_status = "auto_extracted";
-      }
-    }
-  }
+  patch.extracted_questions_html = finalHtml;
+  patch.ocr_text = plainText;
+  patch.ocr_status = "auto_extracted";
 
   const saved = await finalizePaperRowConditional(cfg, paper, claimTs, patch);
   if (!saved) {
@@ -955,8 +931,18 @@ async function runOcrBatch(env, triggerSource) {
   });
 
   for (const paper of papers) {
+    const claimTs = await claimPaperRowAtomic(cfg, paper);
+    if (!claimTs) {
+      summary.items.push({ id: paper.id, status: "skipped", reason: "not_claimed" });
+      continue;
+    }
+    const finish = async patch => {
+      const saved = await finalizePaperRowConditional(cfg, paper, claimTs, patch);
+      if (!saved) summary.items.push({ id: paper.id, status: "skipped", reason: "write_conflict" });
+      return saved;
+    };
     try {
-      const result = await processSinglePaperRow(env, cfg, paper);
+      const result = await processSinglePaperRow(env, cfg, paper, claimTs);
       if (result.skipped) {
         summary.items.push({ id: paper.id, slug: paper.slug, status: "skipped", reason: result.reason });
         continue;
@@ -974,14 +960,14 @@ async function runOcrBatch(env, triggerSource) {
           `Paused (429 rate limit): auto-resume after ${nextRetryIso} (attempts unchanged)`,
           480
         );
-        await updatePaperRow(cfg, paper.id, {
+        if (!await finish({
           ocr_job_status: "pending",
           // DO NOT increment ocr_attempts on 429!
           ocr_error: truncate(err.message, 500),
           ocr_remark: pauseRemark,
           next_retry_at: nextRetryIso,
           ocr_updated_at: nowIso,
-        }).catch(() => {});
+        })) { summary.rateLimited = true; break; }
 
         summary.rateLimited = true;
         summary.items.push({
@@ -1002,14 +988,14 @@ async function runOcrBatch(env, triggerSource) {
 
       if (nextAttempts < cfg.maxAttempts) {
         const nextRetryIso = new Date(nowMs + DEFAULT_RETRY_DELAY_MS).toISOString();
-        await updatePaperRow(cfg, paper.id, {
+        if (!await finish({
           ocr_job_status: "pending",
           ocr_attempts: nextAttempts,
           ocr_error: errMsg,
           ocr_remark: truncate(`Retry ${nextAttempts}/${cfg.maxAttempts} scheduled (+5m): ${errMsg}`, 480),
           next_retry_at: nextRetryIso,
           ocr_updated_at: nowIso,
-        }).catch(() => {});
+        })) continue;
 
         summary.retried += 1;
         summary.items.push({
@@ -1022,14 +1008,14 @@ async function runOcrBatch(env, triggerSource) {
         });
         logEvent("warn", "[RETRY]", `id=${paper.id} attempt=${nextAttempts}/${cfg.maxAttempts} -> +5m retry | ${errMsg}`);
       } else {
-        await updatePaperRow(cfg, paper.id, {
+        if (!await finish({
           ocr_job_status: "failed",
           ocr_attempts: nextAttempts,
           ocr_error: errMsg,
           ocr_remark: truncate(`Failed (${nextAttempts}/${cfg.maxAttempts}): ${errMsg}`, 480),
           next_retry_at: null,
           ocr_updated_at: nowIso,
-        }).catch(() => {});
+        })) continue;
 
         summary.failed += 1;
         summary.items.push({
@@ -1041,6 +1027,20 @@ async function runOcrBatch(env, triggerSource) {
         });
         logEvent("error", "[SKIP/FAILED]", `id=${paper.id} attempt=${nextAttempts}/${cfg.maxAttempts} -> marked failed | ${errMsg}`);
       }
+    }
+  }
+
+  // Optional Worker secret. Never queue a build on idle polls or lost claims.
+  if (summary.completed && env.PAGES_DEPLOY_HOOK) {
+    try {
+      const remaining = await fetchDuePendingPapers(cfg);
+      if (!remaining.length) {
+        summary.rebuild = await requestPagesBuild(env, "ocr");
+        if (summary.rebuild !== "queued") logEvent("warn", "[REBUILD]", "Check the Pages build status.");
+      }
+    } catch {
+      summary.rebuild = "unconfirmed";
+      logEvent("warn", "[REBUILD]", "Check Pages build status. Saved OCR remains intact.");
     }
   }
 

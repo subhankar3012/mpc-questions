@@ -1,7 +1,6 @@
 import { Bookmark, Clock, Home as HomeIcon, Layers, Plus, Trash2 } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { AdSlot } from "@/components/AdSlot";
 import { AsyncBoundary } from "@/components/AsyncBoundary";
 import { Container, Page } from "@/components/Layout";
 import {
@@ -197,7 +196,7 @@ export default function QuestionBank() {
 
   usePageMeta(
     "Question Bank | MPC Autonomous College | MPC Questions",
-    "Browse verified previous-year question papers by department, semester, exam year, and exam type for MPC Autonomous College, Baripada.",
+    "Browse approved previous-year question papers by department, semester, exam year, and exam type for MPC Autonomous College, Baripada.",
     undefined,
     { isNoindex: hasFilterSelection && isEmptySearch }
   );
@@ -423,7 +422,7 @@ export default function QuestionBank() {
               itemLabel="papers"
               onLoadMore={() => void loadPage(page + 1, false)}
             />
-            <AdSlot enabled={!(viewTab === "all" && initialLoading) && displayedPosts.length > 0} format="horizontal" />
+
           </AsyncBoundary>
         </Container>
       </section>

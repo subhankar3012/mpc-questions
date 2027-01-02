@@ -60,23 +60,23 @@ export function NoticeButtonBuilder({
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between">
-        <label className="block text-xs font-bold text-[#081C2C] uppercase tracking-wider">
-          Call-to-Action Buttons ({buttons.length})
+        <label className="block text-xs font-semibold text-[#081C2C] ">
+          Call-to-action buttons ({buttons.length})
         </label>
         <button
           type="button"
           onClick={handleAddButton}
-          className="flex h-7 items-center gap-1.5 rounded-lg border border-[#D9DEE5] bg-white px-2.5 font-mono text-xs font-bold text-[#2563EB] hover:bg-[#F7F7F4] transition-colors shadow-2xs cursor-pointer"
+          className="flex h-7 items-center gap-1.5 rounded-lg border border-[#D9DEE5] bg-white px-2.5 text-xs font-semibold text-[#2563EB] hover:bg-[#F7F7F4] transition-colors shadow-2xs cursor-pointer"
         >
           <Plus className="h-3 w-3" />
-          <span>Add Button</span>
+          <span>Add button</span>
         </button>
       </div>
 
       {buttons.length === 0 ? (
         <div className="rounded-xl border border-dashed border-[#D9DEE5] p-5 text-center bg-[#F7F7F4]/50">
-          <p className="font-mono text-xs text-[#667085]">
-            No action buttons configured yet. Click "Add Button" to guide students.
+          <p className="text-xs text-[#667085]">
+            No action buttons configured yet. click "add button" to guide students.
           </p>
         </div>
       ) : (
@@ -87,7 +87,7 @@ export function NoticeButtonBuilder({
               className="rounded-xl border border-[#D9DEE5] bg-[#F7F7F4]/70 p-3.5 space-y-3 shadow-2xs"
             >
               <div className="flex items-center justify-between gap-2 border-b border-[#D9DEE5]/60 pb-2">
-                <span className="font-mono text-[11px] font-bold text-[#4B5563]">
+                <span className="text-[11px] font-semibold text-[#4B5563]">
                   Button #{index + 1}
                 </span>
 
@@ -124,8 +124,8 @@ export function NoticeButtonBuilder({
               {/* Form Controls Row 1: Label & Style */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block font-mono text-[10px] font-bold uppercase text-[#667085] mb-1">
-                    Button Label *
+                  <label className="block text-[11px] font-semibold text-[#667085] mb-1">
+                    Button label *
                   </label>
                   <input
                     type="text"
@@ -138,8 +138,8 @@ export function NoticeButtonBuilder({
                 </div>
 
                 <div>
-                  <label className="block font-mono text-[10px] font-bold uppercase text-[#667085] mb-1">
-                    Visual Style
+                  <label className="block text-[11px] font-semibold text-[#667085] mb-1">
+                    Visual style
                   </label>
                   <select
                     value={btn.style}
@@ -148,8 +148,8 @@ export function NoticeButtonBuilder({
                     }
                     className="w-full rounded-lg border border-[#D9DEE5] bg-white px-3 py-1.5 text-xs text-[#081C2C] focus:border-[#2563EB] focus:outline-none"
                   >
-                    <option value="primary">Primary (Solid Dark #081C2C)</option>
-                    <option value="secondary">Secondary (White Outline)</option>
+                    <option value="primary">Primary (solid dark #081C2C)</option>
+                    <option value="secondary">Secondary (white outline)</option>
                   </select>
                 </div>
               </div>
@@ -157,8 +157,8 @@ export function NoticeButtonBuilder({
               {/* Form Controls Row 2: Action Type & Target */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block font-mono text-[10px] font-bold uppercase text-[#667085] mb-1">
-                    Action Type
+                  <label className="block text-[11px] font-semibold text-[#667085] mb-1">
+                    Action type
                   </label>
                   <div className="flex items-center gap-4 mt-1">
                     <label className="inline-flex items-center gap-1.5 text-xs text-[#081C2C] cursor-pointer">
@@ -174,7 +174,7 @@ export function NoticeButtonBuilder({
                         }
                         className="text-[#2563EB]"
                       />
-                      <span>Internal Route</span>
+                      <span>Internal route</span>
                     </label>
 
                     <label className="inline-flex items-center gap-1.5 text-xs text-[#081C2C] cursor-pointer">
@@ -196,8 +196,8 @@ export function NoticeButtonBuilder({
                 </div>
 
                 <div>
-                  <label className="block font-mono text-[10px] font-bold uppercase text-[#667085] mb-1">
-                    Destination Target *
+                  <label className="block text-[11px] font-semibold text-[#667085] mb-1">
+                    Destination target *
                   </label>
                   {btn.action_type === "internal" ? (
                     <select

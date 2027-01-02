@@ -85,8 +85,8 @@ export async function submitIssueReport(payload: IssueReportPayload): Promise<{ 
   return { success: true };
 }
 
-export async function getIssueReports(): Promise<QuestionPaperReport[]> {
-  const { data, error } = await supabase
+export async function getIssueReports(focus?: string): Promise<QuestionPaperReport[]> {
+  const query = supabase
     .from("question_paper_reports")
     .select(`
       id,
@@ -105,6 +105,8 @@ export async function getIssueReports(): Promise<QuestionPaperReport[]> {
       )
     `)
     .order("created_at", { ascending: false });
+  if (focus) query.eq("id", focus);
+  const { data, error } = await query;
 
   if (error) {
     console.error("[IssueReportService] Fetch error:", error);

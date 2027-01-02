@@ -1,5 +1,65 @@
 # Changelog (v2 Redesign)
 
+## 2027-01-02 | Phase 3 live deployment & shared Apps Script mail relay
+- Applied additive Supabase migration `supabase/migrations/20270102000300_admin_updates.sql` (`admin_deliveries` + Realtime publication, 6 search/queue indexes, 19 `mpc_admin_must_use_totp` restrictive policies) and tightened `public.admin_deliveries` grants (`anon` revoked all; `authenticated` SELECT-only).
+- Integrated `MPC.gs` + 6-line `doPost` dispatch into existing `Portfolio Notifications` Apps Script **Version 2** (same `/exec` URL, independent `MPC_RELAY_SECRET`, Portfolio relay verified `PASS`).
+- Deployed `mpc-r2-upload` Worker (`01a1b514-d11d-420b-9658-d35998e9c4c7`) with `MPC_MAIL_START_AT=2027-01-02T13:09:00.000Z`, `MPC_MAIL_ENABLED=true`, `MPC_DAILY_ENABLED=true`, `MPC_OPERATIONS_ENABLED=true`.
+- Owner confirmed real Gmail inbox receipt of automated test alert (`mpc-first-qa-01`). Recorded full evidence & rollback plan in `docs/PHASE_3_PRODUCTION_VERIFICATION.md` and updated `HANDOFF.md`.
+
+Latest owner direction, 2 January 2027. Antigravity handles live testing and deployment. Reuse the existing Portfolio Notifications Apps Script with owner-only delivery, a separate MPC signing secret and a scoped handler. The local bundle supersedes the separate project plan. No live send or release. [Antigravity mail handoff](docs/ANTIGRAVITY_MAIL_HANDOFF.md).
+
+Phase 3 local checkpoint, 2 January 2027. Portfolio-style recovery, required TOTP, backup selection, alert queue, 21:00 IST digest, Realtime dashboard, database indexes and optional Elasticsearch are implemented locally. No new hosted changes. Keep release gates open for staging, real delivery, search freshness and device history. Batch 4 remains on hold. [Tests, migration order and rollback](docs/PHASE_3_ACCESS.md).
+
+## 2027-01-02 | OCR monitor and paper rendering
+
+Local verification on 2 January 2027 restored shared paper HTML and removed unconditional ad scripts. The offline build matched 422 approved URLs, 422 transcriptions and 422 identical Worker responses. All 422 remain thin in the no-analysis fixture. The OCR monitor searches beyond 200 records. No release or data changes.
+
+## 2027-01-02 | Today review build
+
+Separated publishing timestamps and added independent retries for event reads. Job history includes first-run successes with zero retries. Successful logins group by local calendar day. Batch 3 awaits owner review.
+
+## 2027-01-02 | Database rollout
+
+On 2 January 2027 the owner authorised pending database changes. Supabase now has scan revision history, analysis review with ads off and publishing events. No Worker or frontend release, R2 operations or content edits. See [database verification](docs/DB_VERIFICATION_20270102.md).
+
+## 2027-01-02 | Paper viewer
+
+Removed course, syllabus and article suggestions and their extra viewer requests.
+
+## 2027-01-02 | Today and student navigation
+
+Added oldest-first work queues, focused Inbox links, job timestamps and grouped security activity. Restored three student navigation links. Publishing rebuild history is unavailable. Local changes only.
+
+## 2027-01-02 | Admin navigation
+
+Added a shared sidebar and mobile drawer, page and paper search, pending upload count, session timer and profile menu. Preserved existing admin links. Local only.
+
+## 2027-01-02 | Admin design scheme
+
+Added scoped admin tokens, shared controls, sentence-case labels and icon-labelled status badges. Applied the shared table and filters to Papers and common tabs to Settings and Content. Local browser fixtures preserve the previous batch screenshots. No deployment or database change.
+
+## 2027-01-02 | Admin archive and navigation review
+
+The admin archive requests exact approved counts, paginated results and server search. Local navigation follows query tabs and configured paths. Removed the duplicate upload plus and unverified health claims. Screenshots and test limits are in docs/MASTER_TODO.md.
+
+## 2027-01-02 | Local admin MFA checks
+
+Blocked inconsistent MFA responses, cleared delayed verification after cancellation and rechecked role and expiry before workspace access. Added isolated Chrome tests and a retry state for unavailable authenticator settings. Direct database assurance checks remain open.
+
+## 2027-01-02 | Shared scan protection (local)
+
+Paper deletion now relies on a single parent delete with database cascades. Worker cleanup retains scan objects, including abandoned uploads. The 30 shared keys passed mocked delete and overwrite tests. PostgreSQL 17.12 and Miniflare passed a separate two-paper test including forced failures and a reverse revision. No deployment.
+
+## 2027-01-02 | P0 local verification
+
+Repeated the S01 export and private restore. Found 30 scan keys shared across papers and added a cross-paper check to the S02 verification plan.
+
+Staged equal-count scan revisions with protected history, blocked uncertain admin MFA, guarded OCR retries and added isolated regression tests. See [remaining checks](docs/MASTER_TODO.md#p0-verification-record-2-january-2027). No live migration or deployment.
+
+## 2027-01-02 - Combined project checklist
+
+Linked the [master TODO](docs/MASTER_TODO.md) to all 30 admin findings, OCR and publishing checks, the 18 editorial assignments and the live release criteria. Documentation only.
+
 ## 2027-01-01 - Syllabus PDF text extractor & Admin monitor
 - Added additive-only Supabase migration `supabase/migrations/20270101000000_syllabus_extract_queue.sql` introducing `extracted_html`, `extract_status` (`pending`/`ongoing`/`done`/`failed`), `extract_attempts`, `extract_pages`, `extract_chars`, `extract_remark`, `extract_error`, `extract_updated_at`, queue index `idx_syllabi_extract_queue` on `public.syllabi`, `extracted_html`/`extract_status` on `public.public_syllabi` (excluding `uploaded_by_email`), and `public.v_syllabus_extract_summary`.
 - Added low-computation Python worker `scripts/syllabus-extract-worker.py` (PyMuPDF, strictly `public.syllabi` only, 1 row at a time, 25 MB cap, `gc.collect()`, atomic claim PATCH, 2-attempt retry, escaped semantic HTML `<section class="syllabus-page" data-page="N">`, `--dry-run`, `--once`, `--loop --interval`).
@@ -90,3 +150,13 @@ Recorded the [queue snapshot and open regression tests](docs/OCR_REVIEW_2027-01-
 ## 2026-12-28 · Local candidate
 
 Added content audit and backup export, OCR guards, shared paper document, course routes, trust pages, analysis review and default-off ad eligibility. Removed unconditional AdSense loading. No changes to ads.txt. See docs/ADSENSE_AUDIT_RESULTS.md for verification scope.
+
+## OCR visibility, 2 January 2027
+
+Shared OCR display cleanup, two continuation links, optional post-OCR rebuilds and a 422-paper offline visibility test. No live data changes. See [results](docs/OCR_REVIEW_2027-01-01.md#ocr-visibility-follow-up-2-january-2027).
+
+Local admin access now uses same-origin /api/access routes in Vite and the configured Worker in production. Login, recovery and password settings strip whitespace from email and password inputs. Existing passwords containing spaces require recovery.
+
+Admin access follow-up. The local test widget returns example.com without an action. The Vite adapter accepts that verified test response only with loopback UI and loopback Supabase. The current local configuration targets hosted Auth, so actual login and recovery remain blocked until a dedicated matching Turnstile pair is configured. No production change.
+
+2 January 2027. Local relay templates include HTML and plain text, IST event times and next steps. For configured admins, rejected login challenges are grouped per email per 15-minute window. Password failures notify on attempts 1, 3 and 5 per address and account window. Local Vite skips delivery writes. Run node scripts/test-mail-templates.mjs for previews. Automatic delivery is still pending.

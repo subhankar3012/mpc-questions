@@ -1,9 +1,11 @@
+import { useAdEligibility } from "@/hooks/useAdEligibility";
 import { useEffect, useRef } from "react";
 import { useLocation } from "react-router-dom";
 import { ADMIN_BASE_PATH } from "@/config/routes";
 import { ADSENSE_CLIENT_ID } from "@/lib/consentManager";
 
 interface AdSlotProps {
+  paperId?: string;
   slotId?: string;
   format?: "auto" | "horizontal" | "rectangle";
   enabled?: boolean;
@@ -28,7 +30,7 @@ const SUPPRESSED_PREFIXES = [
  * - Renders only when a valid AdSense client + slot ID are configured.
  */
 export function AdSlot({
-  slotId,
+  paperId, slotId,
   format = "auto",
   enabled = true,
   className = "",
@@ -50,7 +52,8 @@ export function AdSlot({
         .includes("noindex")
     );
 
-  const isSuppressed =
+  const eligible = useAdEligibility(paperId);
+  const isSuppressed = !eligible ||
     !enabled ||
     !clientId ||
     !resolvedSlot ||
@@ -58,9 +61,18 @@ export function AdSlot({
     SUPPRESSED_PREFIXES.some((prefix) => pathname.startsWith(prefix));
 
   useEffect(() => {
-    if (isSuppressed || pushedRef.current) return;
+    if(isSuppressed){ pushedRef.current=false;return }
+    if(pushedRef.current)return;
     try {
-      const adsbygoogle = (window as any).adsbygoogle;
+      if(!document.getElementById("mpc-adsense-script")){
+        const script=document.createElement("script")
+        script.id="mpc-adsense-script"
+        script.async=true
+        script.crossOrigin="anonymous"
+        script.src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client="+encodeURIComponent(clientId)
+        document.head.appendChild(script)
+      }
+      const adsbygoogle = ((window as any).adsbygoogle ||= []);
       if (Array.isArray(adsbygoogle)) {
         adsbygoogle.push({});
         pushedRef.current = true;

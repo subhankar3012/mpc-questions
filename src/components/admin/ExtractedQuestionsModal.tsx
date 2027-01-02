@@ -261,7 +261,7 @@ export function ExtractedQuestionsModal({ paper, onClose }: ExtractedQuestionsMo
     <Modal
       open={Boolean(paper)}
       onClose={onClose}
-      title="Extracted Exam Questions"
+      title="Extracted exam questions"
       description={
         paper
           ? `${paper.course} • Semester ${paper.semester || 1} • ${paper.year} (${paper.examType})`
@@ -274,14 +274,14 @@ export function ExtractedQuestionsModal({ paper, onClose }: ExtractedQuestionsMo
           {/* Metadata banner */}
           <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#E2E8F0]">
             <div className="flex flex-wrap items-center gap-2 text-xs">
-              <span className="font-mono bg-blue-50 text-[#2563EB] border border-blue-200 px-2 py-0.5 rounded font-bold">
+              <span className="bg-blue-50 text-[#2563EB] border border-blue-200 px-2 py-0.5 rounded font-semibold">
                 {paper.course}
               </span>
               <span className="font-semibold text-[#081C2C]">
                 {paper.paperName || paper.title}
               </span>
               <span className="font-mono bg-[#F1F3F5] text-[#4B5563] border border-[#D9DEE5] px-2 py-0.5 rounded text-[11px]">
-                {questions.length} Questions Catalogued
+                {questions.length} Questions catalogued
               </span>
             </div>
 
@@ -289,10 +289,10 @@ export function ExtractedQuestionsModal({ paper, onClose }: ExtractedQuestionsMo
               type="button"
               onClick={handleStartAdd}
               disabled={isAdding}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-[#081C2C] px-3 py-1.5 font-mono text-xs font-bold text-white hover:bg-[#2563EB] transition-colors cursor-pointer disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[#081C2C] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#2563EB] transition-colors cursor-pointer disabled:opacity-50"
             >
               <Plus className="h-3.5 w-3.5" />
-              <span>Add Question</span>
+              <span>Add question</span>
             </button>
           </div>
 
@@ -303,9 +303,9 @@ export function ExtractedQuestionsModal({ paper, onClose }: ExtractedQuestionsMo
               className="rounded-xl border border-blue-200 bg-blue-50/50 p-4 space-y-3 animate-in fade-in duration-150"
             >
               <div className="flex items-center justify-between border-b border-blue-100 pb-2">
-                <span className="text-xs font-bold uppercase tracking-wider text-[#081C2C] flex items-center gap-1.5">
+                <span className="text-xs font-semibold text-[#081C2C] flex items-center gap-1.5">
                   <Plus className="h-3.5 w-3.5 text-[#2563EB]" />
-                  Catalogue New Question
+                  Catalogue new question
                 </span>
                 <button
                   type="button"
@@ -318,8 +318,8 @@ export function ExtractedQuestionsModal({ paper, onClose }: ExtractedQuestionsMo
 
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
                 <div>
-                  <label className="block text-[11px] font-bold text-[#4B5563] mb-1">
-                    Question No. *
+                  <label className="block text-[11px] font-semibold text-[#4B5563] mb-1">
+                    Question no. *
                   </label>
                   <input
                     type="text"
@@ -331,8 +331,8 @@ export function ExtractedQuestionsModal({ paper, onClose }: ExtractedQuestionsMo
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-bold text-[#4B5563] mb-1">
-                    Sub-Question
+                  <label className="block text-[11px] font-semibold text-[#4B5563] mb-1">
+                    Sub-question
                   </label>
                   <input
                     type="text"
@@ -343,8 +343,8 @@ export function ExtractedQuestionsModal({ paper, onClose }: ExtractedQuestionsMo
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-bold text-[#4B5563] mb-1">
-                    Page No.
+                  <label className="block text-[11px] font-semibold text-[#4B5563] mb-1">
+                    Page no.
                   </label>
                   <input
                     type="number"
@@ -355,7 +355,7 @@ export function ExtractedQuestionsModal({ paper, onClose }: ExtractedQuestionsMo
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-bold text-[#4B5563] mb-1">
+                  <label className="block text-[11px] font-semibold text-[#4B5563] mb-1">
                     Marks
                   </label>
                   <input
@@ -370,8 +370,8 @@ export function ExtractedQuestionsModal({ paper, onClose }: ExtractedQuestionsMo
               </div>
 
               <div>
-                <label className="block text-[11px] font-bold text-[#4B5563] mb-1">
-                  Topic / Unit / Subject Module
+                <label className="block text-[11px] font-semibold text-[#4B5563] mb-1">
+                  Topic / unit / subject module
                 </label>
                 <input
                   type="text"
@@ -383,8 +383,8 @@ export function ExtractedQuestionsModal({ paper, onClose }: ExtractedQuestionsMo
               </div>
 
               <div>
-                <label className="block text-[11px] font-bold text-[#4B5563] mb-1">
-                  Full Question Text *
+                <label className="block text-[11px] font-semibold text-[#4B5563] mb-1">
+                  Full question text *
                 </label>
                 <textarea
                   required
@@ -404,7 +404,7 @@ export function ExtractedQuestionsModal({ paper, onClose }: ExtractedQuestionsMo
                     onChange={(e) => setNewOcrVerified(e.target.checked)}
                     className="rounded border-[#D9DEE5] text-[#2563EB] focus:ring-[#2563EB]"
                   />
-                  <span>Mark as OCR Verified / Human Confirmed</span>
+                  <span>Mark as OCR verified / human confirmed</span>
                 </label>
 
                 <div className="flex items-center gap-2">
@@ -418,7 +418,7 @@ export function ExtractedQuestionsModal({ paper, onClose }: ExtractedQuestionsMo
                   <button
                     type="submit"
                     disabled={addBusy}
-                    className="inline-flex items-center gap-1.5 rounded-lg bg-[#2563EB] px-4 py-1.5 text-xs font-bold text-white shadow-xs hover:bg-blue-700 transition-colors disabled:opacity-50 cursor-pointer"
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-[#2563EB] px-4 py-1.5 text-xs font-semibold text-white shadow-xs hover:bg-blue-700 transition-colors disabled:opacity-50 cursor-pointer"
                   >
                     {addBusy ? (
                       <>
@@ -428,7 +428,7 @@ export function ExtractedQuestionsModal({ paper, onClose }: ExtractedQuestionsMo
                     ) : (
                       <>
                         <Check className="h-3.5 w-3.5" />
-                        <span>Save Question</span>
+                        <span>Save question</span>
                       </>
                     )}
                   </button>
@@ -464,7 +464,7 @@ export function ExtractedQuestionsModal({ paper, onClose }: ExtractedQuestionsMo
             ) : filteredQuestions.length === 0 ? (
               <div className="py-10 text-center text-xs text-[#64748B] rounded-xl border border-dashed border-[#D9DEE5] bg-[#F8FAFC]">
                 <BookOpen className="mx-auto h-7 w-7 text-[#94A3B8] mb-2" />
-                <p className="font-bold text-[#081C2C]">
+                <p className="font-semibold text-[#081C2C]">
                   {search ? "No matching questions found" : "No questions extracted yet"}
                 </p>
                 <p className="mt-1 max-w-sm mx-auto text-[#64748B]">
@@ -476,10 +476,10 @@ export function ExtractedQuestionsModal({ paper, onClose }: ExtractedQuestionsMo
                   <button
                     type="button"
                     onClick={handleStartAdd}
-                    className="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-[#081C2C] px-3 py-1.5 text-xs font-bold text-white hover:bg-[#2563EB] transition-colors"
+                    className="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-[#081C2C] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#2563EB] transition-colors"
                   >
                     <Plus className="h-3.5 w-3.5" />
-                    <span>Catalogue First Question</span>
+                    <span>Catalogue first question</span>
                   </button>
                 )}
               </div>
@@ -494,8 +494,8 @@ export function ExtractedQuestionsModal({ paper, onClose }: ExtractedQuestionsMo
                       className="rounded-xl border border-[#2563EB] bg-blue-50/30 p-3.5 space-y-3"
                     >
                       <div className="flex items-center justify-between border-b border-blue-100 pb-1.5">
-                        <span className="text-xs font-bold text-[#081C2C]">
-                          Editing Question #{q.questionNumber}
+                        <span className="text-xs font-semibold text-[#081C2C]">
+                          Editing question #{q.questionNumber}
                         </span>
                         <button
                           type="button"
@@ -508,8 +508,8 @@ export function ExtractedQuestionsModal({ paper, onClose }: ExtractedQuestionsMo
 
                       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
                         <div>
-                          <label className="block text-[11px] font-bold text-[#4B5563] mb-1">
-                            Question No. *
+                          <label className="block text-[11px] font-semibold text-[#4B5563] mb-1">
+                            Question no. *
                           </label>
                           <input
                             type="text"
@@ -521,8 +521,8 @@ export function ExtractedQuestionsModal({ paper, onClose }: ExtractedQuestionsMo
                           />
                         </div>
                         <div>
-                          <label className="block text-[11px] font-bold text-[#4B5563] mb-1">
-                            Sub-Question
+                          <label className="block text-[11px] font-semibold text-[#4B5563] mb-1">
+                            Sub-question
                           </label>
                           <input
                             type="text"
@@ -534,8 +534,8 @@ export function ExtractedQuestionsModal({ paper, onClose }: ExtractedQuestionsMo
                           />
                         </div>
                         <div>
-                          <label className="block text-[11px] font-bold text-[#4B5563] mb-1">
-                            Page No.
+                          <label className="block text-[11px] font-semibold text-[#4B5563] mb-1">
+                            Page no.
                           </label>
                           <input
                             type="number"
@@ -551,7 +551,7 @@ export function ExtractedQuestionsModal({ paper, onClose }: ExtractedQuestionsMo
                           />
                         </div>
                         <div>
-                          <label className="block text-[11px] font-bold text-[#4B5563] mb-1">
+                          <label className="block text-[11px] font-semibold text-[#4B5563] mb-1">
                             Marks
                           </label>
                           <input
@@ -567,8 +567,8 @@ export function ExtractedQuestionsModal({ paper, onClose }: ExtractedQuestionsMo
                       </div>
 
                       <div>
-                        <label className="block text-[11px] font-bold text-[#4B5563] mb-1">
-                          Topic / Subject Module
+                        <label className="block text-[11px] font-semibold text-[#4B5563] mb-1">
+                          Topic / subject module
                         </label>
                         <input
                           type="text"
@@ -581,8 +581,8 @@ export function ExtractedQuestionsModal({ paper, onClose }: ExtractedQuestionsMo
                       </div>
 
                       <div>
-                        <label className="block text-[11px] font-bold text-[#4B5563] mb-1">
-                          Question Text *
+                        <label className="block text-[11px] font-semibold text-[#4B5563] mb-1">
+                          Question text *
                         </label>
                         <textarea
                           rows={3}
@@ -604,7 +604,7 @@ export function ExtractedQuestionsModal({ paper, onClose }: ExtractedQuestionsMo
                             }
                             className="rounded border-[#D9DEE5] text-[#2563EB] focus:ring-[#2563EB]"
                           />
-                          <span>OCR Verified</span>
+                          <span>OCR verified</span>
                         </label>
 
                         <div className="flex items-center gap-2">
@@ -619,7 +619,7 @@ export function ExtractedQuestionsModal({ paper, onClose }: ExtractedQuestionsMo
                             type="button"
                             onClick={() => handleSaveEdit(q.id)}
                             disabled={editBusy}
-                            className="inline-flex items-center gap-1.5 rounded bg-[#2563EB] px-3 py-1 text-xs font-bold text-white hover:bg-blue-700 disabled:opacity-50 cursor-pointer"
+                            className="inline-flex items-center gap-1.5 rounded bg-[#2563EB] px-3 py-1 text-xs font-semibold text-white hover:bg-blue-700 disabled:opacity-50 cursor-pointer"
                           >
                             {editBusy ? (
                               <>
@@ -629,7 +629,7 @@ export function ExtractedQuestionsModal({ paper, onClose }: ExtractedQuestionsMo
                             ) : (
                               <>
                                 <Check className="h-3 w-3" />
-                                <span>Save Changes</span>
+                                <span>Save changes</span>
                               </>
                             )}
                           </button>
@@ -646,31 +646,31 @@ export function ExtractedQuestionsModal({ paper, onClose }: ExtractedQuestionsMo
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div className="flex flex-wrap items-center gap-1.5 text-xs">
-                        <span className="font-mono font-bold bg-[#081C2C] text-white px-2 py-0.5 rounded text-[11px]">
+                        <span className="font-semibold bg-[#081C2C] text-white px-2 py-0.5 rounded text-[11px]">
                           Q{q.questionNumber}
                           {q.subQuestion ? ` (${q.subQuestion})` : ""}
                         </span>
 
                         {q.pageNumber && (
-                          <span className="font-mono bg-[#F1F3F5] text-[#4B5563] border border-[#D9DEE5] px-1.5 py-0.5 rounded text-[10px]">
+                          <span className="bg-[#F1F3F5] text-[#4B5563] border border-[#D9DEE5] px-1.5 py-0.5 rounded text-[11px]">
                             Page {q.pageNumber}
                           </span>
                         )}
 
                         {q.marks !== null && q.marks !== undefined && (
-                          <span className="font-mono bg-amber-50 text-amber-800 border border-amber-200 px-1.5 py-0.5 rounded text-[10px] font-semibold">
+                          <span className="bg-amber-50 text-amber-800 border border-amber-200 px-1.5 py-0.5 rounded text-[11px] font-semibold">
                             [{q.marks} Marks]
                           </span>
                         )}
 
                         {q.topic && (
-                          <span className="font-mono bg-purple-50 text-purple-700 border border-purple-200 px-1.5 py-0.5 rounded text-[10px]">
+                          <span className="bg-purple-50 text-purple-700 border border-purple-200 px-1.5 py-0.5 rounded text-[11px]">
                             {q.topic}
                           </span>
                         )}
 
                         {q.ocrVerified && (
-                          <span className="inline-flex items-center gap-1 text-[10px] text-emerald-700 font-medium">
+                          <span className="inline-flex items-center gap-1 text-[11px] text-emerald-700 font-medium">
                             <CheckCircle2 className="h-3 w-3 text-emerald-600" />
                             Verified
                           </span>
@@ -718,7 +718,7 @@ export function ExtractedQuestionsModal({ paper, onClose }: ExtractedQuestionsMo
         onClose={() => {
           if (!deletingId) setConfirmDeleteQuestion(null);
         }}
-        title="Delete Extracted Question"
+        title="Delete extracted question"
         description={
           confirmDeleteQuestion
             ? `Are you sure you want to delete Question ${confirmDeleteQuestion.questionNumber}${confirmDeleteQuestion.subQuestion ? ` (${confirmDeleteQuestion.subQuestion})` : ""}?`
@@ -747,7 +747,7 @@ export function ExtractedQuestionsModal({ paper, onClose }: ExtractedQuestionsMo
                 await handleDelete(confirmDeleteQuestion.id);
                 setConfirmDeleteQuestion(null);
               }}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-red-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-red-700 cursor-pointer disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-red-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-red-700 cursor-pointer disabled:opacity-50"
             >
               {deletingId ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Trash2 className="h-3.5 w-3.5" />}
               <span>Delete</span>

@@ -1,3 +1,4 @@
+import { RecordBadge } from "@/components/admin/AdminUI";
 import {
   AlertCircle,
   Archive,
@@ -361,7 +362,7 @@ export default function ManageSyllabus() {
   return (
     <div className="space-y-6">
       <AdminHeading
-        title="Official CBCS Syllabi Directory"
+        title="Official CBCS syllabi directory"
         description="Upload, moderate, and manage official Choice Based Credit System (CBCS) curriculum documents, semester structures, and regulation years across all participating colleges."
         action={
           <div className="flex items-center gap-2.5">
@@ -369,8 +370,8 @@ export default function ManageSyllabus() {
               type="button"
               onClick={handleRefresh}
               disabled={refreshing}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[#D9DEE5] bg-white px-3.5 py-2 font-mono text-xs font-bold text-[#081C2C] shadow-2xs hover:bg-[#F1F3F5] transition-colors cursor-pointer disabled:opacity-50"
-              title="Refresh Syllabus Catalog"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#D9DEE5] bg-white px-3.5 py-2 text-xs font-semibold text-[#081C2C] shadow-2xs hover:bg-[#F1F3F5] transition-colors cursor-pointer disabled:opacity-50"
+              title="Refresh syllabus catalog"
             >
               <RotateCw className={`h-3.5 w-3.5 ${refreshing ? "animate-spin text-[#2563EB]" : ""}`} />
               <span>Refresh</span>
@@ -378,10 +379,10 @@ export default function ManageSyllabus() {
             <button
               type="button"
               onClick={openCreateModal}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#081C2C] px-4 py-2 font-mono text-xs font-bold text-white shadow-2xs hover:bg-[#2563EB] transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#081C2C] px-4 py-2 text-xs font-semibold text-white shadow-2xs hover:bg-[#2563EB] transition-colors cursor-pointer"
             >
               <Plus className="h-4 w-4" />
-              <span>Upload Syllabus PDF</span>
+              <span>Upload syllabus PDF</span>
             </button>
           </div>
         }
@@ -390,39 +391,39 @@ export default function ManageSyllabus() {
       {/* KPI Cards Strip */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="rounded-2xl border border-[#D9DEE5] bg-white p-4 sm:p-5 shadow-paper">
-          <div className="flex items-center justify-between text-xs font-mono text-[#667085] mb-2">
-            <span>TOTAL SYLLABI</span>
+          <div className="flex items-center justify-between text-xs text-[#667085] mb-2">
+            <span>Total syllabi</span>
             <BookOpen className="h-4 w-4 text-[#2563EB]" />
           </div>
-          <div className="text-2xl font-extrabold text-[#081C2C]">{totalCount}</div>
-          <p className="mt-1 font-mono text-[11px] text-[#667085]">Across all courses & colleges</p>
+          <div className="text-2xl font-semibold text-[#081C2C]">{totalCount}</div>
+          <p className="mt-1 text-[11px] text-[#667085]">Across all courses & colleges</p>
         </div>
 
         <div className="rounded-2xl border border-[#D9DEE5] bg-white p-4 sm:p-5 shadow-paper">
-          <div className="flex items-center justify-between text-xs font-mono text-emerald-700 mb-2">
-            <span>ACTIVE &amp; PUBLISHED</span>
+          <div className="flex items-center justify-between text-xs text-emerald-700 mb-2">
+            <span>Active &amp; published</span>
             <CheckCircle2 className="h-4 w-4 text-emerald-600" />
           </div>
-          <div className="text-2xl font-extrabold text-emerald-700">{approvedCount}</div>
-          <p className="mt-1 font-mono text-[11px] text-[#667085]">Visible on public syllabus hub</p>
+          <div className="text-2xl font-semibold text-emerald-700">{approvedCount}</div>
+          <p className="mt-1 text-[11px] text-[#667085]">Visible on public syllabus hub</p>
         </div>
 
         <div className="rounded-2xl border border-[#D9DEE5] bg-white p-4 sm:p-5 shadow-paper">
-          <div className="flex items-center justify-between text-xs font-mono text-amber-700 mb-2">
-            <span>PENDING MODERATION</span>
+          <div className="flex items-center justify-between text-xs text-amber-700 mb-2">
+            <span>Pending moderation</span>
             <Clock className="h-4 w-4 text-amber-600" />
           </div>
-          <div className="text-2xl font-extrabold text-amber-700">{pendingCount}</div>
-          <p className="mt-1 font-mono text-[11px] text-[#667085]">Awaiting admin verification</p>
+          <div className="text-2xl font-semibold text-amber-700">{pendingCount}</div>
+          <p className="mt-1 text-[11px] text-[#667085]">Awaiting admin verification</p>
         </div>
 
         <div className="rounded-2xl border border-[#D9DEE5] bg-white p-4 sm:p-5 shadow-paper">
-          <div className="flex items-center justify-between text-xs font-mono text-slate-600 mb-2">
-            <span>INACTIVE / DRAFT</span>
+          <div className="flex items-center justify-between text-xs text-slate-600 mb-2">
+            <span>Inactive / draft</span>
             <Power className="h-4 w-4 text-slate-500" />
           </div>
-          <div className="text-2xl font-extrabold text-slate-700">{inactiveCount}</div>
-          <p className="mt-1 font-mono text-[11px] text-[#667085]">Hidden from public search</p>
+          <div className="text-2xl font-semibold text-slate-700">{inactiveCount}</div>
+          <p className="mt-1 text-[11px] text-[#667085]">Hidden from public search</p>
         </div>
       </div>
 
@@ -448,7 +449,7 @@ export default function ManageSyllabus() {
               placeholder="All Colleges (Odisha)"
               value={selectedCollegeId}
               options={[
-                { value: "all", label: "All Colleges (Odisha)" },
+                { value: "all", label: "All colleges (Odisha)" },
                 ...colleges.map((c) => ({
                   value: c.id,
                   label: c.shortName || c.name,
@@ -468,7 +469,7 @@ export default function ManageSyllabus() {
               placeholder="All Courses"
               value={selectedCourseId}
               options={[
-                { value: "all", label: "All Courses" },
+                { value: "all", label: "All courses" },
                 ...courses.map((crs) => ({
                   value: crs.id,
                   label: crs.name,
@@ -489,7 +490,7 @@ export default function ManageSyllabus() {
               placeholder="All Statuses"
               value={selectedStatus}
               options={[
-                { value: "all", label: "All Statuses" },
+                { value: "all", label: "All statuses" },
                 { value: "approved", label: "Approved" },
                 { value: "pending", label: "Pending" },
                 { value: "archived", label: "Archived" },
@@ -507,13 +508,13 @@ export default function ManageSyllabus() {
         {loading ? (
           <div className="p-12 text-center space-y-3">
             <Loader2 className="mx-auto h-8 w-8 animate-spin text-[#2563EB]" />
-            <p className="font-mono text-xs text-[#667085]">Loading syllabus documents from database...</p>
+            <p className="text-xs text-[#667085]">Loading syllabus documents from database...</p>
           </div>
         ) : syllabi.length === 0 ? (
           <div className="p-12 text-center space-y-3">
             <FileText className="mx-auto h-12 w-12 text-[#98A2B3]" />
-            <h3 className="text-base font-bold text-[#081C2C]">No syllabus documents found</h3>
-            <p className="font-mono text-xs text-[#667085] max-w-md mx-auto">
+            <h3 className="text-base font-semibold text-[#081C2C]">No syllabus documents found</h3>
+            <p className="text-xs text-[#667085] max-w-md mx-auto">
               {searchQuery || selectedCollegeId !== "all" || selectedStatus !== "all"
                 ? "No syllabus documents match your search criteria. Try resetting the filters."
                 : "No syllabi have been uploaded yet. Click 'Upload Syllabus PDF' to publish the first curriculum document."}
@@ -522,10 +523,10 @@ export default function ManageSyllabus() {
               <button
                 type="button"
                 onClick={openCreateModal}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[#081C2C] px-4 py-2 font-mono text-xs font-bold text-white hover:bg-[#2563EB] transition-colors"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#081C2C] px-4 py-2 text-xs font-semibold text-white hover:bg-[#2563EB] transition-colors"
               >
                 <Plus className="h-4 w-4" />
-                <span>Upload First Syllabus</span>
+                <span>Upload first syllabus</span>
               </button>
             </div>
           </div>
@@ -533,12 +534,12 @@ export default function ManageSyllabus() {
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
-                <tr className="border-b border-[#D9DEE5] bg-[#F7F7F4] font-mono text-[11px] font-bold text-[#667085] uppercase">
-                  <th className="py-3 px-4">Document Title &amp; Details</th>
-                  <th className="py-3 px-4">College &amp; Course</th>
-                  <th className="py-3 px-4">Regulation &amp; Scope</th>
-                  <th className="py-3 px-4">File Info</th>
-                  <th className="py-3 px-4">Status &amp; Visibility</th>
+                <tr className="border-b border-[#D9DEE5] bg-[#F7F7F4] text-[11px] font-semibold text-[#667085] ">
+                  <th className="py-3 px-4">Document title &amp; details</th>
+                  <th className="py-3 px-4">College &amp; course</th>
+                  <th className="py-3 px-4">Regulation &amp; scope</th>
+                  <th className="py-3 px-4">File info</th>
+                  <th className="py-3 px-4">Status &amp; visibility</th>
                   <th className="py-3 px-4 text-right">Actions</th>
                 </tr>
               </thead>
@@ -556,13 +557,13 @@ export default function ManageSyllabus() {
                             <FileText className="h-4 w-4" />
                           </div>
                           <div>
-                            <span className="font-bold text-sm text-[#081C2C] block leading-snug line-clamp-2">
+                            <span className="font-semibold text-sm text-[#081C2C] block leading-snug line-clamp-2">
                               {item.title}
                             </span>
                             {item.description && (
                               <p className="mt-0.5 text-xs text-[#667085] line-clamp-1">{item.description}</p>
                             )}
-                            <span className="font-mono text-[10px] text-[#98A2B3] mt-1 block">
+                            <span className="text-[11px] text-[#98A2B3] mt-1 block">
                               Uploaded: {new Date(item.createdAt).toLocaleDateString([], { day: "2-digit", month: "short", year: "numeric" })}
                               {item.uploadedByName ? ` by ${item.uploadedByName}` : ""}
                             </span>
@@ -571,22 +572,22 @@ export default function ManageSyllabus() {
                       </td>
 
                       {/* College & Course */}
-                      <td className="py-3.5 px-4 font-mono">
-                        <span className="inline-block rounded bg-[#F1F3F5] px-2 py-0.5 font-bold text-[#081C2C] mb-1">
+                      <td className="py-3.5 px-4 ">
+                        <span className="inline-block rounded bg-[#F1F3F5] px-2 py-0.5 font-semibold text-[#081C2C] mb-1">
                           {item.college?.shortName || item.college?.name || "College"}
                         </span>
                         <div className="font-semibold text-xs text-[#081C2C]">
                           {item.course?.name || "Course"}
                         </div>
                         {item.course?.shortName && (
-                          <span className="text-[10px] text-[#667085]">{item.course.shortName}</span>
+                          <span className="text-[11px] text-[#667085]">{item.course.shortName}</span>
                         )}
                       </td>
 
                       {/* Regulation & Scope */}
-                      <td className="py-3.5 px-4 font-mono text-xs">
-                        <div className="font-bold text-[#2563EB]">
-                          Reg. Year {item.regulationYear}
+                      <td className="py-3.5 px-4 text-xs">
+                        <div className="font-semibold text-[#2563EB]">
+                          Reg. year {item.regulationYear}
                         </div>
                         {item.academicSession && (
                           <div className="text-[11px] text-[#667085]">
@@ -594,20 +595,20 @@ export default function ManageSyllabus() {
                           </div>
                         )}
                         <span className="text-[11px] text-[#081C2C] font-semibold mt-0.5 block">
-                          {item.semester ? `Semester ${item.semester}` : "All Semesters (CBCS)"}
+                          {item.semester ? `Semester ${item.semester}` : "All semesters (CBCS)"}
                         </span>
                       </td>
 
                       {/* File Details */}
                       <td className="py-3.5 px-4 font-mono text-xs">
-                        <div className="font-bold text-[#081C2C]">
+                        <div className="font-semibold text-[#081C2C]">
                           {item.fileSize || "PDF"}
                         </div>
                         <a
                           href={item.fileUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 text-[#2563EB] hover:underline font-bold mt-1 text-[11px]"
+                          className="inline-flex items-center gap-1 text-[#2563EB] hover:underline font-semibold mt-1 text-[11px]"
                         >
                           <span>Preview PDF</span>
                           <ExternalLink className="h-3 w-3" />
@@ -616,18 +617,8 @@ export default function ManageSyllabus() {
 
                       {/* Status & Active Toggle */}
                       <td className="py-3.5 px-4">
-                        <div className="space-y-1.5 font-mono">
-                          <span
-                            className={`inline-block rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider ${
-                              isApproved
-                                ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
-                                : isPending
-                                ? "bg-amber-50 text-amber-700 border border-amber-200"
-                                : "bg-slate-100 text-slate-700 border border-slate-200"
-                            }`}
-                          >
-                            {item.status}
-                          </span>
+                        <div className="space-y-1.5 ">
+                          <RecordBadge status={item.status} />
 
                           <div className="flex items-center gap-1.5">
                             <button
@@ -636,7 +627,7 @@ export default function ManageSyllabus() {
                               className={`h-4 w-7 rounded-full transition-colors relative cursor-pointer ${
                                 item.isActive ? "bg-emerald-500" : "bg-gray-300"
                               }`}
-                              title={item.isActive ? "Visible on Public Website (Click to hide)" : "Hidden (Click to publish)"}
+                              title={item.isActive ? "Visible on public website (click to hide)" : "Hidden (click to publish)"}
                             >
                               <span
                                 className={`absolute top-0.5 h-3 w-3 rounded-full bg-white transition-transform shadow-xs ${
@@ -644,7 +635,7 @@ export default function ManageSyllabus() {
                                 }`}
                               />
                             </button>
-                            <span className="text-[10px] text-[#667085]">
+                            <span className="text-[11px] text-[#667085]">
                               {item.isActive ? "Public" : "Hidden"}
                             </span>
                           </div>
@@ -658,8 +649,8 @@ export default function ManageSyllabus() {
                             <button
                               type="button"
                               onClick={() => handleQuickApprove(item)}
-                              className="rounded-lg bg-emerald-600 px-2.5 py-1.5 font-mono text-[11px] font-bold text-white hover:bg-emerald-700 transition-colors shadow-2xs cursor-pointer flex items-center gap-1"
-                              title="Approve and Publish Syllabus"
+                              className="rounded-lg bg-emerald-600 px-2.5 py-1.5 text-[11px] font-semibold text-white hover:bg-emerald-700 transition-colors shadow-2xs cursor-pointer flex items-center gap-1"
+                              title="Approve and publish syllabus"
                             >
                               <Check className="h-3 w-3" />
                               <span>Approve</span>
@@ -673,7 +664,7 @@ export default function ManageSyllabus() {
                               setEditorTab("edit");
                             }}
                             className="rounded-lg border border-blue-200 bg-blue-50/60 p-1.5 text-[#2563EB] hover:bg-blue-100 transition-colors cursor-pointer"
-                            title="Edit Curriculum Article & Extracted Units"
+                            title="Edit curriculum article & extracted units"
                           >
                             <FileText className="h-3.5 w-3.5" />
                           </button>
@@ -682,7 +673,7 @@ export default function ManageSyllabus() {
                             type="button"
                             onClick={() => openEditModal(item)}
                             className="rounded-lg border border-[#D9DEE5] bg-white p-1.5 text-[#4B5563] hover:text-[#2563EB] hover:bg-[#F1F3F5] transition-colors cursor-pointer"
-                            title="Edit Syllabus Details"
+                            title="Edit syllabus details"
                           >
                             <FileEdit className="h-3.5 w-3.5" />
                           </button>
@@ -691,7 +682,7 @@ export default function ManageSyllabus() {
                             type="button"
                             onClick={() => setDeletingItem(item)}
                             className="rounded-lg border border-red-200 bg-white p-1.5 text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
-                            title="Delete Syllabus"
+                            title="Delete syllabus"
                           >
                             <Trash2 className="h-3.5 w-3.5" />
                           </button>
@@ -710,7 +701,7 @@ export default function ManageSyllabus() {
       <Modal
         open={isModalOpen}
         onClose={() => !modalBusy && setIsModalOpen(false)}
-        title={editingItem ? "Edit CBCS Syllabus Record & Curriculum" : "Upload & Publish CBCS Syllabus"}
+        title={editingItem ? "Edit CBCS syllabus record & curriculum" : "Upload & publish CBCS syllabus"}
         size="xl"
       >
         <form onSubmit={handleSave} className="space-y-4">
@@ -724,7 +715,7 @@ export default function ManageSyllabus() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {/* College Selector */}
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-[#081C2C] mb-1 font-mono">
+              <label className="block text-xs font-semibold text-[#081C2C] mb-1 ">
                 College *
               </label>
               <select
@@ -738,7 +729,7 @@ export default function ManageSyllabus() {
                   setFormTitle(handleAutoTitle(newColId, newCrsId, formRegulationYear));
                 }}
                 disabled={modalBusy}
-                className="h-10 w-full rounded-xl border border-[#D9DEE5] bg-white px-3 font-mono text-xs text-[#081C2C] focus:border-[#2563EB] focus:outline-none"
+                className="h-10 w-full rounded-xl border border-[#D9DEE5] bg-white px-3 text-xs text-[#081C2C] focus:border-[#2563EB] focus:outline-none"
               >
                 {colleges.map((c) => (
                   <option key={c.id} value={c.id}>
@@ -750,8 +741,8 @@ export default function ManageSyllabus() {
 
             {/* Course Selector */}
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-[#081C2C] mb-1 font-mono">
-                Academic Course *
+              <label className="block text-xs font-semibold text-[#081C2C] mb-1 ">
+                Academic course *
               </label>
               <select
                 value={formCourseId}
@@ -761,7 +752,7 @@ export default function ManageSyllabus() {
                   setFormTitle(handleAutoTitle(formCollegeId, newCrsId, formRegulationYear));
                 }}
                 disabled={modalBusy}
-                className="h-10 w-full rounded-xl border border-[#D9DEE5] bg-white px-3 font-mono text-xs text-[#081C2C] focus:border-[#2563EB] focus:outline-none"
+                className="h-10 w-full rounded-xl border border-[#D9DEE5] bg-white px-3 text-xs text-[#081C2C] focus:border-[#2563EB] focus:outline-none"
               >
                 {filteredModalCourses.map((crs) => (
                   <option key={crs.id} value={crs.id}>
@@ -775,8 +766,8 @@ export default function ManageSyllabus() {
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             {/* Regulation Year */}
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-[#081C2C] mb-1 font-mono">
-                Regulation Year *
+              <label className="block text-xs font-semibold text-[#081C2C] mb-1 ">
+                Regulation year *
               </label>
               <input
                 type="text"
@@ -789,14 +780,14 @@ export default function ManageSyllabus() {
                 }}
                 placeholder="e.g. 2025"
                 disabled={modalBusy}
-                className="h-10 w-full rounded-xl border border-[#D9DEE5] bg-white px-3 font-mono text-xs text-[#081C2C] focus:border-[#2563EB] focus:outline-none"
+                className="h-10 w-full rounded-xl border border-[#D9DEE5] bg-white px-3 text-xs text-[#081C2C] focus:border-[#2563EB] focus:outline-none"
               />
             </div>
 
             {/* Academic Session */}
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-[#081C2C] mb-1 font-mono">
-                Academic Session
+              <label className="block text-xs font-semibold text-[#081C2C] mb-1 ">
+                Academic session
               </label>
               <input
                 type="text"
@@ -804,22 +795,22 @@ export default function ManageSyllabus() {
                 onChange={(e) => setFormAcademicSession(e.target.value)}
                 placeholder="e.g. 2025-2029"
                 disabled={modalBusy}
-                className="h-10 w-full rounded-xl border border-[#D9DEE5] bg-white px-3 font-mono text-xs text-[#081C2C] focus:border-[#2563EB] focus:outline-none"
+                className="h-10 w-full rounded-xl border border-[#D9DEE5] bg-white px-3 text-xs text-[#081C2C] focus:border-[#2563EB] focus:outline-none"
               />
             </div>
 
             {/* Semester Scope */}
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-[#081C2C] mb-1 font-mono">
-                Semester Scope
+              <label className="block text-xs font-semibold text-[#081C2C] mb-1 ">
+                Semester scope
               </label>
               <select
                 value={formSemester}
                 onChange={(e) => setFormSemester(e.target.value)}
                 disabled={modalBusy}
-                className="h-10 w-full rounded-xl border border-[#D9DEE5] bg-white px-3 font-mono text-xs text-[#081C2C] focus:border-[#2563EB] focus:outline-none"
+                className="h-10 w-full rounded-xl border border-[#D9DEE5] bg-white px-3 text-xs text-[#081C2C] focus:border-[#2563EB] focus:outline-none"
               >
-                <option value="all">All Semesters (Complete)</option>
+                <option value="all">All semesters (complete)</option>
                 <option value="1">Semester 1</option>
                 <option value="2">Semester 2</option>
                 <option value="3">Semester 3</option>
@@ -834,8 +825,8 @@ export default function ManageSyllabus() {
 
           {/* Title */}
           <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-[#081C2C] mb-1 font-mono">
-              Syllabus Title *
+            <label className="block text-xs font-semibold text-[#081C2C] mb-1 ">
+              Syllabus title *
             </label>
             <input
               type="text"
@@ -851,8 +842,8 @@ export default function ManageSyllabus() {
           {/* File Upload (Required for Create, Optional for Edit) */}
           {!editingItem ? (
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-[#081C2C] mb-1 font-mono">
-                Syllabus PDF Document *
+              <label className="block text-xs font-semibold text-[#081C2C] mb-1 ">
+                Syllabus PDF document *
               </label>
               <input
                 type="file"
@@ -860,26 +851,26 @@ export default function ManageSyllabus() {
                 accept=".pdf,application/pdf"
                 onChange={(e) => setFormFile(e.target.files?.[0] || null)}
                 disabled={modalBusy}
-                className="w-full text-xs text-[#667085] file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-mono file:font-bold file:bg-[#081C2C] file:text-white hover:file:bg-[#2563EB] file:cursor-pointer border border-[#D9DEE5] rounded-xl p-2 bg-[#F8FAFC]"
+                className="w-full text-xs text-[#667085] file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:file:font-semibold file:bg-[#081C2C] file:text-white hover:file:bg-[#2563EB] file:cursor-pointer border border-[#D9DEE5] rounded-xl p-2 bg-[#F8FAFC]"
               />
-              <p className="mt-1 text-[11px] font-mono text-[#667085]">
-                Only official PDF files accepted (max 50MB). Stored securely on Cloudflare R2 CDN.
+              <p className="mt-1 text-[11px] text-[#667085]">
+                Only official PDF files accepted (max 50MB). stored securely on Cloudflare R2 CDN.
               </p>
             </div>
           ) : (
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-[#081C2C] mb-1 font-mono">
-                Current PDF Document
+              <label className="block text-xs font-semibold text-[#081C2C] mb-1 ">
+                Current PDF document
               </label>
               <div className="flex items-center justify-between rounded-xl border border-[#D9DEE5] bg-[#F8FAFC] p-3 text-xs">
-                <span className="font-mono text-[#081C2C] truncate max-w-sm">{editingItem.fileUrl}</span>
+                <span className="text-[#081C2C] truncate max-w-sm">{editingItem.fileUrl}</span>
                 <a
                   href={editingItem.fileUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 font-mono font-bold text-[#2563EB] hover:underline shrink-0"
+                  className="inline-flex items-center gap-1 font-semibold text-[#2563EB] hover:underline shrink-0"
                 >
-                  <span>Open File ↗</span>
+                  <span>Open file ↗</span>
                 </a>
               </div>
             </div>
@@ -889,9 +880,9 @@ export default function ManageSyllabus() {
           <div className="rounded-xl border border-[#D9DEE5] bg-[#F8FAFC] p-3 sm:p-4 space-y-3">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#E2E8F0] pb-2.5">
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-[#081C2C] font-mono flex items-center gap-1.5">
+                <label className="block text-xs font-semibold text-[#081C2C] flex items-center gap-1.5">
                   <FileText className="h-3.5 w-3.5 text-[#2563EB]" />
-                  <span>Digital Curriculum Article &amp; Extracted Units</span>
+                  <span>Digital curriculum article &amp; extracted units</span>
                 </label>
                 <p className="text-[11px] text-[#667085] mt-0.5">
                   Full unit-wise topics, marking scheme, and reference books (Markdown &amp; HTML supported). Saves directly to database!
@@ -903,21 +894,21 @@ export default function ManageSyllabus() {
                   type="button"
                   onClick={handleInsertSyllabusTemplate}
                   disabled={modalBusy}
-                  className="inline-flex items-center gap-1 rounded-lg border border-blue-200 bg-blue-50 px-2.5 py-1 font-mono text-[11px] font-bold text-[#2563EB] hover:bg-blue-100 transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1 rounded-lg border border-blue-200 bg-blue-50 px-2.5 py-1 text-[11px] font-semibold text-[#2563EB] hover:bg-blue-100 transition-colors cursor-pointer"
                   title="Generate structured CBCS curriculum outline template"
                 >
                   <Sparkles className="h-3 w-3" />
-                  <span>Insert CBCS Template</span>
+                  <span>Insert CBCS template</span>
                 </button>
 
-                <div className="inline-flex rounded-lg border border-[#D9DEE5] bg-white p-0.5 text-[11px] font-mono shadow-2xs">
+                <div className="inline-flex rounded-lg border border-[#D9DEE5] bg-white p-0.5 text-[11px] shadow-2xs">
                   <button
                     type="button"
                     onClick={() => setEditorTab("edit")}
                     className={cn(
                       "px-2.5 py-1 rounded transition-colors cursor-pointer flex items-center gap-1",
                       editorTab === "edit"
-                        ? "bg-[#081C2C] text-white font-bold"
+                        ? "bg-[#081C2C] text-white font-semibold"
                         : "text-[#667085] hover:text-[#081C2C]"
                     )}
                   >
@@ -930,12 +921,12 @@ export default function ManageSyllabus() {
                     className={cn(
                       "px-2.5 py-1 rounded transition-colors cursor-pointer flex items-center gap-1",
                       editorTab === "preview"
-                        ? "bg-[#081C2C] text-white font-bold"
+                        ? "bg-[#081C2C] text-white font-semibold"
                         : "text-[#667085] hover:text-[#081C2C]"
                     )}
                   >
                     <Eye className="h-3 w-3" />
-                    <span>Live Preview</span>
+                    <span>Live preview</span>
                   </button>
                 </div>
               </div>
@@ -949,9 +940,9 @@ export default function ManageSyllabus() {
                   onChange={(e) => setFormDescription(e.target.value)}
                   placeholder={`# Course Title\n## Semester I\n### Core Paper 1: Title\n#### Unit - I: Heading\n- Detailed topics...\n- Key formulas and theorems...\n\n#### Prescribed Books\n1. Book Title - Author`}
                   disabled={modalBusy}
-                  className="w-full rounded-xl border border-[#D9DEE5] bg-white p-3 font-mono text-xs text-[#081C2C] focus:border-[#2563EB] focus:outline-none leading-relaxed resize-y min-h-[220px]"
+                  className="w-full rounded-xl border border-[#D9DEE5] bg-white p-3 text-xs text-[#081C2C] focus:border-[#2563EB] focus:outline-none leading-relaxed resize-y min-h-[220px]"
                 />
-                <div className="flex flex-wrap items-center justify-between text-[11px] font-mono text-[#667085]">
+                <div className="flex flex-wrap items-center justify-between text-[11px] text-[#667085]">
                   <div className="flex items-center gap-2">
                     <span>Syntax: <code># H1</code> <code>## Semester</code> <code>### Paper</code> <code>#### Unit</code> <code>**bold**</code> <code>$math$</code></span>
                   </div>
@@ -968,7 +959,7 @@ export default function ManageSyllabus() {
                     }}
                   />
                 ) : (
-                  <div className="text-center py-8 text-xs text-[#94A3B8] font-mono">
+                  <div className="text-center py-8 text-xs text-[#94A3B8] ">
                     No curriculum text entered yet. Type in the Editor tab or click &quot;Insert CBCS Template&quot; above.
                   </div>
                 )}
@@ -979,17 +970,17 @@ export default function ManageSyllabus() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
             {/* Status */}
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-[#081C2C] mb-1 font-mono">
-                Moderation Status
+              <label className="block text-xs font-semibold text-[#081C2C] mb-1 ">
+                Moderation status
               </label>
               <select
                 value={formStatus}
                 onChange={(e) => setFormStatus(e.target.value)}
                 disabled={modalBusy}
-                className="h-10 w-full rounded-xl border border-[#D9DEE5] bg-white px-3 font-mono text-xs text-[#081C2C] focus:border-[#2563EB] focus:outline-none"
+                className="h-10 w-full rounded-xl border border-[#D9DEE5] bg-white px-3 text-xs text-[#081C2C] focus:border-[#2563EB] focus:outline-none"
               >
-                <option value="approved">Approved (Published)</option>
-                <option value="pending">Pending Review</option>
+                <option value="approved">Approved (published)</option>
+                <option value="pending">Pending review</option>
                 <option value="archived">Archived</option>
               </select>
             </div>
@@ -1004,8 +995,8 @@ export default function ManageSyllabus() {
                 disabled={modalBusy}
                 className="h-4 w-4 rounded border-gray-300 text-[#2563EB] focus:ring-[#2563EB]"
               />
-              <label htmlFor="formIsActiveCheckbox" className="font-mono text-xs font-bold text-[#081C2C] cursor-pointer">
-                Publicly Active in Student Catalog
+              <label htmlFor="formIsActiveCheckbox" className="text-xs font-semibold text-[#081C2C] cursor-pointer">
+                Publicly active in student catalog
               </label>
             </div>
           </div>
@@ -1016,17 +1007,17 @@ export default function ManageSyllabus() {
               type="button"
               onClick={() => setIsModalOpen(false)}
               disabled={modalBusy}
-              className="rounded-xl border border-[#D9DEE5] bg-white px-4 py-2 font-mono text-xs font-bold text-[#081C2C] hover:bg-[#F1F3F5] transition-colors cursor-pointer"
+              className="rounded-xl border border-[#D9DEE5] bg-white px-4 py-2 text-xs font-semibold text-[#081C2C] hover:bg-[#F1F3F5] transition-colors cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={modalBusy}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#081C2C] px-5 py-2 font-mono text-xs font-bold text-white hover:bg-[#2563EB] transition-colors cursor-pointer disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#081C2C] px-5 py-2 text-xs font-semibold text-white hover:bg-[#2563EB] transition-colors cursor-pointer disabled:opacity-50"
             >
               {modalBusy && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-              <span>{editingItem ? "Update Syllabus" : "Upload & Publish"}</span>
+              <span>{editingItem ? "Update syllabus" : "Upload & publish"}</span>
             </button>
           </div>
         </form>
@@ -1037,9 +1028,9 @@ export default function ManageSyllabus() {
         open={Boolean(deletingItem)}
         onClose={() => setDeletingItem(null)}
         onConfirm={handleConfirmDelete}
-        title="Delete Syllabus Document"
+        title="Delete syllabus document"
         description="Are you sure you want to permanently delete this official syllabus record? This will remove the document from student course catalogs."
-        itemName={deletingItem?.title || "Syllabus Record"}
+        itemName={deletingItem?.title || "Syllabus record"}
         confirmationKeyword="DELETE"
         busy={deleteBusy}
       />

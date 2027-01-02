@@ -23,12 +23,14 @@ const archiveLinks = [
 
 const guidesToolsLinks = [
   { to: "/articles", label: "Articles" },
-  { to: "/docs", label: "College Docs" },
+  { to: "/docs", label: "Handbook" },
   { to: "/cgpa-calculator", label: "CGPA & SGPA Calculator" },
   { to: "/donate", label: "Support the Archive" },
 ];
 
 const legalLinks = [
+  {to:"/editorial-policy",label:"Editorial policy"},
+  {to:"/copyright",label:"Copyright and takedown"},
   { to: "/about", label: "About" },
   { to: "/contact", label: "Contact" },
   { to: "/privacy", label: "Privacy Policy" },

@@ -1,3 +1,5 @@
+import { useSearchParams } from "react-router-dom";
+import { isUuid } from "@/lib/uuid";
 import { AnimatePresence, motion } from "framer-motion";
 import { Check, CheckCheck, CheckCircle2, Eye, Inbox, Pencil, RotateCw, X } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
@@ -24,7 +26,10 @@ import { cn } from "@/utils/cn";
 import { AdminHeading } from "./AdminLayout";
 
 export default function PendingUploads() {
-  const uploads = useQuery(getPendingUploads);
+  const [params, setParams] = useSearchParams();
+  const requested = params.get("focus");
+  const focus = isUuid(requested) ? requested : undefined;
+  const uploads = useQuery(() => getPendingUploads(focus), [focus]);
   const coursesQuery = useQuery(getCourses);
   const examTypesQuery = useQuery(getExamTypes);
   const toast = useToast();
@@ -232,8 +237,13 @@ export default function PendingUploads() {
 
   return (
     <div>
+      {focus && <button className="min-h-11 text-sm font-semibold text-blue-700" onClick={() => {
+        const next = new URLSearchParams(params);
+        next.delete("focus");
+        setParams(next);
+      }}>Show all uploads</button>}
       <AdminHeading
-        title="Pending Uploads"
+        title="Pending uploads"
         description="Review, edit, and approve student submissions before they appear in the question bank."
         action={
           <div className="flex items-center gap-2">
@@ -246,7 +256,7 @@ export default function PendingUploads() {
             >
               Refresh
             </Button>
-            {list.length > 0 && (
+            {!focus && list.length > 0 && (
               <Button
                 variant="primary"
                 size="sm"
@@ -254,7 +264,7 @@ export default function PendingUploads() {
                 loading={approveAllBusy}
                 icon={<CheckCheck className="h-3.5 w-3.5" />}
               >
-                Approve All ({list.length})
+                Approve all ({list.length})
               </Button>
             )}
           </div>
@@ -288,9 +298,9 @@ export default function PendingUploads() {
       {/* Submission Count */}
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div className="text-xs font-medium text-[#667085]">
-          MPC Autonomous College, Baripada — Pending Queue
+          MPC Autonomous College, Baripada — pending queue
         </div>
-        <div className="font-mono text-xs text-[#667085]">
+        <div className="text-xs text-[#667085]">
           Showing {filteredList.length} of {list.length} pending submissions
         </div>
       </div>
@@ -313,13 +323,13 @@ export default function PendingUploads() {
         <div className="overflow-hidden rounded-md border border-line bg-white shadow-2xs">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="border-b border-line bg-[#fcfbf9] text-[11px] font-semibold uppercase tracking-wider text-muted">
+              <thead className="border-b border-line bg-[#fcfbf9] text-[11px] font-semibold text-muted">
                 <tr>
                   <th scope="col" className="px-4 py-2.5">College</th>
                   <th scope="col" className="px-4 py-2.5">Paper</th>
                   <th scope="col" className="px-4 py-2.5">Exam</th>
                   <th scope="col" className="px-4 py-2.5">File</th>
-                  <th scope="col" className="px-4 py-2.5">Uploaded By</th>
+                  <th scope="col" className="px-4 py-2.5">Uploaded by</th>
                   <th scope="col" className="px-4 py-2.5 text-right">Actions</th>
                 </tr>
               </thead>
@@ -376,7 +386,7 @@ export default function PendingUploads() {
                 }}
                 icon={<Pencil className="h-3.5 w-3.5" />}
               >
-                Edit Details
+                Edit details
               </Button>
               <div className="flex items-center gap-2">
                 <Button
@@ -396,7 +406,7 @@ export default function PendingUploads() {
                   onClick={() => review(preview, "approved")}
                   icon={<Check className="h-3.5 w-3.5" />}
                 >
-                  Approve Paper
+                  Approve paper
                 </Button>
               </div>
             </div>
@@ -408,7 +418,7 @@ export default function PendingUploads() {
       <Modal
         open={Boolean(editing)}
         onClose={() => setEditing(null)}
-        title="Edit Upload Details"
+        title="Edit upload details"
         description="Correct any inaccuracies in course, semester, or paper title before approving."
       >
         {editing && (
@@ -421,7 +431,7 @@ export default function PendingUploads() {
           >
             <div>
               <label className="block font-semibold text-ink mb-1">
-                Question Paper Title
+                Question paper title
               </label>
               <input
                 type="text"
@@ -436,7 +446,7 @@ export default function PendingUploads() {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label className="block font-semibold text-ink mb-1">
-                  Subject / Paper Name
+                  Subject / paper name
                 </label>
                 <input
                   type="text"
@@ -450,7 +460,7 @@ export default function PendingUploads() {
 
               <div>
                 <label className="block font-semibold text-ink mb-1">
-                  Paper Code (Optional)
+                  Paper code (optional)
                 </label>
                 <input
                   type="text"
@@ -465,7 +475,7 @@ export default function PendingUploads() {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label className="block font-semibold text-ink mb-1">
-                  Course Programme
+                  Course programme
                 </label>
                 <select
                   value={editForm.courseId}
@@ -473,7 +483,7 @@ export default function PendingUploads() {
                   className="w-full rounded-md border border-line bg-white px-3 py-2 text-ink shadow-2xs focus:border-brand focus:outline-none"
                   required
                 >
-                  <option value="">Select Course...</option>
+                  <option value="">Select course...</option>
                   {courses.map((c) => (
                     <option key={c.id} value={c.slug || c.id}>
                       {c.name} ({c.code || c.shortName || c.slug})
@@ -504,7 +514,7 @@ export default function PendingUploads() {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label className="block font-semibold text-ink mb-1">
-                  Examination Year
+                  Examination year
                 </label>
                 <input
                   type="number"
@@ -519,7 +529,7 @@ export default function PendingUploads() {
 
               <div>
                 <label className="block font-semibold text-ink mb-1">
-                  Exam Type
+                  Exam type
                 </label>
                 <select
                   value={editForm.examType}
@@ -538,7 +548,7 @@ export default function PendingUploads() {
 
             <div>
               <label className="block font-semibold text-ink mb-1">
-                Moderator Note (Optional)
+                Moderator note (optional)
               </label>
               <textarea
                 value={editForm.note}
@@ -566,7 +576,7 @@ export default function PendingUploads() {
                 loading={editBusy}
                 onClick={() => handleSaveEdit(false)}
               >
-                Save Changes
+                Save changes
               </Button>
               <Button
                 type="button"
@@ -576,7 +586,7 @@ export default function PendingUploads() {
                 onClick={() => handleSaveEdit(true)}
                 icon={<Check className="h-3.5 w-3.5" />}
               >
-                Save and Approve
+                Save and approve
               </Button>
             </div>
           </form>
@@ -587,7 +597,7 @@ export default function PendingUploads() {
       <Modal
         open={showConfirmApproveAll}
         onClose={() => setShowConfirmApproveAll(false)}
-        title="Approve All Pending Uploads"
+        title="Approve all pending uploads"
         description="Are you sure you want to approve and publish all pending student question papers?"
       >
         <div className="space-y-4 text-xs">
@@ -613,7 +623,7 @@ export default function PendingUploads() {
               onClick={handleApproveAll}
               icon={<CheckCheck className="h-3.5 w-3.5" />}
             >
-              Confirm and Approve All ({list.length})
+              Confirm and approve all ({list.length})
             </Button>
           </div>
         </div>

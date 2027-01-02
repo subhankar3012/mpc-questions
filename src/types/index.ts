@@ -225,6 +225,7 @@ export type QuestionPaper = {
   fileSize?: number;
   // Extracted Question Article (Modules 1-5)
   extractedQuestionsHtml?: string | null;
+  ocrText?: string | null;
   extractedQuestionsJson?: StructuredQuestion[] | null;
   ocrStatus?: "pending" | "auto_extracted" | "admin_verified";
   lastVerifiedAt?: string | null;

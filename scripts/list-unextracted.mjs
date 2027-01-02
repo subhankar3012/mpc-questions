@@ -1,27 +1,14 @@
-import { createClient } from '@supabase/supabase-js';
-
-const supabase = createClient(
-  'https://wkrdiyrtylwyhuhumcik.supabase.co',
-  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndrcmRpeXJ0eWx3eWh1aHVtY2lrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODcwMjE5NTQsImV4cCI6MjEwMjU5Nzk1NH0.wrAhqlYMP4VLvdgke3mdGg2_rwbdEEN9roxdMnypfsg'
-);
-
-async function list() {
-  const { data: papers, error } = await supabase
-    .from('question_papers')
-    .select('id, title, year, exam_type, paper_code, semester, courses(name, short_name), papers(name, short_tag), paper_images(id, page_number, storage_key)')
-    .is('extracted_questions_html', null)
-    .order('year', { ascending: false });
-
-  if (error) {
-    console.error(error);
-    return;
-  }
-
-  papers.forEach((p, idx) => {
-    const course = p.courses?.short_name || p.courses?.name || 'Course';
-    const paper = p.papers?.name || p.title;
-    const pages = p.paper_images?.length || 0;
-    console.log(`${idx + 1}. [${p.id}] ${course} Sem ${p.semester} - ${paper} (${p.paper_code || ''}) [${pages} pages]`);
-  });
+import {createClient} from '@supabase/supabase-js'
+export async function missing(db){
+ const rows=[]
+ for(let offset=0;;offset+=250){
+ const {data,error}=await db.from('question_papers').select('id,slug,updated_at,ocr_status,extracted_questions_html,ocr_text,paper_images(storage_key,page_number)').eq('status','approved').order('id').range(offset,offset+249)
+ if(error)throw Error('Read failed: '+error.code)
+ rows.push(...data.filter(p=>!p.extracted_questions_html&&!p.ocr_text&&p.ocr_status!=='admin_verified'))
+ if(data.length<250)return rows
+ }
 }
-list();
+if(process.argv[1]?.endsWith('list-unextracted.mjs')){
+ const db=createClient(process.env.VITE_SUPABASE_URL,process.env.VITE_SUPABASE_ANON_KEY)
+ console.table((await missing(db)).map(p=>({slug:p.slug,pages:p.paper_images.length})))
+}

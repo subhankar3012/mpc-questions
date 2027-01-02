@@ -1,9 +1,7 @@
 /**
  * Consent Mode v2 Manager for GA4 & Google AdSense
  * - Google Analytics (`G-RMJ6MGDPR3`) loads strictly after explicit analytics opt-in.
- * - Google AdSense (`ca-pub-6478099902530820`) loads in `<head>` with Consent Mode v2
- *   default `'denied'` (non-personalized / limited ads and crawler verification) and
- *   upgrades to personalized ads once advertising consent is granted.
+ * AdSlot requests AdSense only after consent and eligibility.
  */
 
 export interface CookiePreferences {
@@ -76,14 +74,6 @@ export function applyConsentPreferences(prefs: CookiePreferences | null): void {
     );
     gtag("js", new Date());
     gtag("config", GA_MEASUREMENT_ID, { anonymize_ip: true });
-  }
-
-  if (adsGranted) {
-    injectScriptOnce(
-      "mpc-adsense-script",
-      `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT_ID}`,
-      { crossorigin: "anonymous" }
-    );
   }
 
   window.dispatchEvent(

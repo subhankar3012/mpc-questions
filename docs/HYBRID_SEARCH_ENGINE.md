@@ -35,3 +35,7 @@ Implemented across `supabase/migrations/20261215010000_hybrid_fuzzy_search.sql`,
 ## Admin archive query
 
 ManagePapers uses src/services/adminArchive.ts for a separate approved-only PostgREST query. Exact count, 25-row ranges, descending approval date and ID tie-breaker keep pages deterministic. Filters include department UUID, year, paper ID, metadata, OCR and extracted HTML. Course names resolve through the programme list. Images are ordered by page number. Search is debounced 350 ms. Errors never fall back to demo rows or a successful zero. The public ranked RPC and its cache are unchanged.
+
+## Phase 3 local changes
+
+Optional Elasticsearch ranks snapshot IDs with code boosts, phrase scoring and fuzzy matching. Approved-only hydration checks current filters and restores rank. Invalid or missing results use the existing Supabase RPC. See [verification and rollout](PHASE_3_ACCESS.md).

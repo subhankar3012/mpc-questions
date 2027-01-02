@@ -14,8 +14,9 @@ import { createClient } from "@supabase/supabase-js";
 import { supabase } from "@/lib/supabase";
 import { logAdminAction } from "@/services/auditService";
 import { checkClientRateLimit, recordActionAttempt } from "@/lib/rateLimit";
-import { verifyTurnstileToken } from "@/lib/turnstile";
-import { ADMIN_BASE_PATH, ADMIN_RESET_PASSWORD_PATH, SITE_URL } from "@/config/routes";
+import { adminEvent, recoverAdmin } from "@/services/adminAccess";
+import {checkMfaRequirement} from "@/services/mfaService";
+
 import { touchAdminActivity } from "@/hooks/useAdminSession";
 
 export interface PasswordPolicyCheck {
@@ -114,56 +115,15 @@ export async function requestAdminPasswordReset(
     };
   }
 
-  const turnstileCheck = await verifyTurnstileToken(turnstileToken, "general");
-  if (!turnstileCheck.success) {
-    return {
-      success: false,
-      message: turnstileCheck.error || "Security verification challenge failed. Please try again.",
-      error: "TURNSTILE_FAILED",
-    };
-  }
-
   recordActionAttempt("admin_pwd_reset_req");
-
-  // Derive domain for safe audit log metadata (never log full private emails or secrets)
-  const domain = sanitizedEmail.split("@")[1] || "unknown";
-
   try {
-    // Dynamic origin aware: use window.location.origin in browser, or fallback to site URL
-    const origin =
-      typeof window !== "undefined" && window.location.origin
-        ? window.location.origin
-        : ((import.meta as any).env?.VITE_SITE_URL || SITE_URL || "https://mpcquestions.com");
-    const cleanOrigin = origin.replace(/\/+$/, "");
-    const redirectTo = `${cleanOrigin}${ADMIN_RESET_PASSWORD_PATH}`;
-
-    // Trigger Supabase GoTrue recovery flow (clean redirect URL)
-    const { error } = await supabase.auth.resetPasswordForEmail(sanitizedEmail, {
-      redirectTo,
-    });
-
-    if (error) {
-      console.warn("[adminAuthService] Password recovery request returned notice:", error.message);
-    }
-
-    // Always log audit event with sanitized domain only
-    await logAdminAction({
-      action: "PASSWORD_RESET_REQUESTED",
-      metadata: { emailDomain: domain, route: ADMIN_RESET_PASSWORD_PATH },
-    });
-
-    // Strictly return generic response to prevent account enumeration
-    return {
-      success: true,
-      message: "If an account matching that email address exists, a secure password recovery link has been dispatched.",
+    if(await recoverAdmin(sanitizedEmail,turnstileToken))return {
+      success:true,message:"If this address belongs to an administrator, a reset link will arrive by email."
     };
-  } catch (err: any) {
-    console.error("[adminAuthService] Unexpected error during password reset request:", err);
-    return {
-      success: true, // Still return generic response on network/server error to prevent timing attacks
-      message: "If an account matching that email address exists, a secure password recovery link has been dispatched.",
-    };
+  }catch(error){
+    if(error instanceof Error) return {success:false,message:error.message};
   }
+  return {success:false,message:"Could not request a link. Wait a minute and retry."};
 }
 
 export interface CompletePasswordResetResult {
@@ -237,7 +197,7 @@ export async function completeAdminPasswordReset(
       if (normalizedConfirmed !== normalizedSession) {
         await logAdminAction({
           action: "RECOVERY_EMAIL_MISMATCH",
-          metadata: { attemptedEmail: normalizedConfirmed, sessionEmail: normalizedSession },
+          metadata: { mismatch:true },
         });
         return {
           success: false,
@@ -249,6 +209,8 @@ export async function completeAdminPasswordReset(
 
     // 6. Strict 10-Minute Expiration Verification (600 seconds)
     const recoverySentAt = sessionUser.recovery_sent_at;
+    if(!recoverySentAt || !Number.isFinite(Date.parse(recoverySentAt)) || Date.parse(recoverySentAt)>Date.now()+30000)
+      return {success:false,message:"Request a new recovery link."};
     if (recoverySentAt) {
       const elapsedSeconds = (Date.now() - new Date(recoverySentAt).getTime()) / 1000;
       if (elapsedSeconds > 600) {
@@ -282,6 +244,14 @@ export async function completeAdminPasswordReset(
       };
     }
 
+    if ((await checkMfaRequirement()).state!=="verified")
+      return {success:false,message:"Verify your authenticator first."};
+    const { data: verified, error: claimError } = await supabase.auth.getClaims(sessionData.session.access_token);
+    const current = await supabase.auth.getSession();
+    if (claimError || !verified?.claims.amr?.some(entry => typeof entry === "object" && entry !== null && ["otp","recovery"].includes(entry.method)) ||
+        current.data.session?.access_token !== sessionData.session.access_token) {
+      return {success:false,message:"Open your latest recovery link."};
+    }
     // 8. Update user password in Supabase Auth
     const { error: updateError } = await supabase.auth.updateUser({
       password: newPassword,
@@ -299,6 +269,7 @@ export async function completeAdminPasswordReset(
       };
     }
 
+    await adminEvent("password-changed",sessionData.session.access_token);
     // 6. Audit log successful reset
     await logAdminAction({
       action: "PASSWORD_RESET_COMPLETED",
@@ -440,6 +411,7 @@ export async function changeAdminPassword(
       };
     }
 
+    await adminEvent("password-changed", currentSession.access_token);
     // 8. Revoke all other active sessions across devices
     try {
       await supabase.auth.signOut({ scope: "others" });

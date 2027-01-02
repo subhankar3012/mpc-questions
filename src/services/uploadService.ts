@@ -7,7 +7,6 @@ import { supabase, sanitizeSlugOrCode } from "@/lib/supabase";
 import { isUuid, generateUuid } from "@/lib/uuid";
 import {
   convertToWebp,
-  deleteR2Paper,
   triggerPaperApprovedWebhook,
   uploadPaperPage,
   type ConvertedWebp,
@@ -316,8 +315,7 @@ export async function submitUpload(
     const { error: imgErr } = await supabase.from("paper_images").insert(imageInserts);
     if (imgErr) {
       console.error("[UploadService] paper_images insert error:", imgErr);
-      // Metadata insert failed - rollback R2 files + DB row
-      try { await deleteR2Paper(qpId); } catch { /* best-effort */ }
+      // Roll back the row only. Staged scans are retained for reconciliation.
       await supabase.from("question_papers").delete().eq("id", qpId);
       throw new ApiError("server", "Failed to save paper images.");
     }
@@ -378,54 +376,51 @@ export async function submitUpload(
 /**
  * Fetch pending uploads for moderation (empty if all approved directly)
  */
-export async function getPendingUploads(): Promise<PendingUpload[]> {
-  try {
-    const { data } = await supabase
-      .from("question_papers")
-      .select(`
-        id,
-        exam_year,
-        subject_name,
-        semester,
-        exam_type,
-        title,
-        status,
-        note,
-        created_at,
-        uploaded_by_name,
-        courses ( id, short_name, slug ),
-        papers ( id, name, short_tag ),
-        paper_images ( storage_key )
-      `)
-      .eq("status", "pending")
-      .order("created_at", { ascending: false });
-
-    if (data && data.length > 0) {
-      return data.map((d: any) => ({
-        id: d.id,
-        collegeId: "mpc",
-        college: "MPC",
-        subjectId: d.papers?.id || "",
-        subject: d.subject_name || d.papers?.name || "Paper",
-        subjectShort: d.papers?.short_tag || d.subject_name || d.papers?.name || "Paper",
-        courseId: d.courses?.slug || "",
-        course: d.courses?.short_name || "Course",
-        semester: d.semester || 1,
-        year: d.exam_year,
-        examType: d.exam_type,
-        fileName: `${d.title}.pdf`,
-        fileSize: 1024 * 1024,
-        pages: (d.paper_images || []).map((img: any) => `${R2_PUBLIC_BASE}/${img.storage_key}`),
-        uploadedBy: d.uploaded_by_name || "Student Contributor",
-        uploadedByName: d.uploaded_by_name || "Student Contributor",
-        submittedAt: d.created_at,
-        status: d.status,
-      }));
-    }
-  } catch {
-    /* fallback */
+export async function getPendingUploads(focus?: string): Promise<PendingUpload[]> {
+  const query = supabase
+    .from("question_papers")
+    .select(`
+      id,
+      exam_year,
+      subject_name,
+      semester,
+      exam_type,
+      title,
+      status,
+      note,
+      created_at,
+      uploaded_by_name,
+      courses:departments ( id, short_name, slug ),
+      paper_images ( storage_key )
+    `)
+    .eq("status", "pending")
+    .order("created_at", { ascending: false });
+  if (focus) query.eq("id", focus);
+  const { data, error } = await query;
+  if (error) throw new Error(error.message);
+  if (data && data.length > 0) {
+    return data.map((d: any) => ({
+      id: d.id,
+      collegeId: "mpc",
+      college: "MPC",
+      subjectId: "",
+      subject: d.subject_name || d.title || "Paper",
+      subjectShort: d.subject_name || d.title || "Paper",
+      courseId: d.courses?.slug || "",
+      course: d.courses?.short_name || "Course",
+      semester: d.semester || 1,
+      year: d.exam_year,
+      examType: d.exam_type,
+      fileName: `${d.title}.pdf`,
+      fileSize: 1024 * 1024,
+      pages: (d.paper_images || []).map((img: any) => `${R2_PUBLIC_BASE}/${img.storage_key}`),
+      uploadedBy: d.uploaded_by_name || "Student Contributor",
+      uploadedByName: d.uploaded_by_name || "Student Contributor",
+      submittedAt: d.created_at,
+      status: d.status,
+    }));
   }
-  return store.get().uploads.filter((u) => u.status === "pending");
+  return [];
 }
 
 /**

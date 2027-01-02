@@ -1,3 +1,4 @@
+import { JobBadge } from "@/components/admin/AdminUI";
 import {
   Activity,
   AlertTriangle,
@@ -10,7 +11,7 @@ import {
   Sparkles,
   XCircle,
 } from "lucide-react";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { ErrorState, Skeleton } from "@/components/States";
 import { useToast } from "@/components/Toast";
@@ -21,11 +22,11 @@ import { AdminHeading } from "./AdminLayout";
 type JobStatus = "pending" | "ongoing" | "done" | "failed";
 type FilterTab = "all" | JobStatus;
 
+const PAGE_SIZE = 25;
+
 interface QueueSummaryRow {
   ocr_job_status: JobStatus;
   total_papers: number;
-  with_errors: number;
-  last_updated_at: string | null;
 }
 
 interface OcrPaperLogRow {
@@ -43,25 +44,6 @@ interface OcrPaperLogRow {
   next_retry_at: string | null;
   ocr_updated_at: string | null;
 }
-
-const STATUS_BADGE: Record<JobStatus, { label: string; cls: string }> = {
-  done: {
-    label: "Done",
-    cls: "border-emerald-200 bg-emerald-50 text-emerald-700",
-  },
-  ongoing: {
-    label: "Ongoing",
-    cls: "border-blue-200 bg-blue-50 text-blue-700",
-  },
-  pending: {
-    label: "Pending",
-    cls: "border-amber-200 bg-amber-50 text-amber-700",
-  },
-  failed: {
-    label: "Failed",
-    cls: "border-red-200 bg-red-50 text-red-700",
-  },
-};
 
 function formatIst(ts: string | null): string {
   if (!ts) return "-";
@@ -99,48 +81,83 @@ export default function OcrMonitorPage() {
   const [searchTerm, setSearchTerm] = useState("");
   const [requeueingId, setRequeueingId] = useState<string | null>(null);
 
-  const fetchQueueData = useCallback(async (silent = false) => {
-    if (silent) setRefreshing(true);
-    else setLoading(true);
-    setError(null);
-
-    try {
-      const [summaryRes, rowsRes] = await Promise.all([
-        supabase.from("v_ocr_queue_summary").select("*"),
-        supabase
-          .from("question_papers")
-          .select(
-            "id,slug,title,paper_code,ocr_status,ocr_job_status,ocr_attempts,ocr_model_used,ocr_tokens_total,ocr_remark,ocr_error,next_retry_at,ocr_updated_at"
-          )
-          .eq("status", "approved")
-          .order("ocr_updated_at", { ascending: false, nullsFirst: false })
-          .limit(200),
-      ]);
-
-      if (rowsRes.error) throw rowsRes.error;
-      if (!summaryRes.error && summaryRes.data) {
-        setSummary(summaryRes.data as QueueSummaryRow[]);
-      } else {
-        setSummary([]);
-      }
-      setRows((rowsRes.data || []) as OcrPaperLogRow[]);
-      setLastSyncedAt(new Date());
-    } catch (err: any) {
-      setError(err?.message || "Could not load OCR queue logs.");
-    } finally {
-      setLoading(false);
-      setRefreshing(false);
-    }
-  }, []);
+  const [page, setPage] = useState(1);
+  const [matches, setMatches] = useState(0);
+  const [query, setQuery] = useState("");
+  const [oldest, setOldest] = useState(false);
+  const [recent, setRecent] = useState<Pick<OcrPaperLogRow, "ocr_job_status" | "ocr_model_used" | "ocr_status" | "ocr_tokens_total">[]>([]);
+  const [ongoingRows, setOngoing] = useState<Pick<OcrPaperLogRow, "id" | "title" | "ocr_remark" | "ocr_updated_at">[]>([]);
+  const [latestCompleted, setLatest] = useState<Pick<OcrPaperLogRow, "title" | "slug" | "ocr_model_used" | "ocr_updated_at"> | null>(null);
+  const request = useRef(0);
 
   useEffect(() => {
-    void fetchQueueData(false);
+    if (query === searchTerm.trim()) return;
+    const timer = window.setTimeout(() => {
+      setQuery(searchTerm.trim());
+      setPage(1);
+    }, 300);
+    return () => window.clearTimeout(timer);
+  }, [searchTerm, query]);
+
+  const fetchQueueData = useCallback(async () => {
+    const version = ++request.current;
+    setRefreshing(true);
+    try {
+      const start = (page - 1) * PAGE_SIZE;
+      const logs = supabase.from("question_papers")
+        .select("id,slug,title,paper_code,ocr_status,ocr_job_status,ocr_attempts,ocr_model_used,ocr_tokens_total,ocr_remark,ocr_error,next_retry_at,ocr_updated_at", {count:"exact"})
+        .eq("status", "approved");
+      if (filterTab !== "all") logs.eq("ocr_job_status", filterTab);
+      if (query) {
+        const pattern = JSON.stringify("%" + query.replace(/[\\%_*]/g, "\\$&") + "%");
+        logs.or(["title","slug","paper_code","ocr_model_used","ocr_remark","ocr_error"]
+          .map(field => field + ".ilike." + pattern).join(","));
+      }
+      const [totals, result, models, running, completed] = await Promise.all([
+        supabase.from("v_ocr_queue_summary").select("ocr_job_status,total_papers"),
+        logs.order(oldest ? "created_at" : "ocr_updated_at", {ascending:oldest, nullsFirst:false})
+          .order("id").range(start, start + PAGE_SIZE - 1),
+        supabase.from("question_papers").select("ocr_job_status,ocr_status,ocr_model_used,ocr_tokens_total")
+          .eq("status","approved").order("ocr_updated_at",{ascending:false,nullsFirst:false}).order("id").limit(200),
+        supabase.from("question_papers").select("id,title,ocr_remark,ocr_updated_at")
+          .eq("status","approved").eq("ocr_job_status","ongoing").order("ocr_updated_at").limit(5),
+        supabase.from("question_papers").select("title,slug,ocr_model_used,ocr_updated_at")
+          .eq("status","approved").eq("ocr_job_status","done").not("ocr_updated_at","is",null)
+          .order("ocr_updated_at",{ascending:false}).order("id").limit(1),
+      ]);
+      if (request.current !== version) return;
+      for (const res of [totals,result,models,running,completed]) if (res.error) throw res.error;
+      if (result.count == null || (!totals.data?.length && result.count > 0))
+        throw new Error("Queue totals unavailable. Retry to refresh.");
+      const pages = Math.max(1, Math.ceil(result.count / PAGE_SIZE));
+      if (page > pages) { setPage(pages); return; }
+      setSummary(totals.data ?? []);
+      setRows(result.data ?? []);
+      setRecent(models.data ?? []);
+      setOngoing(running.data ?? []);
+      setLatest(completed.data?.[0] ?? null);
+      setMatches(result.count);
+      setLastSyncedAt(new Date());
+      setError(null);
+    } catch (err: any) {
+      if (request.current === version) setError(err?.message || "Could not load OCR queue logs.");
+    } finally {
+      if (request.current === version) {
+        setLoading(false);
+        setRefreshing(false);
+      }
+    }
+  }, [filterTab, query, page, oldest]);
+
+  useEffect(() => {
+    void fetchQueueData();
+    return () => { request.current++; };
   }, [fetchQueueData]);
 
   useEffect(() => {
     if (!autoRefresh) return;
     const timer = window.setInterval(() => {
-      void fetchQueueData(true);
+      void fetchQueueData();
     }, 15000);
     return () => window.clearInterval(timer);
   }, [autoRefresh, fetchQueueData]);
@@ -152,36 +169,18 @@ export default function OcrMonitorPage() {
       pending: 0,
       failed: 0,
     };
-    if (summary.length > 0) {
-      for (const s of summary) {
-        if (s.ocr_job_status in map) {
-          map[s.ocr_job_status] = Number(s.total_papers || 0);
-        }
-      }
-    } else {
-      for (const r of rows) {
-        if (r.ocr_job_status in map) map[r.ocr_job_status] += 1;
-      }
+    for (const s of summary) {
+      if (s.ocr_job_status in map) map[s.ocr_job_status] = Number(s.total_papers);
     }
     return map;
-  }, [summary, rows]);
+  }, [summary]);
 
   const totalApproved = counts.done + counts.ongoing + counts.pending + counts.failed;
   const donePct = totalApproved > 0 ? Math.round((counts.done / totalApproved) * 100) : 0;
 
-  const ongoingRows = useMemo(
-    () => rows.filter((r) => r.ocr_job_status === "ongoing"),
-    [rows]
-  );
-
-  const latestCompleted = useMemo(
-    () => rows.find((r) => r.ocr_job_status === "done" && r.ocr_updated_at) || null,
-    [rows]
-  );
-
   const modelBreakdown = useMemo(() => {
     const agg = new Map<string, { model: string; count: number; tokens: number }>();
-    for (const r of rows) {
+    for (const r of recent) {
       if (r.ocr_job_status !== "done" && !r.ocr_model_used) continue;
       const key =
         r.ocr_model_used ||
@@ -192,28 +191,12 @@ export default function OcrMonitorPage() {
       agg.set(key, prev);
     }
     return Array.from(agg.values()).sort((a, b) => b.count - a.count);
-  }, [rows]);
-
-  const filteredRows = useMemo(() => {
-    const q = searchTerm.trim().toLowerCase();
-    return rows.filter((r) => {
-      if (filterTab !== "all" && r.ocr_job_status !== filterTab) return false;
-      if (!q) return true;
-      return (
-        r.title.toLowerCase().includes(q) ||
-        r.slug.toLowerCase().includes(q) ||
-        (r.paper_code || "").toLowerCase().includes(q) ||
-        (r.ocr_model_used || "").toLowerCase().includes(q) ||
-        (r.ocr_remark || "").toLowerCase().includes(q) ||
-        (r.ocr_error || "").toLowerCase().includes(q)
-      );
-    });
-  }, [rows, filterTab, searchTerm]);
+  }, [recent]);
 
   const handleRequeue = async (row: OcrPaperLogRow) => {
     setRequeueingId(row.id);
     try {
-      const { error: updateErr } = await supabase
+      const { data: changed, error: updateErr } = await supabase
         .from("question_papers")
         .update({
           ocr_job_status: "pending",
@@ -223,11 +206,18 @@ export default function OcrMonitorPage() {
           ocr_remark: "Pending: manually re-queued from Admin OCR Monitor",
           ocr_updated_at: new Date().toISOString(),
         })
-        .eq("id", row.id);
+        .eq("id", row.id)
+        .eq("status", "approved")
+        .eq("ocr_job_status", "failed")
+        .or("ocr_status.is.null,ocr_status.neq.admin_verified")
+        .or("extracted_questions_html.is.null,extracted_questions_html.eq.")
+        .or("ocr_text.is.null,ocr_text.eq.")
+        .select("id").maybeSingle();
 
       if (updateErr) throw updateErr;
-      toast(`Re-queued "${row.slug}" for OCR`, "info");
-      await fetchQueueData(true);
+      if (!changed) throw new Error("Paper already changed or has protected text. Refresh the queue.");
+      toast(`Re-queued "${row.title}" for OCR`, "info");
+      await fetchQueueData();
     } catch (err: any) {
       toast(err?.message || "Failed to re-queue paper.", "error");
     } finally {
@@ -240,7 +230,7 @@ export default function OcrMonitorPage() {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <AdminHeading
           title="OCR queue & live logs"
-          description="Monitor the row-by-row background OCR worker (every 5 minutes), active model usage, timestamps, remarks, and retry states."
+          description="Check approved papers, job updates and retry states."
         />
 
         <div className="flex flex-wrap items-center gap-2 shrink-0">
@@ -248,7 +238,7 @@ export default function OcrMonitorPage() {
             type="button"
             onClick={() => setAutoRefresh((v) => !v)}
             className={cn(
-              "inline-flex h-9 items-center gap-1.5 rounded-[8px] border px-3 font-mono text-[11px] font-medium transition-colors cursor-pointer",
+              "inline-flex h-11 items-center gap-1.5 rounded-[8px] border px-3 text-[11px] font-medium transition-colors cursor-pointer",
               autoRefresh
                 ? "border-emerald-200 bg-emerald-50 text-emerald-700"
                 : "border-[#D9DEE5] bg-white text-[#475569]"
@@ -260,9 +250,9 @@ export default function OcrMonitorPage() {
 
           <button
             type="button"
-            onClick={() => void fetchQueueData(true)}
+            onClick={() => void fetchQueueData()}
             disabled={refreshing}
-            className="inline-flex h-9 items-center gap-1.5 rounded-[8px] border border-[#D9DEE5] bg-white px-3 font-mono text-[11px] font-medium text-[#0F172A] hover:border-[#94A3B8] transition-colors cursor-pointer disabled:opacity-60"
+            className="inline-flex h-11 items-center gap-1.5 rounded-[8px] border border-[#D9DEE5] bg-white px-3 text-[11px] font-medium text-[#0F172A] hover:border-[#94A3B8] transition-colors cursor-pointer disabled:opacity-60"
           >
             <RefreshCw className={cn("h-3.5 w-3.5", refreshing && "animate-spin")} strokeWidth={1.5} />
             <span>Refresh</span>
@@ -280,7 +270,7 @@ export default function OcrMonitorPage() {
         <ErrorState
           title="Could not load OCR queue"
           message={error}
-          onRetry={() => void fetchQueueData(false)}
+          onRetry={() => void fetchQueueData()}
         />
       ) : (
         <>
@@ -297,9 +287,9 @@ export default function OcrMonitorPage() {
               },
               {
                 key: "ongoing" as FilterTab,
-                label: "Ongoing",
+                label: "Running",
                 value: counts.ongoing,
-                sub: ongoingRows.length > 0 ? "Processing right now" : "Idle between ticks",
+                sub: ongoingRows.length > 0 ? "Processing right now" : "No running jobs recorded",
                 icon: Activity,
                 accent: "text-blue-700",
               },
@@ -307,7 +297,7 @@ export default function OcrMonitorPage() {
                 key: "pending" as FilterTab,
                 label: "Pending",
                 value: counts.pending,
-                sub: "Queued (1 row / 5 min)",
+                sub: "Awaiting processing",
                 icon: Clock,
                 accent: "text-amber-700",
               },
@@ -315,7 +305,7 @@ export default function OcrMonitorPage() {
                 key: "failed" as FilterTab,
                 label: "Failed",
                 value: counts.failed,
-                sub: counts.failed > 0 ? "Needs review / re-queue" : "Zero permanent failures",
+                sub: counts.failed > 0 ? "Needs review / re-queue" : "No failed jobs recorded",
                 icon: XCircle,
                 accent: "text-red-700",
               },
@@ -326,14 +316,14 @@ export default function OcrMonitorPage() {
                 <button
                   key={card.key}
                   type="button"
-                  onClick={() => setFilterTab((prev) => (prev === card.key ? "all" : card.key))}
+                  onClick={() => { setFilterTab((prev) => (prev === card.key ? "all" : card.key)); setPage(1); }}
                   className={cn(
                     "rounded-[12px] border bg-white p-4 text-left transition-colors cursor-pointer",
                     active ? "border-[#081C2C]" : "border-[#D9DEE5] hover:border-[#94A3B8]"
                   )}
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-mono text-[11px] uppercase tracking-wider text-[#64748B]">
+                    <span className="text-[11px] text-[#64748B]">
                       {card.label}
                     </span>
                     <Icon className={cn("h-4 w-4", card.accent)} strokeWidth={1.5} />
@@ -353,10 +343,10 @@ export default function OcrMonitorPage() {
               <div className="flex items-center gap-2">
                 <Sparkles className="h-4 w-4 text-[#0F172A]" strokeWidth={1.5} />
                 <h2 className="text-sm font-medium text-[#0F172A]">
-                  {ongoingRows.length > 0 ? "Currently processing" : "Worker status"}
+                  {ongoingRows.length > 0 ? "Currently processing (up to 5 shown)" : "Worker status"}
                 </h2>
               </div>
-              <span className="font-mono text-[11px] text-[#64748B]">
+              <span className="text-[11px] text-[#64748B]">
                 Last synced: {lastSyncedAt ? formatIst(lastSyncedAt.toISOString()) : "-"}
               </span>
             </div>
@@ -370,19 +360,19 @@ export default function OcrMonitorPage() {
                   >
                     <div className="min-w-0">
                       <p className="truncate text-sm font-medium text-[#0F172A]">{row.title}</p>
-                      <p className="truncate font-mono text-[11px] text-blue-700">
+                      <p className="truncate text-[11px] text-blue-700">
                         {row.ocr_remark || "Ongoing: extracting scan pages..."}
                       </p>
                     </div>
-                    <span className="shrink-0 font-mono text-[11px] text-[#475569]">
-                      Started {formatIst(row.ocr_updated_at)}
+                    <span className="shrink-0 text-[11px] text-[#475569]">
+                      Updated {formatIst(row.ocr_updated_at)}
                     </span>
                   </div>
                 ))}
               </div>
             ) : (
               <p className="mt-2 text-xs leading-relaxed text-[#475569]">
-                Idle between scheduled 5-minute cron runs.{" "}
+                No running jobs recorded.{" "}
                 {latestCompleted ? (
                   <>
                     Latest completed:{" "}
@@ -390,15 +380,15 @@ export default function OcrMonitorPage() {
                       to={`/questions/${latestCompleted.slug}`}
                       className="font-medium text-[#0F172A] underline"
                     >
-                      {latestCompleted.slug}
+                      {latestCompleted.title}
                     </Link>{" "}
-                    <span className="font-mono text-[#64748B]">
+                    <span className="text-[#64748B]">
                       ({formatIst(latestCompleted.ocr_updated_at)}
                       {latestCompleted.ocr_model_used ? ` · ${latestCompleted.ocr_model_used}` : ""})
                     </span>
                   </>
                 ) : (
-                  "No completed OCR rows yet."
+                  "No dated completions recorded."
                 )}
               </p>
             )}
@@ -415,14 +405,14 @@ export default function OcrMonitorPage() {
           {/* Model Breakdown */}
           {modelBreakdown.length > 0 && (
             <section className="rounded-[12px] border border-[#D9DEE5] bg-white p-4">
-              <h2 className="text-sm font-medium text-[#0F172A]">Model & source breakdown (recent 200 rows)</h2>
+              <h2 className="text-sm font-medium text-[#0F172A]">Model &amp; source breakdown · Recent 200 only</h2>
               <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
                 {modelBreakdown.map((m) => (
                   <div
                     key={m.model}
                     className="rounded-[8px] border border-[rgba(8,28,44,0.08)] bg-[#F7F7F4] px-3 py-2"
                   >
-                    <p className="truncate font-mono text-[11px] font-medium text-[#0F172A]" title={m.model}>
+                    <p className="truncate text-[11px] font-medium text-[#0F172A]" title={m.model}>
                       {m.model}
                     </p>
                     <p className="mt-0.5 font-mono text-xs tabular-nums text-[#475569]">
@@ -442,15 +432,11 @@ export default function OcrMonitorPage() {
                 <button
                   key={tab}
                   type="button"
-                  onClick={() => setFilterTab(tab)}
-                  className={cn(
-                    "h-8 rounded-[8px] border px-2.5 font-mono text-[11px] font-medium capitalize transition-colors cursor-pointer",
-                    filterTab === tab
-                      ? "border-[#081C2C] bg-[#081C2C] text-white"
-                      : "border-[#D9DEE5] bg-white text-[#475569] hover:border-[#94A3B8]"
-                  )}
+                  onClick={() => { setFilterTab(tab); setPage(1); }}
+                  aria-pressed={filterTab === tab}
+              className="workspace-filter"
                 >
-                  {tab}
+                  {tab === "ongoing" ? "Running" : tab.charAt(0).toUpperCase() + tab.slice(1)}
                 </button>
               ))}
             </div>
@@ -459,43 +445,51 @@ export default function OcrMonitorPage() {
               <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#64748B]" />
               <input
                 type="text"
+                aria-label="Search OCR logs" maxLength={100}
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                placeholder="Search slug, code, model, remark..."
-                className="h-8 w-full rounded-[8px] border border-[#D9DEE5] bg-[#F7F7F4] pl-8 pr-3 text-xs text-[#0F172A] placeholder:text-[#64748B] focus:border-[#081C2C] focus:bg-white focus:outline-none"
+                placeholder="Search title, code, model or error"
+                className="h-11 w-full rounded-[8px] border border-[#D9DEE5] bg-[#F7F7F4] pl-8 pr-3 text-xs text-[#0F172A] placeholder:text-[#64748B] focus:border-[#081C2C] focus:bg-white focus:outline-none"
               />
             </div>
           </div>
 
+          <nav aria-label="OCR pages" className="flex flex-wrap items-center gap-2 text-xs">
+            <span aria-live="polite">{matches} {matches === 1 ? "match" : "matches"} · Page {page} of {Math.max(1, Math.ceil(matches / PAGE_SIZE))}</span>
+            <button className="workspace-filter" aria-pressed={oldest} onClick={() => { setOldest(!oldest); setPage(1); }}>
+              {oldest ? "Oldest uploads first" : "Latest updates first"}
+            </button>
+            <button className="workspace-filter disabled:opacity-50" disabled={page === 1} onClick={() => setPage(page - 1)}>Previous</button>
+            <button className="workspace-filter disabled:opacity-50" disabled={page * PAGE_SIZE >= matches} onClick={() => setPage(page + 1)}>Next</button>
+          </nav>
           {/* Audit Table */}
           <div className="overflow-hidden rounded-[12px] border border-[#D9DEE5] bg-white">
             <div className="overflow-x-auto">
               <table className="w-full min-w-[820px] border-collapse text-left text-xs">
                 <thead>
-                  <tr className="border-b border-[#D9DEE5] bg-[#F7F7F4] font-mono text-[11px] uppercase tracking-wider text-[#64748B]">
+                  <tr className="border-b border-[#D9DEE5] bg-[#F7F7F4] text-[11px] text-[#64748B]">
                     <th className="px-4 py-2.5 font-medium">Paper</th>
                     <th className="px-3 py-2.5 font-medium">Status</th>
-                    <th className="px-3 py-2.5 font-medium">Actor / Source</th>
+                    <th className="px-3 py-2.5 font-medium">Actor / source</th>
                     <th className="px-3 py-2.5 font-medium">Model</th>
-                    <th className="px-3 py-2.5 font-medium">Tokens / Try</th>
+                    <th className="px-3 py-2.5 font-medium">Tokens / try</th>
                     <th className="px-3 py-2.5 font-medium">Updated (IST)</th>
-                    <th className="px-4 py-2.5 font-medium">Remark / Error</th>
+                    <th className="px-4 py-2.5 font-medium">Remark / error</th>
                     <th className="px-3 py-2.5 font-medium text-right">Action</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[rgba(8,28,44,0.06)]">
-                  {filteredRows.length === 0 ? (
+                  {rows.length === 0 ? (
                     <tr>
                       <td colSpan={8} className="px-4 py-10 text-center text-xs text-[#64748B]">
                         No matching OCR rows found.
                       </td>
                     </tr>
                   ) : (
-                    filteredRows.map((row) => {
-                      const badge = STATUS_BADGE[row.ocr_job_status] || STATUS_BADGE.pending;
+                    rows.map((row) => {
                       const actor = getActorLabel(row.ocr_status, row.ocr_model_used);
                       const canRequeue =
-                        row.ocr_job_status === "failed" || Boolean(row.ocr_error);
+                        row.ocr_job_status === "failed" && row.ocr_status !== "admin_verified";
                       return (
                         <tr key={row.id} className="hover:bg-[#F7F7F4]/60 transition-colors">
                           <td className="max-w-[240px] px-4 py-3 align-top">
@@ -510,27 +504,20 @@ export default function OcrMonitorPage() {
                               </span>
                               <ExternalLink className="h-3 w-3 shrink-0 text-[#64748B]" />
                             </Link>
-                            <div className="mt-0.5 truncate font-mono text-[10px] text-[#64748B]">
-                              {row.paper_code || row.slug}
+                            <div className="mt-0.5 truncate font-mono text-[11px] text-[#64748B]">
+                              {row.paper_code}
                             </div>
                           </td>
                           <td className="px-3 py-3 align-top">
-                            <span
-                              className={cn(
-                                "inline-flex items-center rounded-[6px] border px-2 py-0.5 font-mono text-[10px] font-medium",
-                                badge.cls
-                              )}
-                            >
-                              {badge.label}
-                            </span>
+                            <JobBadge status={row.ocr_job_status} />
                           </td>
                           <td className="px-3 py-3 align-top text-[#334155]">
                             <div>{actor}</div>
-                            <div className="font-mono text-[10px] text-[#64748B]">
+                            <div className="text-[11px] text-[#64748B]">
                               {row.ocr_status || "pending"}
                             </div>
                           </td>
-                          <td className="max-w-[160px] px-3 py-3 align-top font-mono text-[11px] text-[#0F172A]">
+                          <td className="max-w-[160px] px-3 py-3 align-top text-[11px] text-[#0F172A]">
                             <span className="block truncate" title={row.ocr_model_used || "-"}>
                               {row.ocr_model_used || "-"}
                             </span>
@@ -541,14 +528,14 @@ export default function OcrMonitorPage() {
                                 ? `${row.ocr_tokens_total.toLocaleString("en-IN")} tok`
                                 : "-"}
                             </div>
-                            <div className="text-[10px] text-[#64748B]">
+                            <div className="text-[11px] text-[#64748B]">
                               try: {row.ocr_attempts}
                             </div>
                           </td>
                           <td className="whitespace-nowrap px-3 py-3 align-top font-mono text-[11px] tabular-nums text-[#475569]">
                             <div>{formatIst(row.ocr_updated_at)}</div>
                             {row.next_retry_at && (
-                              <div className="text-[10px] text-amber-700">
+                              <div className="text-[11px] text-amber-700">
                                 retry: {formatIst(row.next_retry_at)}
                               </div>
                             )}
@@ -559,7 +546,7 @@ export default function OcrMonitorPage() {
                             </p>
                             {row.ocr_error && (
                               <p
-                                className="mt-1 inline-flex items-start gap-1 text-[10px] text-red-700"
+                                className="mt-1 inline-flex items-start gap-1 text-[11px] text-red-700"
                                 title={row.ocr_error}
                               >
                                 <AlertTriangle className="mt-0.5 h-3 w-3 shrink-0" />
@@ -571,15 +558,15 @@ export default function OcrMonitorPage() {
                             {canRequeue ? (
                               <button
                                 type="button"
-                                disabled={requeueingId === row.id}
+                                disabled={requeueingId !== null || refreshing}
                                 onClick={() => void handleRequeue(row)}
-                                className="inline-flex h-7 items-center gap-1 rounded-[6px] border border-[#D9DEE5] bg-white px-2 font-mono text-[10px] font-medium text-[#0F172A] hover:border-[#081C2C] transition-colors cursor-pointer disabled:opacity-50"
+                                className="inline-flex h-11 items-center gap-1 rounded-[6px] border border-[#D9DEE5] bg-white px-2 text-[11px] font-medium text-[#0F172A] hover:border-[#081C2C] transition-colors cursor-pointer disabled:opacity-50"
                               >
                                 <RotateCcw className="h-3 w-3" />
                                 <span>Re-queue</span>
                               </button>
                             ) : (
-                              <span className="font-mono text-[10px] text-[#94A3B8]">-</span>
+                              <span className="text-[11px] text-[#94A3B8]">-</span>
                             )}
                           </td>
                         </tr>

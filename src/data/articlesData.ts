@@ -48,6 +48,7 @@ export interface OfficialPortalLink {
 }
 
 export interface StudentArticle {
+  author?: string; reviewer?: string; last_reviewed?: string; sources?: OfficialPortalLink[]; departmentIds?:string[];
   slug: string;
   title: string;
   seoTitle: string;

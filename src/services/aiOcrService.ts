@@ -64,7 +64,7 @@ export async function runPaperVisionOcr(
       .select(`
         id,
         title,
-        exam_year,
+        exam_year, ocr_status, ocr_text, extracted_questions_html,
         exam_type,
         paper_images ( id, storage_key, page_number )
       `)
@@ -75,6 +75,7 @@ export async function runPaperVisionOcr(
       throw new Error("Question paper record not found.");
     }
 
+    if(paper.ocr_status==="admin_verified"||paper.ocr_text||paper.extracted_questions_html)throw Error("Existing transcription is protected")
     const images = (paper.paper_images || []).sort((a: any, b: any) => a.page_number - b.page_number);
     if (images.length === 0) {
       throw new Error("No scanned page images attached to this question paper.");
@@ -117,7 +118,8 @@ export async function runPaperVisionOcr(
         .trim();
       const pagePlain = String(body.result?.plainText || "").trim();
 
-      if (pageHtml) htmlChunks.push(pageHtml);
+      if(pagePlain.length<60 || !/<\/(div|p|section|article|li|ol|ul)>$/i.test(pageHtml) || /(?:\.\.\.|…|\[truncated\])$/i.test(pagePlain)) throw Error("Incomplete OCR page");
+      htmlChunks.push(pageHtml);
       if (pagePlain) plainChunks.push(pagePlain);
     }
 
@@ -129,13 +131,14 @@ export async function runPaperVisionOcr(
     options?.onProgress?.("Parsing structured questions and saving article...");
     const structuredJson = parseQuestionsJsonFromHtml(combinedHtml);
 
-    await saveExtractedQuestionsArticle(paperId, {
+    const saved=await saveExtractedQuestionsArticle(paperId, {
       html: combinedHtml,
       json: structuredJson,
       ocrText: plainChunks.join("\n\n") || undefined,
       ocrStatus: "auto_extracted",
     });
 
+    if(!saved.success)throw Error(saved.message);
     options?.onProgress?.("Server-side OCR completed successfully!");
     return {
       success: true,

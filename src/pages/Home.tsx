@@ -8,7 +8,6 @@ import {
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { AdSlot } from "@/components/AdSlot";
 import { AsyncBoundary } from "@/components/AsyncBoundary";
 import { BrandLogo } from "@/components/BrandLogo";
 import { Container, Page } from "@/components/Layout";
@@ -37,7 +36,7 @@ const STATIC_FALLBACK_STATS = {
 export default function Home() {
   usePageMeta(
     "MPC Questions | M.P.C. Autonomous College Papers & Syllabus",
-    "Find verified previous-year question papers and official CBCS/NEP syllabi for M.P.C. Autonomous College, Baripada across 67+ UG and PG programmes.",
+    "Find approved previous-year question papers and official CBCS/NEP syllabi for M.P.C. Autonomous College, Baripada across 67+ UG and PG programmes.",
     "MPC Questions | M.P.C. Autonomous College Papers & Syllabus"
   );
 
@@ -602,7 +601,7 @@ export default function Home() {
       </section>
 
       <Container>
-        <AdSlot format="horizontal" />
+        <section className="py-8 border-t border-[#D9DEE5]"><h2 className="text-xl font-semibold">Student guides</h2><div className="mt-4 flex flex-wrap gap-5 text-sm underline"><Link to="/articles/nep-2020-ug-exam-pattern-marks-passing-rules">UG exam pattern and passing rules</Link><Link to="/articles/how-to-calculate-sgpa-cgpa-percentage-mpc-college">Calculate SGPA and CGPA</Link><Link to="/articles">All guides</Link></div></section>
       </Container>
     </Page>
   );

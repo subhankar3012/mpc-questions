@@ -69,7 +69,7 @@ export default function AdminPaperQuestionsEditor() {
     try {
       const data = await getQuestion(id);
       setPaper(data);
-      const initialHtml = data.extractedQuestionsHtml || getDefaultInitialHtml(data);
+      const initialHtml = data.extractedQuestionsHtml || "";
       setHtmlContent(initialHtml);
       setStructuredQuestions(data.extractedQuestionsJson || parseQuestionsJsonFromHtml(initialHtml));
       setOcrStatus(data.ocrStatus || "pending");
@@ -78,28 +78,6 @@ export default function AdminPaperQuestionsEditor() {
     } finally {
       setLoading(false);
     }
-  };
-
-  const getDefaultInitialHtml = (p: QuestionPaper) => {
-    return `<div class="paper-section">
-  <h3 class="section-title">Group-A / Long Answer Questions</h3>
-
-  <div class="question-item" id="q-1" itemscope itemtype="https://schema.org/Question">
-    <div class="q-meta">
-      <span class="q-num">Q.1</span>
-      <span class="q-marks">[15 Marks]</span>
-    </div>
-    <div class="q-body" itemprop="name">
-      <p>Write an essay on the fundamental principles of ${p.paperName || "this subject"}.</p>
-      <div class="or-divider"><span>OR</span></div>
-      <p>Answer the following sub-questions:</p>
-      <ol type="a" class="sub-questions">
-        <li>Discuss key concepts and definitions. <span class="q-marks-inline">[7.5]</span></li>
-        <li>Explain modern real-world applications. <span class="q-marks-inline">[7.5]</span></li>
-      </ol>
-    </div>
-  </div>
-</div>`;
   };
 
   const handleHtmlChange = (newHtml: string) => {
@@ -154,7 +132,7 @@ export default function AdminPaperQuestionsEditor() {
         });
         toast(
           markVerified
-            ? "Saved & Published as Verified Article! Crawlers can now index the questions."
+            ? "Transcription saved. Rebuild requested."
             : "Draft saved successfully",
           "success"
         );
@@ -205,7 +183,7 @@ export default function AdminPaperQuestionsEditor() {
       <div className="min-h-screen bg-[#F8FAFC] flex items-center justify-center p-4">
         <div className="flex items-center gap-3 bg-white p-6 rounded-2xl border border-[#D9DEE5] shadow-sm">
           <Loader2 className="h-6 w-6 animate-spin text-[#2563EB]" />
-          <span className="font-mono text-sm font-bold text-[#081C2C]">Loading Question Paper &amp; Scans...</span>
+          <span className="text-sm font-semibold text-[#081C2C]">Loading question paper &amp; scans...</span>
         </div>
       </div>
     );
@@ -222,7 +200,7 @@ export default function AdminPaperQuestionsEditor() {
           <button
             type="button"
             onClick={() => navigate(routes.admin.questions())}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-[#D9DEE5] bg-white px-2.5 py-1.5 font-mono text-xs font-bold text-[#081C2C] shadow-2xs hover:bg-[#F1F3F5] hover:text-[#2563EB] transition-all cursor-pointer shrink-0"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[#D9DEE5] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#081C2C] shadow-2xs hover:bg-[#F1F3F5] hover:text-[#2563EB] transition-all cursor-pointer shrink-0"
             title="Back"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
@@ -231,12 +209,12 @@ export default function AdminPaperQuestionsEditor() {
 
           <div className="min-w-0">
             <div className="flex items-center gap-2">
-              <span className="font-mono text-xs font-bold text-[#2563EB] uppercase">
+              <span className="text-xs font-semibold text-[#2563EB] ">
                 {paper.course} • Sem {paper.semester}
               </span>
               <span className="text-[#CBD5E1]">|</span>
               <span
-                className={`inline-flex items-center gap-1 rounded-full px-2 py-0.2 font-mono text-[10px] font-bold uppercase ${
+                className={`inline-flex items-center gap-1 rounded-full px-2 py-0.2 text-[11px] font-semibold ${
                   ocrStatus === "admin_verified"
                     ? "bg-emerald-100 text-emerald-800"
                     : ocrStatus === "auto_extracted"
@@ -247,7 +225,7 @@ export default function AdminPaperQuestionsEditor() {
                 ● {ocrStatus.replace("_", " ")}
               </span>
             </div>
-            <h1 className="text-sm sm:text-base font-extrabold text-[#081C2C] truncate">
+            <h1 className="text-sm sm:text-base font-semibold text-[#081C2C] truncate">
               {paper.year} {paper.paperName} {paper.paperCode ? `(${paper.paperCode})` : ""}
             </h1>
           </div>
@@ -257,23 +235,23 @@ export default function AdminPaperQuestionsEditor() {
           <button
             type="button"
             onClick={() => setShowOcrModal(true)}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-blue-200 bg-blue-50 px-3 py-1.5 font-mono text-xs font-bold text-[#2563EB] hover:bg-blue-100 transition-all cursor-pointer shadow-2xs"
-            title="Run Gemini Multimodal Vision OCR"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-blue-200 bg-blue-50 px-3 py-1.5 text-xs font-semibold text-[#2563EB] hover:bg-blue-100 transition-all cursor-pointer shadow-2xs"
+            title="Run Gemini multimodal vision OCR"
           >
             <Sparkles className="h-3.5 w-3.5" />
-            <span className="hidden md:inline">Run AI OCR from Scans</span>
+            <span className="hidden md:inline">Run AI OCR from scans</span>
             <span className="md:hidden">AI OCR</span>
           </button>
 
           <button
             type="button"
-            disabled={saving}
+            disabled={saving || !htmlContent.trim() || !!paper?.extractedQuestionsHtml || ocrStatus==="admin_verified"}
             onClick={() => handleSave(true)}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-[#081C2C] px-3.5 py-1.5 font-mono text-xs font-bold text-white shadow-paper hover:bg-[#2563EB] transition-all disabled:opacity-50 cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-[#081C2C] px-3.5 py-1.5 text-xs font-semibold text-white shadow-paper hover:bg-[#2563EB] transition-all disabled:opacity-50 cursor-pointer"
             title="Save and publish verified HTML article"
           >
             {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Save className="h-3.5 w-3.5" />}
-            <span>Save &amp; Publish</span>
+            <span>Save &amp; publish</span>
           </button>
 
           <Link
@@ -281,7 +259,7 @@ export default function AdminPaperQuestionsEditor() {
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-1 rounded-lg border border-[#D9DEE5] bg-white p-1.5 text-[#64748B] hover:text-[#081C2C] hover:border-[#081C2C] transition-colors"
-            title="View Live Public Page"
+            title="View live public page"
           >
             <ExternalLink className="h-4 w-4" />
           </Link>
@@ -293,7 +271,7 @@ export default function AdminPaperQuestionsEditor() {
         {/* Left Pane: Cloudflare Scanned Paper Reference Viewer (5 cols) */}
         <div className="lg:col-span-5 border-b lg:border-b-0 lg:border-r border-[#D9DEE5] bg-[#0E1726] flex flex-col h-[400px] lg:h-[calc(100vh-61px)]">
           {/* Scan Controls Toolbar */}
-          <div className="border-b border-white/10 bg-[#081C2C] p-2.5 px-4 flex items-center justify-between text-white text-xs font-mono">
+          <div className="border-b border-white/10 bg-[#081C2C] p-2.5 px-4 flex items-center justify-between text-white text-xs ">
             <div className="flex items-center gap-2">
               <span className="text-slate-400">Page:</span>
               <div className="flex items-center gap-1 bg-white/10 rounded-lg px-2 py-0.5">
@@ -305,7 +283,7 @@ export default function AdminPaperQuestionsEditor() {
                 >
                   <ChevronLeft className="h-3.5 w-3.5" />
                 </button>
-                <span className="font-bold text-white">
+                <span className="font-semibold text-white">
                   {currentScanIndex + 1} / {pages.length}
                 </span>
                 <button
@@ -324,7 +302,7 @@ export default function AdminPaperQuestionsEditor() {
                 type="button"
                 onClick={() => setZoomLevel((z) => Math.max(0.6, z - 0.2))}
                 className="p-1 rounded bg-white/10 hover:bg-white/20 text-slate-300"
-                title="Zoom Out"
+                title="Zoom out"
               >
                 <ZoomOut className="h-3.5 w-3.5" />
               </button>
@@ -332,7 +310,7 @@ export default function AdminPaperQuestionsEditor() {
                 type="button"
                 onClick={() => setZoomLevel((z) => Math.min(2.5, z + 0.2))}
                 className="p-1 rounded bg-white/10 hover:bg-white/20 text-slate-300"
-                title="Zoom In"
+                title="Zoom in"
               >
                 <ZoomIn className="h-3.5 w-3.5" />
               </button>
@@ -351,7 +329,7 @@ export default function AdminPaperQuestionsEditor() {
                   setRotation(0);
                 }}
                 className="px-2 py-1 rounded bg-white/10 hover:bg-white/20 text-[11px] text-slate-300"
-                title="Reset Zoom"
+                title="Reset zoom"
               >
                 Reset
               </button>
@@ -378,7 +356,7 @@ export default function AdminPaperQuestionsEditor() {
                 />
               </div>
             ) : (
-              <div className="text-center text-slate-400 font-mono text-xs">
+              <div className="text-center text-slate-400 text-xs">
                 No page image found for this paper.
               </div>
             )}
@@ -397,7 +375,7 @@ export default function AdminPaperQuestionsEditor() {
                   }`}
                 >
                   <img src={pUrl} alt={`Thumb ${idx + 1}`} width={36} height={48} className="h-full w-full object-cover" />
-                  <span className="absolute bottom-0 inset-x-0 bg-black/70 text-[9px] font-mono text-white text-center">
+                  <span className="absolute bottom-0 inset-x-0 bg-black/70 text-[11px] text-white text-center">
                     {idx + 1}
                   </span>
                 </button>
@@ -414,17 +392,17 @@ export default function AdminPaperQuestionsEditor() {
               <button
                 type="button"
                 onClick={() => setActiveTab("code")}
-                className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-mono font-bold transition-all cursor-pointer ${
+                className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                   activeTab === "code" ? "bg-white text-[#081C2C] shadow-2xs" : "text-[#64748B] hover:text-[#081C2C]"
                 }`}
               >
                 <Code className="h-3.5 w-3.5" />
-                <span>HTML / LaTeX Article</span>
+                <span>HTML / LaTeX article</span>
               </button>
               <button
                 type="button"
                 onClick={() => setActiveTab("structured")}
-                className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-mono font-bold transition-all cursor-pointer ${
+                className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                   activeTab === "structured" ? "bg-white text-[#081C2C] shadow-2xs" : "text-[#64748B] hover:text-[#081C2C]"
                 }`}
               >
@@ -434,24 +412,24 @@ export default function AdminPaperQuestionsEditor() {
               <button
                 type="button"
                 onClick={() => setActiveTab("preview")}
-                className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-mono font-bold transition-all cursor-pointer ${
+                className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                   activeTab === "preview" ? "bg-white text-[#2563EB] shadow-2xs" : "text-[#64748B] hover:text-[#081C2C]"
                 }`}
               >
                 <Eye className="h-3.5 w-3.5" />
-                <span>Live Preview</span>
+                <span>Live preview</span>
               </button>
             </div>
 
-            <span className="font-mono text-[11px] text-[#64748B]">
-              UTF-8: Odia (ଓଡ଼ିଆ) • Hindi (हिन्दी) • KaTeX Math
+            <span className="text-[11px] text-[#64748B]">
+              UTF-8: Odia (ଓଡ଼ିଆ) • Hindi (हिन्दी) • KaTeX math
             </span>
           </div>
 
           {/* Quick Snippet Bar (When in Code view) */}
           {activeTab === "code" && (
-            <div className="border-b border-[#E2E8F0] bg-white px-3 py-1.5 flex items-center gap-1.5 overflow-x-auto text-[11px] font-mono">
-              <span className="text-[#94A3B8] font-bold text-[10px] uppercase shrink-0">Insert:</span>
+            <div className="border-b border-[#E2E8F0] bg-white px-3 py-1.5 flex items-center gap-1.5 overflow-x-auto text-[11px] ">
+              <span className="text-[#94A3B8] font-semibold text-[11px] shrink-0">Insert:</span>
 
               <button
                 type="button"
@@ -470,9 +448,9 @@ export default function AdminPaperQuestionsEditor() {
                 onClick={() =>
                   insertSnippet(`<div class="or-divider"><span>OR</span></div>`)
                 }
-                className="px-2 py-0.5 rounded border border-[#D9DEE5] hover:bg-[#F1F5F9] font-bold text-[#2563EB] shrink-0"
+                className="px-2 py-0.5 rounded border border-[#D9DEE5] hover:bg-[#F1F5F9] font-semibold text-[#2563EB] shrink-0"
               >
-                OR Choice
+                OR choice
               </button>
 
               <button
@@ -536,7 +514,7 @@ export default function AdminPaperQuestionsEditor() {
               <button
                 type="button"
                 onClick={() => insertSnippet(`ନିମ୍ନଲିଖିତ ପ୍ରଶ୍ନଗୁଡ଼ିକର ସଂକ୍ଷିପ୍ତ ଉତ୍ତର ଦିଅ:`)}
-                className="px-2 py-0.5 rounded border border-amber-300 bg-amber-50 hover:bg-amber-100 font-bold text-amber-900 shrink-0"
+                className="px-2 py-0.5 rounded border border-amber-300 bg-amber-50 hover:bg-amber-100 font-semibold text-amber-900 shrink-0"
                 title="Odia sample text"
               >
                 ଓଡ଼ିଆ Snippet
@@ -545,7 +523,7 @@ export default function AdminPaperQuestionsEditor() {
               <button
                 type="button"
                 onClick={() => insertSnippet(`निम्नलिखित प्रश्नों के संक्षिप्त उत्तर लिखिए:`)}
-                className="px-2 py-0.5 rounded border border-rose-300 bg-rose-50 hover:bg-rose-100 font-bold text-rose-900 shrink-0"
+                className="px-2 py-0.5 rounded border border-rose-300 bg-rose-50 hover:bg-rose-100 font-semibold text-rose-900 shrink-0"
                 title="Hindi sample text"
               >
                 हिन्दी Snippet
@@ -561,7 +539,7 @@ export default function AdminPaperQuestionsEditor() {
                 value={htmlContent}
                 onChange={(e) => handleHtmlChange(e.target.value)}
                 placeholder="Paste or write transcribed questions in semantic HTML/LaTeX..."
-                className="flex-1 w-full rounded-xl border border-[#D9DEE5] bg-[#081C2C] p-4 font-mono text-xs sm:text-sm text-slate-100 leading-relaxed focus:border-[#2563EB] focus:outline-none focus:ring-2 focus:ring-[#2563EB]/20 resize-none selection:bg-[#2563EB]/40"
+                className="flex-1 w-full rounded-xl border border-[#D9DEE5] bg-[#081C2C] p-4 text-xs sm:text-sm text-slate-100 leading-relaxed focus:border-[#2563EB] focus:outline-none focus:ring-2 focus:ring-[#2563EB]/20 resize-none selection:bg-[#2563EB]/40"
               />
             </div>
           )}
@@ -570,7 +548,7 @@ export default function AdminPaperQuestionsEditor() {
           {activeTab === "structured" && (
             <div className="flex-1 p-4 overflow-y-auto space-y-4">
               {structuredQuestions.length === 0 ? (
-                <div className="p-8 text-center text-xs font-mono text-[#64748B]">
+                <div className="p-8 text-center text-xs text-[#64748B]">
                   No structured questions detected in HTML. Add &lt;div class="question-item" ...&gt; or run Vision OCR.
                 </div>
               ) : (
@@ -578,19 +556,19 @@ export default function AdminPaperQuestionsEditor() {
                   <div key={idx} className="rounded-xl border border-[#D9DEE5] bg-[#F8FAFC] p-4 space-y-2">
                     <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-2">
                       <div className="flex items-center gap-2">
-                        <span className="font-mono text-xs font-bold text-[#081C2C]">{q.q_no}</span>
+                        <span className="text-xs font-semibold text-[#081C2C]">{q.q_no}</span>
                         {q.marks && (
-                          <span className="font-mono text-[10px] font-bold text-[#2563EB] bg-blue-50 px-2 py-0.5 rounded border border-blue-200">
+                          <span className="text-[11px] font-semibold text-[#2563EB] bg-blue-50 px-2 py-0.5 rounded border border-blue-200">
                             [{q.marks} Marks]
                           </span>
                         )}
                         {q.has_diagram && (
-                          <span className="font-mono text-[10px] font-bold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
-                            Diagram Included
+                          <span className="text-[11px] font-semibold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
+                            Diagram included
                           </span>
                         )}
                       </div>
-                      <span className="font-mono text-[10px] text-[#64748B]">Item #{idx + 1}</span>
+                      <span className="text-[11px] text-[#64748B]">Item #{idx + 1}</span>
                     </div>
                     <div
                       className="text-xs text-[#1F2937] leading-relaxed font-sans"
@@ -606,9 +584,9 @@ export default function AdminPaperQuestionsEditor() {
           {activeTab === "preview" && (
             <div className="flex-1 p-4 sm:p-6 overflow-y-auto bg-white">
               <div className="max-w-3xl mx-auto space-y-6">
-                <div className="rounded-xl border border-blue-200 bg-blue-50/70 p-3 text-xs text-[#1E40AF] font-mono flex items-center justify-between">
-                  <span>✓ Live Preview Render with KaTeX &amp; Unicode Fonts</span>
-                  <span className="font-bold">{structuredQuestions.length} Questions</span>
+                <div className="rounded-xl border border-blue-200 bg-blue-50/70 p-3 text-xs text-[#1E40AF] flex items-center justify-between">
+                  <span>✓ Live preview render with KaTeX &amp; Unicode fonts</span>
+                  <span className="font-semibold">{structuredQuestions.length} Questions</span>
                 </div>
 
                 {/* Rendered Semantic Article */}
@@ -629,12 +607,12 @@ export default function AdminPaperQuestionsEditor() {
           <div className="w-full max-w-lg rounded-2xl border border-[#D9DEE5] bg-white p-6 shadow-2xl space-y-5">
             <div className="flex items-start justify-between">
               <div>
-                <div className="inline-flex items-center gap-1.5 rounded-full border border-blue-200 bg-blue-50 px-2.5 py-0.5 font-mono text-[10px] font-bold text-[#2563EB] uppercase mb-1">
+                <div className="inline-flex items-center gap-1.5 rounded-full border border-blue-200 bg-blue-50 px-2.5 py-0.5 text-[11px] font-semibold text-[#2563EB] mb-1">
                   <Sparkles className="h-3 w-3" />
-                  <span>Module 1 Multimodal Vision OCR</span>
+                  <span>Module 1 multimodal vision OCR</span>
                 </div>
-                <h3 className="text-lg font-bold text-[#081C2C]">
-                  Run AI OCR Across {pages.length} Page Scan(s)
+                <h3 className="text-lg font-semibold text-[#081C2C]">
+                  Run AI OCR across {pages.length} Page scan(s)
                 </h3>
               </div>
               <button
@@ -652,7 +630,7 @@ export default function AdminPaperQuestionsEditor() {
             </p>
 
             {ocrProgress && (
-              <div className="rounded-xl border border-blue-200 bg-blue-50 p-3 text-xs text-[#1E40AF] font-mono flex items-center gap-2">
+              <div className="rounded-xl border border-blue-200 bg-blue-50 p-3 text-xs text-[#1E40AF] flex items-center gap-2">
                 <Loader2 className="h-4 w-4 animate-spin shrink-0" />
                 <span>{ocrProgress}</span>
               </div>
@@ -671,10 +649,10 @@ export default function AdminPaperQuestionsEditor() {
                 type="button"
                 disabled={ocrBusy}
                 onClick={handleRunOcr}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[#081C2C] px-4 py-2 font-mono text-xs font-bold text-white shadow-paper hover:bg-[#2563EB] disabled:opacity-50 cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#081C2C] px-4 py-2 text-xs font-semibold text-white shadow-paper hover:bg-[#2563EB] disabled:opacity-50 cursor-pointer"
               >
                 {ocrBusy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Sparkles className="h-3.5 w-3.5" />}
-                <span>{ocrBusy ? "Extracting..." : "Start Multimodal OCR"}</span>
+                <span>{ocrBusy ? "Extracting..." : "Start multimodal OCR"}</span>
               </button>
             </div>
           </div>

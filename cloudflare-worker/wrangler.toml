@@ -42,4 +42,11 @@ R2_PUBLIC_BASE = "https://pub-ca460f094fec4b0d9566c50cc2847595.r2.dev"
 PUBLIC_BASE_URL = "https://mpc-r2-upload.subhankardas1534.workers.dev"
 SITE_BASE_URL = "https://mpcquestions.com"
 INDEXNOW_KEY = "4eae9fc0d023896d04f4dd5215f12a60"
+MPC_MAIL_START_AT = "2027-01-02T13:09:00.000Z"
+MPC_MAIL_ENABLED = "true"
+MPC_DAILY_ENABLED = "true"
+MPC_OPERATIONS_ENABLED = "true"
 
+# Runs every 5 minutes for queued security alerts, operational checks, and 21:00 IST daily digest.
+[env.production.triggers]
+crons = ["*/5 * * * *"]

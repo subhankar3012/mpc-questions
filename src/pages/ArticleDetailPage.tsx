@@ -215,13 +215,13 @@ export default function ArticleDetailPage() {
         )}
 
         {/* Official College Portal Links */}
-        {article.officialLinks && article.officialLinks.length > 0 && (
+        {(article.sources ?? article.officialLinks ?? []) && (article.sources ?? article.officialLinks ?? []).length > 0 && (
           <section className="mt-6 rounded-[12px] border border-[#D9DEE5] bg-white p-4 sm:p-5">
             <h2 className="font-mono text-xs font-semibold uppercase tracking-wider text-[#081C2C]">
               Official College Portal (mpcautocollege.org.in)
             </h2>
             <div className="mt-3 space-y-2.5">
-              {article.officialLinks.map((lnk, i) => (
+              {(article.sources ?? article.officialLinks ?? []).map((lnk, i) => (
                 <div key={i} className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 rounded-[8px] border border-[#E5E7EB] bg-[#F7F7F4] p-3">
                   <div>
                     <p className="text-xs sm:text-sm font-semibold text-[#081C2C]">{lnk.label}</p>
@@ -259,6 +259,8 @@ export default function ArticleDetailPage() {
 
         {/* More Guides */}
         <div className="mt-10 border-t border-[#D9DEE5] pt-8">
+          {article.author && <p>By {article.author}</p>}
+          {article.reviewer && article.last_reviewed && <p>Reviewed by {article.reviewer} on {article.last_reviewed}</p>}
           <AdSlot format="horizontal" />
           <h2 className="font-mono text-xs font-semibold uppercase tracking-wider text-[#667085]">
             More Student Guides

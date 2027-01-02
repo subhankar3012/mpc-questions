@@ -1,3 +1,4 @@
+import { PaperNotes } from "@/components/PaperNotes"
 import {
   Bookmark,
   BookmarkCheck,
@@ -224,10 +225,10 @@ export default function PaperViewerPage() {
           "@type": ["Article", "LearningResource"],
           headline: displayTitle,
           datePublished: paper.uploadedAt,
-          author: { "@type": "Person", name: paper.uploadedByName || "MPC Student Contributor" },
+          author: { "@type": "Organization", name: "MPC Questions" },
           publisher: {
-            "@type": "EducationalOrganization",
-            name: "Maharaja Purna Chandra (Autonomous) College, Baripada",
+            "@type": "Organization",
+            name: "MPC Questions",
           },
           about: paper.paperName || paper.subject,
           url: canonicalUrl,
@@ -638,7 +639,7 @@ export default function PaperViewerPage() {
                       <p className="text-sm text-[#334155] leading-relaxed">{paper.note}</p>
                     )}
                     <p className="font-mono text-xs text-[#64748B]">
-                      Uploaded by {paper.uploadedByName || "MPC Student Contributor"}
+                      {paper.uploadedByName && paper.uploadedByName!=="Student Contributor" ? "Contributed by "+paper.uploadedByName : "Student submission"}
                     </p>
 
                     {cohortSiblings.length > 0 && (
@@ -683,6 +684,7 @@ export default function PaperViewerPage() {
                     questions={questionsQuery.data || []}
                   />
 
+                  <PaperNotes key={paper.id} paper={paper}/>
                   {historyQuery.data && historyQuery.data.length > 0 && (
                     <section aria-label="Topic recurrence" className="border-t border-[rgba(8,28,44,0.08)] pt-4">
                       <h2 className="font-mono text-[11px] font-medium uppercase tracking-wider text-[#475569]">
@@ -739,7 +741,7 @@ export default function PaperViewerPage() {
                   </div>
                 </section>
               )}
-              <AdSlot enabled={Boolean(paper)} format="horizontal" />
+              <AdSlot key={paper.id} paperId={paper.id} enabled={Boolean(paper)} format="horizontal" />
             </article>
           )}
         </AsyncBoundary>

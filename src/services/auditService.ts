@@ -64,14 +64,15 @@ export async function logAdminAction(
     const userAgent = typeof navigator !== "undefined" ? navigator.userAgent : null;
 
     // Filter out any accidentally passed sensitive keys in metadata
-    const sanitizedMeta = { ...metadata };
+    const sanitizedMeta=JSON.parse(JSON.stringify(metadata,(key,value)=>
+      /password|secret|token|otp|authorization|cookie|email|factorid/i.test(key)?undefined:value));
     delete sanitizedMeta.password;
     delete sanitizedMeta.secret;
     delete sanitizedMeta.token;
     delete sanitizedMeta.otp;
     delete sanitizedMeta.mfa_secret;
 
-    await supabase.from("admin_audit_logs").insert([
+    const {error}=await supabase.from("admin_audit_logs").insert([
       {
         admin_user_id: adminUserId,
         admin_email: adminEmail,
@@ -82,8 +83,9 @@ export async function logAdminAction(
         user_agent: userAgent ? userAgent.substring(0, 255) : null,
       },
     ]);
-  } catch (err) {
-    console.warn("[auditService] Failed to record audit log:", err);
+    if(error)throw Error();
+  } catch {
+    window.dispatchEvent(new Event("mpc:audit-failed"));
   }
 }
 

@@ -1,7 +1,6 @@
 import { Home as HomeIcon, Layers, Plus, Search, SlidersHorizontal, X } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { AdSlot } from "@/components/AdSlot";
 import { AsyncBoundary } from "@/components/AsyncBoundary";
 import { Container, Page } from "@/components/Layout";
 import { MobileFilterSheet } from "@/components/MobileFilterSheet";
@@ -446,7 +445,7 @@ export default function SyllabusDirectoryPage() {
               itemLabel="syllabi"
               onLoadMore={loadMoreSyllabi}
             />
-            <AdSlot enabled={!syllabiQuery.loading && visibleSyllabi.length > 0} format="horizontal" />
+
           </AsyncBoundary>
         </Container>
       </section>

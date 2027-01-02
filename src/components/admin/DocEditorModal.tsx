@@ -277,7 +277,7 @@ export function DocEditorModal({
               <FileText className="h-5 w-5" />
             </div>
             <div>
-              <h2 className="text-base font-bold text-navy">
+              <h2 className="text-base font-semibold text-navy">
                 {docId ? "Edit Document" : "New Document"}
               </h2>
               <p className="text-xs text-ink-muted">
@@ -310,7 +310,7 @@ export function DocEditorModal({
                 }`}
               >
                 <Eye className="h-3.5 w-3.5" />
-                Live Preview
+                Live preview
               </button>
             </div>
 
@@ -338,7 +338,7 @@ export function DocEditorModal({
                 <span className="inline-block px-2.5 py-1 text-xs font-semibold rounded-full bg-blue-50 text-academic-blue border border-blue-100 mb-2">
                   {sections.find((s) => s.id === sectionId)?.title || "Section"}
                 </span>
-                <h1 className="text-3xl font-bold text-navy">{title || "Untitled Document"}</h1>
+                <h1 className="text-3xl font-semibold text-navy">{title || "Untitled Document"}</h1>
                 {description && <p className="mt-2 text-base text-ink-muted">{description}</p>}
               </div>
 
@@ -353,8 +353,8 @@ export function DocEditorModal({
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {/* Title */}
                 <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-navy mb-1.5">
-                    Document Title *
+                  <label className="block text-xs font-semibold text-navy mb-1.5">
+                    Document title *
                   </label>
                   <input
                     type="text"
@@ -367,8 +367,8 @@ export function DocEditorModal({
 
                 {/* Slug */}
                 <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-navy mb-1.5">
-                    URL Slug * (docs/section/{slug || "slug"})
+                  <label className="block text-xs font-semibold text-navy mb-1.5">
+                    URL slug * (docs/section/{slug || "slug"})
                   </label>
                   <input
                     type="text"
@@ -378,7 +378,7 @@ export function DocEditorModal({
                       setSlug(slugify(e.target.value));
                     }}
                     placeholder="e.g. how-to-upload"
-                    className="w-full px-3.5 py-2.5 rounded-lg border border-line bg-white text-sm font-mono text-navy placeholder:text-ink-faint focus:outline-none focus:ring-2 focus:ring-academic-blue"
+                    className="w-full px-3.5 py-2.5 rounded-lg border border-line bg-white text-sm text-navy placeholder:text-ink-faint focus:outline-none focus:ring-2 focus:ring-academic-blue"
                   />
                 </div>
               </div>
@@ -386,8 +386,8 @@ export function DocEditorModal({
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 {/* Section */}
                 <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-navy mb-1.5">
-                    Parent Section *
+                  <label className="block text-xs font-semibold text-navy mb-1.5">
+                    Parent section *
                   </label>
                   <select
                     value={sectionId}
@@ -404,24 +404,24 @@ export function DocEditorModal({
 
                 {/* Status */}
                 <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-navy mb-1.5">
-                    Publication Status
+                  <label className="block text-xs font-semibold text-navy mb-1.5">
+                    Publication status
                   </label>
                   <select
                     value={status}
                     onChange={(e) => setStatus(e.target.value as DocStatus)}
                     className="w-full px-3.5 py-2.5 rounded-lg border border-line bg-white text-sm text-navy focus:outline-none focus:ring-2 focus:ring-academic-blue"
                   >
-                    <option value="published">Published (Visible to Students)</option>
-                    <option value="draft">Draft (Admin Only)</option>
-                    <option value="archived">Archived (Hidden)</option>
+                    <option value="published">Published (visible to students)</option>
+                    <option value="draft">Draft (admin only)</option>
+                    <option value="archived">Archived (hidden)</option>
                   </select>
                 </div>
 
                 {/* Short Subtitle */}
                 <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-navy mb-1.5">
-                    Short Description / Subtitle
+                  <label className="block text-xs font-semibold text-navy mb-1.5">
+                    Short description / subtitle
                   </label>
                   <input
                     type="text"
@@ -438,8 +438,8 @@ export function DocEditorModal({
             <div className="space-y-4">
               <div className="flex items-center justify-between pb-2 border-b border-line">
                 <div>
-                  <h3 className="text-sm font-bold text-navy uppercase tracking-wider">
-                    Content Blocks ({blocks.length})
+                  <h3 className="text-sm font-semibold text-navy ">
+                    Content blocks ({blocks.length})
                   </h3>
                   <p className="text-xs text-ink-muted">
                     Compose your article using structured editorial blocks.
@@ -565,7 +565,7 @@ export function DocEditorModal({
               {blocks.length === 0 ? (
                 <div className="py-12 text-center rounded-xl border border-dashed border-line bg-surface">
                   <p className="text-sm font-medium text-ink-muted">
-                    No blocks yet. Use the buttons above to add content.
+                    No blocks yet. use the buttons above to add content.
                   </p>
                 </div>
               ) : (
@@ -578,10 +578,10 @@ export function DocEditorModal({
                       {/* Block Controls Header */}
                       <div className="flex items-center justify-between pb-3 mb-3 border-b border-line/60">
                         <div className="flex items-center gap-2">
-                          <span className="text-xs font-mono font-bold text-ink-muted">
+                          <span className="text-xs font-semibold text-ink-muted">
                             #{index + 1}
                           </span>
-                          <span className="inline-block px-2 py-0.5 rounded text-[11px] font-bold uppercase tracking-wider bg-surface text-navy border border-line">
+                          <span className="inline-block px-2 py-0.5 rounded text-[11px] font-semibold bg-surface text-navy border border-line">
                             {block.type}
                           </span>
                         </div>
@@ -591,7 +591,7 @@ export function DocEditorModal({
                             type="button"
                             onClick={() => moveBlock(index, "up")}
                             disabled={index === 0}
-                            title="Move Up"
+                            title="Move up"
                             className="p-1 rounded text-ink-muted hover:text-navy hover:bg-surface disabled:opacity-30 disabled:pointer-events-none"
                           >
                             <ArrowUp className="h-3.5 w-3.5" />
@@ -600,7 +600,7 @@ export function DocEditorModal({
                             type="button"
                             onClick={() => moveBlock(index, "down")}
                             disabled={index === blocks.length - 1}
-                            title="Move Down"
+                            title="Move down"
                             className="p-1 rounded text-ink-muted hover:text-navy hover:bg-surface disabled:opacity-30 disabled:pointer-events-none"
                           >
                             <ArrowDown className="h-3.5 w-3.5" />
@@ -608,7 +608,7 @@ export function DocEditorModal({
                           <button
                             type="button"
                             onClick={() => duplicateBlock(index)}
-                            title="Duplicate Block"
+                            title="Duplicate block"
                             className="p-1 rounded text-ink-muted hover:text-navy hover:bg-surface"
                           >
                             <Copy className="h-3.5 w-3.5" />
@@ -616,7 +616,7 @@ export function DocEditorModal({
                           <button
                             type="button"
                             onClick={() => removeBlock(index)}
-                            title="Delete Block"
+                            title="Delete block"
                             className="p-1 rounded text-rose-500 hover:text-rose-700 hover:bg-rose-50"
                           >
                             <Trash2 className="h-3.5 w-3.5" />
@@ -636,10 +636,10 @@ export function DocEditorModal({
                                   level: Number(e.target.value) as 2 | 3,
                                 })
                               }
-                              className="px-2.5 py-1.5 rounded-lg border border-line text-xs font-bold text-navy"
+                              className="px-2.5 py-1.5 rounded-lg border border-line text-xs font-semibold text-navy"
                             >
-                              <option value={2}>H2: Major Section</option>
-                              <option value={3}>H3: Subsection</option>
+                              <option value={2}>H2: major section</option>
+                              <option value={3}>H3: subsection</option>
                             </select>
                             <input
                               type="text"
@@ -651,7 +651,7 @@ export function DocEditorModal({
                                 })
                               }
                               placeholder="anchor-id"
-                              className="px-2.5 py-1.5 rounded-lg border border-line font-mono text-xs text-ink-muted w-44"
+                              className="px-2.5 py-1.5 rounded-lg border border-line text-xs text-ink-muted w-44"
                             />
                           </div>
                           <input
@@ -665,7 +665,7 @@ export function DocEditorModal({
                               })
                             }
                             placeholder="Heading Text"
-                            className="w-full px-3 py-2 rounded-lg border border-line text-base font-bold text-navy"
+                            className="w-full px-3 py-2 rounded-lg border border-line text-base font-semibold text-navy"
                           />
                         </div>
                       )}
@@ -698,10 +698,10 @@ export function DocEditorModal({
                                   listType: e.target.value as "bullet" | "ordered",
                                 })
                               }
-                              className="px-2.5 py-1.5 rounded-lg border border-line text-xs font-bold text-navy"
+                              className="px-2.5 py-1.5 rounded-lg border border-line text-xs font-semibold text-navy"
                             >
-                              <option value="bullet">Bullet List</option>
-                              <option value="ordered">Numbered List</option>
+                              <option value="bullet">Bullet list</option>
+                              <option value="ordered">Numbered list</option>
                             </select>
                             <button
                               type="button"
@@ -713,13 +713,13 @@ export function DocEditorModal({
                               }
                               className="text-xs font-semibold text-academic-blue hover:underline"
                             >
-                              + Add Item
+                              + Add item
                             </button>
                           </div>
                           <div className="space-y-2">
                             {block.items.map((item, itemIdx) => (
                               <div key={itemIdx} className="flex items-center gap-2">
-                                <span className="text-xs font-mono text-ink-muted">
+                                <span className="text-xs text-ink-muted">
                                   {block.listType === "bullet" ? "•" : `${itemIdx + 1}.`}
                                 </span>
                                 <input
@@ -766,7 +766,7 @@ export function DocEditorModal({
                             }
                             className="text-xs font-semibold text-academic-blue hover:underline"
                           >
-                            + Add Checklist Item
+                            + Add checklist item
                           </button>
                           <div className="space-y-2">
                             {block.items.map((item, itemIdx) => (
@@ -833,12 +833,12 @@ export function DocEditorModal({
                                   calloutType: e.target.value as CalloutType,
                                 })
                               }
-                              className="px-2.5 py-1.5 rounded-lg border border-line text-xs font-bold text-navy"
+                              className="px-2.5 py-1.5 rounded-lg border border-line text-xs font-semibold text-navy"
                             >
-                              <option value="info">Info (Blue)</option>
-                              <option value="tip">Tip (Emerald)</option>
-                              <option value="warning">Warning (Amber)</option>
-                              <option value="important">Important (Rose)</option>
+                              <option value="info">Info (blue)</option>
+                              <option value="tip">Tip (emerald)</option>
+                              <option value="warning">Warning (amber)</option>
+                              <option value="important">Important (rose)</option>
                             </select>
                             <input
                               type="text"
@@ -850,7 +850,7 @@ export function DocEditorModal({
                                 })
                               }
                               placeholder="Callout Title (Optional)"
-                              className="flex-1 px-3 py-1.5 rounded-lg border border-line text-xs font-bold text-navy"
+                              className="flex-1 px-3 py-1.5 rounded-lg border border-line text-xs font-semibold text-navy"
                             />
                           </div>
                           <textarea
@@ -967,8 +967,8 @@ export function DocEditorModal({
                       )}
 
                       {block.type === "divider" && (
-                        <div className="py-2 text-center text-xs text-ink-muted font-mono">
-                          ---- Horizontal Section Divider ----
+                        <div className="py-2 text-center text-xs text-ink-muted ">
+                          ---- Horizontal section divider ----
                         </div>
                       )}
                     </div>
@@ -982,7 +982,7 @@ export function DocEditorModal({
         {/* Footer Actions Bar */}
         <div className="flex items-center justify-between px-6 py-4 border-t border-line bg-[#F8FAFC]">
           <div className="text-xs text-ink-muted">
-            Status: <span className="font-bold text-navy uppercase">{status}</span>
+            Status: <span className="font-semibold text-navy ">{status}</span>
           </div>
 
           <div className="flex items-center gap-3">
@@ -1002,7 +1002,7 @@ export function DocEditorModal({
                 disabled={saving}
                 className="px-4 py-2 rounded-lg border border-line bg-white text-xs font-semibold text-ink-muted hover:text-navy hover:bg-surface transition-colors"
               >
-                Save as Draft
+                Save as draft
               </button>
             )}
 
@@ -1010,7 +1010,7 @@ export function DocEditorModal({
               type="button"
               onClick={() => handleSave("published")}
               disabled={saving}
-              className="flex items-center gap-2 px-5 py-2 rounded-lg bg-academic-blue text-white text-xs font-bold hover:bg-academic-blue/90 shadow-xs transition-colors disabled:opacity-50"
+              className="flex items-center gap-2 px-5 py-2 rounded-lg bg-academic-blue text-white text-xs font-semibold hover:bg-academic-blue/90 shadow-xs transition-colors disabled:opacity-50"
             >
               {saving ? (
                 <>
@@ -1020,7 +1020,7 @@ export function DocEditorModal({
               ) : (
                 <>
                   <Save className="h-4 w-4" />
-                  Save & Publish
+                  Save & publish
                 </>
               )}
             </button>

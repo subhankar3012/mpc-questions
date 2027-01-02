@@ -218,7 +218,7 @@ export async function updateImageOcrText(imageId: string, ocrText: string): Prom
   const { error } = await supabase
     .from("paper_images")
     .update({ ocr_text: ocrText, ocr_status: "verified" })
-    .eq("id", imageId);
+    .eq("id", imageId).neq("ocr_status","admin_verified").select("id").single();
 
   if (error) {
     throw new Error(error.message || "Failed to update OCR text.");

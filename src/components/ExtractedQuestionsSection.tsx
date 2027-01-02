@@ -1,3 +1,4 @@
+import { displayHtml, scanNote } from "../../cloudflare-worker/ocr-display.mjs";
 import { useMemo, useState } from "react";
 import { Check, Copy } from "lucide-react";
 import type { PaperQuestion, QuestionPaper } from "@/types";
@@ -107,10 +108,16 @@ export function ExtractedQuestionsSection({ paper, questions = [] }: Props) {
   // Concise summary strip text
   const geoSummaryText = `Transcribed questions for ${subjectName} (${courseName}, ${examType} ${year}) · ${paper.ocrStatus==="admin_verified"?"Admin-verified transcription":"Check against the scan"}.`;
 
+  const articleHtml = useMemo(() => displayHtml({
+    extracted_questions_html: paper.extractedQuestionsHtml,
+    ocr_status: paper.ocrStatus,
+    ocr_text: paper.ocrText,
+  }), [paper.extractedQuestionsHtml, paper.ocrStatus, paper.ocrText]);
+
   // 1. Determine if we have rich custom HTML article or structured questions
   const renderedHtml = useMemo(() => {
-    if (paper.extractedQuestionsHtml && paper.extractedQuestionsHtml.trim().length > 0) {
-      const structured = enhancePlainOcrBlocks(paper.extractedQuestionsHtml);
+    if (articleHtml && articleHtml.trim().length > 0) {
+      const structured = enhancePlainOcrBlocks(articleHtml);
       const rendered = renderMathAndChemistry(structured);
       return sanitizeQuestionArticleHtml(rendered);
     }
@@ -151,14 +158,14 @@ export function ExtractedQuestionsSection({ paper, questions = [] }: Props) {
     }
 
     return null;
-  }, [paper.extractedQuestionsHtml, questions]);
+  }, [articleHtml, questions]);
 
   const handleCopyFull = async () => {
     try {
       const fullText = `${headingText}\n\n${geoSummaryText}\n\n` +
         (questions.length > 0
           ? questions.map((q) => `Q.${q.questionNumber}: ${q.questionText} ${q.marks ? `[${q.marks}M]` : ""}`).join("\n\n")
-          : paper.extractedQuestionsHtml?.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ") || "");
+          : articleHtml?.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ") || "");
 
       await navigator.clipboard.writeText(fullText.trim());
       setCopiedAll(true);
@@ -168,12 +175,14 @@ export function ExtractedQuestionsSection({ paper, questions = [] }: Props) {
 
   // If no questions exist yet
   if (!renderedHtml) return null;
+  const note = scanNote(paper.slug);
 
   return (
     <section
       className="extracted-questions-card border-t border-[rgba(8,28,44,0.08)] pt-4 lg:border-t-0 lg:pt-0 space-y-4"
       aria-labelledby="extracted-questions-heading"
     >
+      {note && <a className="block text-sm underline underline-offset-4" href={note.href}>{note.label}</a>}
       {/* Clean hairline header directly on surface */}
       <header className="border-b border-[rgba(8,28,44,0.08)] pb-3">
         <div className="flex items-center justify-between gap-3">

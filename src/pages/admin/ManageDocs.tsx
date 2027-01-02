@@ -1,3 +1,4 @@
+import { RecordBadge } from "@/components/admin/AdminUI";
 import {
   AlertCircle,
   Archive,
@@ -289,7 +290,7 @@ export default function ManageDocs() {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-6 border-b border-line">
         <div>
           <div className="flex items-center gap-2">
-            <span className="inline-block px-2.5 py-0.5 rounded text-[11px] font-bold uppercase tracking-wider bg-blue-50 text-academic-blue border border-blue-100">
+            <span className="inline-block px-2.5 py-0.5 rounded text-[11px] font-semibold bg-blue-50 text-academic-blue border border-blue-100">
               Editorial CMS
             </span>
             <span className="text-xs text-ink-muted">
@@ -297,8 +298,8 @@ export default function ManageDocs() {
               {sections.reduce((acc, s) => acc + (s.docs?.length || 0), 0)} Docs
             </span>
           </div>
-          <h1 className="mt-1 text-2xl font-bold tracking-tight text-navy">
-            Documentation Manager
+          <h1 className="mt-1 text-2xl font-semibold tracking-tight text-navy">
+            Documentation manager
           </h1>
           <p className="mt-1 text-sm text-ink-muted">
             Manage public student handbooks, upload guidelines, FAQs, and academic help documents.
@@ -312,7 +313,7 @@ export default function ManageDocs() {
             className="flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-line bg-white text-xs font-semibold text-navy hover:bg-surface transition-colors"
           >
             <Eye className="h-3.5 w-3.5 text-academic-blue" />
-            View Public Docs
+            View public docs
             <ExternalLink className="h-3 w-3 text-ink-muted" />
           </Link>
 
@@ -322,7 +323,7 @@ export default function ManageDocs() {
             className="flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-line bg-white text-xs font-semibold text-navy hover:bg-surface transition-colors"
           >
             <FolderPlus className="h-3.5 w-3.5 text-navy" />
-            New Section
+            New section
           </button>
 
           <button
@@ -332,28 +333,25 @@ export default function ManageDocs() {
               setTargetSectionIdForNewDoc(sections[0]?.id || "");
               setIsDocModalOpen(true);
             }}
-            className="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-academic-blue text-white text-xs font-bold hover:bg-academic-blue/90 shadow-xs transition-colors"
+            className="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-academic-blue text-white text-xs font-semibold hover:bg-academic-blue/90 shadow-xs transition-colors"
           >
             <Plus className="h-4 w-4" />
-            New Document
+            New document
           </button>
         </div>
       </div>
 
       {/* Status Filter Tabs */}
-      <div className="flex items-center gap-2 border-b border-line pb-3">
+      <div className="flex flex-wrap items-center gap-2 border-b border-line pb-3">
         {(["all", "published", "draft", "archived"] as const).map((tab) => (
           <button
             key={tab}
             type="button"
             onClick={() => setStatusFilter(tab)}
-            className={`px-3 py-1.5 rounded-lg text-xs font-semibold capitalize transition-colors ${
-              statusFilter === tab
-                ? "bg-navy text-white shadow-xs"
-                : "text-ink-muted hover:text-navy hover:bg-surface"
-            }`}
+            aria-pressed={statusFilter === tab}
+              className="workspace-filter"
           >
-            {tab === "all" ? "All Content" : tab}
+            {tab === "all" ? "All content" : tab[0].toUpperCase() + tab.slice(1)}
           </button>
         ))}
       </div>
@@ -367,7 +365,7 @@ export default function ManageDocs() {
       ) : visibleSections.length === 0 ? (
         <div className="py-16 text-center rounded-2xl border border-dashed border-line bg-surface">
           <BookOpen className="h-10 w-10 mx-auto text-ink-muted mb-3 opacity-60" />
-          <h3 className="text-base font-bold text-navy">No sections found</h3>
+          <h3 className="text-base font-semibold text-navy">No sections found</h3>
           <p className="text-sm text-ink-muted mt-1 max-w-md mx-auto">
             {statusFilter !== "all"
               ? `There are no sections with "${statusFilter}" status.`
@@ -376,10 +374,10 @@ export default function ManageDocs() {
           <button
             type="button"
             onClick={openCreateSectionModal}
-            className="mt-4 inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-academic-blue text-white text-xs font-bold hover:bg-academic-blue/90"
+            className="mt-4 inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-academic-blue text-white text-xs font-semibold hover:bg-academic-blue/90"
           >
             <FolderPlus className="h-3.5 w-3.5" />
-            Create Section
+            Create section
           </button>
         </div>
       ) : (
@@ -415,23 +413,13 @@ export default function ManageDocs() {
 
                     <div className="min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
-                        <h2 className="text-sm sm:text-base font-bold text-navy truncate">
+                        <h2 className="text-sm sm:text-base font-semibold text-navy truncate">
                           {section.title}
                         </h2>
-                        <span className="font-mono text-[11px] text-ink-muted bg-surface px-2 py-0.5 rounded border border-line">
+                        <span className="text-[11px] text-ink-muted bg-surface px-2 py-0.5 rounded border border-line">
                           /docs/{section.slug}
                         </span>
-                        <span
-                          className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full ${
-                            section.status === "published"
-                              ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
-                              : section.status === "draft"
-                              ? "bg-amber-50 text-amber-700 border border-amber-200"
-                              : "bg-slate-100 text-slate-700 border border-slate-200"
-                          }`}
-                        >
-                          {section.status}
-                        </span>
+                        <RecordBadge status={section.status} />
                       </div>
                       {section.description && (
                         <p className="text-xs text-ink-muted mt-0.5 truncate">
@@ -448,7 +436,7 @@ export default function ManageDocs() {
                       type="button"
                       onClick={() => handleMoveSection(sIdx, "up")}
                       disabled={sIdx === 0}
-                      title="Move Section Up"
+                      title="Move section up"
                       className="p-1.5 rounded-md text-ink-muted hover:text-navy hover:bg-surface disabled:opacity-30 disabled:pointer-events-none"
                     >
                       <ArrowUp className="h-3.5 w-3.5" />
@@ -457,7 +445,7 @@ export default function ManageDocs() {
                       type="button"
                       onClick={() => handleMoveSection(sIdx, "down")}
                       disabled={sIdx === visibleSections.length - 1}
-                      title="Move Section Down"
+                      title="Move section down"
                       className="p-1.5 rounded-md text-ink-muted hover:text-navy hover:bg-surface disabled:opacity-30 disabled:pointer-events-none"
                     >
                       <ArrowDown className="h-3.5 w-3.5" />
@@ -467,7 +455,7 @@ export default function ManageDocs() {
                     <button
                       type="button"
                       onClick={() => openEditSectionModal(section)}
-                      title="Edit Section Details"
+                      title="Edit section details"
                       className="p-1.5 rounded-md text-ink-muted hover:text-navy hover:bg-surface"
                     >
                       <FileEdit className="h-3.5 w-3.5" />
@@ -485,7 +473,7 @@ export default function ManageDocs() {
                       className="flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-50 text-academic-blue border border-blue-200 hover:bg-blue-100"
                     >
                       <Plus className="h-3 w-3" />
-                      Add Doc
+                      Add doc
                     </button>
 
                     {/* Delete Section */}
@@ -498,7 +486,7 @@ export default function ManageDocs() {
                           name: section.title,
                         })
                       }
-                      title="Delete Section"
+                      title="Delete section"
                       className="p-1.5 rounded-md text-rose-500 hover:text-rose-700 hover:bg-rose-50"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
@@ -511,8 +499,8 @@ export default function ManageDocs() {
                   <div className="divide-y divide-line/60">
                     {sectionDocs.length === 0 ? (
                       <div className="py-6 px-6 text-center text-xs text-ink-muted">
-                        No documents in this section yet. Click{" "}
-                        <span className="font-semibold text-academic-blue">"Add Doc"</span> above to
+                        No documents in this section yet. click{" "}
+                        <span className="font-semibold text-academic-blue">"Add doc"</span> above to
                         create one.
                       </div>
                     ) : (
@@ -522,7 +510,7 @@ export default function ManageDocs() {
                           className="flex items-center justify-between px-6 py-3.5 hover:bg-[#FAFAFA] transition-colors"
                         >
                           <div className="flex items-center gap-3 min-w-0 flex-1">
-                            <span className="text-xs font-mono font-bold text-ink-muted w-5">
+                            <span className="text-xs font-semibold text-ink-muted w-5">
                               {dIdx + 1}.
                             </span>
                             <div className="min-w-0">
@@ -534,20 +522,10 @@ export default function ManageDocs() {
                                 >
                                   {doc.title}
                                 </Link>
-                                <span className="font-mono text-[11px] text-ink-muted">
+                                <span className="text-[11px] text-ink-muted">
                                   /{doc.slug}
                                 </span>
-                                <span
-                                  className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full ${
-                                    doc.status === "published"
-                                      ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
-                                      : doc.status === "draft"
-                                      ? "bg-amber-50 text-amber-700 border border-amber-200"
-                                      : "bg-slate-100 text-slate-700 border border-slate-200"
-                                  }`}
-                                >
-                                  {doc.status}
-                                </span>
+                                <RecordBadge status={doc.status} />
                               </div>
                               {doc.description && (
                                 <p className="text-xs text-ink-muted truncate mt-0.5">
@@ -564,7 +542,7 @@ export default function ManageDocs() {
                               type="button"
                               onClick={() => handleMoveDoc(section.id, dIdx, "up")}
                               disabled={dIdx === 0}
-                              title="Move Document Up"
+                              title="Move document up"
                               className="p-1 rounded text-ink-muted hover:text-navy hover:bg-surface disabled:opacity-30 disabled:pointer-events-none"
                             >
                               <ArrowUp className="h-3.5 w-3.5" />
@@ -573,7 +551,7 @@ export default function ManageDocs() {
                               type="button"
                               onClick={() => handleMoveDoc(section.id, dIdx, "down")}
                               disabled={dIdx === sectionDocs.length - 1}
-                              title="Move Document Down"
+                              title="Move document down"
                               className="p-1 rounded text-ink-muted hover:text-navy hover:bg-surface disabled:opacity-30 disabled:pointer-events-none"
                             >
                               <ArrowDown className="h-3.5 w-3.5" />
@@ -586,7 +564,7 @@ export default function ManageDocs() {
                                 setMoveModalDoc(doc);
                                 setMoveTargetSectionId(section.id);
                               }}
-                              title="Move to another Section"
+                              title="Move to another section"
                               className="px-2 py-1 rounded text-xs text-ink-muted hover:text-navy hover:bg-surface font-medium"
                             >
                               Move...
@@ -597,7 +575,7 @@ export default function ManageDocs() {
                               <button
                                 type="button"
                                 onClick={() => handleToggleDocStatus(doc.id, "draft")}
-                                title="Unpublish (Save as draft)"
+                                title="Unpublish (save as draft)"
                                 className="px-2 py-1 rounded text-xs text-amber-700 bg-amber-50 border border-amber-200 hover:bg-amber-100 font-semibold"
                               >
                                 Draft
@@ -630,7 +608,7 @@ export default function ManageDocs() {
                             <Link
                               to={`/docs/${section.slug}/${doc.slug}`}
                               target="_blank"
-                              title="View Document on Site"
+                              title="View document on site"
                               className="p-1.5 rounded-md text-ink-muted hover:text-academic-blue hover:bg-surface"
                             >
                               <ExternalLink className="h-3.5 w-3.5" />
@@ -646,7 +624,7 @@ export default function ManageDocs() {
                                   name: doc.title,
                                 })
                               }
-                              title="Delete Document"
+                              title="Delete document"
                               className="p-1 rounded text-rose-500 hover:text-rose-700 hover:bg-rose-50"
                             >
                               <Trash2 className="h-3.5 w-3.5" />
@@ -672,8 +650,8 @@ export default function ManageDocs() {
           />
           <div className="relative z-10 w-full max-w-md bg-white rounded-2xl shadow-xl border border-line p-6 space-y-4">
             <div className="flex items-center justify-between pb-3 border-b border-line">
-              <h3 className="text-base font-bold text-navy">
-                {editingSection ? "Edit Section" : "New Section"}
+              <h3 className="text-base font-semibold text-navy">
+                {editingSection ? "Edit section" : "New section"}
               </h3>
               <button
                 type="button"
@@ -686,8 +664,8 @@ export default function ManageDocs() {
 
             <form onSubmit={handleSaveSection} className="space-y-4">
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-navy mb-1.5">
-                  Section Title *
+                <label className="block text-xs font-semibold text-navy mb-1.5">
+                  Section title *
                 </label>
                 <input
                   type="text"
@@ -705,7 +683,7 @@ export default function ManageDocs() {
               </div>
 
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-navy mb-1.5">
+                <label className="block text-xs font-semibold text-navy mb-1.5">
                   Slug * (/docs/slug)
                 </label>
                 <input
@@ -714,13 +692,13 @@ export default function ManageDocs() {
                   value={sectionSlug}
                   onChange={(e) => setSectionSlug(slugify(e.target.value))}
                   placeholder="e.g. getting-started"
-                  className="w-full px-3.5 py-2.5 rounded-lg border border-line font-mono text-sm text-navy focus:outline-none focus:ring-2 focus:ring-academic-blue"
+                  className="w-full px-3.5 py-2.5 rounded-lg border border-line text-sm text-navy focus:outline-none focus:ring-2 focus:ring-academic-blue"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-navy mb-1.5">
-                  Short Description
+                <label className="block text-xs font-semibold text-navy mb-1.5">
+                  Short description
                 </label>
                 <input
                   type="text"
@@ -732,7 +710,7 @@ export default function ManageDocs() {
               </div>
 
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-navy mb-1.5">
+                <label className="block text-xs font-semibold text-navy mb-1.5">
                   Status
                 </label>
                 <select
@@ -740,8 +718,8 @@ export default function ManageDocs() {
                   onChange={(e) => setSectionStatus(e.target.value as DocStatus)}
                   className="w-full px-3.5 py-2.5 rounded-lg border border-line text-sm text-navy focus:outline-none focus:ring-2 focus:ring-academic-blue"
                 >
-                  <option value="published">Published (Visible)</option>
-                  <option value="draft">Draft (Hidden)</option>
+                  <option value="published">Published (visible)</option>
+                  <option value="draft">Draft (hidden)</option>
                   <option value="archived">Archived</option>
                 </select>
               </div>
@@ -757,10 +735,10 @@ export default function ManageDocs() {
                 <button
                   type="submit"
                   disabled={savingSection}
-                  className="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-academic-blue text-white text-xs font-bold hover:bg-academic-blue/90 disabled:opacity-50"
+                  className="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-academic-blue text-white text-xs font-semibold hover:bg-academic-blue/90 disabled:opacity-50"
                 >
                   {savingSection && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-                  Save Section
+                  Save section
                 </button>
               </div>
             </form>
@@ -776,15 +754,15 @@ export default function ManageDocs() {
             onClick={() => setMoveModalDoc(null)}
           />
           <div className="relative z-10 w-full max-w-sm bg-white rounded-2xl shadow-xl border border-line p-6 space-y-4">
-            <h3 className="text-base font-bold text-navy">Move Document</h3>
+            <h3 className="text-base font-semibold text-navy">Move document</h3>
             <p className="text-xs text-ink-muted">
               Choose the destination section for{" "}
-              <span className="font-bold text-navy">{moveModalDoc.title}</span>:
+              <span className="font-semibold text-navy">{moveModalDoc.title}</span>:
             </p>
 
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-navy mb-1.5">
-                Destination Section
+              <label className="block text-xs font-semibold text-navy mb-1.5">
+                Destination section
               </label>
               <select
                 value={moveTargetSectionId}
@@ -811,10 +789,10 @@ export default function ManageDocs() {
                 type="button"
                 onClick={handleConfirmMoveDoc}
                 disabled={isMovingDoc}
-                className="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-academic-blue text-white text-xs font-bold hover:bg-academic-blue/90 disabled:opacity-50"
+                className="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-academic-blue text-white text-xs font-semibold hover:bg-academic-blue/90 disabled:opacity-50"
               >
                 {isMovingDoc && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-                Confirm Move
+                Confirm move
               </button>
             </div>
           </div>
@@ -827,16 +805,16 @@ export default function ManageDocs() {
         isOpen={Boolean(deleteTarget)}
         onClose={() => setDeleteTarget(null)}
         onConfirm={handleConfirmDelete}
-        title={deleteTarget?.type === "section" ? "Delete Documentation Section" : "Delete Documentation Article"}
+        title={deleteTarget?.type === "section" ? "Delete documentation section" : "Delete documentation article"}
         itemName={deleteTarget?.name || ""}
-        itemType={deleteTarget?.type === "section" ? "Section & All Included Docs" : "Documentation Article"}
+        itemType={deleteTarget?.type === "section" ? "Section & all included docs" : "Documentation article"}
         description={
           deleteTarget?.type === "section"
             ? "Deleting this section will also permanently cascade delete all documentation articles contained within it from the database."
             : "This documentation article will be permanently removed from the public website."
         }
         confirmationKeyword="DELETE"
-        confirmButtonText="Delete Permanently"
+        confirmButtonText="Delete permanently"
         busy={isDeleting}
         loading={isDeleting}
       />

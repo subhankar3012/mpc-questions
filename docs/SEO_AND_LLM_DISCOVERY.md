@@ -38,8 +38,22 @@ Explicitly allows `Googlebot`, `Bingbot`, `Mediapartners-Google`, `Google-adstxt
 ---
 
 ## 5. Cookie Consent, Legal Sync & Google AdSense
-- **Google Consent Mode v2 (`index.html` & `src/lib/consentManager.ts`):** Defaults `analytics_storage`, `ad_storage`, `ad_user_data`, and `ad_personalization` to `'denied'`. Google AdSense (`ca-pub-6478099902530820`, `public/ads.txt`: `pub-6478099902530820`) loads asynchronously in `<head>` with Consent Mode v2 active (enabling crawler verification and non-personalized/limited ads by default, upgrading to personalized ads upon explicit opt-in), while Google Analytics (`G-RMJ6MGDPR3`) injects strictly after analytics consent.
-- **Policy-Safe Ad Placement (`src/components/AdSlot.tsx`):** Zero-CLS (`min-h-[108px]`, `my-8`) container with `"Advertisement"` label, mounted strictly on content-rich routes (`/`, `/questions`, `/questions/:slug`, `/syllabus`, `/articles`, `/articles/:slug`, `/docs`, `/cgpa-calculator`) when content is loaded, and automatically suppressed on `/upload`, `/syllabus/upload`, `/donate`, `/contact`, `/privacy`, `/terms`, `/admin/*`, `404`, Maintenance Mode, loading skeletons, and `noindex`/zero-result screens.
+- Google Consent Mode defaults to denied. Only eligible slots load AdSense after advertising consent and site opt-in. Analytics requires its own consent.
+- Only article details, calculator and papers with at least 800 characters and published analysis can request an ad slot.
 - **CSP & Robots Compliance:** `public/_headers` permits `pagead2.googlesyndication.com`, `googleads.g.doubleclick.net`, `ep1/ep2.adtrafficquality.google`, `fundingchoicesmessages.google.com`, and `tpc.googlesyndication.com`; `public/robots.txt` explicitly allows `Mediapartners-Google` and `Google-adstxt` for public routes and `/ads.txt`.
 - **Consent UI (`src/components/CookieConsent.tsx`):** Zero-CLS fixed hairline card + Preferences Modal covering **Strictly Necessary**, **Analytics & Performance**, and **Google Advertising & Partners**, persisted under `mpc_cookie_consent` in `localStorage` and reopenable anytime from **Cookie Settings** in `src/components/Footer.tsx`.
 - **Legal Sync:** `src/pages/Privacy.tsx` documents all three cookie categories, Google opt-out links, and DPDP Act 2023 rights; `src/pages/Terms.tsx` documents educational fair-use and takedown procedures.
+
+## Content validation
+
+SSG and the Worker import paperDocument from cloudflare-worker/paper-page.mjs. Stable paper-entry.js and paper-entry.css references load the built hashed assets. Both render the same independent publisher, scan count, transcription status and canonical URLs. Generated course hubs and editorial routes join the static sitemap. Thin documents stay indexed and carry data-thin. Run node --env-file=.env scripts/verify-seo-content.mjs after deployment to compare public Worker HTML with the local build. See ADSENSE_AUDIT_RESULTS.md for the separate offline mode.
+
+## OCR visibility, 2 January 2027
+
+React, static generation and the Worker use cloudflare-worker/ocr-display.mjs for transcription display. Missing optional analysis no longer prevents paper rendering. Both templates now use paperDocument. The shared transcription block rebuilds passive OCR tags, typesets text nodes with KaTeX and keeps scan links. Static pages leave script loading to the consent and eligibility checks in AdSlot. See [results](OCR_REVIEW_2027-01-01.md#ocr-visibility-follow-up-2-january-2027).
+
+Paper detail pages omit course, syllabus and article recommendations in React and shared paper HTML. Standalone URLs and previous-year papers remain available. Local only.
+
+## Database update, 2 January 2027
+
+Hook outcomes are separate from publication and verified deployment. Never infer a completed rebuild from a saved analysis or accepted request. See [database verification](DB_VERIFICATION_20270102.md).
