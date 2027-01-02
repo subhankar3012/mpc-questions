@@ -18,7 +18,7 @@ import {
   Upload,
   X,
 } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { routes } from "@/config/routes";
 import { Button } from "@/components/Button";
@@ -31,7 +31,6 @@ import {
   deletePaper,
   getCourses,
   getExamTypes,
-  getQuestions,
   updatePaper,
 } from "@/services/api";
 import { replacePaperPages } from "@/services/questionPaperService";
@@ -50,28 +49,35 @@ import { ExtractedQuestionsModal } from "@/components/admin/ExtractedQuestionsMo
 import { logAdminAction } from "@/services/auditService";
 import { AdminHeading } from "./AdminLayout";
 
-const PAGE = 25;
+import { ARCHIVE_PAGE_SIZE as PAGE, getArchivePage } from "@/services/adminArchive";
 
 export default function ManagePapers() {
   const toast = useToast();
   const [searchParams, setSearchParams] = useSearchParams();
-  const [collegeFilter, setCollegeFilter] = useState("");
   const [q, setQ] = useState("");
   const [course, setCourse] = useState("");
-  const [limit, setLimit] = useState(PAGE);
+  const [page, setPage] = useState(1);
+  const [search, setSearch] = useState("");
+  useEffect(() => {
+    if (q.trim() === search) return;
+    const timer = window.setTimeout(() => {
+      setSearch(q.trim());
+      setPage(1);
+    }, 350);
+    return () => window.clearTimeout(timer);
+  }, [q, search]);
 
+  const courses = useQuery(() => getCourses(), []);
+  const matchingCourses = search ? (courses.data ?? [])
+    .filter(c => [c.shortName, c.name, c.code].some(name => name?.toLowerCase().includes(search.toLowerCase())))
+    .map(c => c.id) : [];
+  const courseKey = matchingCourses.join(",");
   const papers = useQuery(
-    () =>
-      getQuestions({
-        collegeId: collegeFilter || undefined,
-        course: course || undefined,
-      }),
-    [collegeFilter, course]
+    () => getArchivePage(page, search, course, undefined, matchingCourses),
+    [page, search, course, courseKey]
   );
-  const courses = useQuery(
-    () => getCourses(collegeFilter || undefined),
-    [collegeFilter]
-  );
+  const filtered = papers.data?.papers ?? [];
+  const total = papers.data?.total;
   const examTypes = useQuery(getExamTypes);
 
   // In-panel Preview state
@@ -130,22 +136,17 @@ export default function ManagePapers() {
       openUploadModal();
     }
     const editId = searchParams.get("edit");
-    if (editId && papers.data) {
-      const target = papers.data.find((p) => p.id === editId);
-      if (target) {
-        openEdit(target);
-      }
-    }
-  }, [searchParams, papers.data]);
-
-  const filtered = useMemo(() => {
-    const t = q.toLowerCase().trim();
-    return (papers.data ?? []).filter(
-      (p) =>
-        !t ||
-        `${p.title} ${p.paperName} ${p.paperCode || ""} ${p.shortTag || ""} ${p.course} ${p.year} ${p.examType} ${p.uploadedByName || ""}`.toLowerCase().includes(t),
-    );
-  }, [papers.data, q]);
+    if (!editId) return;
+    let active = true;
+    getArchivePage(1, "", "", editId).then(({ papers: [target] }) => {
+      if (!active) return;
+      if (target) openEdit(target);
+      else toast("Approved paper not found.", "error");
+    }).catch(() => {
+      if (active) toast("Could not load paper for editing.", "error");
+    });
+    return () => { active = false; };
+  }, [searchParams]);
 
   // Open Edit Modal
   const openEdit = (p: QuestionPaper) => {
@@ -281,7 +282,7 @@ export default function ManagePapers() {
   const openUploadModal = () => {
     const newSessionId = generateUuid();
     setUploadSessionId(newSessionId);
-    setUploadCollege(collegeFilter || "");
+    setUploadCollege("");
     setUploadCourse("");
     setUploadPages([]);
     setIsUploading(true);
@@ -409,7 +410,8 @@ export default function ManagePapers() {
         targetId: deleting.id,
         metadata: { title: deleting.title || deleting.paperName },
       });
-      papers.retry();
+      if (page > 1 && filtered.length === 1) setPage(page - 1);
+      else papers.retry();
       toast(`Deleted ${deleting.title || deleting.paperName}`, "info");
       setDeleting(null);
     } catch {
@@ -424,9 +426,9 @@ export default function ManagePapers() {
       <AdminHeading
         title="Question Papers"
         description={
-          papers.data
-            ? `${papers.data.length} question papers archived in academic repository`
-            : "Loading archive…"
+          total == null
+            ? papers.error ? "Archive unavailable" : "Loading archive…"
+            : total + (total === 1 ? " approved paper" : " approved papers") + (search || course ? " matching filters" : " archived")
         }
         action={
           <button
@@ -453,12 +455,12 @@ export default function ManagePapers() {
             />
             <input
               id="admin-search"
+              aria-label="Search approved papers"
               value={q}
               onChange={(e) => {
                 setQ(e.target.value);
-                setLimit(PAGE);
               }}
-              placeholder="Search papers by subject, title, code, year, or contributor..."
+              placeholder="Search papers, codes or OCR text"
               className="h-10.5 w-full rounded-xl border border-[#D9DEE5] bg-white pl-9 pr-4 py-2 text-xs text-[#081C2C] placeholder:text-[#667085] focus:border-[#2563EB] focus:outline-none focus:ring-1 focus:ring-[#2563EB]"
             />
           </div>
@@ -470,19 +472,19 @@ export default function ManagePapers() {
           </label>
           <SelectDropdown
             label="Course Filter"
-            placeholder={`All Courses (${papers.data?.length ?? 0})`}
+            placeholder="All courses"
             value={course}
             options={[
-              { value: "", label: `All Courses (${papers.data?.length ?? 0})` },
+              { value: "", label: "All courses" },
               ...(courses.data ?? []).map((c) => ({
-                value: c.slug || c.id,
+                value: c.id,
                 label: c.name,
                 sublabel: c.code || c.shortName || undefined,
               })),
             ]}
             onChange={(val) => {
               setCourse(val);
-              setLimit(PAGE);
+              setPage(1);
             }}
             compact
             searchable
@@ -523,7 +525,7 @@ export default function ManagePapers() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#D9DEE5]">
-                  {filtered.slice(0, limit).map((p) => (
+                  {filtered.map((p) => (
                     <tr key={p.id} className="hover:bg-[#F7F7F4]/60 transition-colors">
                       <td className="px-4 py-3 min-w-[200px]">
                         <div className="flex items-center gap-2">
@@ -620,16 +622,14 @@ export default function ManagePapers() {
             </div>
           </div>
 
-          {filtered.length > limit && (
-            <div className="mt-4 text-center">
-              <button
-                type="button"
-                onClick={() => setLimit((l) => l + PAGE)}
-                className="rounded-lg border border-[#D9DEE5] bg-white px-4 py-2 text-xs font-semibold text-[#081C2C] hover:bg-[#F1F3F5] transition-colors shadow-2xs cursor-pointer"
-              >
-                Load more ({filtered.length - limit} remaining)
-              </button>
-            </div>
+          {total != null && total > PAGE && (
+            <nav aria-label="Paper pages" className="mt-4 flex flex-wrap items-center justify-center gap-3 text-sm">
+              <button type="button" className="min-h-11 rounded-lg border bg-white px-3 disabled:opacity-50"
+                disabled={page === 1} onClick={() => setPage(page - 1)}>Previous</button>
+              <span aria-live="polite">{(page - 1) * PAGE + 1}–{(page - 1) * PAGE + filtered.length} of {total}</span>
+              <button type="button" className="min-h-11 rounded-lg border bg-white px-3 disabled:opacity-50"
+                disabled={page * PAGE >= total} onClick={() => setPage(page + 1)}>Next</button>
+            </nav>
           )}
         </>
       )}
