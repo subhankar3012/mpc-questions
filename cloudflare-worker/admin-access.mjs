@@ -77,7 +77,7 @@ export async function adminAccess(req,env,ctx,cors,ip,verify){
       return reply(403,{code})
     }
     const check=await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify',{
-      method:'POST',body:new URLSearchParams({secret:env.TURNSTILE_SECRET_KEY,response:body.challenge,remoteip:ip}),
+      method:'POST',body:new URLSearchParams({secret:String(env.TURNSTILE_SECRET_KEY||'').trim(),response:body.challenge,remoteip:ip}),
       signal:AbortSignal.timeout(7000)})
     const challenge=await check.json()
     if(!check.ok||challenge.success!==true)return blocked('TURNSTILE_FAILED')
@@ -116,9 +116,15 @@ export async function adminAccess(req,env,ctx,cors,ip,verify){
       body:JSON.stringify({email,password:body.password}),signal:AbortSignal.timeout(10000)})
     if(!res.ok){
       if(res.status===429)return reply(429)
-      if(res.status!==400&&res.status!==401)return reply(503)
+      if(res.status!==400&&res.status!==401){
+        console.error('adminAccess_auth_status',res.status)
+        return reply(503,{code:'AUTH_HTTP_'+res.status})
+      }
       const reason=await res.json().catch(()=>null)
-      if(reason?.error_code && reason.error_code!=='invalid_credentials')return reply(503)
+      if(reason?.error_code && reason.error_code!=='invalid_credentials'){
+        console.error('adminAccess_auth_code',String(reason.error_code))
+        return reply(503,{code:'AUTH_'+String(reason.error_code).toUpperCase().replace(/[^A-Z0-9_]/g,'').slice(0,32)})
+      }
       const failures=await hit(kv,'bad:'+lock,900)
       const bucket=await digest(lock+':'+Math.floor(Date.now()/900000))
       if(failures===1)notice('admin.login.failed',bucket)
@@ -131,7 +137,13 @@ export async function adminAccess(req,env,ctx,cors,ip,verify){
       return reply(401)
     }
     const {access_token,refresh_token}=await res.json()
-    if(!access_token||!refresh_token)return reply(503)
+    if(!access_token||!refresh_token){
+      console.error('adminAccess_no_tokens')
+      return reply(503,{code:'AUTH_NO_TOKENS'})
+    }
     return reply(200,{access_token,refresh_token})
-  }catch{return reply(503)}
+  }catch(err){
+    console.error('adminAccess_exc',err?.name||'Error',String(err?.message||'').slice(0,120))
+    return reply(503,{code:'ACCESS_EXC'})
+  }
 }

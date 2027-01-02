@@ -5,13 +5,13 @@ export async function digest(text) {
   return hex(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text)))
 }
 async function db(env,path,options={}) {
-  const key=env.SUPABASE_SERVICE_ROLE_KEY
+  const key=String(env.SUPABASE_SERVICE_ROLE_KEY||'').trim()
   if(!key) throw Error('Missing storage configuration')
-  const response=await fetch(env.SUPABASE_URL.replace(/\/$/,'')+'/rest/v1/'+path,{
+  const response=await fetch(String(env.SUPABASE_URL||'').trim().replace(/\/$/,'')+'/rest/v1/'+path,{
     ...options,redirect:'error',signal:AbortSignal.timeout(8000),
     headers:{apikey:key,Authorization:'Bearer '+key,'Content-Type':'application/json',...options.headers}
   })
-  if(!response.ok) throw Error('Storage unavailable')
+  if(!response.ok) throw Error('Storage unavailable: HTTP '+response.status)
   return response
 }
 export function deliveryKey(kind,key){
@@ -67,7 +67,8 @@ export async function send(env,row){
   const ts=Date.now(), nonce=hex(crypto.getRandomValues(new Uint8Array(32)))
   const body=JSON.stringify({app:"mpc",event:row.kind,key:row.event_key,severity:row.kind==='daily.digest'?'info':'security',data:row.metrics,occurredAt:row.created_at})
   const bytes=s=>new TextEncoder().encode(s)
-  const k=await crypto.subtle.importKey('raw',bytes(env.MPC_RELAY_SECRET),{name:'HMAC',hash:'SHA-256'},false,['sign'])
+  const secret=String(env.MPC_RELAY_SECRET||'').trim()
+  const k=await crypto.subtle.importKey('raw',bytes(secret),{name:'HMAC',hash:'SHA-256'},false,['sign'])
   const sig=hex(await crypto.subtle.sign('HMAC',k,bytes(ts+'.'+nonce+'.'+body)))
   const signal=AbortSignal.timeout(12000)
   let res=await fetch(url,{method:'POST',redirect:'manual',signal,headers:{'Content-Type':'application/json'},body:JSON.stringify({ts,nonce,body,sig})})
@@ -81,9 +82,9 @@ export async function send(env,row){
   if(result.ok!==true||result.digest)throw Error('Delivery not confirmed')
   if(row.kind==='relay.check'){
     if(!env.MPC_OWNER_EMAIL||!result.available||typeof result.proof!=='string'||!/^[a-f0-9]{64}$/.test(result.proof))throw Error('Relay configuration or quota unavailable')
-    const verifyKey=await crypto.subtle.importKey('raw',bytes(env.MPC_RELAY_SECRET),{name:'HMAC',hash:'SHA-256'},false,['verify'])
+    const verifyKey=await crypto.subtle.importKey('raw',bytes(secret),{name:'HMAC',hash:'SHA-256'},false,['verify'])
     const proof=Uint8Array.from(result.proof.match(/../g),v=>parseInt(v,16))
-    if(!await crypto.subtle.verify('HMAC',verifyKey,proof,bytes(nonce+'.mpc.'+env.MPC_OWNER_EMAIL)))throw Error('Wrong relay recipient')
+    if(!await crypto.subtle.verify('HMAC',verifyKey,proof,bytes(nonce+'.mpc.'+String(env.MPC_OWNER_EMAIL||'').trim())))throw Error('Wrong relay recipient')
   }
 }
 export async function flush(env,eventKey) {
